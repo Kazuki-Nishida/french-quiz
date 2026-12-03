@@ -1,5 +1,5 @@
 "use strict";
-const APP_VER = "v55 · More memories beyond the crown";
+const APP_VER = "v56 · A brighter journey through France";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
 const AVATARS = ["🦊","🐰","🐻","🐼","🐸","🦁","🐱","🐶","🦄","🐧","🐹","🐨"];

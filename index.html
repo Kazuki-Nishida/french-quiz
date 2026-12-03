@@ -296,6 +296,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <link rel="stylesheet" href="adventure.css?v=55">
 <link rel="stylesheet" href="learning-ui.css?v=54">
 <link rel="stylesheet" href="play-feedback.css?v=46-final">
+<link rel="stylesheet" href="hub-design.css?v=56">
 </head>
 <body>
 <div id="app">
@@ -307,6 +308,8 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 
   <!-- だれがあそぶ? -->
   <section class="screen" id="scr-profile">
+    <div class="hub-profile-art" aria-hidden="true"><img src="img/adventure/eiffel.svg?v=56" width="960" height="300" alt=""></div>
+    <div class="journey-eyebrow">BONJOUR, L’AVENTURE</div>
     <div class="title">🇫🇷 フランスごクイズ 🥐</div>
     <div class="subtitle">だれが あそぶ? (4にんまで とうろくできるよ)</div>
     <div class="pgrid" id="pgrid"></div>
@@ -324,9 +327,10 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 
   <!-- ホーム -->
   <section class="screen" id="scr-home">
-    <div class="home-journey card">
-      <div class="journey-eyebrow">BONJOUR, FRANCE</div>
-      <h1>ことばと<ruby>歩<rt>ある</rt></ruby>く、フランス。</h1>
+    <div class="home-journey card hub-home-card">
+      <header class="hub-home-header"><div class="journey-eyebrow">BONJOUR, FRANCE</div>
+      <h1>ことばと<ruby>歩<rt>ある</rt></ruby>く、フランス。</h1></header>
+      <div class="hub-home-launch">
       <button class="btn home-study-start" id="btnquiz">🎮 クイズで あそぶ</button>
       <div class="xp-home">
         <div class="xp-home-line">
@@ -335,22 +339,31 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
         </div>
         <p class="xp-rule"><span><ruby>一発正解<rt>いっぱつせいかい</rt></ruby> <b>2 XP</b></span><span><span class="xp-rule-separator" aria-hidden="true">/</span><ruby>選<rt>えら</rt></ruby>び<ruby>直<rt>なお</rt></ruby>して<ruby>正解<rt>せいかい</rt></ruby> <b>1 XP</b></span></p>
       </div>
+      </div>
+      <div class="hub-home-journey">
       <p id="home-journey-status"></p>
       <div id="home-journey-visual"></div>
-      <div class="home-journey-actions"><button class="btn teal" id="btnmap">地図から出発</button><button class="btn ghost" id="btnjournal">旅の図鑑を見る <span id="journal-count"></span></button></div>
+      </div>
+      <div class="home-journey-actions hub-home-nav"><button class="btn teal" id="btnmap">地図から出発</button><button class="btn ghost" id="btnjournal">旅の図鑑を見る <span id="journal-count"></span></button></div>
     </div>
     <div class="journey-migration card" id="journey-migration" hidden><p id="journey-migration-text"></p><button class="btn ghost small" id="dismiss-migration">わかった</button></div>
-    <div class="lvlcard">
-      <div class="big" style="margin-bottom:8px">⭐ きみの レベル <span id="homebadges" style="float:right;font-size:18px"></span></div>
+    <div class="hub-home-side">
+    <div class="lvlcard hub-progress-card">
+      <div class="journey-eyebrow">MON CARNET</div>
+      <h2 class="hub-section-title"><ruby>学<rt>まな</rt></ruby>びの<ruby>足<rt>あし</rt></ruby>あと <span id="homebadges"></span></h2>
       <div id="homelvls"></div>
       <div style="font-size:13px;margin-top:8px;opacity:.9" id="homelvlsub"></div>
     </div>
-    <div class="menu">
+    <div class="menu hub-learning-actions">
       <button class="btn yellow" id="btnstock">📦 ふくしゅうボックス<span class="badge" id="stockbadge">0</span></button>
       <button class="btn purple" id="btnstats">📈 きろくを みる</button>
       <button class="btn ghost" id="btntut">▶️ おはなしを みる (あそびかた)</button>
       <button class="btn ghost" id="btngrammar">📖 ぶんぽうの よみもの (おとなむけ)</button>
     </div>
+    </div>
+    <details class="hub-settings">
+      <summary><span><ruby>音声<rt>おんせい</rt></ruby>・<ruby>表示<rt>ひょうじ</rt></ruby>とデータの<ruby>設定<rt>せってい</rt></ruby></span><span class="hub-settings-hint"><ruby>声<rt>こえ</rt></ruby>・<ruby>読<rt>よ</rt></ruby>みがな・バックアップ</span></summary>
+      <div class="hub-settings-body">
     <div class="settings">
       <button class="tog" id="togsound">🔊 おと</button>
       <button class="tog" id="togkana">🔤 よみがな</button>
@@ -363,8 +376,10 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
       <button class="segbtn" data-mode="new">🎯 おぼえてない ことばだけ</button>
       <button class="segbtn" data-mode="random">🎲 ぜんぶから ランダム</button>
     </div>
-    <div class="center mt8"><select id="voicesel"></select></div>
+    <div class="hub-voice-setting"><label for="voicesel">フランス<ruby>語<rt>ご</rt></ruby>の<ruby>声<rt>こえ</rt></ruby></label><select id="voicesel"></select></div>
     <div class="center" id="voiceinfo" style="font-size:12px;color:var(--sub);margin-top:8px;font-weight:700"></div>
+      </div>
+    </details>
   </section>
 
   <section class="screen" id="scr-map"><div id="adventure-map"></div></section>
@@ -376,37 +391,47 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
       <div class="setup-launch-copy"><span class="setup-eyebrow">PRÊT POUR L’AVENTURE</span><div id="setup-selection"></div><p id="question-limit-note" class="study-context"></p></div>
       <button class="btn" id="btnstart">スタート! 🚀</button>
     </div>
-    <div class="title">どんな クイズに する?</div>
+    <header class="hub-setup-heading"><div class="title">どんな クイズに する?</div>
     <div id="setup-journey" class="study-context"></div>
     <p class="study-freedom">どの教材も、初めから自由に選べます。</p>
+    </header>
     <div id="place-recommendations" class="card place-recommendations"></div>
     <button class="btn ghost small" id="btnrecommended">文法のおすすめから</button>
-    <div class="card">
+    <section class="card hub-direction-card">
+      <h2 class="hub-section-title"><ruby>問題<rt>もんだい</rt></ruby>の<ruby>向<rt>む</rt></ruby>き</h2>
       <div class="choicegrid" id="dirchoices">
         <button class="choice" data-dir="fj">🇫🇷➡️🖼️ フランスごを みて いみを えらぶ</button>
         <button class="choice sel" data-dir="jf">🖼️➡️🇫🇷 えを みて フランスごを えらぶ</button>
         <button class="choice" data-dir="mix">🔀 ミックス<span class="sub">どっちも でるよ</span></button>
       </div>
-    </div>
-    <div class="card">
-      <div class="center" style="font-weight:800;margin-bottom:10px;">レベルを えらんでね</div>
+    </section>
+    <section class="card hub-curriculum-card">
+      <h2 class="hub-section-title"><ruby>学<rt>まな</rt></ruby>ぶことを<ruby>選<rt>えら</rt></ruby>ぼう</h2>
       <div class="lvchoices" id="lvchoices">
-        <button class="choice wide" data-lv="はなし">💬 はなし<span class="sub">Koto と Kai の かいわ</span></button>
-        <button class="choice wide" data-lv="はなし2">🍼 はなし2<span class="sub">Yo と ママ の かいわ 100</span></button>
-        <button class="choice wide" data-lv="はなし3">🧳 はなし3<span class="sub">おでかけの かいわ 100 (おみせ・でんしゃ・レストラン)</span></button>
-        <button class="choice wide" data-lv="ぶんぽう1">✏️ ぶんぽう しょきゅう<span class="sub">ぶんの あなうめ 100</span></button>
-        <button class="choice wide" data-lv="ぶんぽう2">🖋️ ぶんぽう ちゅうきゅう<span class="sub">かこけい・みらいけい・だいめいし など 100</span></button>
-        <button class="choice wide" data-lv="ぶんぽう3">📜 ぶんぽう じょうきゅう<span class="sub">せつぞくほう・じょうけんほう・かんけいし など 100</span></button>
+        <div class="hub-level-group hub-vocabulary"><h3><ruby>単語<rt>たんご</rt></ruby><small>MOTS</small></h3><div class="hub-level-options">
         <button class="choice sel" data-lv="A1">たんごA1<span class="sub">はじめて</span></button>
         <button class="choice" data-lv="A2">たんごA2<span class="sub">なれてきた</span></button>
         <button class="choice" data-lv="B1">たんごB1<span class="sub">じょうず</span></button>
-        <button class="choice" data-lv="abc">まぜまぜ<span class="sub">たんごA1〜B1</span></button>
         <button class="choice" data-lv="B2">たんごB2<span class="sub">すごい</span></button>
         <button class="choice" data-lv="C1">たんごC1<span class="sub">たつじん</span></button>
         <button class="choice" data-lv="C2">たんごC2<span class="sub">マスター</span></button>
+        </div></div>
+        <div class="hub-level-group hub-conversation"><h3><ruby>会話<rt>かいわ</rt></ruby><small>DIALOGUES</small></h3><div class="hub-level-options">
+        <button class="choice wide" data-lv="はなし">💬 はなし<span class="sub">Koto と Kai の かいわ</span></button>
+        <button class="choice wide" data-lv="はなし2">🍼 はなし2<span class="sub">Yo と ママ の かいわ 100</span></button>
+        <button class="choice wide" data-lv="はなし3">🧳 はなし3<span class="sub">おでかけの かいわ 100 (おみせ・でんしゃ・レストラン)</span></button>
+        </div></div>
+        <div class="hub-level-group hub-grammar"><h3><ruby>文法<rt>ぶんぽう</rt></ruby><small>GRAMMAIRE</small></h3><div class="hub-level-options">
+        <button class="choice wide" data-lv="ぶんぽう1">✏️ ぶんぽう しょきゅう<span class="sub">ぶんの あなうめ 100</span></button>
+        <button class="choice wide" data-lv="ぶんぽう2">🖋️ ぶんぽう ちゅうきゅう<span class="sub">かこけい・みらいけい・だいめいし など 100</span></button>
+        <button class="choice wide" data-lv="ぶんぽう3">📜 ぶんぽう じょうきゅう<span class="sub">せつぞくほう・じょうけんほう・かんけいし など 100</span></button>
+        </div></div>
+        <div class="hub-level-group hub-mixed-levels"><h3>ミックス<small>MÉLANGE</small></h3><div class="hub-level-options">
+        <button class="choice" data-lv="abc">まぜまぜ<span class="sub">たんごA1〜B1</span></button>
         <button class="choice" data-lv="all">すべての教材<span class="sub">単語・会話・文法</span></button>
+        </div></div>
       </div>
-    </div>
+    </section>
     <div class="card" id="grammar-guide" hidden></div>
   </section>
 
@@ -926,7 +951,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <script src="study-guide.js?v=46-final"></script>
 <script src="ui-ja.js?v=46-final"></script>
 <script src="profile-store.js?v=51"></script>
-<script src="adventure-view.js?v=55"></script>
-<script src="app.js?v=55"></script>
+<script src="adventure-view.js?v=56"></script>
+<script src="app.js?v=56"></script>
 </body>
 </html>

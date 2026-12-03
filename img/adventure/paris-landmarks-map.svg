@@ -1,26 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="650" viewBox="0 0 800 650" preserveAspectRatio="none">
 <title>パリの名所をめぐる地図。北が上。セーヌ川の北側に凱旋門とルーブル、シテ島にノートルダム</title>
 <defs>
-<pattern id="grain" width="29" height="31" patternUnits="userSpaceOnUse"><circle cx="5" cy="8" r=".7" fill="#627d68" opacity=".12"/></pattern>
-<pattern id="water" width="54" height="29" patternUnits="userSpaceOnUse"><path d="M4 8h14m14 14h16" stroke="#d8eee3" stroke-width="2" opacity=".7"/></pattern>
-<g id="tree"><path d="M0 0v11" stroke="#927c59" stroke-width="2"/><ellipse cy="-3" rx="9" ry="12" fill="#98b191"/><path d="M-3-10v8" stroke="#c1ce9f" stroke-width="2" stroke-linecap="round"/></g>
-<g id="house"><path d="m0 0 15-4 7 5v23H0Z" fill="#dfcba7"/><path d="m-3 0 6-9 15-3 7 13-9-4Z" fill="#889997"/><path d="M16-4v27h6V1Z" fill="#c6b598"/><path d="M4 5v5m7-7v5M4 15v5m7-7v5" stroke="#a2ae9b" stroke-width="3"/></g>
+<pattern id="grain" width="29" height="31" patternUnits="userSpaceOnUse"><circle cx="5" cy="8" r=".7" fill="#89765d" opacity=".12"/></pattern>
+<pattern id="water" width="54" height="29" patternUnits="userSpaceOnUse"><path d="M4 8h14m14 14h16" stroke="#effaff" stroke-width="2" opacity=".7"/></pattern>
+<g id="tree"><path d="M0 0v11" stroke="#876949" stroke-width="2"/><ellipse cy="-3" rx="9" ry="12" fill="#5e996f"/><path d="M-3-10v8" stroke="#b5d79b" stroke-width="2" stroke-linecap="round"/></g>
+<g id="house"><path d="m0 0 15-4 7 5v23H0Z" fill="#ecd6b6"/><path d="m-3 0 6-9 15-3 7 13-9-4Z" fill="#536d86"/><path d="M16-4v27h6V1Z" fill="#d5b991"/><path d="M4 5v5m7-7v5M4 15v5m7-7v5" stroke="#38566f" stroke-width="3"/></g>
 </defs>
-<path d="M0 0h800v650H0Z" fill="#e8e6d0"/>
+<path d="M0 0h800v650H0Z" fill="#f4e7cc"/>
 <!-- Urban blocks and broad boulevards are illustrative; landmark pins use geographic coordinates. -->
-<g fill="#dbdfc4"><path d="M20 20h115v117H20ZM355 32h145v134H355ZM600 25h156v145H600ZM436 190h115v95H436ZM380 495h156v125H380ZM35 520h115v88H35Z"/></g>
-<g fill="none" stroke="#faf2de" stroke-width="19"><path d="M181 126 35 0M181 126 176 0M181 126 290 0M181 126 381 93M181 126 442 230 568 394M181 126 237 287M181 126 109 346M181 126 0 234M181 126 0 102M535 0 510 158 618 315 773 396M10 465 407 592M48 619 274 443 436 322M309 650 400 465 416 202 465 0"/></g>
-<path d="M-45 680C29 539 101 442 167 389S246 311 291 326C399 335 433 379 502 432S598 522 675 548 754 612 837 674" fill="none" stroke="#c0d2b9" stroke-width="48"/>
-<path id="river" d="M-45 680C29 539 101 442 167 389S246 311 291 326C399 335 433 379 502 432S598 522 675 548 754 612 837 674" fill="none" stroke="#87b8b2" stroke-width="33"/>
+<g fill="#e9d7b7"><path d="M20 20h115v117H20ZM355 32h145v134H355ZM600 25h156v145H600ZM436 190h115v95H436ZM380 495h156v125H380ZM35 520h115v88H35Z"/></g>
+<g fill="none" stroke="#fffdf6" stroke-width="19"><path d="M181 126 35 0M181 126 176 0M181 126 290 0M181 126 381 93M181 126 442 230 568 394M181 126 237 287M181 126 109 346M181 126 0 234M181 126 0 102M535 0 510 158 618 315 773 396M10 465 407 592M48 619 274 443 436 322M309 650 400 465 416 202 465 0"/></g>
+<path d="M-45 680C29 539 101 442 167 389S246 311 291 326C399 335 433 379 502 432S598 522 675 548 754 612 837 674" fill="none" stroke="#d8ccb0" stroke-width="48"/>
+<path id="river" d="M-45 680C29 539 101 442 167 389S246 311 291 326C399 335 433 379 502 432S598 522 675 548 754 612 837 674" fill="none" stroke="#64acd1" stroke-width="33"/>
 <use href="#river" stroke="url(#water)" stroke-width="30"/>
-<path d="M603 513Q641 511 711 559Q672 571 603 513Z" fill="#eee3c6" stroke="#c3cbb3" stroke-width="3"/>
-<path d="M708 566q44 5 71 39-43-7-71-39Z" fill="#dfdfc0"/>
-<g fill="none" stroke="#f0dfb9" stroke-width="12"><path d="m152 373 30 31M267 305l-4 45M360 336l-18 35M494 412l-25 32M626 503l-17 34M702 537l-18 42"/></g>
-<g stroke="#bba785" stroke-width="2"><path d="m147 376 30 31m-20-36 30 31M262 305l-4 44M621 502l-16 32M697 536l-18 42"/></g>
+<path d="M603 513Q641 511 711 559Q672 571 603 513Z" fill="#f6e4c1" stroke="#b7a383" stroke-width="3"/>
+<path d="M708 566q44 5 71 39-43-7-71-39Z" fill="#ead7b4"/>
+<g fill="none" stroke="#fff9e9" stroke-width="12"><path d="m152 373 30 31M267 305l-4 45M360 336l-18 35M494 412l-25 32M626 503l-17 34M702 537l-18 42"/></g>
+<g stroke="#a18b6b" stroke-width="2"><path d="m147 376 30 31m-20-36 30 31M262 305l-4 44M621 502l-16 32M697 536l-18 42"/></g>
 <!-- Gardens of the Trocadero, Champ-de-Mars and Tuileries. -->
-<path d="m98 327 26-5 37 50-21 15Z" fill="#abc49a"/><path d="m114 331 31 44" stroke="#eee0b7" stroke-width="8"/>
-<path d="m167 441 23-9 48 83-29 16Z" fill="#adc69c"/><path d="m181 443 43 79" stroke="#efdfb8" stroke-width="6"/>
-<path d="m446 312 55 28 42 42-54-24Z" fill="#b6c79b"/><path d="m455 324 75 48" stroke="#f1e2bc" stroke-width="6"/>
+<path d="m98 327 26-5 37 50-21 15Z" fill="#88b77b"/><path d="m114 331 31 44" stroke="#fff7e3" stroke-width="8"/>
+<path d="m167 441 23-9 48 83-29 16Z" fill="#8fbc7e"/><path d="m181 443 43 79" stroke="#fff7e3" stroke-width="6"/>
+<path d="m446 312 55 28 42 42-54-24Z" fill="#98c28a"/><path d="m455 324 75 48" stroke="#fff7e3" stroke-width="6"/>
 
 <use href="#house" x="40" y="48"/>
 <use href="#house" x="90" y="78"/>
@@ -65,12 +65,12 @@
 <use href="#tree" x="46" y="416"/>
 
 <!-- Miniatures sit above each actual position; all are original vector drawings. -->
-<g transform="translate(181 126)"><ellipse cy="4" rx="32" ry="10" fill="#87917733"/><path d="M-25 0v-61h50V0H10v-23a10 10 0 0 0-20 0V0Z" fill="#decca6" stroke="#ad9575" stroke-width="2"/><path d="M-28-60h56v9h-56Z" fill="#eadbb7"/><path d="M-25-42h50M-20-67h40" stroke="#bda57e" stroke-width="5"/><path d="M-18-34v23m36-23v23" stroke="#b39f7e" stroke-width="6"/></g>
-<g transform="translate(109 346)"><path d="M-31-8q-2-20 20-24l7 10Q-21-19-21-8m26-14 7-10q22 4 19 24H20q1-12-15-14Z" fill="#d8c49d" stroke="#a79c7a" stroke-width="2"/><path d="M-5-24h10v15H-5Z" fill="#e9d6af"/></g>
-<g transform="translate(177 439)"><ellipse cy="3" rx="22" ry="7" fill="#70856933"/><path d="M-2-66h4l5 33L21 0H-21l14-33Z" fill="#af9066" stroke="#716a52" stroke-width="2"/><path d="M-14-14h28M-8-34H8M-4-51h8M0-74v8M-12 0q12-21 24 0" fill="none" stroke="#716a52" stroke-width="3"/></g>
-<g transform="translate(569 394)"><path d="M-37-7v-27h28v-16H9v16h28v27Z" fill="#dcc8a3" stroke="#b9a586" stroke-width="1.5"/><path d="m-41-34 8-10h21l3 10m-3-16 12-13 12 13m-3 16 4-10h20l8 10" fill="#7d9591"/><path d="M-29-26v12m8-12v12m41-12v12m8-12v12M-4-42v10m8-10v10" stroke="#92a49a" stroke-width="3"/><path d="m-20 0 20-29L23 0Z" fill="#a4d0c9" stroke="#729b9b" stroke-width="2"/><path d="M0-29V0m-10-15h21m-27 8h32" stroke="#e5efe0" stroke-width="1.5"/></g>
-<g transform="translate(680 549)"><path d="M-23-5v-63h15v23H8v-23h15v63Z" fill="#dcccac" stroke="#b09c7c" stroke-width="2"/><path d="M-18-60v13m5-13v13m26-13v13m5-13v13" stroke="#788f88" stroke-width="3"/><circle cy="-31" r="8" fill="#91b6b1" stroke="#b8a582" stroke-width="3"/><path d="M0-38v14m-7-7H7M-23-17h46" stroke="#e7d9b8" stroke-width="2"/><path d="M-18-5v-6q4-8 8 0v6m6 0v-6q4-9 8 0v6m6 0v-6q4-8 8 0v6" fill="#87968a"/></g>
-<g fill="#6d8f85" font-family="Georgia,serif" font-size="12" letter-spacing="3"><text x="350" y="387" transform="rotate(29 350 387)">LA SEINE</text><text x="485" y="57" font-size="20" fill="#a0a589" letter-spacing="8">PARIS</text></g>
+<g transform="translate(181 126)"><ellipse cy="4" rx="32" ry="10" fill="#796b6433"/><path d="M-25 0v-61h50V0H10v-23a10 10 0 0 0-20 0V0Z" fill="#eddbb8" stroke="#ac906a" stroke-width="2"/><path d="M-28-60h56v9h-56Z" fill="#fff0cf"/><path d="M-25-42h50M-20-67h40" stroke="#c4a678" stroke-width="5"/><path d="M-18-34v23m36-23v23" stroke="#c2a984" stroke-width="6"/></g>
+<g transform="translate(109 346)"><path d="M-31-8q-2-20 20-24l7 10Q-21-19-21-8m26-14 7-10q22 4 19 24H20q1-12-15-14Z" fill="#e7cfaa" stroke="#ac8f6b" stroke-width="2"/><path d="M-5-24h10v15H-5Z" fill="#f4e1b9"/></g>
+<g transform="translate(177 439)"><ellipse cy="3" rx="22" ry="7" fill="#5c697733"/><path d="M-2-66h4l5 33L21 0H-21l14-33Z" fill="#ba8452" stroke="#5b5551" stroke-width="2"/><path d="M-14-14h28M-8-34H8M-4-51h8M0-74v8M-12 0q12-21 24 0" fill="none" stroke="#5b5551" stroke-width="3"/></g>
+<g transform="translate(569 394)"><path d="M-37-7v-27h28v-16H9v16h28v27Z" fill="#ecd6b2" stroke="#ad916d" stroke-width="1.5"/><path d="m-41-34 8-10h21l3 10m-3-16 12-13 12 13m-3 16 4-10h20l8 10" fill="#526b86"/><path d="M-29-26v12m8-12v12m41-12v12m8-12v12M-4-42v10m8-10v10" stroke="#3b5a78" stroke-width="3"/><path d="m-20 0 20-29L23 0Z" fill="#a1d8ed" stroke="#5c92b3" stroke-width="2"/><path d="M0-29V0m-10-15h21m-27 8h32" stroke="#f2fbff" stroke-width="1.5"/></g>
+<g transform="translate(680 549)"><path d="M-23-5v-63h15v23H8v-23h15v63Z" fill="#eedcbb" stroke="#ae916a" stroke-width="2"/><path d="M-18-60v13m5-13v13m26-13v13m5-13v13" stroke="#445f7e" stroke-width="3"/><circle cy="-31" r="8" fill="#6b9ac6" stroke="#c3a279" stroke-width="3"/><path d="M0-38v14m-7-7H7M-23-17h46" stroke="#fff0d3" stroke-width="2"/><path d="M-18-5v-6q4-8 8 0v6m6 0v-6q4-9 8 0v6m6 0v-6q4-8 8 0v6" fill="#506681"/></g>
+<g fill="#3e7596" font-family="Georgia,serif" font-size="12" letter-spacing="3"><text x="350" y="387" transform="rotate(29 350 387)">LA SEINE</text><text x="485" y="57" font-size="20" fill="#a49377" letter-spacing="8">PARIS</text></g>
 <path fill="url(#grain)" d="M0 0h800v650H0Z"/>
-<g transform="translate(749 48)" fill="#67836d"><path d="m0-16-5 18 5-4 5 4Z"/><path d="M0 1v12" stroke="#67836d"/><text y="-23" text-anchor="middle" font-family="Georgia,serif" font-size="11">N</text></g>
+<g transform="translate(749 48)" fill="#36566f"><path d="m0-16-5 18 5-4 5 4Z"/><path d="M0 1v12" stroke="#36566f"/><text y="-23" text-anchor="middle" font-family="Georgia,serif" font-size="11">N</text></g>
 </svg>

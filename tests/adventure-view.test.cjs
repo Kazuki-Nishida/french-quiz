@@ -215,13 +215,13 @@ test("home preview follows the chosen destination and the active imaginary final
   Adventure.selectPath(p, "trocadero--versailles", NOW);
   let before = JSON.stringify(p);
   h.view.renderHomePreview(container, p);
-  assert.equal(container.querySelector(".av-scene-art").getAttribute("src"), WorldData.getNode("versailles").illustration);
+  assert.equal(container.querySelector(".av-scene-art").getAttribute("src").split('?')[0], WorldData.getNode("versailles").illustration);
   assert.equal(JSON.stringify(p), before);
   const ready = readyForFinale();
   Adventure.startFinale(ready, NOW);
   before = JSON.stringify(ready);
   h.view.renderHomePreview(container, ready);
-  assert.equal(container.querySelector(".av-scene-art").getAttribute("src"), WorldData.finale.illustration);
+  assert.equal(container.querySelector(".av-scene-art").getAttribute("src").split('?')[0], WorldData.finale.illustration);
   assert.equal(JSON.stringify(ready), before);
   assert.equal(ready.adventure.currentNodeId, "marseille");
 });
@@ -593,7 +593,7 @@ test('collected memories reveal their own story and learning, then offer display
   assert.deepEqual(calls, [['display', definition.id], ['display', definition.id], ['journal', 'memories']]);
   assert.deepEqual(nextStep(p, { memoryCompleted: [definition.id] }), [['journal', 'memories']]);
   h.view.renderHomePreview(home, p, handlers);
-  assert.equal(home.querySelector('.av-home-memory').querySelector('.av-memory-art').getAttribute('src'), WorldData.getNode('eiffel').illustration, 'a later reward does not replace the existing displayed memory');
+  assert.equal(home.querySelector('.av-home-memory').querySelector('.av-memory-art').getAttribute('src').split('?')[0], WorldData.getNode('eiffel').illustration, 'a later reward does not replace the existing displayed memory');
   click(home, '[data-home-memories]');
   h.view.renderMap(map, p, handlers);
   click(map, '[data-home-memories]');
@@ -614,7 +614,7 @@ test('memory scene keeps its theme through retries and completion without leakin
   for (const reaction of ['idle', 'wrong', 'correct']) {
     h.view.renderScene(scene, p, { reaction, animate: false });
     assert.ok(scene.querySelector('.av-theme-starlight'));
-    assert.equal(scene.querySelector('.av-scene-art').getAttribute('src'), WorldData.getNode('eiffel').illustration);
+    assert.equal(scene.querySelector('.av-scene-art').getAttribute('src').split('?')[0], WorldData.getNode('eiffel').illustration);
     assert.match(scene.querySelector('.av-scene-footer').textContent, /あと7問正解/);
     assert.match(scene.querySelector('.av-scene-footer').textContent, /3 \/ 10/);
     assert.equal(scene.querySelector('.av-memory-sky').getAttribute('aria-hidden'), 'true');
@@ -632,7 +632,7 @@ test('memory scene keeps its theme through retries and completion without leakin
   assert.equal(scene.querySelector('.av-theme-starlight'), null, 'the next question no longer claims the finished tour is active');
   const other = profile(); other.id = 2;
   h.view.renderScene(scene, other, { reaction: 'wrong' });
-  assert.equal(scene.querySelector('.av-scene-art').getAttribute('src'), WorldData.getNode('trocadero').illustration);
+  assert.equal(scene.querySelector('.av-scene-art').getAttribute('src').split('?')[0], WorldData.getNode('trocadero').illustration);
   assert.equal(scene.querySelector('.av-theme-starlight'), null);
 });
 
