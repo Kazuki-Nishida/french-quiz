@@ -6,6 +6,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const World = require("../world-data.js");
+const UIJa = require("../ui-ja.js");
 const { WORDS } = require("../words.js");
 
 const expectedPlaces = ["trocadero", "seine", "eiffel", "champ-de-mars", "mont-saint-michel", "chambord", "marseille", "versailles", "arc-de-triomphe", "louvre", "notre-dame"];
@@ -117,6 +118,7 @@ test("unknown identifiers cannot select another place or curriculum implicitly",
     assert.equal(World.getNode(id), null);
     assert.equal(World.getCharacter(id), null);
     assert.equal(World.getVehicle(id), null);
+    assert.equal(World.getMemory(id), null);
     assert.equal(World.getRecommendation(id), null);
     assert.deepEqual(World.recommendationsFor(id), []);
   }
@@ -124,7 +126,7 @@ test("unknown identifiers cannot select another place or curriculum implicitly",
 
 test("catalog and nested recommendations remain immutable across lookups", () => {
   assert.ok(Object.isFrozen(World));
-  for (const list of [World.nodes, World.regions, World.characters, World.vehicles]) {
+  for (const list of [World.nodes, World.regions, World.characters, World.vehicles, World.memoryThemes, World.memories]) {
     assert.ok(Object.isFrozen(list));
     assert.ok(list.every(Object.isFrozen));
   }
@@ -139,6 +141,9 @@ test("catalog and nested recommendations remain immutable across lookups", () =>
   assert.ok(Object.isFrozen(World.finale.requiredVehicleIds));
   assert.throws(() => { World.vehicles[0].rider.x = 0; }, TypeError);
   assert.throws(() => { World.finale.requiredVehicleIds.push("missing"); }, TypeError);
+  assert.throws(() => { World.memoryThemes[0].caption = "changed"; }, TypeError);
+  assert.throws(() => { World.memories.push({}); }, TypeError);
+  assert.throws(() => { World.getMemory("trocadero--dawn").requiredCorrect = 1; }, TypeError);
 });
 
 test("plain browser script exposes the same catalog without a module loader", () => {
@@ -151,6 +156,55 @@ test("plain browser script exposes the same catalog without a module loader", ()
   assert.equal(browser.WorldData.getVehicle("dragon").requiredUnits, 120);
   assert.equal(browser.WorldData.finale.requiredCorrect, 10);
   assert.equal(browser.WorldData.getNode(browser.WorldData.finale.id), null);
+  assert.equal(browser.WorldData.memoryThemes.length, 3);
+  assert.equal(browser.WorldData.memories.length, 33);
+  assert.equal(browser.WorldData.getMemory("notre-dame--starlight").placeId, "notre-dame");
+  assert.equal(JSON.stringify(browser.WorldData.memories), JSON.stringify(World.memories));
+});
+
+test("three memory themes provide readable storybook captions without time or weather gates", () => {
+  assert.deepEqual(World.memoryThemes.map(theme => theme.id), ["dawn", "sunset", "starlight"]);
+  assert.equal(new Set(World.memoryThemes.map(theme => theme.id)).size, 3);
+  for (const theme of World.memoryThemes) {
+    for (const field of ["name", "reading", "caption", "captionReading"]) assert.ok(typeof theme[field] === "string" && theme[field].trim(), theme.id + " missing " + field);
+    for (const field of ["reading", "captionReading"]) assert.doesNotMatch(theme[field], /[\u3400-\u9fff]/, theme.id + " has unread kanji in " + field);
+    for (const [field, reading] of [["name", "reading"], ["caption", "captionReading"]]) {
+      assert.equal((UIJa.ruby(theme[field], theme[reading]).match(/<ruby>/g) || []).length, (theme[field].match(/[\u3400-\u9fff々〆〇]+/g) || []).length, theme.id + " must render kanji readings for " + field);
+    }
+    for (const field of ["requiredHour", "requiredDate", "requiredWeather", "timeLimit", "requiredLevel"]) assert.equal(Object.hasOwn(theme, field), false);
+  }
+});
+
+test("each real place has three distinct ten-correct memory cards with stable lookup identities", () => {
+  const before = JSON.stringify(World);
+  assert.equal(World.memories.length, 33);
+  assert.equal(new Set(World.memories.map(card => card.id)).size, 33);
+  assert.equal(new Set(World.memories.map(card => card.name)).size, 33);
+  assert.equal(new Set(World.memories.map(card => card.message)).size, 33, "each visit should tell its own short scene");
+  for (const place of World.nodes) {
+    const cards = World.memories.filter(card => card.placeId === place.id);
+    assert.deepEqual(cards.map(card => card.themeId), World.memoryThemes.map(theme => theme.id), place.id + " has an incomplete theme set");
+    for (const card of cards) {
+      assert.equal(card.id, card.placeId + "--" + card.themeId);
+      assert.equal(World.getMemory(card.id), card);
+      assert.equal(World.getNode(card.placeId), place);
+      assert.ok(World.memoryThemes.some(theme => theme.id === card.themeId));
+      assert.equal(card.requiredCorrect, 10);
+      assert.ok(card.name.startsWith(place.name + "の"));
+      assert.ok(card.reading.startsWith(place.reading + "の"));
+      for (const field of ["name", "reading", "message", "messageReading"]) assert.ok(typeof card[field] === "string" && card[field].trim(), card.id + " missing " + field);
+      for (const field of ["reading", "messageReading"]) assert.doesNotMatch(card[field], /[\u3400-\u9fff]/, card.id + " has unread kanji in " + field);
+      for (const [field, reading] of [["name", "reading"], ["message", "messageReading"]]) {
+        assert.equal((UIJa.ruby(card[field], card[reading]).match(/<ruby>/g) || []).length, (card[field].match(/[\u3400-\u9fff々〆〇]+/g) || []).length, card.id + " must render kanji readings for " + field);
+      }
+      assert.equal(World.getNode(card.id), null, "a memory does not add a geographic place");
+      assert.deepEqual(World.recommendationsFor(card.id), [], "memory identifiers must not select curriculum");
+      for (const field of ["requiredHour", "requiredDate", "requiredWeather", "timeLimit", "requiredLevel", "requiredUnits", "cost"]) assert.equal(Object.hasOwn(card, field), false);
+    }
+  }
+  assert.equal(World.getMemory(World.finale.id), null);
+  for (const place of World.nodes) assert.equal(World.getMemory(place.id), null);
+  assert.equal(JSON.stringify(World), before, "reading cards must not change memory or existing catalog data");
 });
 
 test("four vehicles have stable acquisition milestones and valid independent artwork", () => {

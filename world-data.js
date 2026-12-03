@@ -221,9 +221,98 @@
     treasureAsset: "img/adventure/treasure-crown.svg"
   });
 
+  // Storybook scenes, not live weather, opening hours, or a requirement to wait for a time of day.
+  // Memory progress is separate from the unchanged geographic and learning catalogs above.
+  const memoryThemes = freeze([
+    { id: "dawn", name: "朝の光", reading: "あさのひかり",
+      caption: "朝の光を思い描いて、旅の一枚を作ろう。", captionReading: "あさのひかりをおもいえがいて、たびのいちまいをつくろう。" },
+    { id: "sunset", name: "夕暮れ", reading: "ゆうぐれ",
+      caption: "夕暮れ色の景色に、仲間との思い出を重ねよう。", captionReading: "ゆうぐれいろのけしきに、なかまとのおもいでをかさねよう。" },
+    { id: "starlight", name: "星の便り", reading: "ほしのたより",
+      caption: "空想の星を添えて、旅の便りを届けよう。", captionReading: "くうそうのほしをそえて、たびのたよりをとどけよう。" }
+  ]);
+
+  function memory(placeId, themeId, message, messageReading) {
+    const place = getNode(placeId);
+    const suffix = { dawn: ["朝", "あさ"], sunset: ["夕暮れ", "ゆうぐれ"], starlight: ["星", "ほし"] }[themeId];
+    return { id: placeId + "--" + themeId, placeId: placeId, themeId: themeId,
+      name: place.name + "の" + suffix[0] + "の思い出", reading: place.reading + "の" + suffix[1] + "のおもいで",
+      message: message, messageReading: messageReading, requiredCorrect: 10 };
+  }
+
+  const memories = freeze([
+    memory("trocadero", "dawn", "庭園から塔を見つけて、仲間とおはようのごあいさつ。旅の始まりを、もう一度。",
+      "ていえんからとうをみつけて、なかまとおはようのごあいさつ。たびのはじまりを、もういちど。"),
+    memory("trocadero", "sunset", "夕暮れ色の塔を眺めながら、最初にここへ来た日の話。あのころより、伝えたい言葉が増えたね。",
+      "ゆうぐれいろのとうをながめながら、さいしょにここへきたひのはなし。あのころより、つたえたいことばがふえたね。"),
+    memory("trocadero", "starlight", "旅の地図を広げて、出発地点に星をひとつ。仲間とたどった道が、きらきらの線になった。",
+      "たびのちずをひろげて、しゅっぱつちてんにほしをひとつ。なかまとたどったみちが、きらきらのせんになった。"),
+    memory("seine", "dawn", "川にゆれる光を指さすと、仲間もにっこり。見つけたきらめきを、手帳に波の線で描いた。",
+      "かわにゆれるひかりをゆびさすと、なかまもにっこり。みつけたきらめきを、てちょうになみのせんでえがいた。"),
+    memory("seine", "sunset", "橋の丸い形と、水面のゆらゆらを描き比べた。仲間の絵と並べると、同じ川なのに少し違っておもしろい。",
+      "はしのまるいかたちと、みなものゆらゆらをえがきくらべた。なかまのえとならべると、おなじかわなのにすこしちがっておもしろい。"),
+    memory("seine", "starlight", "川の絵に、星を運ぶ小さな紙の船を描いた。仲間へのありがとうも、いっしょに乗せよう。",
+      "かわのえに、ほしをはこぶちいさなかみのふねをえがいた。なかまへのありがとうも、いっしょにのせよう。"),
+    memory("eiffel", "dawn", "塔のてっぺんまで目でたどったら、仲間と同じ顔で上を向いていた。思わず笑って、朝の一枚。",
+      "とうのてっぺんまでめでたどったら、なかまとおなじかおでうえをむいていた。おもわずわらって、あさのいちまい。"),
+    memory("eiffel", "sunset", "夕暮れの紙に、塔の形をすっとひと筆。仲間が横に小さな自分たちを描き足してくれた。",
+      "ゆうぐれのかみに、とうのかたちをすっとひとふで。なかまがよこにちいさなじぶんたちをえがきたしてくれた。"),
+    memory("eiffel", "starlight", "塔の絵のまわりを、好きな言葉の星で飾った。いちばん大きな星には、仲間の名前。",
+      "とうのえのまわりを、すきなことばのほしでかざった。いちばんおおきなほしには、なかまのなまえ。"),
+    memory("champ-de-mars", "dawn", "緑の芝生を前に、仲間とぐうっと背伸び。広い景色に、元気なあいさつを届けた。",
+      "みどりのしばふをまえに、なかまとぐうっとせのび。ひろいけしきに、げんきなあいさつをとどけた。"),
+    memory("champ-de-mars", "sunset", "塔と芝生を一枚に描こうと、仲間と紙を横長につないだ。ふたりの絵が、ひとつの公園になった。",
+      "とうとしばふをいちまいにえがこうと、なかまとかみをよこながにつないだ。ふたりのえが、ひとつのこうえんになった。"),
+    memory("champ-de-mars", "starlight", "公園の絵に星を置いて、仲間と空想の星座を作った。名前は、ふたりだけのひみつ。",
+      "こうえんのえにほしをおいて、なかまとくうそうのせいざをつくった。なまえは、ふたりだけのひみつ。"),
+    memory("mont-saint-michel", "dawn", "岩山の上の修道院を見つけて、仲間と指で道をたどった。てっぺんを指す手が重なって、ふたりでにっこり。",
+      "いわやまのうえのしゅうどういんをみつけて、なかまとゆびでみちをたどった。てっぺんをさすてがかさなって、ふたりでにっこり。"),
+    memory("mont-saint-michel", "sunset", "村の屋根をひとつずつ、夕暮れ色の絵に写した。仲間の描いた小さな旗が、旅のしるしになった。",
+      "むらのやねをひとつずつ、ゆうぐれいろのえにうつした。なかまのえがいたちいさなはたが、たびのしるしになった。"),
+    memory("mont-saint-michel", "starlight", "岩山と修道院の輪郭を、星の点でつないでみた。できあがったカードを見て、仲間がそっと拍手。",
+      "いわやまとしゅうどういんのりんかくを、ほしのてんでつないでみた。できあがったカードをみて、なかまがそっとはくしゅ。"),
+    memory("chambord", "dawn", "城の屋根の形を、仲間と交代で見つけっこ。とがった形、丸い形、手帳が発見でいっぱいに。",
+      "しろのやねのかたちを、なかまとこうたいでみつけっこ。とがったかたち、まるいかたち、てちょうがはっけんでいっぱいに。"),
+    memory("chambord", "sunset", "重なるらせんの階段を思い出し、紙にくるくる線を描いた。仲間の線と並んで、終わらない旅の模様になった。",
+      "かさなるらせんのかいだんをおもいだし、かみにくるくるせんをえがいた。なかまのせんとならんで、おわらないたびのもようになった。"),
+    memory("chambord", "starlight", "城を描いたカードに、仲間と星の飾りを足した。屋根の上には、小さな願いをひとつずつ。",
+      "しろをえがいたカードに、なかまとほしのかざりをたした。やねのうえには、ちいさなねがいをひとつずつ。"),
+    memory("marseille", "dawn", "港に並ぶ船を、仲間と声をそろえて数えた。途中で笑ってしまって、もう一度、最初から。",
+      "みなとにならぶふねを、なかまとこえをそろえてかぞえた。とちゅうでわらってしまって、もういちど、さいしょから。"),
+    memory("marseille", "sunset", "港の絵に使う色を、仲間とひとつずつ選んだ。船も水辺も、自分たちらしい夕暮れ色に。",
+      "みなとのえにつかういろを、なかまとひとつずつえらんだ。ふねもみずべも、じぶんたちらしいゆうぐれいろに。"),
+    memory("marseille", "starlight", "船の絵に星の帆を描いて、旅の便りを作った。まだ見ぬ冒険へ、仲間といっしょに出発する絵だよ。",
+      "ふねのえにほしのほをえがいて、たびのたよりをつくった。まだみぬぼうけんへ、なかまといっしょにしゅっぱつするえだよ。"),
+    memory("versailles", "dawn", "庭園の形を手帳になぞると、仲間も隣に描き始めた。線をつないで、ふたりの散歩の地図ができた。",
+      "ていえんのかたちをてちょうになぞると、なかまもとなりにえがきはじめた。せんをつないで、ふたりのさんぽのちずができた。"),
+    memory("versailles", "sunset", "鏡の回廊を思い出して、仲間のポーズをまねっこ。ふたりで笑った顔を、夕暮れ色のカードに残した。",
+      "かがみのかいろうをおもいだして、なかまのポーズをまねっこ。ふたりでわらったかおを、ゆうぐれいろのカードにのこした。"),
+    memory("versailles", "starlight", "庭園を描いた地図に、星の道を描き足した。仲間への便りには、またいっしょに歩こうのひと言。",
+      "ていえんをえがいたちずに、ほしのみちをえがきたした。なかまへのたよりには、またいっしょにあるこうのひとこと。"),
+    memory("arc-de-triomphe", "dawn", "大きな門の形を、仲間と腕を合わせて作ってみた。ふたりで作る小さな門も、なかなか立派。",
+      "おおきなもんのかたちを、なかまとうでをあわせてつくってみた。ふたりでつくるちいさなもんも、なかなかりっぱ。"),
+    memory("arc-de-triomphe", "sunset", "門を額ぶちに見立てて、仲間の笑顔を描いた。今日の思い出を飾るのに、ぴったりの一枚。",
+      "もんをがくぶちにみたてて、なかまのえがおをえがいた。きょうのおもいでをかざるのに、ぴったりのいちまい。"),
+    memory("arc-de-triomphe", "starlight", "星で飾った門の絵に、旅で覚えた好きな言葉を書いた。仲間の言葉も並んで、宝物のページになった。",
+      "ほしでかざったもんのえに、たびでおぼえたすきなことばをかいた。なかまのことばもならんで、たからもののページになった。"),
+    memory("louvre", "dawn", "ガラスのピラミッドを見て、仲間と三角探し。手帳のすみには、小さな三角のサインを残した。",
+      "ガラスのピラミッドをみて、なかまとさんかくさがし。てちょうのすみには、ちいさなさんかくのサインをのこした。"),
+    memory("louvre", "sunset", "中庭の絵に、仲間がお気に入りの色をひとつ足した。自分の色も重ねたら、ふたりだけの作品になった。",
+      "なかにわのえに、なかまがおきにいりのいろをひとつたした。じぶんのいろもかさねたら、ふたりだけのさくひんになった。"),
+    memory("louvre", "starlight", "ピラミッドの絵の中に、星のかけらを描き込んだ。仲間と考えた題名は、旅のひみつの宝箱。",
+      "ピラミッドのえのなかに、ほしのかけらをえがきこんだ。なかまとかんがえただいめいは、たびのひみつのたからばこ。"),
+    memory("notre-dame", "dawn", "並ぶ塔と丸い窓を、仲間と交代で指さした。見つけた形を言葉にすると、景色がもっと近くなる。",
+      "ならぶとうとまるいまどを、なかまとこうたいでゆびさした。みつけたかたちをことばにすると、けしきがもっとちかくなる。"),
+    memory("notre-dame", "sunset", "丸い窓を思い出し、色のかけらで輪を描いた。仲間の色と自分の色が、ひとつの模様になった。",
+      "まるいまどをおもいだし、いろのかけらでわをえがいた。なかまのいろとじぶんのいろが、ひとつのもようになった。"),
+    memory("notre-dame", "starlight", "ふたつの塔を描いた便りに、星をひとつずつ添えた。離れていても、この旅の話でまた笑えるね。",
+      "ふたつのとうをえがいたたよりに、ほしをひとつずつそえた。はなれていても、このたびのはなしでまたわらえるね。")
+  ]);
+
   function getNode(id) { return nodes.find(function (node) { return node.id === id; }) || null; }
   function getCharacter(id) { return characters.find(function (character) { return character.id === id; }) || null; }
   function getVehicle(id) { return vehicles.find(function (vehicle) { return vehicle.id === id; }) || null; }
+  function getMemory(id) { return memories.find(function (card) { return card.id === id; }) || null; }
   function recommendationsFor(id) {
     const node = getNode(id);
     return node ? node.recommendations : [];
@@ -237,5 +326,6 @@
   }
 
   return freeze({ nodes: nodes, regions: regions, characters: characters, vehicles: vehicles, finale: finale, mapBounds: mapBounds,
-    getNode: getNode, getCharacter: getCharacter, getVehicle: getVehicle, recommendationsFor: recommendationsFor, getRecommendation: getRecommendation });
+    memoryThemes: memoryThemes, memories: memories,
+    getNode: getNode, getCharacter: getCharacter, getVehicle: getVehicle, getMemory: getMemory, recommendationsFor: recommendationsFor, getRecommendation: getRecommendation });
 });

@@ -59,11 +59,15 @@
     '凱旋門': 'がいせんもん', '美術館': 'びじゅつかん', '大聖堂': 'だいせいどう',
     '点': 'てん', '位置': 'いち', '線': 'せん', '中庭': 'なかにわ',
     '門': 'もん', '年': 'ねん', '完成': 'かんせい', '伝': 'つた',
-    '浮': 'う', 'シテ島': 'シテとう', '塔': 'とう', '丸': 'まる', '目印': 'めじるし', '大き': 'おおき'
+    '浮': 'う', 'シテ島': 'シテとう', '塔': 'とう', '丸': 'まる', '目印': 'めじるし', '大き': 'おおき',
+    '思い出': 'おもいで', '朝': 'あさ', '夕暮れ': 'ゆうぐれ', '夜': 'よる', '枚': 'まい',
+    '再訪': 'さいほう', '回': 'かい', '後': 'あと', '保管': 'ほかん', '選び直': 'えらびなお',
+    '時間': 'じかん', '色': 'いろ', '眺め': 'ながめ', '好き': 'すき'
   };
   const readingPattern = new RegExp(Object.keys(readings).sort((a, b) => b.length - a.length).join('|'), 'g');
   const sceneMemory = new WeakMap();
   const mapMemory = new WeakMap();
+  const journalMemory = new WeakMap();
   function escape(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
@@ -94,6 +98,32 @@
   function finaleStatus(profile) {
     return window.Adventure && typeof window.Adventure.getFinaleStatus === 'function' ? window.Adventure.getFinaleStatus(profile) : { unlocked: false, active: false, completed: false, progress: 0, requiredCorrect: 10, missingCharacters: [], missingVehicles: [] };
   }
+  function memoryStatus(profile) {
+    return health(profile).ok && window.Adventure && typeof window.Adventure.getMemoryStatus === 'function'
+      ? window.Adventure.getMemoryStatus(profile)
+      : { unlocked: false, activeId: null, displayId: null, collectedCount: 0, total: (catalog().memories || []).length, cards: [] };
+  }
+  function activeMemory(profile) {
+    const status = memoryStatus(profile);
+    return status.cards.find(card => status.unlocked && card.id === status.activeId) || null;
+  }
+  function memoryTheme(id) { return (catalog().memoryThemes || []).find(theme => theme.id === id) || null; }
+  function memoryClass(card) { return card && memoryTheme(card.themeId) ? ' av-theme-' + escape(card.themeId) : ''; }
+  function memorySky(card) { return card ? '<span class="av-memory-sky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>' : ''; }
+  function memoryLabel(card) { return ruby(card.name, card.reading); }
+  function memoryProgress(card) { return progressBar({ activeLeg: { progressUnits: card.progress, requiredUnits: card.requiredCorrect } }); }
+  function memoryPicture(card, extraClass) {
+    const place = node(card.placeId), theme = memoryTheme(card.themeId);
+    const person = (card.available || card.collected) && characters().find(character => character.placeId === place.id);
+    const friend = '<img class="av-memory-friend" src="' + escape((person ? person.asset : ASSETS + 'companion-arrival.svg') + '?v=46-final') + '" width="' + (person ? 230 : 128) + '" height="' + (person ? 270 : 144) + '" alt="" aria-hidden="true">';
+    return '<div class="av-memory-picture' + memoryClass(card) + ' ' + (extraClass || '') + '"><img class="av-memory-art" src="' + escape(art(place)) + '" width="960" height="300" alt="' + escape(place.name + ' · ' + (theme ? theme.name : '思い出')) + '">' + memorySky(card) + friend + '<span class="av-memory-time">' + (theme ? ruby(theme.name, theme.reading) : ja('思い出')) + '</span></div>';
+  }
+  function memoryActions(container, handlers) {
+    connect(container, '[data-memory-start]', data => { if (handlers.onMemory) handlers.onMemory(data.memoryStart); });
+    connect(container, '[data-memory-study]', () => { if (handlers.onStudy) handlers.onStudy(); });
+    connect(container, '[data-memory-pause]', () => { if (handlers.onPauseMemory) handlers.onPauseMemory(); });
+    connect(container, '[data-memory-display]', data => { if (handlers.onDisplayMemory) handlers.onDisplayMemory(data.memoryDisplay); });
+  }
   function companion(reaction, extraClass) {
     const variant = ['idle', 'correct', 'wrong', 'arrival'].includes(reaction) ? reaction : 'idle';
     return '<img class="av-companion ' + (extraClass || '') + '" src="' + ASSETS + 'companion-' + variant + '.svg?v=46-final" alt="" width="128" height="144" draggable="false">';
@@ -122,11 +152,13 @@
     return '<div class="av-progress-line"><div class="av-progress-track" role="progressbar" aria-label="旅の進み" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + Math.min(done, total) + '"><span style="width:' + Math.min(100, done / total * 100).toFixed(3) + '%"></span></div><span>' + done + ' / ' + total + '</span></div>';
   }
   function journeyRemaining(profile) {
-    const finale = finaleStatus(profile);
+    const memory = activeMemory(profile), finale = finaleStatus(profile);
+    if (memory) return 'あと' + Math.max(0, memory.requiredCorrect - memory.progress) + '問正解で思い出に';
     return finale.active ? 'あと' + Math.max(0, finale.requiredCorrect - finale.progress) + '問正解で宝箱へ' : remainingText(stateOf(profile));
   }
   function journeyProgress(profile) {
-    const finale = finaleStatus(profile);
+    const memory = activeMemory(profile), finale = finaleStatus(profile);
+    if (memory) return memoryProgress(memory);
     return progressBar(finale.active ? { activeLeg: { progressUnits: finale.progress, requiredUnits: finale.requiredCorrect } } : stateOf(profile));
   }
   function pendingText(state) { return state && count(state.pendingUnits) ? '<p class="av-pending">' + ja('次の道へ ' + count(state.pendingUnits) + ' 正解分を持ち越し') + '</p>' : ''; }
@@ -134,6 +166,11 @@
     const definition = catalog().finale;
     if (!definition || !health(profile).ok) return '';
     const status = finaleStatus(profile), totalCharacters = (definition.requiredCharacterIds || []).length, totalVehicles = (definition.requiredVehicleIds || []).length;
+    if (status.completed) {
+      const memories = memoryStatus(profile), active = activeMemory(profile);
+      const all = memories.total > 0 && memories.collectedCount === memories.total;
+      return '<div class="av-goal-compact av-memory-invitation"><div><span class="av-eyebrow">' + ja('仲間との思い出めぐり') + '</span><strong>' + (active ? memoryLabel(active) : ja(all ? memories.total + '枚そろった！' : '朝も、夕暮れも、星の夜も。')) + '</strong><p><span class="av-goal-detail">' + ja(active ? journeyRemaining(profile) : all ? 'また好きな景色へ。再訪 ' + Math.max(0, count(memories.completedTrips) - memories.collectedCount) + ' 回' : '集めた思い出 ' + memories.collectedCount + ' / ' + memories.total + ' 枚') + '</span></p></div><button type="button" class="av-inline-button" data-home-memories data-av-focus="memories-link">' + ja(active ? '思い出の続きを見る' : '思い出を選ぶ') + ' →</button></div>';
+    }
     const foundCharacters = Math.max(0, totalCharacters - (status.missingCharacters || []).length), foundVehicles = Math.max(0, totalVehicles - (status.missingVehicles || []).length);
     const title = status.completed ? 'ことばの王冠を発見！' : status.active ? '宝箱まであと' + Math.max(0, status.requiredCorrect - status.progress) + '問正解' : status.unlocked ? '城への準備がそろった！' : '城への準備';
     const action = status.completed ? '宝物を見る' : status.active ? '宝探しの続きを見る' : status.unlocked ? '宝探しの紹介を見る' : '宝探しの条件を見る';
@@ -152,14 +189,19 @@
       paint(container, '<div class="av-home-safe"><p>' + ja('旅の記録を確認中です。教材は自由に選べます。') + '</p></div>');
       return;
     }
-    const state = stateOf(profile), finale = finaleStatus(profile), place = finale.active && catalog().finale ? catalog().finale : safePlace(state);
+    const state = stateOf(profile), finale = finaleStatus(profile), active = activeMemory(profile), memories = memoryStatus(profile);
+    const place = active ? node(active.placeId) : finale.active && catalog().finale ? catalog().finale : safePlace(state);
     const vehicles = vehicleList(profile), next = vehicles.find(vehicle => !vehicle.unlocked), transport = selectedVehicle(profile);
-    const placeCaption = finale.active ? '空想の物語 · ' : state && state.activeLeg ? 'この先の景色 · ' : '現在地 · ';
+    const placeCaption = active ? '思い出めぐり · ' : finale.active ? '空想の物語 · ' : state && state.activeLeg ? 'この先の景色 · ' : '現在地 · ';
     const nextText = next ? '次は' + next.name + ' · あと' + count(next.remainingUnits) + '問正解' : '乗り物が全部そろった！';
     const nextVehicle = '<div class="av-home-vehicle">' + (next ? '<img src="' + escape(next.asset + '?v=46-final') + '" width="320" height="220" alt="">' : '') + '<div><span class="av-eyebrow">' + ja('旅の乗り物') + '</span><p>' + ja(nextText) + '</p></div><button type="button" class="av-inline-button" data-home-vehicles>' + ja(next ? '乗り物を見る' : '乗りかえる') + ' →</button></div>';
-    paint(container, '<div class="av-home-preview av-mode-' + modeOf(state) + '"><div class="av-home-landscape"><img class="av-scene-art" src="' + escape(art(place)) + '" alt="' + escape(place.name + 'のイラスト') + '" width="960" height="300"><span class="av-home-location">' + ja(placeCaption) + nodeLabel(place) + '</span>' + ride(profile, 'idle') + '<span class="av-home-transport">' + (transport ? ruby(transport.name, transport.reading) : ja('徒歩の旅')) + '</span></div>' + nextVehicle + goalSummary(profile) + '</div>');
+    const displayed = memories.cards.find(card => card.id === memories.displayId && card.collected);
+    const displayedCard = displayed ? '<div class="av-home-memory">' + memoryPicture(displayed) + '<div><span class="av-eyebrow">' + ja('ホームに飾った思い出') + '</span><strong>' + memoryLabel(displayed) + '</strong><button type="button" class="av-inline-button" data-journal="memories">' + ja('飾る思い出を選ぶ') + ' →</button></div></div>' : '';
+    paint(container, '<div class="av-home-preview av-mode-' + modeOf(state) + '"><div class="av-home-landscape' + memoryClass(active) + '"><img class="av-scene-art" src="' + escape(art(place)) + '" alt="' + escape(place.name + 'のイラスト') + '" width="960" height="300">' + memorySky(active) + '<span class="av-home-location">' + ja(placeCaption) + nodeLabel(place) + '</span>' + ride(profile, 'idle') + '<span class="av-home-transport">' + (transport ? ruby(transport.name, transport.reading) : ja('徒歩の旅')) + '</span></div>' + (finale.completed ? goalSummary(profile) + displayedCard + nextVehicle : nextVehicle + goalSummary(profile)) + '</div>');
     connect(container, '[data-home-vehicles]', () => { if (handlers.onJournal) handlers.onJournal('vehicles'); });
     connect(container, '[data-finale-details]', () => { if (handlers.onFinaleDetails) handlers.onFinaleDetails(); });
+    connect(container, '[data-home-memories]', () => { if (handlers.onJournal) handlers.onJournal('memories'); });
+    connect(container, '[data-journal]', data => { if (handlers.onJournal) handlers.onJournal(data.journal); });
   }
   function renderNextStep(container, profile, options) {
     if (!container) return;
@@ -168,13 +210,20 @@
     if (!health(profile).ok) {
       heading = '学習を続けよう'; message = '教材は自由に選べます。'; label = '教材を選んで学習する'; action = 'study';
     } else {
-      const state = stateOf(profile), finale = finaleStatus(profile), arrived = Array.isArray(options.arrivals) && options.arrivals.length > 0;
+      const state = stateOf(profile), finale = finaleStatus(profile), active = activeMemory(profile), arrived = Array.isArray(options.arrivals) && options.arrivals.length > 0;
+      const memories = memoryStatus(profile), completed = Array.isArray(options.memoryCompleted) && options.memoryCompleted.some(id => memories.cards.some(card => card.id === id && card.collected));
       if (options.finaleCompleted && finale.completed) {
-        heading = '宝探し、達成！'; message = '出会った仲間と乗り物を、図鑑で見てみよう。'; label = '旅の図鑑を見る'; action = 'journal';
+        heading = '宝探し、達成！'; message = '仲間と、各地の新しい景色を集めよう。'; label = '思い出めぐりを見てみる'; action = 'memories';
+      } else if (completed) {
+        heading = '新しい思い出ができた！'; message = 'ホームに飾ったり、次の景色を選んだりしてみよう。'; label = '思い出の図鑑を見る'; action = 'memories';
+      } else if (active) {
+        heading = journeyRemaining(profile); message = active.name + 'の続きを、好きな教材で。'; label = '教材を選んで思い出を集める'; action = 'study';
       } else if (finale.active) {
         heading = '宝箱まで、あと' + Math.max(0, finale.requiredCorrect - finale.progress) + '問正解'; message = '選んだ教材で、宝探しの続きを進めよう。'; label = '教材を選んで宝探しを続ける'; action = 'study';
       } else if (finale.unlocked && !finale.completed) {
         heading = '最後の宝探しに出発できるよ'; message = '仲間と乗り物がそろった。城への旅を見てみよう。'; label = '宝探しの紹介を見る'; action = 'finale-details';
+      } else if (finale.completed && (!state || !state.activeLeg)) {
+        heading = '次は、どんな景色に会おう？'; message = '集めた思い出 ' + memories.collectedCount + ' / ' + memories.total + ' 枚。好きな場所と時間の色を選ぼう。'; label = '次の思い出を選ぶ'; action = 'memories';
       } else if (arrived || !state || !state.activeLeg) {
         heading = '次の行き先を選ぼう'; message = state && state.pendingUnits ? '持ち越し' + count(state.pendingUnits) + '正解分を、次の道で使えるよ。' : 'フランスの地図から、行きたい場所を選べるよ。'; label = '地図で行き先を選ぶ'; action = 'map';
       } else {
@@ -186,6 +235,7 @@
       if (data.nextAction === 'study' && options.onStudy) options.onStudy();
       else if (data.nextAction === 'map' && options.onMap) options.onMap();
       else if (data.nextAction === 'journal' && options.onJournal) options.onJournal('characters');
+      else if (data.nextAction === 'memories' && options.onJournal) options.onJournal('memories');
       else if (data.nextAction === 'finale-details' && options.onFinaleDetails) options.onFinaleDetails();
     });
   }
@@ -313,6 +363,7 @@
     let body;
     if (status.completed) {
       body = '<div class="av-treasure-display"><img src="' + escape(definition.treasureAsset || ASSETS + 'treasure-crown.svg') + '" alt="' + escape(definition.treasureName || 'ことばの王冠') + '" width="320" height="220"><div><p class="av-eyebrow">' + ja('宝探しを達成！') + '</p><h4>' + ruby(definition.treasureName || 'ことばの王冠', definition.treasureReading) + '</h4><p>' + ja('集めた言葉が、宝箱を開けたよ。これからも好きな場所へ旅をしよう。') + '</p></div></div>';
+      body += '<button type="button" class="av-detail-primary" data-journal="memories">' + ja('仲間との思い出めぐりへ') + ' →</button>';
     } else if (!status.unlocked) {
       body = '<p class="av-finale-intro">' + ja('旅で出会うキャラと乗り物を集めて、空の城へ。') + '</p><div class="av-finale-requirements">' + (missingCharacters ? '<div><h4>' + ja('次に出会うキャラ') + '</h4><ul>' + missingCharacters + '</ul></div>' : '') + (missingVehicles ? '<div><h4>' + ja('これから手に入れる乗り物') + '</h4><ul>' + missingVehicles + '</ul></div>' : '') + '</div><button type="button" class="av-inline-button" data-journal="vehicles">' + ja('乗り物の図鑑を見る') + ' →</button>';
     } else {
@@ -353,8 +404,8 @@
     const tabs = '<div class="av-map-switch" role="group" aria-label="地図の範囲"><button type="button" data-scope="france" data-av-focus="scope-france" aria-pressed="' + (ui.scope === 'france') + '">' + ja('フランス全国') + '</button><button type="button" data-scope="paris" data-av-focus="scope-paris" aria-pressed="' + (ui.scope === 'paris') + '">' + ja('パリ周辺') + '</button></div>';
     const canvas = '<div class="av-map-canvas av-geographic-map av-map-' + ui.scope + '"><img class="av-map-art" src="' + ASSETS + (ui.scope === 'france' ? 'france-map.svg?v=39' : 'paris-landmarks-map.svg?v=49') + '" alt="' + (ui.scope === 'france' ? 'フランス本土とコルシカ島。北が上の略図' : '凱旋門からルーブル美術館、シテ島のノートルダム大聖堂まで。北が上のパリ周辺の略図') + '" width="800" height="650"><svg class="av-map-routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + routeLines(state, ui.scope) + (ui.scope === 'france' ? regionLeaders() : placeLeaders(state, ui.placeId)) + '</svg>' + mapNodes(state, ui.scope, ui.scope === 'france' ? ui.regionId : ui.placeId) + traveler(profile, ui.scope) + '<span class="av-map-caption">' + (ui.scope === 'france' ? 'FRANCE · N ↑' : 'PARIS · N ↑') + '</span></div>';
     const outskirts = ui.scope === 'paris' && nodes().some(place => place.id === 'versailles') ? '<button type="button" class="av-map-outskirts" data-outside-place="versailles" data-av-focus="outside-versailles"><span aria-hidden="true">←</span><span><strong>' + ja('西へ：ヴェルサイユ宮殿') + '</strong><small>' + ja('パリ市内の外へ。全国の地図で場所を見る') + '</small></span></button>' : '';
-    const finale = finaleStatus(profile), transport = selectedVehicle(profile);
-    const travel = '<div class="av-travel-summary"><div><span class="av-small-label">' + ja(finale.active ? '最後の宝探し' : state && state.activeLeg ? '移動中' : '現在地') + '</span><strong>' + ja(finale.active ? catalog().finale.name + 'へ' : state && state.activeLeg ? nodeName(state.activeLeg.from) + ' → ' + nodeName(state.activeLeg.to) : current.name) + '</strong><p>' + ja(journeyRemaining(profile)) + '</p>' + journeyProgress(profile) + (finale.active ? '' : pendingText(state)) + '</div>' + ride(profile, 'idle', 'av-summary-buddy') + '</div>';
+    const finale = finaleStatus(profile), transport = selectedVehicle(profile), memory = activeMemory(profile);
+    const travel = '<div class="av-travel-summary"><div><span class="av-small-label">' + ja(memory ? '思い出めぐり' : finale.active ? '最後の宝探し' : state && state.activeLeg ? '移動中' : '現在地') + '</span><strong>' + (memory ? memoryLabel(memory) : ja(finale.active ? catalog().finale.name + 'へ' : state && state.activeLeg ? nodeName(state.activeLeg.from) + ' → ' + nodeName(state.activeLeg.to) : current.name)) + '</strong><p>' + ja(journeyRemaining(profile)) + '</p>' + journeyProgress(profile) + (finale.active || memory ? '' : pendingText(state)) + (memory ? '<button type="button" class="av-inline-button" data-memory-pause>' + ja('思い出めぐりをいったん中断する') + '</button>' : '') + '</div>' + ride(profile, 'idle', 'av-summary-buddy') + '</div>';
     const transportSummary = '<div class="av-transport-summary"><div><span>' + ja('旅の乗り物') + '</span><strong>' + (transport ? ruby(transport.name, transport.reading) : ja('徒歩')) + '</strong></div><button type="button" class="av-inline-button" data-journal="vehicles" data-av-focus="change-vehicle">' + ja('乗りかえる') + ' →</button></div>';
     const startButton = '<button type="button" class="av-study-button av-map-start" data-action="study" data-av-focus="study-top">' + ja('学習して旅を進める') + '<span aria-hidden="true">→</span></button>';
     const modes = ['rich', 'calm'].map(value => '<button type="button" class="av-effect-button" data-mode="' + value + '" data-av-focus="effects-' + value + '" aria-pressed="' + (mode === value) + '">' + (value === 'rich' ? 'たっぷり' : 'ひかえめ') + '</button>').join('');
@@ -374,6 +425,8 @@
     connect(container, '[data-action]', data => { if (data.action === 'choose' && handlers.onChoose) handlers.onChoose(data.edge); else if (data.action === 'return' && handlers.onReturn) handlers.onReturn(data.node); else if (data.action === 'study' && handlers.onStudy) handlers.onStudy(); else if (data.action === 'finale' && handlers.onFinale) handlers.onFinale(); else if (data.action === 'pause-finale' && handlers.onPauseFinale) handlers.onPauseFinale(); });
     connect(container, '[data-mode]', data => { if (handlers.onEffects) handlers.onEffects(data.mode); });
     connect(container, '[data-journal]', data => { if (handlers.onJournal) handlers.onJournal(data.journal || 'places'); });
+    connect(container, '[data-home-memories]', () => { if (handlers.onJournal) handlers.onJournal('memories'); });
+    memoryActions(container, handlers);
     connect(container, '[data-recommendation]', data => { if (handlers.onRecommend) handlers.onRecommend(data.recommendation); });
     connect(container, '[data-finale-place]', data => { const place = node(data.finalePlace); ui.placeId = place.id; ui.regionId = place.regionId; ui.scope = place.regionId === 'paris' ? 'paris' : 'france'; redraw(); });
     connect(container, '[data-finale-details]', () => { if (handlers.onFinaleDetails) handlers.onFinaleDetails(); else focusFinaleDetails(container); });
@@ -383,56 +436,99 @@
     if (!container) return;
     options = options || {};
     const state = stateOf(profile), mode = modeOf(state), reaction = ['correct', 'wrong', 'arrival'].includes(options.reaction) ? options.reaction : 'idle';
-    const finale = finaleStatus(profile), definition = catalog().finale;
-    const previous = sceneMemory.get(container), desired = definition && (finale.active || options.finaleCompleted) ? definition : safePlace(state);
+    const finale = finaleStatus(profile), definition = catalog().finale, memories = memoryStatus(profile);
+    const completedMemory = memories.cards.find(card => card.id === options.memoryCompletedId && card.collected);
+    const desiredMemory = completedMemory || activeMemory(profile);
+    const stored = sceneMemory.get(container), previous = stored && stored.profileId === (profile && profile.id) ? stored : null;
+    const desired = desiredMemory ? node(desiredMemory.placeId) : definition && (finale.active || options.finaleCompleted) ? definition : safePlace(state);
     const place = reaction === 'idle' || !previous ? desired : node(previous.placeId);
-    const changed = !!(previous && previous.placeId !== place.id);
-    sceneMemory.set(container, { placeId: place.id });
+    const memory = reaction === 'idle' || !previous ? desiredMemory : memories.cards.find(card => card.id === previous.memoryId) || null;
+    const changed = !!(previous && (previous.placeId !== place.id || previous.memoryId !== (memory && memory.id)));
+    sceneMemory.set(container, { profileId: profile && profile.id, placeId: place.id, memoryId: memory && memory.id });
     const inStory = !!(definition && place.id === definition.id), preview = !!(state && state.activeLeg);
-    const label = (inStory ? '空想の物語 · ' : preview ? 'この先の景色 · ' : '現在地 · ') + place.name;
+    const label = memory ? memory.name : (inStory ? '空想の物語 · ' : preview ? 'この先の景色 · ' : '現在地 · ') + place.name;
     const message = options.message || (reaction === 'correct' ? 'いいね！' : reaction === 'wrong' ? '答えを見てみよう' : reaction === 'arrival' ? '到着！' : '一歩ずつ、旅をしよう');
-    paint(container, '<div class="av-scene-panel av-mode-' + mode + ' av-reaction-' + reaction + (options.animate === false ? ' av-static-render' : '') + '">' + (options.showHeading ? '<div class="av-study-heading"><span class="av-subject">' + ja(options.subject || 'フランス語') + '</span><span class="av-question-count"><b>' + count(options.questionIndex) + '</b> / ' + count(options.questionCount) + '</span></div>' : '') + '<div class="av-scene av-landmark-scene' + (selectedVehicle(profile) ? ' av-mounted-scene' : '') + (changed ? ' av-scenery-change' : '') + '"><img class="av-scene-art" src="' + escape(art(place)) + '" alt="" width="960" height="300"><span class="av-scene-location">' + ja(label) + '</span><div class="av-speech" role="status" aria-live="polite">' + ja(message) + '</div>' + ride(profile, reaction) + '<span class="av-spark av-spark-one" aria-hidden="true">✦</span><span class="av-spark av-spark-two" aria-hidden="true">✧</span></div><div class="av-scene-footer"><span>' + ja(inStory && finale.completed ? '宝箱を開けたよ！' : journeyRemaining(profile)) + '</span>' + (!finale.active && state && count(state.pendingUnits) ? '<span>' + ja('持ち越し ' + count(state.pendingUnits)) + '</span>' : '') + '</div></div>');
+    const footer = memory && completedMemory && memory.id === completedMemory.id ? '思い出ができた！' : inStory && finale.completed ? '宝箱を開けたよ！' : journeyRemaining(profile);
+    const progress = memory ? '<span>' + (completedMemory && completedMemory.id === memory.id ? count(memory.requiredCorrect) : count(memory.progress)) + ' / ' + count(memory.requiredCorrect) + '</span>' : !finale.active && state && count(state.pendingUnits) ? '<span>' + ja('持ち越し ' + count(state.pendingUnits)) + '</span>' : '';
+    paint(container, '<div class="av-scene-panel av-mode-' + mode + ' av-reaction-' + reaction + (options.animate === false ? ' av-static-render' : '') + '">' + (options.showHeading ? '<div class="av-study-heading"><span class="av-subject">' + ja(options.subject || 'フランス語') + '</span><span class="av-question-count"><b>' + count(options.questionIndex) + '</b> / ' + count(options.questionCount) + '</span></div>' : '') + '<div class="av-scene av-landmark-scene' + memoryClass(memory) + (selectedVehicle(profile) ? ' av-mounted-scene' : '') + (changed ? ' av-scenery-change' : '') + '"><img class="av-scene-art" src="' + escape(art(place)) + '" alt="" width="960" height="300">' + memorySky(memory) + '<span class="av-scene-location">' + (memory ? memoryLabel(memory) : ja(label)) + '</span><div class="av-speech" role="status" aria-live="polite">' + ja(message) + '</div>' + ride(profile, reaction) + '<span class="av-spark av-spark-one" aria-hidden="true">✦</span><span class="av-spark av-spark-two" aria-hidden="true">✧</span></div><div class="av-scene-footer"><span>' + ja(footer) + '</span>' + progress + '</div></div>');
   }
   function characterCard(person, state, result, wordLabel) {
     const registration = state && state.characters && state.characters[person.id], met = !!registration, place = node(person.placeId);
     return '<article class="av-character-card' + (met ? ' is-met' : ' is-unmet') + '"><div class="av-character-art"><img class="' + (met ? '' : 'av-silhouette') + '" src="' + escape(person.asset + '?v=46-final') + '" alt="' + escape(met ? person.name + 'のイラスト' : 'まだ出会っていないキャラのシルエット') + '" width="230" height="270"><span class="av-character-seal">' + (met ? 'RENCONTRE' : 'À RENCONTRER') + '</span></div><div class="av-character-copy"><p class="av-eyebrow">' + ja(result ? '新しい出会い' : met ? '旅で出会ったキャラ' : 'これから出会うキャラ') + '</p><h3>' + (met ? escape(person.name) : '？？？') + '</h3><p>' + (met ? ja(person.description || '') : ja('この場所で、どんな出会いがあるだろう。')) + '</p><p class="av-character-place">' + ja('出会う場所：') + nodeLabel(place) + '</p>' + (met && state.visited && state.visited[place.id] ? learningCard(state.visited[place.id].learning, wordLabel) : '') + '<button type="button" class="av-inline-button" data-open-place="' + escape(place.id) + '">' + ja('地図で場所を見る') + ' →</button></div></article>';
   }
+  function memoryCard(card, profile, reward, wordLabel) {
+    const found = !!card.collected, place = node(card.placeId);
+    let actions = '';
+    if (!reward) {
+      if (card.selected) actions = '<button type="button" class="av-memory-primary" data-memory-study data-av-focus="memory-study-' + escape(card.id) + '">' + ja('教材を選んで続きを集める') + ' →</button><button type="button" class="av-inline-button" data-memory-pause>' + ja('いったん中断する') + '</button>';
+      else if (card.available) actions = '<button type="button" class="av-memory-primary" data-memory-start="' + escape(card.id) + '" data-av-focus="memory-start-' + escape(card.id) + '">' + ja(card.progress ? 'この思い出を再開する' : found ? 'もう一度この景色へ' : 'この思い出を集める') + ' →</button>';
+      else actions = '<p class="av-memory-unavailable">' + ja(!finaleStatus(profile).completed ? '城の宝探しを達成すると集められます。' : 'まずはこの名所を訪ねよう。') + '</p><button type="button" class="av-inline-button" data-open-place="' + escape(place.id) + '">' + ja('地図で場所を見る') + ' →</button>';
+    }
+    if (found) actions += '<button type="button" class="av-memory-display" data-memory-display="' + escape(card.id) + '" data-av-focus="memory-display-' + escape(card.id) + '" aria-pressed="' + !!card.displayed + '"' + (card.displayed ? ' disabled' : '') + '>' + ja(card.displayed ? 'ホームに飾っているよ' : 'ホームに飾る') + '</button>';
+    const details = found ? '<p class="av-memory-message">' + ruby(card.message, card.messageReading) + '</p>' + learningCard(card.learning, wordLabel) : '<p class="av-memory-preview">' + ja('この景色を、仲間との思い出にしよう。') + '</p>';
+    const progress = !reward && card.available ? '<div class="av-memory-progress"><p>' + ja(card.selected ? 'いま集めている思い出' : card.progress ? '続きから集められるよ' : found ? 'また' + card.requiredCorrect + '問正解で、この景色へ' : card.requiredCorrect + '問正解で思い出に') + '</p>' + memoryProgress(card) + '</div>' : !found ? '<p class="av-memory-required">' + count(card.requiredCorrect) + ja('問正解で思い出に') + '</p>' : '';
+    return '<article class="av-memory-card' + (found ? ' is-collected' : ' is-preview') + (card.selected ? ' is-selected' : '') + '" data-memory-card="' + escape(card.id) + '">' + memoryPicture(card) + '<div class="av-memory-copy"><p class="av-eyebrow">' + ja(reward ? '仲間との思い出ができた！' : found ? '集めた思い出' : 'これからの思い出') + (found && card.completions > 1 ? ' · ' + ja(card.completions + '回訪ねた景色') : '') + '</p><h3>' + memoryLabel(card) + '</h3>' + details + progress + '<div class="av-memory-actions">' + actions + '</div></div></article>';
+  }
+  function memoryJournal(profile, ui, handlers) {
+    const status = memoryStatus(profile), themes = catalog().memoryThemes || [], active = activeMemory(profile);
+    const selectedTheme = memoryTheme(ui.themeId) || themes[0];
+    if (!selectedTheme) return '<p class="av-memory-intro">' + ja('思い出を準備中です。') + '</p>';
+    ui.themeId = selectedTheme.id;
+    const filters = '<div class="av-memory-filters" role="group" aria-label="思い出の景色">' + themes.map(theme => '<button type="button" class="' + memoryClass({ themeId: theme.id }).trim() + '" data-memory-theme="' + escape(theme.id) + '" data-av-focus="memory-theme-' + escape(theme.id) + '" aria-pressed="' + (ui.themeId === theme.id) + '"><span aria-hidden="true" class="av-theme-symbol"></span>' + ruby(theme.name, theme.reading) + '<small>' + status.cards.filter(card => card.themeId === theme.id && card.collected).length + ' / ' + status.cards.filter(card => card.themeId === theme.id).length + '</small></button>').join('') + '</div>';
+    const collectionComplete = status.total > 0 && status.collectedCount === status.total ? '<div class="av-memory-complete"><strong>' + ja(status.total + '枚そろった！') + '</strong><p>' + ja('仲間とまた好きな景色へ。再訪 ' + Math.max(0, count(status.completedTrips) - status.collectedCount) + ' 回') + '</p></div>' : '';
+    const intro = collectionComplete + '<div class="av-memory-intro"><p>' + ja(status.unlocked ? '好きな場所と景色を選び、10問正解で思い出に。どの教材でも集められるよ。' : 'ことばの王冠を見つけたら、仲間との思い出めぐりが始まるよ。') + '</p><p class="av-memory-caption">' + ruby(selectedTheme.caption, selectedTheme.captionReading) + '</p></div>';
+    const ongoing = active ? '<div class="av-memory-ongoing"><div><span class="av-eyebrow">' + ja('いま集めている思い出') + '</span><strong>' + memoryLabel(active) + '</strong><p>' + ja(journeyRemaining(profile)) + '</p></div><button type="button" class="av-memory-primary" data-memory-study>' + ja('続きを学習する') + ' →</button></div>' : '';
+    return intro + ongoing + filters + '<div class="av-memory-grid">' + status.cards.filter(card => card.themeId === ui.themeId).map(card => memoryCard(card, profile, false, handlers.wordLabel)).join('') + '</div>';
+  }
   function renderJournal(container, profile, handlers) {
     if (!container) return;
     handlers = handlers || {};
-    const state = stateOf(profile), tabsOrder = ['places', 'characters', 'vehicles'], tab = tabsOrder.includes(handlers.tab) ? handlers.tab : 'places';
-    const vehicles = vehicleList(profile);
+    const state = stateOf(profile), tabsOrder = ['places', 'characters', 'vehicles', 'memories'], tab = tabsOrder.includes(handlers.tab) ? handlers.tab : 'places';
+    const vehicles = vehicleList(profile), memories = memoryStatus(profile);
+    let ui = journalMemory.get(container);
+    if (!ui || ui.profileId !== (profile && profile.id)) {
+      const active = activeMemory(profile);
+      ui = { profileId: profile && profile.id, themeId: active ? active.themeId : (catalog().memoryThemes || [])[0]?.id };
+      journalMemory.set(container, ui);
+    }
     const placeCount = nodes().filter(item => visited(state, item.id)).length;
     const charCount = characters().filter(item => state && state.characters && state.characters[item.id]).length;
-    const tabDefinitions = [{ id: 'places', name: '名所', count: placeCount, total: nodes().length }, { id: 'characters', name: 'キャラ', count: charCount, total: characters().length }, { id: 'vehicles', name: '乗り物', count: vehicles.filter(item => item.unlocked).length, total: vehicles.length }];
-    const tabs = '<div class="av-journal-tabs" role="tablist" aria-label="図鑑の種類">' + tabDefinitions.map(item => '<button type="button" role="tab" id="av-tab-' + item.id + '" aria-controls="av-journal-content" aria-selected="' + (tab === item.id) + '" tabindex="' + (tab === item.id ? 0 : -1) + '" data-tab="' + item.id + '" data-av-focus="tab-' + item.id + '">' + ja(item.name) + '<span>' + item.count + ' / ' + item.total + '</span></button>').join('') + '</div>';
+    const tabDefinitions = [{ id: 'places', name: '名所', count: placeCount, total: nodes().length }, { id: 'characters', name: 'キャラ', count: charCount, total: characters().length }, { id: 'vehicles', name: '乗り物', count: vehicles.filter(item => item.unlocked).length, total: vehicles.length }, { id: 'memories', name: '思い出', count: memories.collectedCount, total: memories.total }];
+    const tabs = '<div class="av-journal-tabs" role="tablist" aria-label="図鑑の種類">' + tabDefinitions.map(item => '<button type="button" role="tab" id="av-tab-' + item.id + '" aria-controls="av-journal-content" aria-selected="' + (tab === item.id) + '" tabindex="' + (tab === item.id ? 0 : -1) + '" data-tab="' + item.id + '" data-av-focus="tab-' + item.id + '">' + '<span class="av-tab-label">' + ja(item.name) + '</span><span class="av-tab-count">' + item.count + ' / ' + item.total + '</span></button>').join('') + '</div>';
     const walking = '<article class="av-walking-card">' + companion('idle') + '<div><h3>' + ja('徒歩の旅') + '</h3><p>' + ja('歩いて、景色を楽しもう。') + '</p></div><button type="button" class="av-vehicle-select" data-vehicle="walk" data-av-focus="vehicle-walk" aria-pressed="' + !selectedVehicle(profile) + '">' + ja(selectedVehicle(profile) ? '歩いて旅をする' : '選択中') + '</button></article>';
-    const cards = tab === 'vehicles' ? walking + vehicles.map(vehicle => vehicleCard(vehicle, profile, false)).join('') : tab === 'characters' ? characters().map(person => characterCard(person, state, false, handlers.wordLabel)).join('') : nodes().map(place => {
+    const cards = tab === 'memories' ? memoryJournal(profile, ui, handlers) : tab === 'vehicles' ? walking + vehicles.map(vehicle => vehicleCard(vehicle, profile, false)).join('') : tab === 'characters' ? characters().map(person => characterCard(person, state, false, handlers.wordLabel)).join('') : nodes().map(place => {
       const found = visited(state, place.id), record = found && state.visited[place.id];
       return '<article class="av-postcard' + (found ? ' is-found' : ' is-unfound') + '"><div class="av-postcard-art">' + (found ? '<img src="' + escape(art(place)) + '" width="960" height="300" alt="' + escape(place.name) + '">' : '<div class="av-landmark-silhouette">' + glyph(place.id) + '</div>') + '<span>' + ja(found ? '訪問済み' : '未訪問') + '</span></div><div class="av-postcard-copy"><p class="av-eyebrow">' + escape(place.french || '') + '</p><h3>' + nodeLabel(place) + '</h3><p>' + ja(found ? place.description || '' : region(place.regionId).name + 'で出会う景色。') + '</p>' + (found ? learningCard(record.learning, handlers.wordLabel) + sourceLink(place.source) : '') + '<button type="button" class="av-inline-button" data-open-place="' + escape(place.id) + '">' + ja('地図で場所を見る') + ' →</button></div></article>';
     }).join('');
-    paint(container, '<section class="av-journal av-mode-' + modeOf(state) + '"><header><p class="av-eyebrow">CARNET DE VOYAGE</p><h2>' + ja('わたしの旅の図鑑') + '</h2><p>' + ja(tab === 'vehicles' ? '手に入れた乗り物を選んで、次の景色へ。' : tab === 'characters' ? '各地で出会ったキャラが、この図鑑に集まります。' : '訪ねた景色と、ここまでの学習の足跡。') + '</p></header>' + tabs + '<div class="av-journal-cards" id="av-journal-content" role="tabpanel" aria-labelledby="av-tab-' + tab + '">' + cards + '</div></section>');
+    paint(container, '<section class="av-journal av-mode-' + modeOf(state) + '"><header><p class="av-eyebrow">CARNET DE VOYAGE</p><h2>' + ja(tab === 'memories' ? '仲間との思い出めぐり' : 'わたしの旅の図鑑') + '</h2><p>' + ja(tab === 'memories' ? '同じ街にも、新しい眺めが待っている。' : tab === 'vehicles' ? '手に入れた乗り物を選んで、次の景色へ。' : tab === 'characters' ? '各地で出会ったキャラが、この図鑑に集まります。' : '訪ねた景色と、ここまでの学習の足跡。') + '</p></header>' + tabs + '<div class="' + (tab === 'memories' ? 'av-memory-content' : 'av-journal-cards') + '" id="av-journal-content" role="tabpanel" aria-labelledby="av-tab-' + tab + '">' + cards + '</div></section>');
     const changeTab = next => { if (handlers.onTab) handlers.onTab(next); else renderJournal(container, profile, Object.assign({}, handlers, { tab: next })); };
     connect(container, '[data-tab]', data => changeTab(data.tab));
     container.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('keydown', event => { if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return; event.preventDefault(); const next = event.key === 'Home' ? tabsOrder[0] : event.key === 'End' ? tabsOrder[tabsOrder.length - 1] : tabsOrder[(tabsOrder.indexOf(button.dataset.tab) + (event.key === 'ArrowLeft' ? -1 : 1) + tabsOrder.length) % tabsOrder.length]; changeTab(next); const target = container.querySelector('[data-tab="' + next + '"]'); if (target) target.focus(); }));
     connect(container, '[data-open-place]', data => { if (handlers.onMap) handlers.onMap(data.openPlace); });
     connect(container, '[data-vehicle]', data => { if (handlers.onVehicle) handlers.onVehicle(data.vehicle); });
+    connect(container, '[data-memory-theme]', data => { if (!memoryTheme(data.memoryTheme)) return; ui.themeId = data.memoryTheme; renderJournal(container, profile, handlers); });
+    memoryActions(container, handlers);
   }
   function renderResult(container, profile, options) {
     if (!container) return;
     options = options || {};
     const state = stateOf(profile), mode = modeOf(state), earned = count(options.earned), arrivals = Array.isArray(options.arrivals) ? Array.from(new Set(options.arrivals)) : [];
-    const finale = finaleStatus(profile), definition = catalog().finale, finaleCompleted = !!(options.finaleCompleted && definition);
-    const arrived = arrivals.length > 0, place = (finaleCompleted || finale.active) && definition ? definition : arrived ? node(arrivals[arrivals.length - 1]) : safePlace(state);
+    const finale = finaleStatus(profile), definition = catalog().finale, finaleCompleted = !!(options.finaleCompleted && definition), memories = memoryStatus(profile);
+    const memoryRewards = Array.from(new Set(Array.isArray(options.memoryCompleted) ? options.memoryCompleted : [])).map(id => memories.cards.find(card => card.id === id && card.collected)).filter(Boolean);
+    const memory = memoryRewards.at(-1) || activeMemory(profile);
+    const arrived = arrivals.length > 0, place = memory ? node(memory.placeId) : (finaleCompleted || finale.active) && definition ? definition : arrived ? node(arrivals[arrivals.length - 1]) : safePlace(state);
     const encounters = characters().filter(person => arrivals.includes(person.placeId) && state && state.characters && state.characters[person.id]);
     const newVehicles = vehicleList(profile).filter(vehicle => vehicle.unlocked && Array.isArray(options.vehicleUnlocks) && options.vehicleUnlocks.includes(vehicle.id));
-    const heading = finaleCompleted ? '宝箱を開けた！' : arrived ? nodeName(place.id) + 'に到着！' : finale.active ? '空の城へ、一歩ずつ' : '一歩ずつ、続いていく';
+    const heading = memoryRewards.length ? '仲間との思い出ができた！' : memory ? memory.name : finaleCompleted ? '宝箱を開けた！' : arrived ? nodeName(place.id) + 'に到着！' : finale.active ? '空の城へ、一歩ずつ' : '一歩ずつ、続いていく';
     const treasure = finaleCompleted ? '<div class="av-treasure-display av-result-treasure"><img src="' + escape(definition.treasureAsset || ASSETS + 'treasure-crown.svg') + '" alt="' + escape(definition.treasureName || 'ことばの王冠') + '" width="320" height="220"><div><p class="av-eyebrow">' + ja('最後の宝探しを達成') + '</p><h3>' + ruby(definition.treasureName || 'ことばの王冠', definition.treasureReading) + '</h3><p>' + ja('出会った仲間、乗り物、集めた言葉。全部がこの宝箱につながったよ。') + '</p></div></div>' : '';
     const vehicleRewards = newVehicles.length ? '<section class="av-vehicle-rewards"><h3>' + ja('新しい乗り物を手に入れた！') + '</h3><div>' + newVehicles.map(vehicle => vehicleCard(vehicle, profile, true)).join('') + '</div><button type="button" class="av-detail-primary" data-result-vehicles>' + ja('乗り物を選ぶ') + ' →</button></section>' : '';
-    const summary = finaleCompleted ? '宝探しの記録は、地図にいつでも残っているよ。' : arrived ? place.description || '' : earned > 0 ? '旅の進みを記録したよ' : '答えを確かめて、また次へ';
-    paint(container, '<section class="av-result av-mode-' + mode + (arrived || finaleCompleted ? ' av-reaction-arrival' : '') + '" aria-label="旅の記録"><div class="av-result-landscape"><img class="av-scene-art" src="' + escape(art(place)) + '" alt="' + escape(place.name) + '" width="960" height="300">' + ride(profile, arrived || finaleCompleted ? 'arrival' : 'idle') + '<span class="av-result-tag">' + (finaleCompleted ? 'TRÉSOR DÉCOUVERT' : finale.active ? 'LE DERNIER TRÉSOR' : arrived ? 'NOUVELLE ESCALE' : 'EN CHEMIN') + '</span></div><div class="av-result-copy"><p class="av-eyebrow">' + ja(finaleCompleted ? '空想の物語' : '今回の旅') + '</p><h3>' + ja(heading) + '</h3><p>' + ja(summary) + '</p>' + treasure + '<div class="av-earned"><strong>+' + earned + '</strong><span>' + ja('正解分の進み') + '</span></div>' + (finaleCompleted ? '' : '<p class="av-result-next">' + ja(journeyRemaining(profile)) + '</p>' + journeyProgress(profile)) + (finale.active ? '' : pendingText(state)) + (arrived && !finaleCompleted && state && state.visited[place.id] ? learningCard(state.visited[place.id].learning) : '') + '</div></section>' + (encounters.length ? '<section class="av-result-encounters"><h3>' + ja('旅先で、新しい出会い') + '</h3>' + encounters.map(person => characterCard(person, state, true)).join('') + '</section>' : '') + vehicleRewards);
+    const summary = memoryRewards.length ? '集めた景色をホームに飾ろう。また同じ場所へ訪ねることもできるよ。' : memory ? '思い出の続きを、好きな教材で。' : finaleCompleted ? '宝探しの記録は、地図にいつでも残っているよ。' : arrived ? place.description || '' : earned > 0 ? '旅の進みを記録したよ' : '答えを確かめて、また次へ';
+    const rewards = memoryRewards.length ? '<section class="av-memory-rewards" aria-label="今回の思い出">' + memoryRewards.map(card => memoryCard(card, profile, true, options.wordLabel)).join('') + '<button type="button" class="av-memory-primary" data-result-memories>' + ja('次の思い出を選ぶ') + ' →</button></section>' : '';
+    paint(container, '<section class="av-result av-mode-' + mode + (arrived || finaleCompleted || memoryRewards.length ? ' av-reaction-arrival' : '') + '" aria-label="旅の記録"><div class="av-result-landscape' + memoryClass(memory) + '"><img class="av-scene-art" src="' + escape(art(place)) + '" alt="' + escape(place.name) + '" width="960" height="300">' + memorySky(memory) + ride(profile, arrived || finaleCompleted || memoryRewards.length ? 'arrival' : 'idle') + '<span class="av-result-tag">' + (memory ? 'SOUVENIRS DE VOYAGE' : finaleCompleted ? 'TRÉSOR DÉCOUVERT' : finale.active ? 'LE DERNIER TRÉSOR' : arrived ? 'NOUVELLE ESCALE' : 'EN CHEMIN') + '</span></div><div class="av-result-copy"><p class="av-eyebrow">' + ja(memory ? '仲間との思い出めぐり' : finaleCompleted ? '空想の物語' : '今回の旅') + '</p><h3>' + ja(heading) + '</h3><p>' + ja(summary) + '</p>' + treasure + '<div class="av-earned"><strong>+' + earned + '</strong><span>' + ja('正解分の進み') + '</span></div>' + (finaleCompleted || memoryRewards.length ? '' : '<p class="av-result-next">' + ja(journeyRemaining(profile)) + '</p>' + journeyProgress(profile)) + (finale.active || memory ? '' : pendingText(state)) + (arrived && !finaleCompleted && state && state.visited[place.id] ? learningCard(state.visited[place.id].learning) : '') + '</div></section>' + rewards + (encounters.length ? '<section class="av-result-encounters"><h3>' + ja('旅先で、新しい出会い') + '</h3>' + encounters.map(person => characterCard(person, state, true)).join('') + '</section>' : '') + vehicleRewards);
     connect(container, '[data-open-place]', data => { if (options.onMap) options.onMap(data.openPlace); });
     connect(container, '[data-result-vehicles]', () => { if (options.onJournal) options.onJournal('vehicles'); });
+    connect(container, '[data-result-memories]', () => { if (options.onJournal) options.onJournal('memories'); });
+    memoryActions(container, options);
   }
   window.AdventureView = Object.freeze({ renderMap: renderMap, renderScene: renderScene, renderResult: renderResult, renderJournal: renderJournal, renderHomePreview: renderHomePreview, renderNextStep: renderNextStep });
 }());

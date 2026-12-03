@@ -78,9 +78,9 @@ class Element {
   }
 }
 
-function harness() {
+function harness(extraGlobals = {}) {
   const document = { activeElement: null, focusCalls: [], scrollCalls: [] };
-  const context = vm.createContext({ document, WorldData, Adventure });
+  const context = vm.createContext({ document, WorldData, Adventure, ...extraGlobals });
   context.window = context;
   vm.runInContext(readFileSync(join(__dirname, "../adventure-view.js"), "utf8"), context, { filename: "adventure-view.js" });
   return { view: context.AdventureView, document, container: () => new Element(document) };
@@ -106,6 +106,14 @@ function readyForFinale() {
     correct(p, edge.cost, placeId);
   }
   assert.equal(Adventure.getFinaleStatus(p).unlocked, true);
+  return p;
+}
+
+function readyForMemories() {
+  const p = readyForFinale();
+  Adventure.startFinale(p, NOW);
+  correct(p, WorldData.finale.requiredCorrect, 'memory-unlock');
+  assert.equal(Adventure.getMemoryStatus(p).unlocked, true);
   return p;
 }
 
@@ -165,13 +173,13 @@ test("an active finale continues learning, including when a stale completion hin
   assert.equal(p.adventure.finale.correctCount, 2);
 });
 
-test("only this round's confirmed finale completion points to the character journal", () => {
+test("a confirmed finale completion opens memories and keeps the postgame available later", () => {
   const p = readyForFinale();
   Adventure.startFinale(p, NOW);
   correct(p, WorldData.finale.requiredCorrect, "treasure");
   assert.equal(Adventure.getFinaleStatus(p).completed, true);
-  assert.deepEqual(nextStep(p, { finaleCompleted: true }), [["journal", "characters"]]);
-  assert.deepEqual(nextStep(p), [["map"]], "past completion does not repeat the reward navigation");
+  assert.deepEqual(nextStep(p, { finaleCompleted: true }), [["journal", "memories"]]);
+  assert.deepEqual(nextStep(p), [["journal", "memories"]], "past completion keeps the new journey available without replaying the crown reward");
 });
 
 test("home preview shows the actual next vehicle and does not invent another reward after all four", () => {
@@ -469,4 +477,185 @@ test('new Paris postcards do not expand the existing five-character and four-veh
   }
   assert.equal(JSON.stringify(p), before);
   assert.equal(Adventure.getFinaleStatus(p).unlocked, true);
+});
+
+test('memory filters show one theme at a time, conceal unearned stories, and reset across profiles', () => {
+  const p = profile(), h = harness(), container = h.container(), calls = [], before = JSON.stringify(p);
+  const handlers = { tab: 'memories', onMap: id => calls.push(['map', id]), onMemory: id => calls.push(['start', id]) };
+  h.view.renderJournal(container, p, handlers);
+  assert.equal(container.querySelectorAll('[data-tab]').length, 4);
+  assert.equal(container.querySelectorAll('[data-memory-theme]').length, 3);
+  assert.equal(container.querySelectorAll('[data-memory-card]').length, WorldData.nodes.length);
+  assert.equal(container.querySelectorAll('[data-memory-start]').length, 0, 'the crown must be completed before starting a memory');
+  assert.equal(container.querySelectorAll('.av-memory-message').length, 0, 'completion stories stay hidden until earned');
+  assert.equal(container.querySelectorAll('.av-learning-trail').length, 0);
+  assert.equal(container.querySelectorAll('[data-memory-display]').length, 0);
+  assert.ok(container.querySelectorAll('.av-memory-friend').every(image => image.getAttribute('src').startsWith('img/adventure/companion-')), 'locked memories do not expose unmet collectible characters');
+  for (const theme of WorldData.memoryThemes) {
+    click(container, '[data-memory-theme="' + theme.id + '"]');
+    assert.ok(container.querySelectorAll('[data-memory-card]').every(card => WorldData.getMemory(card.dataset.memoryCard).themeId === theme.id));
+    assert.equal(container.querySelector('[data-memory-theme="' + theme.id + '"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(h.document.activeElement.dataset.memoryTheme, theme.id, 'the activated filter retains keyboard focus after redraw');
+  }
+  click(container, '[data-open-place="louvre"]');
+  assert.deepEqual(calls, [['map', 'louvre']]);
+  assert.equal(JSON.stringify(p), before);
+  const another = profile(); another.id = 2;
+  h.view.renderJournal(container, another, handlers);
+  assert.equal(container.querySelector('[data-memory-theme="dawn"]').getAttribute('aria-pressed'), 'true', 'another profile does not inherit the previous filter');
+});
+
+test('real ruby labels stay together in the four journal tab controls', () => {
+  const h = harness({ UIJa: require('../ui-ja.js') }), container = h.container();
+  h.view.renderJournal(container, profile(), { tab: 'memories' });
+  for (const tab of container.querySelectorAll('[data-tab]')) {
+    const parts = tab.children.filter(child => typeof child !== 'string');
+    assert.equal(parts.length, 2, 'the label and count are the only direct flex children');
+    assert.ok(parts[0].matches('.av-tab-label'));
+    const rubyCount = parts[0].querySelectorAll('ruby').length;
+    if (tab.dataset.tab === 'characters') assert.equal(rubyCount, 0, 'the katakana label does not gain unnecessary readings');
+    else assert.ok(rubyCount > 0, 'kanji readings remain inside the complete label');
+    assert.ok(parts[1].matches('.av-tab-count'));
+  }
+});
+
+test('home and map memory guidance keep a whole ruby sentence inside one flex item', () => {
+  const p = readyForMemories(), h = harness({ UIJa: require('../ui-ja.js') }), container = h.container();
+  for (const active of [false, true]) {
+    if (active) { Adventure.startMemory(p, 'eiffel--dawn', NOW); correct(p, 1, 'single-memory-answer'); }
+    const before = JSON.stringify(p);
+    for (const render of [h.view.renderHomePreview, h.view.renderMap]) {
+      render(container, p);
+      const paragraph = container.querySelector('.av-memory-invitation').querySelector('p');
+      assert.equal(paragraph.children.length, 1, 'ruby and plain text must not become separate spaced flex items');
+      const sentence = paragraph.children[0];
+      assert.ok(sentence.matches('.av-goal-detail'));
+      assert.ok(sentence.querySelectorAll('ruby').length > 0, 'readings remain part of the sentence');
+      if (active) assert.match(sentence.textContent, /^あと9/);
+      assert.equal(JSON.stringify(p), before);
+    }
+  }
+});
+
+test('available memories expose explicit start, continue, pause, and resume callbacks without changing records', () => {
+  const p = readyForMemories(), h = harness(), container = h.container(), calls = [];
+  const handlers = { tab: 'memories', onMemory: id => calls.push(['start', id]), onStudy: () => calls.push(['study']), onPauseMemory: () => calls.push(['pause']), onMap: id => calls.push(['map', id]) };
+  let before = JSON.stringify(p);
+  h.view.renderJournal(container, p, handlers);
+  click(container, '[data-memory-start="eiffel--dawn"]');
+  assert.deepEqual(calls, [['start', 'eiffel--dawn']]);
+  const missing = container.querySelector('[data-memory-card="louvre--dawn"]');
+  assert.equal(missing.querySelector('[data-memory-start]'), null);
+  click(missing, '[data-open-place="louvre"]');
+  assert.deepEqual(calls.at(-1), ['map', 'louvre']);
+  assert.equal(JSON.stringify(p), before, 'navigation and start requests are not persistence mutations');
+  Adventure.startMemory(p, 'eiffel--dawn', NOW);
+  correct(p, 3, 'dawn-partial');
+  before = JSON.stringify(p);
+  h.view.renderJournal(container, p, handlers);
+  const active = container.querySelector('[data-memory-card="eiffel--dawn"]');
+  assert.match(active.querySelector('.av-progress-line').textContent, /3 \/ 10/);
+  click(active, '[data-memory-study]');
+  click(active, '[data-memory-pause]');
+  assert.deepEqual(calls.slice(-2), [['study'], ['pause']]);
+  assert.deepEqual(nextStep(p), [['study']]);
+  assert.equal(JSON.stringify(p), before);
+  Adventure.pauseMemory(p);
+  before = JSON.stringify(p);
+  h.view.renderJournal(container, p, handlers);
+  assert.match(container.querySelector('[data-memory-start="eiffel--dawn"]').textContent, /再開/);
+  assert.match(container.querySelector('[data-memory-card="eiffel--dawn"]').textContent, /3 \/ 10/);
+  assert.equal(JSON.stringify(p), before);
+});
+
+test('collected memories reveal their own story and learning, then offer display and another visit', () => {
+  const p = readyForMemories(), h = harness(), journal = h.container(), result = h.container(), home = h.container(), map = h.container(), calls = [];
+  Adventure.startMemory(p, 'eiffel--dawn', NOW);
+  correct(p, 10, 'first-card');
+  Adventure.startMemory(p, 'trocadero--dawn', NOW);
+  for (let i = 0; i < 10; i++) Adventure.addCorrect(p, 'second-card:' + i, NOW + i, { level: 'B2', wordKey: 'souvenir::思い出', review: true });
+  const before = JSON.stringify(p), definition = WorldData.getMemory('trocadero--dawn');
+  const handlers = { tab: 'memories', onDisplayMemory: id => calls.push(['display', id]), onMemory: id => calls.push(['start', id]), onJournal: tab => calls.push(['journal', tab]), wordLabel: key => key === 'souvenir::思い出' ? 'souvenir / 思い出' : '' };
+  h.view.renderJournal(journal, p, handlers);
+  const card = journal.querySelector('[data-memory-card="trocadero--dawn"]');
+  assert.equal(card.querySelector('.av-memory-message').textContent, definition.message);
+  assert.match(card.querySelector('.av-learning-trail').textContent, /B2 10/);
+  assert.match(card.querySelector('.av-word-samples').textContent, /souvenir \/ 思い出/);
+  assert.equal(journal.querySelector('[data-memory-card="chambord--dawn"]').querySelector('.av-memory-message'), null);
+  assert.match(card.querySelector('[data-memory-start]').textContent, /もう一度/);
+  click(card, '[data-memory-display="trocadero--dawn"]');
+  h.view.renderResult(result, p, { ...handlers, earned: 10, memoryCompleted: [definition.id, definition.id, 'not-a-memory'] });
+  assert.equal(result.querySelectorAll('[data-memory-card]').length, 1, 'only confirmed distinct rewards appear');
+  assert.equal(result.querySelector('.av-memory-message').textContent, definition.message);
+  assert.ok(result.querySelector('.av-theme-dawn'));
+  click(result, '[data-memory-display="trocadero--dawn"]');
+  click(result, '[data-result-memories]');
+  assert.deepEqual(calls, [['display', definition.id], ['display', definition.id], ['journal', 'memories']]);
+  assert.deepEqual(nextStep(p, { memoryCompleted: [definition.id] }), [['journal', 'memories']]);
+  h.view.renderHomePreview(home, p, handlers);
+  assert.equal(home.querySelector('.av-home-memory').querySelector('.av-memory-art').getAttribute('src'), WorldData.getNode('eiffel').illustration, 'a later reward does not replace the existing displayed memory');
+  click(home, '[data-home-memories]');
+  h.view.renderMap(map, p, handlers);
+  click(map, '[data-home-memories]');
+  assert.deepEqual(calls.slice(-2), [['journal', 'memories'], ['journal', 'memories']]);
+  assert.equal(JSON.stringify(p), before, 'all journal, home, map, and result rendering is read-only');
+  Adventure.startMemory(p, definition.id, NOW);
+  correct(p, 10, 'same-card-again');
+  h.view.renderJournal(journal, p, handlers);
+  assert.match(journal.querySelector('[data-memory-card="' + definition.id + '"]').textContent, /2回訪ねた景色/);
+  assert.equal(Adventure.getMemoryStatus(p).collectedCount, 2, 'revisits do not invent another unique card');
+});
+
+test('memory scene keeps its theme through retries and completion without leaking it to the next profile', () => {
+  const p = readyForMemories(), h = harness(), scene = h.container(), map = h.container();
+  Adventure.startMemory(p, 'eiffel--starlight', NOW);
+  correct(p, 3, 'stars-start');
+  let before = JSON.stringify(p);
+  for (const reaction of ['idle', 'wrong', 'correct']) {
+    h.view.renderScene(scene, p, { reaction, animate: false });
+    assert.ok(scene.querySelector('.av-theme-starlight'));
+    assert.equal(scene.querySelector('.av-scene-art').getAttribute('src'), WorldData.getNode('eiffel').illustration);
+    assert.match(scene.querySelector('.av-scene-footer').textContent, /あと7問正解/);
+    assert.match(scene.querySelector('.av-scene-footer').textContent, /3 \/ 10/);
+    assert.equal(scene.querySelector('.av-memory-sky').getAttribute('aria-hidden'), 'true');
+  }
+  h.view.renderMap(map, p);
+  assert.match(map.querySelector('.av-travel-summary').textContent, /3 \/ 10/);
+  assert.equal(JSON.stringify(p), before);
+  correct(p, 7, 'stars-finish');
+  before = JSON.stringify(p);
+  h.view.renderScene(scene, p, { reaction: 'correct', memoryCompletedId: 'eiffel--starlight' });
+  assert.ok(scene.querySelector('.av-theme-starlight'), 'completion does not flash back to ordinary daylight');
+  assert.match(scene.querySelector('.av-scene-footer').textContent, /思い出ができた！10 \/ 10/);
+  assert.equal(JSON.stringify(p), before);
+  h.view.renderScene(scene, p, { reaction: 'idle' });
+  assert.equal(scene.querySelector('.av-theme-starlight'), null, 'the next question no longer claims the finished tour is active');
+  const other = profile(); other.id = 2;
+  h.view.renderScene(scene, other, { reaction: 'wrong' });
+  assert.equal(scene.querySelector('.av-scene-art').getAttribute('src'), WorldData.getNode('trocadero').illustration);
+  assert.equal(scene.querySelector('.av-theme-starlight'), null);
+});
+
+test('all thirty-three memories celebrate completion while every collected card remains revisitable', () => {
+  const p = readyForMemories(), h = harness(), container = h.container(), calls = [];
+  for (const place of WorldData.nodes) {
+    if (p.adventure.visited[place.id]) continue;
+    const edge = Adventure.edges.find(edge => edge.from === p.adventure.currentNodeId && edge.to === place.id);
+    Adventure.selectPath(p, edge.id, NOW);
+    if (p.adventure.activeLeg) correct(p, p.adventure.activeLeg.requiredUnits - p.adventure.activeLeg.progressUnits, 'visit-all-' + place.id);
+  }
+  for (const memory of WorldData.memories) {
+    Adventure.startMemory(p, memory.id, NOW);
+    correct(p, memory.requiredCorrect, 'collect-all-' + memory.id);
+  }
+  Adventure.startMemory(p, 'trocadero--dawn', NOW);
+  correct(p, 10, 'full-collection-revisit');
+  const before = JSON.stringify(p);
+  h.view.renderJournal(container, p, { tab: 'memories', onMemory: id => calls.push(id) });
+  assert.match(container.querySelector('.av-memory-complete').textContent, /33枚そろった！/);
+  assert.match(container.querySelector('.av-memory-complete').textContent, /再訪 1 回/);
+  assert.equal(container.querySelectorAll('[data-memory-start]').length, WorldData.nodes.length);
+  click(container, '[data-memory-start="trocadero--dawn"]');
+  assert.deepEqual(calls, ['trocadero--dawn']);
+  assert.equal(JSON.stringify(p), before);
 });

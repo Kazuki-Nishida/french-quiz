@@ -1550,6 +1550,89 @@ function readyForTreasure(h){
   }`);
 }
 
+function readyForMemories(h){
+  readyForTreasure(h);
+  h.run("Adventure.startFinale(prof()); for(let i=0;i<10;i++) Adventure.addCorrect(prof(),'memory-unlock-'+i); save(); go('scr-home')");
+}
+
+test('postgame cards advance through real retries and report a single reward with the normal XP result', () => {
+  const h=harness(); readyForMemories(h);
+  h.run("startMemory('eiffel--dawn'); startQuiz(false)");
+  assert.equal(h.inspect('quiz.qs.length'),10);
+  h.answer(false);
+  assert.equal(h.inspect("Adventure.getMemoryStatus(prof()).cards.find(c=>c.id==='eiffel--dawn').progress"),0);
+  h.answer();
+  const savedOnce=h.storage.raw; h.answer();
+  assert.equal(h.storage.raw,savedOnce);
+  for(let i=1;i<10;i++){h.run('nextQ()');h.answer();}
+  assert.match(h.document.getElementById('correct-celebration').innerHTML,/SOUVENIR/);
+  assert.deepEqual(h.inspect('quiz.memoryCompleted'),['eiffel--dawn']);
+  assert.equal(h.inspect('quiz.qs[quiz.i].memoryCompletedId'),'eiffel--dawn');
+  assert.equal(h.inspect('quiz.xpEarned'),19);
+  assert.equal(h.inspect('prof().xp'),19);
+  h.run('nextQ()');
+  assert.equal(h.inspect('current'),'scr-result');
+  assert.equal(h.inspect('Adventure.getMemoryStatus(prof()).collectedCount'),1);
+  const saved=h.storage.raw;
+  h.run('showResult(); showResult()');
+  assert.equal(h.storage.raw,saved,'showing a reward never awards it again');
+  const fresh=harness(saved);
+  assert.equal(fresh.inspect('Adventure.getMemoryStatus(prof()).displayId'),'eiffel--dawn');
+  assert.equal(fresh.inspect('Adventure.getMemoryStatus(prof()).completedTrips'),1);
+  assert.equal(fresh.inspect('prof().xp'),19);
+});
+
+test('postgame progress survives a changed destination and reload without auto-selecting another card', () => {
+  const h=harness(); readyForMemories(h);
+  h.run("startMemory('eiffel--dawn'); startQuiz(false)");
+  for(let i=0;i<3;i++){h.answer();h.run('nextQ()');}
+  h.run("go('scr-home'); startMemory('trocadero--sunset'); startQuiz(false)");
+  for(let i=0;i<2;i++){h.answer();h.run('nextQ()');}
+  const fresh=harness(h.storage.raw);
+  assert.equal(fresh.inspect('Adventure.getMemoryStatus(prof()).activeId'),'trocadero--sunset');
+  fresh.run("startMemory('eiffel--dawn'); startQuiz(false)");
+  assert.equal(fresh.inspect("Adventure.getMemoryStatus(prof()).cards.find(c=>c.id==='eiffel--dawn').progress"),3);
+  fresh.finish();
+  const status=fresh.inspect('Adventure.getMemoryStatus(prof())');
+  assert.equal(status.activeId,null);
+  assert.equal(status.cards.find(c=>c.id==='eiffel--dawn').completions,1);
+  assert.equal(status.cards.find(c=>c.id==='eiffel--dawn').progress,0,'remaining answers stay ordinary learning after card completion');
+  assert.equal(status.cards.find(c=>c.id==='trocadero--sunset').progress,2);
+});
+
+test('postgame updates stay inside the active profile and survive the real backup controls', async () => {
+  const h=harness(JSON.stringify({profiles:[legacyProfile(1),legacyProfile(2)],active:1,settings:{sound:false}}));
+  readyForMemories(h);
+  h.run("startMemory('eiffel--starlight'); startQuiz(false)");h.finish();
+  h.run("displayMemory('eiffel--starlight'); go('scr-profile'); renderProfiles()");
+  h.document.getElementById('pgrid').children[1].click();
+  assert.equal(h.inspect('Adventure.getMemoryStatus(prof()).unlocked'),false);
+  h.run('startQuiz(false)');h.answer();
+  assert.equal(h.inspect("Object.hasOwn(prof().adventure,'postgame')"),false);
+  h.document.getElementById('btnexport').click();
+  const backup=await h.downloads.at(-1).text();
+  const receiver=harness();receiver.importText(backup);
+  assert.equal(receiver.alerts.length,0);
+  const raw=JSON.parse(receiver.storage.raw);
+  assert.equal(raw.profiles[0].adventure.postgame.displayId,'eiffel--starlight');
+  assert.equal(raw.profiles[0].adventure.postgame.records['eiffel--starlight'].completions,1);
+  assert.equal(raw.profiles[1].adventure.postgame,undefined);
+  assert.deepEqual(raw.profiles.map(p=>p.xp),[20,2]);
+});
+
+test('failed saves keep the postgame award recoverable and cannot count it twice', () => {
+  const h=harness();readyForMemories(h);
+  h.run("startMemory('eiffel--sunset'); startQuiz(false)");
+  for(let i=0;i<9;i++){h.answer();h.run('nextQ()');}
+  const saved=h.storage.raw;
+  h.storage.fail=true;h.answer();
+  assert.equal(h.storage.raw,saved);
+  assert.equal(h.inspect('Adventure.getMemoryStatus(prof()).collectedCount'),1);
+  h.storage.fail=false;h.run('save(); nextQ(); showResult()');
+  assert.equal(JSON.parse(h.storage.raw).profiles[0].adventure.postgame.records['eiffel--sunset'].completions,1);
+  assert.equal(JSON.parse(h.storage.raw).profiles[0].xp,20);
+});
+
 test("the final treasure counts new real answers, preserves mistakes and resumes across reload", () => {
   const h=harness(); readyForTreasure(h);
   assert.equal(h.inspect('Adventure.getFinaleStatus(prof()).unlocked'),true);

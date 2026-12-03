@@ -1,5 +1,5 @@
 "use strict";
-const APP_VER = "v54 · Steady choices while learning";
+const APP_VER = "v55 · More memories beyond the crown";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
 const AVATARS = ["🦊","🐰","🐻","🐼","🐸","🦁","🐱","🐶","🦄","🐧","🐹","🐨"];
@@ -110,12 +110,12 @@ function correctCelebrationVariant(correct, treasure=false){
   if(total > 0 && total % 3 === 0) return total / 3 % 2 === 1 ? 'stars' : 'balloons';
   return ['peek','clap','hop'][Math.max(0, total - 1 - Math.floor(total / 3)) % 3];
 }
-function celebrateCorrect(treasure=false){
+function celebrateCorrect(treasure=false, memory=false){
   clearCorrectCelebration();
   if(!richEffects()) return;
   const panel = document.getElementById('correct-celebration');
   if(!panel) return;
-  const variant = correctCelebrationVariant(quiz ? quiz.correct : 0, treasure);
+  const variant = memory && !treasure ? 'stars' : correctCelebrationVariant(quiz ? quiz.correct : 0, treasure);
   const special = variant === 'stars' || variant === 'balloons';
   const pictures = {
     peek:['companion-arrival',128,144], clap:['cheer-clap',128,144],
@@ -129,8 +129,8 @@ function celebrateCorrect(treasure=false){
     const art = variant === 'stars'
       ? Array.from({length:7},(_,i)=>'<i class="correct-comet" style="--slot:'+i+'"></i>').join('')
       : tones.map((tone,i)=>'<i class="correct-balloon" style="--slot:'+i+';--tone:'+tone+'"><b></b><span></span></i>').join('');
-    const label = variant === 'stars' ? 'MAGNIFIQUE !' : 'EN AVANT !';
-    const message = variant === 'stars' ? 'すごい！' : 'いい'+UIJa.ruby('調子','ちょうし')+'！';
+    const label = memory ? 'SOUVENIR !' : variant === 'stars' ? 'MAGNIFIQUE !' : 'EN AVANT !';
+    const message = memory ? UIJa.ruby('思い出','おもいで')+'ができた！' : variant === 'stars' ? 'すごい！' : 'いい'+UIJa.ruby('調子','ちょうし')+'！';
     panel.innerHTML='<div class="correct-cheer correct-special correct-special-'+variant+' correct-cheer-'+variant+'" data-variant="'+variant+'"><div class="correct-special-art" aria-hidden="true">'+art+'</div><div class="correct-cheer-character">'+buddy+'</div><div class="correct-cheer-copy"><strong>'+label+'</strong><small>'+message+'</small></div></div>';
   }else if(variant === 'treasure'){
     const sparks = Array.from({length:16},(_,i)=>'<i style="--angle:'+(i*22.5)+'deg;--reach:'+(i%2 ? 134 : 104)+'px;--tone:'+(i%3 ? '#ffcc5f' : '#73c9ba')+'">'+(i%2 ? '✦' : '●')+'</i>').join('');
@@ -738,7 +738,7 @@ function startQuiz(review){
   quiz = {
     review, intro, questionLimit, profileId:p.id,
     roundId:typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Date.now()+'-'+Math.random(),
-    settings:{...setup}, earned:0, xpEarned:0, arrivals:[], vehicleUnlocks:[], finaleCompleted:false, resultEffectsPlayed:false, finished:false,
+    settings:{...setup}, earned:0, xpEarned:0, arrivals:[], vehicleUnlocks:[], memoryCompleted:[], finaleCompleted:false, resultEffectsPlayed:false, finished:false,
     qs: words.map(w => {
       if(w.pos === "gram"){ // ぶんぽう: あなうめ4たく (せんたくしは もんだいに ついてくる)
         const opts = shuffle([w, ...w.d.map(t => ({ fr: t, pos: "gram", e: w.e, ja: "" }))]);
@@ -764,6 +764,7 @@ function renderQ(){
   quiz.answered = false;
   q.rejectedIndices = [];
   q.firstAttempt = null;
+  q.memoryCompletedId = null;
   const retry = document.getElementById("retry-feedback");
   retry.hidden = true;
   retry.innerHTML = retryFeedbackHTML(q.opts.length - 1);
@@ -942,6 +943,10 @@ function answer(idx){
   if(move.added) quiz.earned++;
   if(move.arrived) quiz.arrivals.push(move.arrived);
   if(move.finaleCompleted) quiz.finaleCompleted = true;
+  if(move.memoryCompleted){
+    quiz.memoryCompleted.push(move.memoryCompleted);
+    q.memoryCompletedId = move.memoryCompleted;
+  }
   Adventure.getVehicles(p).filter(v=>v.unlocked&&!vehiclesBefore.has(v.id)).forEach(v=>quiz.vehicleUnlocks.push(v.id));
   if(quiz.intro && quiz.results.length === quiz.qs.length){
     const a = Adventure.ensure(p); if(a) a.introCompleted = true;
@@ -978,13 +983,14 @@ function answer(idx){
   const n = quiz.qs.length, answered = quiz.results.length;
   let message = retried ? 'できたね！ 選び直して正解！' : ['すごい！','いいね！','その調子！'][quiz.i % 3];
   if(move.finaleCompleted) message = '宝を発見！ ことばの王冠を手に入れた！';
+  else if(move.memoryCompleted) message = '思い出カードができた！ 図鑑で見てみよう。';
   else if(move.arrived) message = '到着！ 続きも自分のペースで。';
   else if(n === 10 && answered === 5) message = 'すごい！ 半分まで来たよ。';
   else if(n > 1 && answered === n-1) message = 'あと1問！ ゆっくりで大丈夫。';
-  renderJourneyScene(move.arrived || move.finaleCompleted ? 'arrival' : 'correct', message);
-  celebrateCorrect(!!move.finaleCompleted);
+  renderJourneyScene(move.arrived || move.finaleCompleted || move.memoryCompleted ? 'arrival' : 'correct', message);
+  celebrateCorrect(!!move.finaleCompleted, !!move.memoryCompleted);
   renderQuizContext();
-  sndOK(richEffects() ? correctCelebrationVariant(quiz.correct, !!move.finaleCompleted) : 'normal');
+  sndOK(richEffects() ? move.memoryCompleted ? 'stars' : correctCelebrationVariant(quiz.correct, !!move.finaleCompleted) : 'normal');
   scheduleEffect(() => speak(q.w), 650);
   document.getElementById("nextwrap").style.display = "block";
   const prog = document.getElementById("qprog").children[quiz.i];
@@ -1085,15 +1091,15 @@ function showResult(){
     rb.innerHTML = "🏅 <b>バッジ ゲット!</b> " +
       badgeQueue.map(b => BADGE[b.lv] + (b.m > 10 ? "✨" : "") + " " + b.lv + " " + (b.m * 10) + "%").join(" ／ ");
   } else rb.style.display = "none";
-  AdventureView.renderResult(document.getElementById('adventure-result'), prof(), {earned:quiz.earned,arrivals:quiz.arrivals,vehicleUnlocks:quiz.vehicleUnlocks,finaleCompleted:quiz.finaleCompleted,onMap:id=>showMap(id),onJournal:tab=>showJournal(tab || 'characters')});
+  AdventureView.renderResult(document.getElementById('adventure-result'), prof(), {earned:quiz.earned,arrivals:quiz.arrivals,vehicleUnlocks:quiz.vehicleUnlocks,finaleCompleted:quiz.finaleCompleted,memoryCompleted:quiz.memoryCompleted,onMap:id=>showMap(id),onJournal:tab=>showJournal(tab || 'characters'),onDisplayMemory:displayMemory,wordLabel:memoryWordLabel});
   AdventureView.renderNextStep(document.getElementById('result-next-step'), prof(), {
-    arrivals:quiz.arrivals, finaleCompleted:quiz.finaleCompleted, earned:quiz.earned,
+    arrivals:quiz.arrivals, finaleCompleted:quiz.finaleCompleted, earned:quiz.earned, memoryCompleted:quiz.memoryCompleted,
     onStudy:()=>go('scr-setup'), onMap:()=>showMap(),
     onJournal:tab=>showJournal(tab || 'characters'), onFinaleDetails:showFinaleDetails
   });
   renderResultGuide();
   document.getElementById('btnresultreview').hidden = prof().stock.length === 0;
-  if(firstShow && (c === n || badgeQueue.length || quiz.finaleCompleted || quiz.vehicleUnlocks.length)){ sndTada(); if(richEffects()) confetti(); }
+  if(firstShow && (c === n || badgeQueue.length || quiz.finaleCompleted || quiz.vehicleUnlocks.length || quiz.memoryCompleted.length)){ sndTada(); if(richEffects()) confetti(); }
   quiz.resultEffectsPlayed = true;
   UIJa.apply(document.getElementById('scr-result'));
 }
@@ -1275,12 +1281,16 @@ function journeyText(p){
   if(!a) return '旅の記録を保管しています。教材は自由に選べます。';
   const finale = Adventure.getFinaleStatus(p);
   if(finale.active) return UIJa.ruby('最後','さいご')+'の'+UIJa.ruby('宝探し','たからさがし')+' · あと '+(finale.requiredCorrect-finale.progress)+UIJa.ruby('問','もん')+UIJa.ruby('正解','せいかい');
+  const memories = Adventure.getMemoryStatus(p);
+  const memory = memories.cards.find(card=>card.id===memories.activeId);
+  if(memory) return UIJa.ruby('思い出','おもいで')+'めぐり · '+UIJa.ruby(WorldData.getNode(memory.placeId).name,WorldData.getNode(memory.placeId).reading)+' · あと <b>'+(memory.requiredCorrect-memory.progress)+'</b> '+UIJa.ruby('問','もん');
   const node = Adventure.nodes.find(n => n.id === a.currentNodeId);
   const label = n => UIJa.ruby(n.name,n.reading);
   if(a.activeLeg){
     const destination = Adventure.nodes.find(n => n.id === a.activeLeg.to);
     return label(destination)+'へ · あと <b>'+(a.activeLeg.requiredUnits-a.activeLeg.progressUnits)+'</b> '+UIJa.ruby('問','もん')+UIJa.ruby('正解','せいかい');
   }
+  if(memories.unlocked) return label(node)+' · '+UIJa.ruby('思い出','おもいで')+' '+memories.collectedCount+' / '+memories.total;
   return label(node)+' · '+(a.pendingUnits ? UIJa.ruby('次','つぎ')+'の'+UIJa.ruby('道','みち')+'へ '+a.pendingUnits+UIJa.ruby('正解分','せいかいぶん') : UIJa.ruby('行','い')+'きたい'+UIJa.ruby('道','みち')+'を'+UIJa.ruby('選','えら')+'ぼう');
 }
 let journalTab = 'places';
@@ -1312,6 +1322,7 @@ function renderMap(focusFinale=false){
     onVehicle(id){ Adventure.setVehicle(p,id); save(); renderMap(); },
     onFinale(){ const change=Adventure.startFinale(p); if(change.changed || Adventure.getFinaleStatus(p).active){ save(); go('scr-setup'); } },
     onPauseFinale(){ Adventure.pauseFinale(p); save(); renderMap(); },
+    onPauseMemory(){ Adventure.pauseMemory(p); save(); renderMap(); },
     onRecommend(id){ selectRecommendation(id); },
     onEffects(mode){ setEffects(mode); renderMap(); }
   });
@@ -1319,7 +1330,7 @@ function renderMap(focusFinale=false){
 }
 function showJournal(tab='places'){
   if(!prof()) return;
-  journalTab=['places','characters','vehicles'].includes(tab) ? tab : 'places';
+  journalTab=['places','characters','vehicles','memories'].includes(tab) ? tab : 'places';
   renderJournal(); go('scr-journal');
 }
 function renderJournal(){
@@ -1329,8 +1340,28 @@ function renderJournal(){
     onTab(tab){ journalTab=tab; renderJournal(); },
     onMap(placeId){ showMap(placeId); },
     onVehicle(id){ Adventure.setVehicle(p,id); save(); renderJournal(); },
-    wordLabel(key){ const w=findWord(key); return w ? frDisplay(w)+' — '+w.ja : ''; }
+    onMemory:startMemory,
+    onPauseMemory(){ Adventure.pauseMemory(p); save(); renderJournal(); },
+    onStudy(){ go('scr-setup'); },
+    onDisplayMemory:displayMemory,
+    wordLabel:memoryWordLabel
   });
+}
+function memoryWordLabel(key){ const w=findWord(key); return w ? frDisplay(w)+' — '+w.ja : ''; }
+function startMemory(id){
+  const p=prof(); if(!p) return;
+  const change=Adventure.startMemory(p,id);
+  if(change.changed || Adventure.getMemoryStatus(p).activeId===id){
+    save(); go('scr-setup');
+  }
+}
+function displayMemory(id){
+  const p=prof(); if(!p) return;
+  if(Adventure.setDisplayedMemory(p,id).changed){
+    save(); toast('思い出カードをホームに飾ったよ。');
+    if(current==='scr-journal') renderJournal();
+    else if(current==='scr-result') showResult();
+  }
 }
 function selectRecommendation(id){
   const item=WorldData.getRecommendation(id); if(!item || !prof()) return;
@@ -1453,7 +1484,7 @@ function renderQuizContext(){
 function renderJourneyScene(reaction,message,animate=true){
   if(!quiz) return;
   quiz.sceneMessage=message;
-  AdventureView.renderScene(document.getElementById('adventure-scene'),prof(),{reaction,message,animate,finaleCompleted:quiz.finaleCompleted,subject:'',questionIndex:quiz.i+1,questionCount:quiz.qs.length});
+  AdventureView.renderScene(document.getElementById('adventure-scene'),prof(),{reaction,message,animate,finaleCompleted:quiz.finaleCompleted,memoryCompletedId:quiz.qs[quiz.i].memoryCompletedId,subject:'',questionIndex:quiz.i+1,questionCount:quiz.qs.length});
 }
 function renderResultGuide(){
   const panel=document.getElementById('result-guide'); panel.innerHTML='';

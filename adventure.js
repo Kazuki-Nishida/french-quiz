@@ -40,6 +40,7 @@
   const nodeById = new Map(nodes.map(node => [node.id, node]));
   const edgeById = new Map(edges.map(edge => [edge.id, edge]));
   const vehicleById = new Map(WorldData.vehicles.map(vehicle => [vehicle.id, vehicle]));
+  const memoryById = new Map(WorldData.memories.map(memory => [memory.id, memory]));
   const legacyNodeIds = new Set(["paris-start", "riverside", "park"]);
   const legacyEdges = new Map([
     ["paris-riverside", { from: "paris-start", to: "riverside", cost: 3 }],
@@ -183,6 +184,35 @@
       WorldData.finale.requiredVehicleIds.every(id => vehicleUnlocked(state, id)));
   }
 
+  function memoriesUnlocked(state) {
+    return !!(state && state.finale && state.finale.completedAt !== null);
+  }
+
+  function postgameStatus(state) {
+    const postgame = state.postgame;
+    if (!isRecord(postgame) || postgame.schemaVersion !== 1 || !isRecord(postgame.records) ||
+        (postgame.activeId !== null && !memoryById.has(postgame.activeId)) ||
+        (postgame.displayId !== null && !memoryById.has(postgame.displayId))) return invalid("思い出の保存形式を確認できません。");
+    if (!memoriesUnlocked(state)) return invalid("思い出の旅を始めた記録が一致しません。");
+    let learnedUnits = 0;
+    for (const [id, record] of Object.entries(postgame.records)) {
+      const card = memoryById.get(id);
+      if (!card || !owns(state.visited, card.placeId) || !isRecord(record) ||
+          !isCount(record.progress) || record.progress >= card.requiredCorrect || !isCount(record.completions)) return invalid("思い出の進みを確認できません。");
+      const total = card.requiredCorrect * record.completions + record.progress;
+      if (!Number.isSafeInteger(total) || learningTotal(record.learning) !== total) return invalid("思い出に含まれる学習の記録が一致しません。");
+      if (record.completions === 0 ? record.firstCompletedAt !== null || record.lastCompletedAt !== null :
+          !isDate(record.firstCompletedAt) || !isDate(record.lastCompletedAt)) return invalid("思い出を集めた日時を確認できません。");
+      learnedUnits += total;
+      if (!Number.isSafeInteger(learnedUnits) || learnedUnits > state.earnedUnits) return invalid("思い出と旅の正解数が一致しません。");
+    }
+    if (postgame.activeId !== null && (!owns(postgame.records, postgame.activeId) || state.activeLeg !== null ||
+        state.currentNodeId !== memoryById.get(postgame.activeId).placeId)) return invalid("思い出の行き先と現在地が一致しません。");
+    if (postgame.displayId !== null && (!owns(postgame.records, postgame.displayId) ||
+        postgame.records[postgame.displayId].completions === 0)) return invalid("飾っている思い出の記録がありません。");
+    return valid();
+  }
+
   function status(profile) {
     if (!isRecord(profile)) return invalid("プロフィールを読み取れません。");
     if (!owns(profile, "adventure")) return valid();
@@ -216,6 +246,10 @@
       if (!finaleUnlocked(state) || (finale.completedAt !== null) !== (finale.correctCount === required) ||
           (finale.active && (finale.completedAt !== null || state.activeLeg !== null))) return invalid("最後の宝探しの進みが一致しません。");
     }
+    if (owns(state, "postgame")) {
+      const memories = postgameStatus(state);
+      if (!memories.ok) return memories;
+    }
     if (owns(state, "legacyJourney") && !legacyStatus(state.legacyJourney).ok) return invalid("以前の旅の保管記録を確認できません。");
     return valid();
   }
@@ -248,6 +282,7 @@
       // complete legacy archive, without treating them as new game progress.
       delete migrated.vehicleId;
       delete migrated.finale;
+      delete migrated.postgame;
       profile.adventure = migrated;
     }
     return profile.adventure;
@@ -301,8 +336,28 @@
         finaleCompleted = true;
       }
     }
+    let memoryCompleted = null;
+    if (state.postgame && state.postgame.activeId !== null) {
+      const id = state.postgame.activeId, card = memoryById.get(id), record = state.postgame.records[id];
+      record.progress += 1;
+      // This is a second view of these new answers, not travel currency. It
+      // never consumes carryover or changes the ordinary journey accounting.
+      addLearning(record.learning, context);
+      if (record.progress === card.requiredCorrect) {
+        record.progress = 0;
+        record.completions += 1;
+        if (record.firstCompletedAt === null) record.firstCompletedAt = at;
+        record.lastCompletedAt = at;
+        state.postgame.activeId = null;
+        if (record.completions === 1 && state.postgame.displayId === null) state.postgame.displayId = id;
+        memoryCompleted = id;
+      }
+    }
     state.lastProgressEventId = eventId;
-    return finaleCompleted ? { added: true, arrived, finaleCompleted: true } : { added: true, arrived };
+    const result = { added: true, arrived };
+    if (finaleCompleted) result.finaleCompleted = true;
+    if (memoryCompleted !== null) result.memoryCompleted = memoryCompleted;
+    return result;
   }
 
   function selectPath(profile, edgeId, now = Date.now()) {
@@ -314,6 +369,7 @@
     if (!state || state.currentNodeId !== edge.from || owns(state.visited, edge.to)) return unchanged;
     if (state.activeLeg && state.activeLeg.edgeId === edge.id) return unchanged;
     if (state.finale) state.finale.active = false;
+    if (state.postgame) state.postgame.activeId = null;
     releaseActiveLeg(state);
     state.activeLeg = { edgeId: edge.id, from: edge.from, to: edge.to, requiredUnits: edge.cost, progressUnits: 0, learning: emptyLearning() };
     return { changed: true, arrived: allocatePending(state, at) };
@@ -324,6 +380,7 @@
     const state = ensure(profile);
     if (!state || !owns(state.visited, nodeId) || state.currentNodeId === nodeId) return { changed: false };
     if (state.finale) state.finale.active = false;
+    if (state.postgame) state.postgame.activeId = null;
     releaseActiveLeg(state);
     state.currentNodeId = nodeId;
     return { changed: true };
@@ -384,6 +441,52 @@
     return { changed: true };
   }
 
+  function getMemoryStatus(profile) {
+    const state = readableState(profile), postgame = state && state.postgame;
+    const unlocked = memoriesUnlocked(state);
+    const activeId = postgame ? postgame.activeId : null, displayId = postgame ? postgame.displayId : null;
+    const cards = WorldData.memories.map(card => {
+      const record = postgame && owns(postgame.records, card.id) ? postgame.records[card.id] : null;
+      return { ...card, available: !!(unlocked && owns(state.visited, card.placeId)),
+        progress: record ? record.progress : 0, completions: record ? record.completions : 0,
+        collected: !!(record && record.completions), selected: activeId === card.id, displayed: displayId === card.id,
+        learning: record ? record.learning : emptyLearning() };
+    });
+    return { unlocked, activeId, displayId, collectedCount: cards.filter(card => card.collected).length,
+      total: cards.length, completedTrips: cards.reduce((sum, card) => sum + card.completions, 0), cards };
+  }
+
+  function startMemory(profile, id, now = Date.now()) {
+    const state = readableState(profile), card = memoryById.get(id);
+    if (!state || !card || timestamp(now) === null || !memoriesUnlocked(state) || !owns(state.visited, card.placeId) ||
+        (state.postgame && state.postgame.activeId === id)) return { changed: false };
+    if (!state.postgame) state.postgame = { schemaVersion: 1, activeId: null, displayId: null, records: {} };
+    const postgame = state.postgame;
+    if (!owns(postgame.records, id)) postgame.records[id] = {
+      progress: 0, completions: 0, firstCompletedAt: null, lastCompletedAt: null, learning: emptyLearning()
+    };
+    releaseActiveLeg(state);
+    state.currentNodeId = card.placeId;
+    postgame.activeId = id;
+    return { changed: true };
+  }
+
+  function pauseMemory(profile) {
+    const state = readableState(profile);
+    if (!state || !state.postgame || state.postgame.activeId === null) return { changed: false };
+    state.postgame.activeId = null;
+    return { changed: true };
+  }
+
+  function setDisplayedMemory(profile, id) {
+    const state = readableState(profile), postgame = state && state.postgame;
+    if (!postgame || !memoryById.has(id) || postgame.displayId === id ||
+        !owns(postgame.records, id) || postgame.records[id].completions === 0) return { changed: false };
+    postgame.displayId = id;
+    return { changed: true };
+  }
+
   return Object.freeze({ nodes, edges, ensure, status, addCorrect, selectPath, returnTo, summarizeLearning,
-    getVehicles, setVehicle, getFinaleStatus, startFinale, pauseFinale });
+    getVehicles, setVehicle, getFinaleStatus, startFinale, pauseFinale,
+    getMemoryStatus, startMemory, pauseMemory, setDisplayedMemory });
 });
