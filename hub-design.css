@@ -93,7 +93,8 @@ body:has(:is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,
 #scr-setup .setup-launch{background:#fffefbf7;border:1px solid #d2e0e9;border-top:3px solid #c45f4a;border-radius:15px;box-shadow:0 7px 23px #284d6d15;padding:15px 18px;margin-bottom:23px;gap:18px}
 #scr-setup .setup-eyebrow{color:#8d6852;font-size:9px;line-height:1.6}
 #scr-setup #setup-selection{color:#284d68;line-height:2;font-size:15px}
-#scr-setup .setup-launch #btnstart{background:#c45f4a;border-color:#b4513e;box-shadow:0 3px 0 #944733;color:#fffdf7;font-size:17px;min-width:112px;min-height:58px;padding:14px 18px 11px}
+#scr-setup .setup-launch #btnstart{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#c45f4a;border-color:#b4513e;box-shadow:0 3px 0 #944733;color:#fffdf7;font-size:17px;min-width:112px;min-height:58px;padding:4px 16px}
+#scr-setup #btnstart img{display:block;width:auto;height:46px;filter:drop-shadow(0 0 1px #fff9e6)}
 #scr-setup .setup-launch #question-limit-note{color:#607384;font-size:11px;line-height:1.9}
 #scr-setup .hub-setup-heading{margin:0 2px 12px}
 #scr-setup .hub-setup-heading .title{font-family:Georgia,'Hiragino Mincho ProN',serif;font-size:26px;margin-bottom:5px}
@@ -218,8 +219,9 @@ body:has(:is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,
 
 /* Profiles, review, and records use the same paper and control vocabulary. */
 #scr-profile{max-width:850px;margin-inline:auto}
-#scr-profile .hub-profile-art{aspect-ratio:3.6;overflow:hidden;border:1px solid #d2e2ec;border-radius:22px;background:#dfeef8;margin-bottom:24px;box-shadow:0 9px 25px #2956750d}
-#scr-profile .hub-profile-art img{display:block;width:100%;height:100%;object-fit:cover}
+#scr-profile .hub-profile-art{position:relative;aspect-ratio:3.6;overflow:hidden;border:1px solid #d2e2ec;border-radius:22px;background:#dfeef8;margin-bottom:24px;box-shadow:0 9px 25px #2956750d}
+#scr-profile .hub-profile-view{display:block;width:100%;height:100%;object-fit:cover}
+#scr-profile .hub-profile-lumo{position:absolute;right:10%;bottom:4%;width:auto;height:54%;max-height:110px;filter:drop-shadow(0 1px 1px #fff9e6) drop-shadow(0 3px 2px #5743543b)}
 #scr-profile .pslot{background:#fffefb;border:1px solid #d3e0e9;border-radius:17px;box-shadow:0 5px 15px #30577608;padding:23px 40px 52px;min-width:0}
 #scr-profile .pslot .pav{font-size:42px;line-height:1.3}#scr-profile .pslot .pname{color:#355d7b;font-size:18px;line-height:1.9;overflow-wrap:anywhere}
 #scr-profile .pslot .plvl{font-size:11px;line-height:1.9;color:#5f7383;overflow-wrap:anywhere}
@@ -311,7 +313,8 @@ body:has(:is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,
   #scr-home .tog{font-size:11px;padding:10px 6px 7px}#scr-home .segbtn{font-size:11px;flex:1;min-width:120px;padding:10px 6px 7px}
   #scr-setup .setup-launch{top:5px;padding:11px 12px;gap:11px;border-radius:13px;margin-bottom:18px}
   #scr-setup #setup-selection{font-size:12px;line-height:2}#scr-setup .setup-eyebrow{font-size:7px}
-  #scr-setup .setup-launch #btnstart{min-width:88px;min-height:52px;font-size:14px;padding:13px 10px 9px}
+  #scr-setup .setup-launch #btnstart{min-width:88px;min-height:52px;font-size:14px;padding:3px 9px;gap:3px}
+  #scr-setup #btnstart img{height:36px}
   #scr-setup .setup-launch #question-limit-note{font-size:10px}
   #scr-setup .hub-setup-heading .title{font-size:25px;line-height:1.9}
   #scr-setup :is(.hub-direction-card,.hub-curriculum-card){padding:19px 16px;margin-bottom:15px}

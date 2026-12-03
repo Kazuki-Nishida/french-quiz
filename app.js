@@ -1,5 +1,5 @@
 "use strict";
-const APP_VER = "v59 · En voyage avec Lumo";
+const APP_VER = "v61 · Bonjour, Lumo !";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
 const AVATARS = ["🦊","🐰","🐻","🐼","🐸","🦁","🐱","🐶","🦄","🐧","🐹","🐨"];
@@ -1127,6 +1127,9 @@ document.getElementById("btnagain").addEventListener("click", () => startQuiz(qu
 function renderStock(){
   const p = prof();
   const list = document.getElementById("stocklist");
+  document.getElementById("stock-lumo").src = p.stock.length
+    ? "img/adventure/lumo/review.png"
+    : "img/adventure/lumo/arrival.png";
   list.innerHTML = "";
   document.getElementById("btnreview").style.display = p.stock.length ? "block" : "none";
   if(p.stock.length === 0){

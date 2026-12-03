@@ -316,3 +316,19 @@ body{background:radial-gradient(ellipse at 15% 0,#fff9eb 0,transparent 55%),line
  .av-home-memory{padding:12px;gap:10px;grid-template-columns:38% minmax(0,1fr)}.av-home-memory strong{font-size:11px}.av-home-memory .av-eyebrow{font-size:8px}.av-home-memory .av-inline-button{font-size:9px}
  .av-memory-invitation>.av-inline-button{font-size:11px;padding:9px 10px 6px}.av-home-memory .av-memory-sky:before{width:16px;height:16px}
 }
+.tut-host {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2vw, 16px);
+  margin: 0 auto 8px;
+}
+.tut-host .tuttitle { margin: 0; text-align: start; }
+.tut-guide {
+  flex: none;
+  width: clamp(42px, 8vw, 72px);
+  height: auto;
+  max-height: 12vh;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 1px #fff8e6) drop-shadow(0 3px 4px #281a35a6);
+}

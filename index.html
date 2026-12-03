@@ -292,10 +292,10 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <link rel="preload" as="image" href="img/adventure/lumo/arrival.png">
 <link rel="preload" as="image" href="img/adventure/lumo/correct.png">
 <link rel="preload" as="image" href="img/adventure/lumo/run.png">
-<link rel="stylesheet" href="adventure.css?v=59">
-<link rel="stylesheet" href="learning-ui.css?v=54">
+<link rel="stylesheet" href="adventure.css?v=61">
+<link rel="stylesheet" href="learning-ui.css?v=61">
 <link rel="stylesheet" href="play-feedback.css?v=59">
-<link rel="stylesheet" href="hub-design.css?v=58">
+<link rel="stylesheet" href="hub-design.css?v=61">
 </head>
 <body>
 <div id="app">
@@ -307,7 +307,10 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 
   <!-- だれがあそぶ? -->
   <section class="screen" id="scr-profile">
-    <div class="hub-profile-art" aria-hidden="true"><img src="img/adventure/eiffel.svg?v=56" width="960" height="300" alt=""></div>
+    <div class="hub-profile-art" aria-hidden="true">
+      <img class="hub-profile-view" src="img/adventure/eiffel.svg?v=56" width="960" height="300" alt="">
+      <img class="hub-profile-lumo" src="img/adventure/lumo/arrival.png" width="128" height="172" alt="">
+    </div>
     <div class="journey-eyebrow">BONJOUR, L’AVENTURE</div>
     <div class="title">🇫🇷 フランスごクイズ 🥐</div>
     <div class="subtitle">だれが あそぶ? (4にんまで とうろくできるよ)</div>
@@ -388,7 +391,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
   <section class="screen" id="scr-setup">
     <div class="setup-launch">
       <div class="setup-launch-copy"><span class="setup-eyebrow">PRÊT POUR L’AVENTURE</span><div id="setup-selection"></div><p id="question-limit-note" class="study-context"></p></div>
-      <button class="btn" id="btnstart">スタート! 🚀</button>
+      <button class="btn" id="btnstart"><img src="img/adventure/lumo/run.png" width="128" height="172" alt=""><span>スタート!</span></button>
     </div>
     <header class="hub-setup-heading"><div class="title">どんな クイズに する?</div>
     <div id="setup-journey" class="study-context"></div>
@@ -492,7 +495,10 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 
   <!-- ふくしゅうボックス -->
   <section class="screen" id="scr-stock">
-    <div class="title">📦 ふくしゅうボックス</div>
+    <h1 class="title study-companion-title">
+      <img id="stock-lumo" src="img/adventure/lumo/review.png" alt="" width="128" height="172" loading="lazy">
+      <span><ruby>復習<rt>ふくしゅう</rt></ruby>ボックス</span>
+    </h1>
     <div class="subtitle">まちがえた ことばが はいるよ。クイズで せいかいすると じどうで でていくよ!</div>
     <button class="btn yellow" id="btnreview" style="margin-bottom:14px">📦 ふくしゅうクイズを する</button>
     <div id="stocklist"></div>
@@ -808,7 +814,10 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
       <div class="tutscrim"></div>
       </div>
       <div class="tutoverlay">
-      <div class="tuttitle">🎈 ことばあつめの だいぼうけん!</div>
+      <div class="tut-host">
+        <img class="tut-guide" src="img/adventure/lumo/arrival.png" width="128" height="172" alt="手を振るルモ">
+        <div class="tuttitle">ことば<ruby>集<rt>あつ</rt></ruby>めの<ruby>大冒険<rt>だいぼうけん</rt></ruby>！</div>
+      </div>
       <div class="tuttext">
         フランスごの ことばに せいかいすると ⭐<b>おぼえた!</b>に なるよ。<br>
         <ruby>借<rt>か</rt></ruby>りた<ruby>気球<rt>ききゅう</rt></ruby>でパリへ<ruby>到着<rt>とうちゃく</rt></ruby>。ここから<ruby>自分<rt>じぶん</rt></ruby>の<ruby>旅<rt>たび</rt></ruby>を<ruby>始<rt>はじ</rt></ruby>めよう。<br>
@@ -900,7 +909,10 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
       <div class="tutscrim"></div>
       </div>
       <div class="tutoverlay">
-      <div class="tuttitle">👑 <ruby>仲間<rt>なかま</rt></ruby>と<ruby>乗<rt>の</rt></ruby>り<ruby>物<rt>もの</rt></ruby>を<ruby>集<rt>あつ</rt></ruby>め、<ruby>空<rt>そら</rt></ruby>の<ruby>城<rt>しろ</rt></ruby>の<ruby>宝探<rt>たからさが</rt></ruby>しへ！</div>
+      <div class="tut-host">
+        <div class="tuttitle"><ruby>仲間<rt>なかま</rt></ruby>と<ruby>乗<rt>の</rt></ruby>り<ruby>物<rt>もの</rt></ruby>を<ruby>集<rt>あつ</rt></ruby>め、<ruby>空<rt>そら</rt></ruby>の<ruby>城<rt>しろ</rt></ruby>の<ruby>宝探<rt>たからさが</rt></ruby>しへ！</div>
+        <img class="tut-guide" src="img/adventure/lumo/look-left.png" width="128" height="172" alt="宝探しの案内に顔を向けるルモ">
+      </div>
       <div class="tutgo">5<ruby>人<rt>にん</rt></ruby>のキャラと4つの<ruby>乗<rt>の</rt></ruby>り<ruby>物<rt>もの</rt></ruby>が、<ruby>最後<rt>さいご</rt></ruby>の<ruby>扉<rt>とびら</rt></ruby>を<ruby>開<rt>ひら</rt></ruby>く。<br>さあ、フランスの<ruby>旅<rt>たび</rt></ruby>へ！ 🎈✨</div>
       </div>
     </div>
@@ -913,7 +925,10 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 
   <!-- きろく -->
   <section class="screen" id="scr-stats">
-    <div class="title">📈 きろく</div>
+    <h1 class="title study-companion-title">
+      <img src="img/adventure/lumo/look-up.png" alt="" width="128" height="172" loading="lazy">
+      <span><ruby>記録<rt>きろく</rt></ruby></span>
+    </h1>
     <div class="card">
       <div class="bigmsg" id="statmsg"></div>
       <div id="lvlbars"></div>
@@ -956,6 +971,6 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <script src="ui-ja.js?v=60"></script>
 <script src="profile-store.js?v=51"></script>
 <script src="adventure-view.js?v=59"></script>
-<script src="app.js?v=59"></script>
+<script src="app.js?v=61"></script>
 </body>
 </html>
