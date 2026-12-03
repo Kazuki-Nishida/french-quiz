@@ -1,5 +1,5 @@
 "use strict";
-const APP_VER = "v52 · Room for every answer";
+const APP_VER = "v53 · Learn from every choice";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
 const AVATARS = ["🦊","🐰","🐻","🐼","🐸","🦁","🐱","🐶","🦄","🐧","🐹","🐨"];
@@ -837,6 +837,24 @@ function gdot(w){
   return '<span class="gdot ' + w.g + '">' + (w.g === "m" ? "🔵 le" : "🔴 la") + '</span>';
 }
 
+// Reveal only the chosen word during retries, then reuse the same content on
+// completion. Grammar distractors have no standalone translation in the data.
+function revealOptionMeaning(el, w, dir){
+  if(dir === 'gram' || el.dataset.meaningRevealed === 'true') return;
+  el.dataset.meaningRevealed = 'true';
+  if(dir === 'jf'){
+    el.insertAdjacentHTML('beforeend', '<span class="reveal">' + esc(w.e) + ' ' + esc(w.ja) + '</span>');
+  }else{
+    el.insertAdjacentHTML('beforeend', '<span class="reveal">' + (w.pos === 'n' ? gdot(w) + ' ' : '') + esc(frDisplay(w)) +
+      (DB.settings.kana ? '<br>' + esc(w.kana) : '') + '</span>');
+    const speaker = document.createElement('button');
+    speaker.type = 'button'; speaker.className = 'ospeak'; speaker.textContent = '🔊';
+    speaker.setAttribute('aria-label', frDisplay(w) + 'の発音を聞く');
+    speaker.addEventListener('click', ev => { ev.stopPropagation(); speak(w); });
+    el.parentNode.appendChild(speaker);
+  }
+}
+
 let answeredAt = 0;
 function answer(idx){
   if(current !== 'scr-quiz' || !quiz || quiz.finished || quiz.profileId !== DB.active || quiz.answered) return;
@@ -866,9 +884,10 @@ function answer(idx){
     const selected = document.querySelectorAll("#opts .opt")[idx];
     selected.disabled = true;
     selected.classList.add('tried');
-    selected.setAttribute('aria-describedby', 'retry-feedback');
+    revealOptionMeaning(selected, q.opts[idx], q.dir);
     const retry = document.getElementById('retry-feedback');
-    retry.innerHTML = 'もう'+UIJa.ruby('一度','いちど')+'、'+UIJa.ruby('残','のこ')+'りから'+UIJa.ruby('選','えら')+'んでみよう。'+
+    const meaning = q.dir === 'gram' ? '' : '<span class="sr-only">'+esc(frDisplay(q.opts[idx]))+'：'+esc(q.opts[idx].ja)+'。</span>';
+    retry.innerHTML = meaning+'もう'+UIJa.ruby('一度','いちど')+'、'+UIJa.ruby('残','のこ')+'りから'+UIJa.ruby('選','えら')+'んでみよう。'+
       '<span class="retry-count">あと'+(q.opts.length-q.rejectedIndices.length)+'つから'+UIJa.ruby('選','えら')+'べるよ。</span>';
     retry.hidden = false;
     renderJourneyScene('wrong', '大丈夫。残りから、もう一度選んでみよう。');
@@ -913,22 +932,10 @@ function answer(idx){
     const el = optEls[i];
     el.disabled = true;
     el.classList.remove("tried");
+    el.removeAttribute('aria-describedby');
     if(i === q.ansIdx){ el.classList.add("good"); el.insertAdjacentHTML("beforeend", '<span class="mark" style="color:#FF5A5A">⭕</span>'); }
     else el.classList.add("dim");
-    // ほかのことばの いみも みせる (ぶんぽうもんだいは のぞく)
-    if(q.dir === "gram"){
-      // なにも たさない
-    }else if(q.dir === "jf"){
-      el.insertAdjacentHTML("beforeend", '<span class="reveal">' + w.e + " " + esc(w.ja) + '</span>');
-    }else{
-      el.insertAdjacentHTML("beforeend", '<span class="reveal">' + (w.pos === "n" ? gdot(w) + " " : "") + esc(frDisplay(w)) +
-        (DB.settings.kana ? '<br>' + esc(w.kana) : '') + '</span>');
-      const sp = document.createElement("button");
-      sp.className = "ospeak"; sp.textContent = "🔊"; sp.title = "きく";
-      sp.addEventListener("click", ev => { ev.stopPropagation(); speak(w); });
-      sp.setAttribute('aria-label',frDisplay(w)+'の発音を聞く');
-      el.parentNode.appendChild(sp);
-    }
+    revealOptionMeaning(el, w, q.dir);
   });
   if(q.dir === "fj") document.getElementById("gnote").style.display =
     q.opts.some(w => w.pos === "n") ? "block" : "none";
@@ -968,13 +975,15 @@ function nextQ(){
   else showResult();
 }
 document.getElementById("btnnext").addEventListener("click", ev => { ev.stopPropagation(); nextQ(); });
-// こたえたあとは がめんの どこを タップしても つぎへ (かいせつ・🔊は のぞく)
-document.getElementById("scr-quiz").addEventListener("click", ev => {
-  if(!quiz || !quiz.answered) return;
+// Include the page gutters outside the quiz column. Reading, selecting text,
+// and operating controls must never advance to another question.
+document.addEventListener("click", ev => {
+  if(current !== 'scr-quiz' || !quiz || quiz.finished || !quiz.answered) return;
   if(Date.now() - answeredAt < 600) return; // こたえた ちょくごの ごタップは むし
-  if(ev.target.closest('button,select,input,label,a,[role="button"],[data-no-next]')) return;
-  if(ev.target.closest("#nextwrap") || ev.target.closest(".expl") || ev.target.closest(".ospeak") ||
-     ev.target.closest(".speakbtn") || ev.target.closest(".gnote")) return;
+  if(ev.defaultPrevented || (ev.button !== undefined && ev.button !== 0)) return;
+  if(window.getSelection?.()?.toString()) return;
+  if(ev.target.closest('button,select,input,textarea,label,a,summary,[role="button"],[role="dialog"],[contenteditable],[data-no-next]')) return;
+  if(ev.target.closest('#nextwrap,#topbar,#save-warning,.expl,.ospeak,.speakbtn,.gnote')) return;
   nextQ();
 });
 // キーボード: Enter か スペースでも つぎへ

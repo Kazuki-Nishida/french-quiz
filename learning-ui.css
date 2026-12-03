@@ -48,13 +48,18 @@ button:focus-visible,select:focus-visible,input:focus-visible,[role=button]:focu
 #adventure-result:empty{display:none}#result-guide:empty{display:none}
 #rlist .rrow{overflow-wrap:anywhere}#scr-result .row .btn{font-size:16px;line-height:1.9;padding:12px 8px}
 #lvchoices .choice,#dirchoices .choice{line-height:2}.hll{line-height:2}.hlrow{min-height:36px}
-#nextwrap{z-index:15}#qprog{overflow:visible}#qprog span{flex-shrink:1}
+#nextwrap{z-index:15}
+/* On wide screens keep Next beside the quiz, clear of answers and audio. */
+@media(min-width:1100px){#nextwrap{right:auto;left:calc(50% + 370px)}}
+#qprog{overflow:visible}#qprog span{flex-shrink:1}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 /* Keep audio controls in their own row, included in the option grid's height. */
 .option-wrap{position:relative;min-width:0;display:flex;flex-direction:column;gap:10px}
 .option-wrap>.opt{width:100%;flex:1}
 .option-wrap>.ospeak{align-self:center;min-width:64px;min-height:44px;padding:6px 18px;border:1px solid #c8d8d0;border-radius:99px;background:#edf4ee;color:#29423e;font-size:20px;line-height:1.4}
 .option-wrap>.ospeak:focus-visible{outline:3px solid #277d70;outline-offset:3px}
 .opt .ofr{overflow-wrap:anywhere}
+.opt .reveal{max-width:100%;overflow-wrap:anywhere}
 /* Compact the prompt and status, not the answer text or audio hit targets.
    Content grows naturally for longer conversations, retries and explanations. */
 #scr-quiz .quiz-context{min-height:48px;padding:4px;gap:8px}

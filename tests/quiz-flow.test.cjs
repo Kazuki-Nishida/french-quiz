@@ -34,11 +34,14 @@ class Element {
   }
   set innerHTML(value) { this.html = String(value); this.children = []; this.selectorNodes = new Map(); }
   get innerHTML() { return this.html || ""; }
-  appendChild(child) { child.parentNode = this; this.children.push(child); return child; }
+  appendChild(child) { child.parentNode = this; child.ownerDocument = this.ownerDocument; this.children.push(child); return child; }
   insertAdjacentHTML(_where, value) { this.html = this.innerHTML + value; }
   querySelector(selector) {
     this.selectorNodes ||= new Map();
-    if (!this.selectorNodes.has(selector)) this.selectorNodes.set(selector, new Element("button"));
+    if (!this.selectorNodes.has(selector)) {
+      const child = new Element("button"); child.ownerDocument = this.ownerDocument;
+      this.selectorNodes.set(selector, child);
+    }
     return this.selectorNodes.get(selector);
   }
   querySelectorAll(selector) {
@@ -48,12 +51,36 @@ class Element {
     ]);
   }
   addEventListener(type, callback) { (this.listeners[type] ||= []).push(callback); }
-  setAttribute(name, value) { this[name] = String(value); }
+  setAttribute(name, value) {
+    if (name === 'class') this.className = String(value);
+    else this[name] = String(value);
+  }
+  getAttribute(name) {
+    if (name === 'class') return this.className;
+    return Object.hasOwn(this, name) ? this[name] : null;
+  }
+  removeAttribute(name) { if (name === 'class') this.className = ''; else delete this[name]; }
   remove() { if (this.parentNode) this.parentNode.children = this.parentNode.children.filter(el => el !== this); }
-  closest() { return null; }
-  focus() {}
+  matches(selector) {
+    if (selector.startsWith('#')) return this.id === selector.slice(1);
+    if (selector.startsWith('.')) return this.classList.contains(selector.slice(1));
+    const attribute = /^\[([^=\]]+)(?:="([^"]*)")?\]$/.exec(selector);
+    if (attribute) return this.getAttribute(attribute[1]) !== null && (attribute[2] === undefined || this.getAttribute(attribute[1]) === attribute[2]);
+    assert.match(selector, /^[\w-]+$/, 'unsupported test DOM selector: ' + selector);
+    return this.tagName.toLowerCase() === selector.toLowerCase();
+  }
+  closest(selector) {
+    const choices = selector.split(',').map(value => value.trim());
+    for (let element = this; element; element = element.parentNode) if (choices.some(choice => element.matches(choice))) return element;
+    return null;
+  }
+  focus() { if (this.ownerDocument) this.ownerDocument.activeElement = this; }
   scrollIntoView() {}
-  click() { for (const callback of this.listeners.click || []) callback({ target: this, stopPropagation() {}, preventDefault() {} }); }
+  click() {
+    if (this.disabled) return;
+    if (this.ownerDocument) this.ownerDocument.dispatchClick(this);
+    else for (const callback of this.listeners.click || []) callback({ target: this, stopPropagation() {}, preventDefault() {} });
+  }
 }
 
 function legacyProfile(id = 1) {
@@ -64,8 +91,14 @@ function harness(initial, options = {}) {
   const elements = new Map(), createdElements = [], downloads = [], alerts = [], windowListeners = {};
   const document = {
     body: new Element("body"), listeners: {},
-    getElementById(id) { if (!elements.has(id)) elements.set(id, new Element()); return elements.get(id); },
-    createElement(tag) { const element = new Element(tag); createdElements.push(element); return element; },
+    getElementById(id) {
+      if (!elements.has(id)) {
+        const element = new Element(); element.id = id; element.ownerDocument = this;
+        elements.set(id, element);
+      }
+      return elements.get(id);
+    },
+    createElement(tag) { const element = new Element(tag); element.ownerDocument = this; createdElements.push(element); return element; },
     querySelector(selector) { return this.getElementById('selector:' + selector); },
     querySelectorAll(selector) {
       if (selector === "#opts .opt") return this.getElementById("opts").querySelectorAll('.opt');
@@ -74,6 +107,21 @@ function harness(initial, options = {}) {
     },
     addEventListener(type, callback) { (this.listeners[type] ||= []).push(callback); }
   };
+  document.body.ownerDocument = document;
+  document.dispatchClick = (target = document.body, options = {}) => {
+    let stopped = false;
+    const event = { target, button: 0, defaultPrevented: false, ...options,
+      stopPropagation() { stopped = true; }, preventDefault() { this.defaultPrevented = true; } };
+    for (let element = target; element && !stopped; element = element.parentNode) {
+      for (const listener of element.listeners.click || []) listener(event);
+    }
+    if (!stopped) for (const listener of document.listeners.click || []) listener(event);
+  };
+  let now = Date.now(), selectedText = '';
+  class HarnessDate extends Date {
+    constructor(...args) { super(...(args.length ? args : [now])); }
+    static now() { return now; }
+  }
   const storage = { raw: initial === undefined ? JSON.stringify({ profiles: [legacyProfile()], active: 1, settings: {} }) : initial, fail: false, readFail: false, writes: 0 };
   const localStorage = {
     getItem(key) { assert.equal(key, KEY); if (storage.readFail) throw new Error('simulated read failure'); return storage.raw; },
@@ -133,7 +181,7 @@ function harness(initial, options = {}) {
     UIJa: { apply() {}, ruby: (base, reading) => `<ruby>${base}<rt>${reading}</rt></ruby>`, level: value => value },
     AdventureView: { renderMap() {}, renderScene() {}, renderResult() {}, renderJournal() {}, renderHomePreview() {}, renderNextStep() {} },
     crypto: { randomUUID: () => `harness-${id}-round-${++round}` },
-    console, Date, Set, Map, Blob, AudioContext: FakeAudioContext,
+    console, Date: HarnessDate, Set, Map, Blob, AudioContext: FakeAudioContext,
     URL: { createObjectURL(blob) { downloads.push(blob); return 'blob:test-' + downloads.length; }, revokeObjectURL() {} },
     FileReader: class { readAsText(file) { this.result = file.text; this.onload(); } },
     alert(message) { alerts.push(message); }, confirm: () => true,
@@ -142,7 +190,8 @@ function harness(initial, options = {}) {
     clearTimeout(timer) { timers.delete(timer); },
     SpeechSynthesisUtterance: class { constructor(text) { this.text = text; } },
     speechSynthesis: { getVoices: () => availableVoices, cancel() {}, speak(value) { speech.push(value.text); utterances.push(value); } },
-    matchMedia: () => ({ matches: false }), scrollTo() {}
+    matchMedia: () => ({ matches: false }), scrollTo() {},
+    getSelection: () => ({ isCollapsed: !selectedText, toString: () => selectedText })
   });
   context.window = context;
   const source = readFileSync(join(__dirname, "../app.js"), "utf8");
@@ -179,7 +228,9 @@ function harness(initial, options = {}) {
     context.speechSynthesis.onvoiceschanged();
   }
   const pendingTimerDelays = () => [...timers.values()].map(timer => timer.delay);
-  return { context, document, storage, speech, utterances, setVoices, audio, run, inspect, state, answer, finish, flushTimers, pendingTimerDelays, dispatchStorage, importText, downloads, createdElements, alerts };
+  const advanceTime = milliseconds => { assert.ok(Number.isFinite(milliseconds) && milliseconds >= 0); now += milliseconds; };
+  const selectText = text => { selectedText = String(text); };
+  return { context, document, storage, speech, utterances, setVoices, audio, run, inspect, state, answer, finish, flushTimers, pendingTimerDelays, dispatchStorage, importText, downloads, createdElements, alerts, advanceTime, selectText };
 }
 
 function frenchVoice(name, lang = 'fr-FR', extras = {}) {
@@ -514,6 +565,65 @@ test("answer, next and result repetition do not duplicate learning or travel", (
   assert.equal(h.inspect("quiz.results.length"), 3);
 });
 
+test('outside-page clicks advance only a solved question after 600 ms and cannot skip the next question or results', () => {
+  const h = harness(); h.run("setup.dir='jf'; startQuiz(false)");
+  assert.ok((h.document.listeners.click || []).length > 0, 'the actual page listener covers gutters outside the quiz element');
+  h.document.body.click(); h.advanceTime(1000); h.document.body.click();
+  assert.equal(h.inspect('quiz.i'), 0);
+  h.answer(false); h.advanceTime(1000); h.document.body.click();
+  assert.equal(h.inspect('quiz.i'), 0, 'a revealed distractor never counts as a solved question');
+  h.answer();
+  const saved = h.storage.raw;
+  h.document.body.click(); h.advanceTime(599); h.document.body.click();
+  assert.equal(h.inspect('quiz.i'), 0, 'the original 600 ms accidental-tap guard still applies');
+  h.advanceTime(1); h.document.body.click();
+  assert.equal(h.inspect('quiz.i'), 1, 'the body gutter is outside the quiz but advances the solved question');
+  h.document.body.click(); h.advanceTime(1000); h.document.body.click();
+  assert.equal(h.inspect('quiz.i'), 1, 'repeated background clicks cannot skip a fresh question');
+  assert.equal(h.storage.raw, saved, 'navigation itself awards no learning, XP or travel');
+  h.answer(); h.advanceTime(600); h.document.body.click();
+  assert.equal(h.inspect('quiz.i'), 2);
+  h.answer(); h.advanceTime(600); h.document.body.click();
+  assert.equal(h.inspect('current'), 'scr-result');
+  const result = h.state(), completed = h.storage.raw;
+  h.advanceTime(1000); h.document.body.click(); h.document.body.click();
+  assert.deepEqual(h.state(), result, 'the same page handler does nothing on the result screen');
+  assert.equal(h.storage.raw, completed);
+  assert.equal(h.inspect('prof().xp'), 5);
+  assert.equal(h.inspect('prof().adventure.earnedUnits'), 3);
+  for (const screen of ['scr-home', 'scr-setup', 'scr-profile']) {
+    h.run('go(' + JSON.stringify(screen) + ')');
+    const before = h.state(); h.document.body.click();
+    assert.deepEqual(h.state(), before, screen + ' background must not navigate');
+  }
+});
+
+test('background navigation excludes controls and their children, explanations, selected text and cancelled clicks', () => {
+  const h = harness(); h.run("setup.dir='jf'; startQuiz(false)"); h.answer(); h.advanceTime(600);
+  const before = h.state(), saved = h.storage.raw;
+  const excluded = [
+    ['button'], ['select'], ['input'], ['textarea'], ['label'], ['a'], ['summary'],
+    ['div', 'role', 'button'], ['div', 'role', 'dialog'], ['div', 'contenteditable', 'true'],
+    ['div', 'data-no-next', ''], ['div', 'id', 'nextwrap'], ['div', 'id', 'topbar'], ['div', 'id', 'save-warning'],
+    ['div', 'class', 'expl'], ['div', 'class', 'ospeak'], ['div', 'class', 'speakbtn'], ['div', 'class', 'gnote']
+  ];
+  for (const [tag, attribute, value] of excluded) {
+    const parent = h.document.createElement(tag), child = h.document.createElement('span');
+    if (attribute) parent.setAttribute(attribute, value);
+    parent.appendChild(child); h.document.body.appendChild(parent);
+    child.click();
+    assert.deepEqual(h.state(), before, tag + ' ' + (attribute || '') + '=' + (value || '') + ' excludes its descendants');
+  }
+  h.selectText('bonjour'); h.document.body.click();
+  assert.deepEqual(h.state(), before, 'selecting a word to read or copy must not advance');
+  h.selectText('');
+  for (const event of [{ defaultPrevented: true }, { button: 1 }, { button: 2 }]) h.document.dispatchClick(h.document.body, event);
+  assert.deepEqual(h.state(), before, 'cancelled and non-primary clicks do not navigate');
+  assert.equal(h.storage.raw, saved);
+  h.document.body.click();
+  assert.equal(h.inspect('quiz.i'), 1, 'ordinary unselected background clicks still work after excluded interactions');
+});
+
 test("incorrect answers add stock without travel; one-question review clears it and preserves intro status", () => {
   const h = harness();
   h.run("startQuiz(false)");
@@ -554,7 +664,13 @@ test('wrong choices stay on the question, reject duplicate taps and record only 
     assert.equal(h.document.getElementById('retry-feedback').hidden, false);
     assert.match(h.document.getElementById('retry-feedback').innerHTML, new RegExp('あと' + (buttons.length - attempt - 1) + 'つ'));
     assert.notEqual(buttons[answerIndex].disabled, true, 'the correct choice stays available');
-    assert.ok(buttons.every(button => !button.classList.contains('good') && !button.innerHTML.includes('class="reveal"')));
+    assert.ok(buttons.every(button => !button.classList.contains('good')));
+    for (const [index, button] of buttons.entries()) {
+      const revealed = wrongIndices.slice(0, attempt + 1).includes(index);
+      assert.equal((button.innerHTML.match(/class="reveal"/g) || []).length, revealed ? 1 : 0, 'only choices already tried reveal their meaning');
+      if (revealed) assert.ok(button.innerHTML.includes(h.run('esc(quiz.qs[0].opts[' + index + '].ja)')));
+      assert.equal(button.parentNode.querySelectorAll('.ospeak').length, 1, 'Japanese-to-French pronunciation remains a single independent control');
+    }
     assert.equal(h.document.getElementById('qarea').innerHTML, originalQuestion);
     assert.equal(h.document.getElementById('expl').style.display, 'none');
     assert.equal(h.pendingTimerDelays().includes(650), false, 'a wrong choice never schedules the correct pronunciation');
@@ -583,6 +699,11 @@ test('wrong choices stay on the question, reject duplicate taps and record only 
   assert.deepEqual(h.inspect('prof().words[' + JSON.stringify(key) + ']'), { c: 0, w: 1 });
   assert.deepEqual(h.inspect('prof().daily[todayKey()]'), { q: 1, c: 0 });
   assert.deepEqual(h.inspect('prof().stock'), [key]);
+  for (const button of buttons) {
+    assert.equal((button.innerHTML.match(/class="reveal"/g) || []).length, 1, 'completion reuses the earlier meaning instead of duplicating it');
+    assert.equal(button.parentNode.querySelectorAll('.ospeak').length, 1);
+    assert.equal(button.getAttribute('aria-describedby'), null, 'solved choices do not retain a stale retry instruction');
+  }
   const saved = h.storage.raw, toneCount = h.audio.oscillators.length;
   h.answer(); h.answer(false);
   assert.equal(h.storage.raw, saved);
@@ -591,6 +712,60 @@ test('wrong choices stay on the question, reject duplicate taps and record only 
   assert.equal(h.inspect('quiz.i'), 1);
   assert.deepEqual(h.inspect('quiz.qs[1].rejectedIndices'), []);
   assert.equal(h.inspect('quiz.qs[1].firstAttempt'), null);
+  assert.ok(h.document.querySelectorAll('#opts .opt').every(button => !button.innerHTML.includes('class="reveal"')), 'a new question starts with concealed meanings');
+});
+
+test('French-to-Japanese wrong choices reveal only their own French with one usable audio control, then complete without duplicates', () => {
+  for (const kana of [true, false]) {
+    const h = harness(); h.run("DB.settings.kana=" + kana + "; setup.dir='fj'; startQuiz(false)");
+    const buttons = h.document.querySelectorAll('#opts .opt');
+    const answerIndex = h.inspect('quiz.qs[0].ansIdx');
+    const wrongIndices = buttons.map((_, i) => i).filter(i => i !== answerIndex);
+    const originalQuestion = h.document.getElementById('qarea').innerHTML;
+    const initialSpeech = h.utterances.length;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const index = wrongIndices[attempt];
+      h.run('answer(' + index + ')');
+      assert.equal(h.utterances.length, initialSpeech + attempt, 'the newly revealed distractor is not spoken automatically');
+      for (let i = 0; i < buttons.length; i++) {
+        const revealed = wrongIndices.slice(0, attempt + 1).includes(i);
+        assert.equal((buttons[i].innerHTML.match(/class="reveal"/g) || []).length, revealed ? 1 : 0);
+        assert.equal(buttons[i].parentNode.querySelectorAll('.ospeak').length, revealed ? 1 : 0);
+      }
+      const chosen = buttons[index];
+      const displayed = h.run('esc(frDisplay(quiz.qs[0].opts[' + index + ']))');
+      const pronunciation = h.inspect('frDisplay(quiz.qs[0].opts[' + index + '])');
+      const reading = h.run('esc(quiz.qs[0].opts[' + index + '].kana)');
+      assert.ok(chosen.innerHTML.includes(displayed));
+      if (kana) assert.ok(chosen.innerHTML.includes('<br>' + reading));
+      else assert.ok(!chosen.innerHTML.includes('<br>'), 'kana-off does not reveal a hidden reading');
+      assert.equal(chosen.disabled, true);
+      const state = h.state(), html = chosen.innerHTML;
+      h.advanceTime(1000);
+      chosen.click(); h.run('answer(' + index + ')');
+      const speaker = chosen.parentNode.querySelectorAll('.ospeak')[0];
+      assert.equal(speaker.disabled, undefined);
+      speaker.click();
+      assert.equal(h.utterances.at(-1).text, pronunciation);
+      assert.deepEqual(h.state(), state, 'pronunciation does not score or advance the unresolved question');
+      assert.equal(chosen.innerHTML, html);
+    }
+    assert.equal(h.document.getElementById('qarea').innerHTML, originalQuestion);
+    assert.equal(h.document.getElementById('expl').style.display, 'none');
+    assert.equal(h.inspect('quiz.results.length'), 0);
+    h.answer();
+    for (const button of buttons) {
+      assert.equal((button.innerHTML.match(/class="reveal"/g) || []).length, 1);
+      assert.equal(button.parentNode.querySelectorAll('.ospeak').length, 1, 'completion creates audio only for previously concealed choices');
+    }
+    const saved = h.storage.raw, state = h.state();
+    h.advanceTime(600);
+    buttons[wrongIndices[0]].parentNode.querySelectorAll('.ospeak')[0].click();
+    assert.deepEqual(h.state(), state, 'audio remains excluded from background navigation after completion');
+    assert.equal(h.storage.raw, saved);
+    h.document.body.click(); assert.equal(h.inspect('quiz.i'), 1);
+    assert.ok(h.document.querySelectorAll('#opts .opt').every(button => button.parentNode.querySelectorAll('.ospeak').length === 0));
+  }
 });
 
 test('grammar retries hide the completed sentence, explanation and pronunciation until the answer is correct', () => {
@@ -604,6 +779,10 @@ test('grammar retries hide the completed sentence, explanation and pronunciation
   assert.equal(h.document.getElementById('expl').style.display, 'none');
   assert.equal(h.utterances.length, 0);
   assert.equal(h.inspect('quiz.results.length'), 0);
+  for (const button of h.document.querySelectorAll('#opts .opt')) {
+    assert.ok(!button.innerHTML.includes('class="reveal"'), 'grammar distractors have no fabricated standalone translations');
+    assert.equal(button.parentNode.querySelectorAll('.ospeak').length, 0);
+  }
   h.answer();
   assert.match(h.document.getElementById('qarea').innerHTML, /gramfull/);
   if (h.inspect('Boolean(quiz.qs[0].w.note)')) assert.equal(h.document.getElementById('expl').style.display, 'block');
