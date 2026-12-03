@@ -37,6 +37,9 @@ class Element {
   appendChild(child) { child.parentNode = this; child.ownerDocument = this.ownerDocument; this.children.push(child); return child; }
   insertAdjacentHTML(_where, value) { this.html = this.innerHTML + value; }
   querySelector(selector) {
+    const child = this.querySelectorAll(selector)[0];
+    if (child) return child;
+    if (selector === '.reveal' || selector === '.ospeak') return null;
     this.selectorNodes ||= new Map();
     if (!this.selectorNodes.has(selector)) {
       const child = new Element("button"); child.ownerDocument = this.ownerDocument;
@@ -650,6 +653,17 @@ test('wrong choices stay on the question, reject duplicate taps and record only 
   const wrongIndices = buttons.map((_, index) => index).filter(index => index !== answerIndex);
   const originalQuestion = h.document.getElementById('qarea').innerHTML;
   const originalSpeech = h.utterances.length;
+  const meanings = buttons.map(button => button.querySelector('.reveal'));
+  assert.equal(h.document.getElementById('retry-feedback').hidden, true);
+  assert.ok(h.document.getElementById('retry-feedback').innerHTML, 'the concealed retry instruction reserves its own space');
+  for (const [index, button] of buttons.entries()) {
+    assert.equal(button.querySelectorAll('.reveal').length, 1);
+    assert.equal(meanings[index].hidden, true);
+    assert.equal(meanings[index].getAttribute('aria-hidden'), 'true');
+    const speaker = button.parentNode.querySelector('.ospeak');
+    assert.equal(speaker.hidden, false, 'Japanese-to-French choices can be heard before answering');
+    assert.notEqual(speaker.disabled, true);
+  }
   for (let attempt = 0; attempt < wrongIndices.length; attempt++) {
     const chosen = wrongIndices[attempt];
     h.run('answer(' + chosen + ')');
@@ -667,9 +681,13 @@ test('wrong choices stay on the question, reject duplicate taps and record only 
     assert.ok(buttons.every(button => !button.classList.contains('good')));
     for (const [index, button] of buttons.entries()) {
       const revealed = wrongIndices.slice(0, attempt + 1).includes(index);
-      assert.equal((button.innerHTML.match(/class="reveal"/g) || []).length, revealed ? 1 : 0, 'only choices already tried reveal their meaning');
-      if (revealed) assert.ok(button.innerHTML.includes(h.run('esc(quiz.qs[0].opts[' + index + '].ja)')));
+      assert.equal(button.querySelectorAll('.reveal').length, 1);
+      assert.equal(button.querySelector('.reveal'), meanings[index], 'answering reuses the reserved translation');
+      assert.equal(meanings[index].hidden, !revealed, 'only choices already tried reveal their meaning');
+      assert.equal(meanings[index].getAttribute('aria-hidden'), revealed ? null : 'true');
+      if (revealed) assert.ok(meanings[index].innerHTML.includes(h.run('esc(quiz.qs[0].opts[' + index + '].ja)')));
       assert.equal(button.parentNode.querySelectorAll('.ospeak').length, 1, 'Japanese-to-French pronunciation remains a single independent control');
+      assert.equal(button.getAttribute('aria-describedby'), null, 'an earlier wrong choice does not point at another choice’s retry translation');
     }
     assert.equal(h.document.getElementById('qarea').innerHTML, originalQuestion);
     assert.equal(h.document.getElementById('expl').style.display, 'none');
@@ -699,8 +717,11 @@ test('wrong choices stay on the question, reject duplicate taps and record only 
   assert.deepEqual(h.inspect('prof().words[' + JSON.stringify(key) + ']'), { c: 0, w: 1 });
   assert.deepEqual(h.inspect('prof().daily[todayKey()]'), { q: 1, c: 0 });
   assert.deepEqual(h.inspect('prof().stock'), [key]);
-  for (const button of buttons) {
-    assert.equal((button.innerHTML.match(/class="reveal"/g) || []).length, 1, 'completion reuses the earlier meaning instead of duplicating it');
+  for (const [index, button] of buttons.entries()) {
+    assert.equal(button.querySelectorAll('.reveal').length, 1, 'completion reuses the earlier meaning instead of duplicating it');
+    assert.equal(button.querySelector('.reveal'), meanings[index]);
+    assert.equal(meanings[index].hidden, false);
+    assert.equal(meanings[index].getAttribute('aria-hidden'), null);
     assert.equal(button.parentNode.querySelectorAll('.ospeak').length, 1);
     assert.equal(button.getAttribute('aria-describedby'), null, 'solved choices do not retain a stale retry instruction');
   }
@@ -712,7 +733,13 @@ test('wrong choices stay on the question, reject duplicate taps and record only 
   assert.equal(h.inspect('quiz.i'), 1);
   assert.deepEqual(h.inspect('quiz.qs[1].rejectedIndices'), []);
   assert.equal(h.inspect('quiz.qs[1].firstAttempt'), null);
-  assert.ok(h.document.querySelectorAll('#opts .opt').every(button => !button.innerHTML.includes('class="reveal"')), 'a new question starts with concealed meanings');
+  for (const button of h.document.querySelectorAll('#opts .opt')) {
+    assert.equal(button.querySelectorAll('.reveal').length, 1);
+    assert.equal(button.querySelector('.reveal').hidden, true, 'a new question starts with concealed meanings');
+    assert.equal(button.querySelector('.reveal').getAttribute('aria-hidden'), 'true');
+    assert.ok(!meanings.includes(button.querySelector('.reveal')));
+  }
+  assert.equal(h.document.getElementById('retry-feedback').hidden, true);
 });
 
 test('French-to-Japanese wrong choices reveal only their own French with one usable audio control, then complete without duplicates', () => {
@@ -723,40 +750,67 @@ test('French-to-Japanese wrong choices reveal only their own French with one usa
     const wrongIndices = buttons.map((_, i) => i).filter(i => i !== answerIndex);
     const originalQuestion = h.document.getElementById('qarea').innerHTML;
     const initialSpeech = h.utterances.length;
+    const meanings = buttons.map(button => button.querySelector('.reveal'));
+    const speakers = buttons.map(button => button.parentNode.querySelector('.ospeak'));
+    for (const [index, button] of buttons.entries()) {
+      assert.equal(button.querySelectorAll('.reveal').length, 1);
+      assert.equal(meanings[index].hidden, true);
+      assert.equal(meanings[index].getAttribute('aria-hidden'), 'true');
+      assert.equal(button.parentNode.querySelectorAll('.ospeak').length, 1);
+      assert.equal(speakers[index].hidden, true);
+      assert.equal(speakers[index].disabled, true);
+      assert.equal(speakers[index].getAttribute('aria-hidden'), 'true');
+      speakers[index].click();
+    }
+    assert.equal(h.utterances.length, initialSpeech, 'reserved pronunciation controls cannot reveal French before answering');
     for (let attempt = 0; attempt < 2; attempt++) {
       const index = wrongIndices[attempt];
       h.run('answer(' + index + ')');
       assert.equal(h.utterances.length, initialSpeech + attempt, 'the newly revealed distractor is not spoken automatically');
       for (let i = 0; i < buttons.length; i++) {
         const revealed = wrongIndices.slice(0, attempt + 1).includes(i);
-        assert.equal((buttons[i].innerHTML.match(/class="reveal"/g) || []).length, revealed ? 1 : 0);
-        assert.equal(buttons[i].parentNode.querySelectorAll('.ospeak').length, revealed ? 1 : 0);
+        assert.equal(buttons[i].querySelectorAll('.reveal').length, 1);
+        assert.equal(buttons[i].querySelector('.reveal'), meanings[i]);
+        assert.equal(meanings[i].hidden, !revealed);
+        assert.equal(meanings[i].getAttribute('aria-hidden'), revealed ? null : 'true');
+        assert.equal(buttons[i].parentNode.querySelectorAll('.ospeak').length, 1);
+        assert.equal(buttons[i].parentNode.querySelector('.ospeak'), speakers[i]);
+        assert.equal(speakers[i].hidden, !revealed);
+        assert.equal(speakers[i].disabled, !revealed);
+        assert.equal(speakers[i].getAttribute('aria-hidden'), revealed ? null : 'true');
       }
       const chosen = buttons[index];
       const displayed = h.run('esc(frDisplay(quiz.qs[0].opts[' + index + ']))');
       const pronunciation = h.inspect('frDisplay(quiz.qs[0].opts[' + index + '])');
       const reading = h.run('esc(quiz.qs[0].opts[' + index + '].kana)');
-      assert.ok(chosen.innerHTML.includes(displayed));
-      if (kana) assert.ok(chosen.innerHTML.includes('<br>' + reading));
-      else assert.ok(!chosen.innerHTML.includes('<br>'), 'kana-off does not reveal a hidden reading');
+      assert.ok(meanings[index].innerHTML.includes(displayed));
+      if (kana) assert.ok(meanings[index].innerHTML.includes('<br>' + reading));
+      else assert.ok(!meanings[index].innerHTML.includes('<br>'), 'kana-off does not reveal a hidden reading');
       assert.equal(chosen.disabled, true);
-      const state = h.state(), html = chosen.innerHTML;
+      const state = h.state(), html = meanings[index].innerHTML;
       h.advanceTime(1000);
       chosen.click(); h.run('answer(' + index + ')');
       const speaker = chosen.parentNode.querySelectorAll('.ospeak')[0];
-      assert.equal(speaker.disabled, undefined);
+      assert.equal(speaker.disabled, false);
       speaker.click();
       assert.equal(h.utterances.at(-1).text, pronunciation);
       assert.deepEqual(h.state(), state, 'pronunciation does not score or advance the unresolved question');
-      assert.equal(chosen.innerHTML, html);
+      assert.equal(meanings[index].innerHTML, html);
     }
     assert.equal(h.document.getElementById('qarea').innerHTML, originalQuestion);
     assert.equal(h.document.getElementById('expl').style.display, 'none');
     assert.equal(h.inspect('quiz.results.length'), 0);
     h.answer();
-    for (const button of buttons) {
-      assert.equal((button.innerHTML.match(/class="reveal"/g) || []).length, 1);
-      assert.equal(button.parentNode.querySelectorAll('.ospeak').length, 1, 'completion creates audio only for previously concealed choices');
+    for (const [index, button] of buttons.entries()) {
+      assert.equal(button.querySelectorAll('.reveal').length, 1);
+      assert.equal(button.querySelector('.reveal'), meanings[index]);
+      assert.equal(meanings[index].hidden, false);
+      assert.equal(meanings[index].getAttribute('aria-hidden'), null);
+      assert.equal(button.parentNode.querySelectorAll('.ospeak').length, 1, 'completion reuses the reserved audio control');
+      assert.equal(button.parentNode.querySelector('.ospeak'), speakers[index]);
+      assert.equal(speakers[index].hidden, false);
+      assert.equal(speakers[index].disabled, false);
+      assert.equal(speakers[index].getAttribute('aria-hidden'), null);
     }
     const saved = h.storage.raw, state = h.state();
     h.advanceTime(600);
@@ -764,7 +818,18 @@ test('French-to-Japanese wrong choices reveal only their own French with one usa
     assert.deepEqual(h.state(), state, 'audio remains excluded from background navigation after completion');
     assert.equal(h.storage.raw, saved);
     h.document.body.click(); assert.equal(h.inspect('quiz.i'), 1);
-    assert.ok(h.document.querySelectorAll('#opts .opt').every(button => button.parentNode.querySelectorAll('.ospeak').length === 0));
+    for (const button of h.document.querySelectorAll('#opts .opt')) {
+      const meaning = button.querySelector('.reveal'), speaker = button.parentNode.querySelector('.ospeak');
+      assert.equal(button.querySelectorAll('.reveal').length, 1);
+      assert.equal(meaning.hidden, true);
+      assert.equal(meaning.getAttribute('aria-hidden'), 'true');
+      assert.equal(button.parentNode.querySelectorAll('.ospeak').length, 1);
+      assert.equal(speaker.hidden, true);
+      assert.equal(speaker.disabled, true);
+      assert.equal(speaker.getAttribute('aria-hidden'), 'true');
+      assert.ok(!meanings.includes(meaning));
+      assert.ok(!speakers.includes(speaker));
+    }
   }
 });
 
@@ -780,7 +845,7 @@ test('grammar retries hide the completed sentence, explanation and pronunciation
   assert.equal(h.utterances.length, 0);
   assert.equal(h.inspect('quiz.results.length'), 0);
   for (const button of h.document.querySelectorAll('#opts .opt')) {
-    assert.ok(!button.innerHTML.includes('class="reveal"'), 'grammar distractors have no fabricated standalone translations');
+    assert.equal(button.querySelectorAll('.reveal').length, 0, 'grammar distractors have no fabricated standalone translations');
     assert.equal(button.parentNode.querySelectorAll('.ospeak').length, 0);
   }
   h.answer();

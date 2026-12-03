@@ -60,6 +60,11 @@ button:focus-visible,select:focus-visible,input:focus-visible,[role=button]:focu
 .option-wrap>.ospeak:focus-visible{outline:3px solid #277d70;outline-offset:3px}
 .opt .ofr{overflow-wrap:anywhere}
 .opt .reveal{max-width:100%;overflow-wrap:anywhere}
+/* Keep hidden feedback in the layout so a mistaken choice never moves the
+   other cards. visibility + hidden/aria-hidden also conceal the future answer. */
+#scr-quiz .opt .reveal[hidden],
+#scr-quiz .option-wrap>.ospeak[hidden],
+#scr-quiz #retry-feedback[hidden]{display:block!important;visibility:hidden;pointer-events:none}
 /* Compact the prompt and status, not the answer text or audio hit targets.
    Content grows naturally for longer conversations, retries and explanations. */
 #scr-quiz .quiz-context{min-height:48px;padding:4px;gap:8px}
@@ -87,7 +92,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,[role=button]:focu
 #scr-quiz .opt{padding:10px 8px}
 #scr-quiz #gnote{margin-top:8px}
 #scr-quiz #retry-feedback{margin-top:8px;padding:7px 10px;font-size:14px;line-height:1.7}
-#scr-quiz #retry-feedback .retry-count{display:inline;margin-left:5px;font-size:12px}
+#scr-quiz #retry-feedback .retry-count{display:inline;margin-left:5px;font-size:12px;font-variant-numeric:tabular-nums}
 @media(max-width:420px){
   #scr-quiz .quiz-progress{gap:3px 6px}
   #scr-quiz #qprog{gap:3px}

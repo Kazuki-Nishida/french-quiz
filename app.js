@@ -1,5 +1,5 @@
 "use strict";
-const APP_VER = "v53 · Learn from every choice";
+const APP_VER = "v54 · Steady choices while learning";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
 const AVATARS = ["🦊","🐰","🐻","🐼","🐸","🦁","🐱","🐶","🦄","🐧","🐹","🐨"];
@@ -765,7 +765,8 @@ function renderQ(){
   q.rejectedIndices = [];
   q.firstAttempt = null;
   const retry = document.getElementById("retry-feedback");
-  retry.hidden = true; retry.innerHTML = "";
+  retry.hidden = true;
+  retry.innerHTML = retryFeedbackHTML(q.opts.length - 1);
   renderQuizContext();
   renderJourneyScene('idle', quiz.intro ? 'まずは3問。ゆっくり考えよう。' : '自分のペースで進もう。');
   window.scrollTo(0,0); // つぎの もんだいは いつも いちばん うえから
@@ -822,6 +823,7 @@ function renderQ(){
       speaker.addEventListener('click',ev=>{ev.stopPropagation();speak(w);});
       wrap.appendChild(speaker);
     }
+    createOptionMeaning(b, w, q.dir);
     opts.appendChild(wrap);
   });
   // 名詞がある「えらぶ」もんだいなら le/la の せつめいを だす
@@ -837,22 +839,43 @@ function gdot(w){
   return '<span class="gdot ' + w.g + '">' + (w.g === "m" ? "🔵 le" : "🔴 la") + '</span>';
 }
 
-// Reveal only the chosen word during retries, then reuse the same content on
-// completion. Grammar distractors have no standalone translation in the data.
-function revealOptionMeaning(el, w, dir){
-  if(dir === 'gram' || el.dataset.meaningRevealed === 'true') return;
-  el.dataset.meaningRevealed = 'true';
+// Size the actual translation before the first answer, including its wrapping.
+// Hidden slots reserve room but stay out of sight, accessibility and tab order.
+function createOptionMeaning(el, w, dir){
+  if(dir === 'gram') return;
+  const meaning = document.createElement('span');
+  meaning.className = 'reveal'; meaning.hidden = true;
+  meaning.setAttribute('aria-hidden', 'true');
   if(dir === 'jf'){
-    el.insertAdjacentHTML('beforeend', '<span class="reveal">' + esc(w.e) + ' ' + esc(w.ja) + '</span>');
+    meaning.innerHTML = esc(w.e) + ' ' + esc(w.ja);
   }else{
-    el.insertAdjacentHTML('beforeend', '<span class="reveal">' + (w.pos === 'n' ? gdot(w) + ' ' : '') + esc(frDisplay(w)) +
-      (DB.settings.kana ? '<br>' + esc(w.kana) : '') + '</span>');
+    meaning.innerHTML = (w.pos === 'n' ? gdot(w) + ' ' : '') + esc(frDisplay(w)) +
+      (DB.settings.kana ? '<br>' + esc(w.kana) : '');
     const speaker = document.createElement('button');
     speaker.type = 'button'; speaker.className = 'ospeak'; speaker.textContent = '🔊';
+    speaker.hidden = true; speaker.disabled = true;
+    speaker.setAttribute('aria-hidden', 'true');
     speaker.setAttribute('aria-label', frDisplay(w) + 'の発音を聞く');
     speaker.addEventListener('click', ev => { ev.stopPropagation(); speak(w); });
     el.parentNode.appendChild(speaker);
   }
+  el.appendChild(meaning);
+}
+function revealOptionMeaning(el, w, dir){
+  if(dir === 'gram' || el.dataset.meaningRevealed === 'true') return;
+  el.dataset.meaningRevealed = 'true';
+  const meaning = el.querySelector('.reveal');
+  meaning.hidden = false; meaning.removeAttribute('aria-hidden');
+  if(dir === 'fj'){
+    const speaker = el.parentNode.querySelector('.ospeak');
+    speaker.hidden = false; speaker.disabled = false;
+    speaker.removeAttribute('aria-hidden');
+  }
+}
+function retryFeedbackHTML(remaining, word){
+  const meaning = word ? '<span class="sr-only">'+esc(frDisplay(word))+'：'+esc(word.ja)+'。</span>' : '';
+  return meaning+'もう'+UIJa.ruby('一度','いちど')+'、'+UIJa.ruby('残','のこ')+'りから'+UIJa.ruby('選','えら')+'んでみよう。'+
+    '<span class="retry-count">あと'+remaining+'つから'+UIJa.ruby('選','えら')+'べるよ。</span>';
 }
 
 let answeredAt = 0;
@@ -886,9 +909,7 @@ function answer(idx){
     selected.classList.add('tried');
     revealOptionMeaning(selected, q.opts[idx], q.dir);
     const retry = document.getElementById('retry-feedback');
-    const meaning = q.dir === 'gram' ? '' : '<span class="sr-only">'+esc(frDisplay(q.opts[idx]))+'：'+esc(q.opts[idx].ja)+'。</span>';
-    retry.innerHTML = meaning+'もう'+UIJa.ruby('一度','いちど')+'、'+UIJa.ruby('残','のこ')+'りから'+UIJa.ruby('選','えら')+'んでみよう。'+
-      '<span class="retry-count">あと'+(q.opts.length-q.rejectedIndices.length)+'つから'+UIJa.ruby('選','えら')+'べるよ。</span>';
+    retry.innerHTML = retryFeedbackHTML(q.opts.length-q.rejectedIndices.length, q.dir === 'gram' ? null : q.opts[idx]);
     retry.hidden = false;
     renderJourneyScene('wrong', '大丈夫。残りから、もう一度選んでみよう。');
     renderQuizContext();
