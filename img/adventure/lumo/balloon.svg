@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="260" viewBox="0 0 180 260">
+  <title>ルモが乗るお祝いの気球</title>
+  <g>
+    <g stroke-linejoin="round" stroke-linecap="round">
+      <path d="M90 8c-39 0-63 23-63 50 0 24 21 40 41 57h44c20-17 41-33 41-57 0-27-24-50-63-50Z" fill="#EF947C" stroke="#65506B" stroke-width="3.2" />
+      <path d="M84 10c-28 20-28 63-5 103H68C34 77 42 33 73 12Zm12 0c28 20 28 63 5 103h11c34-36 26-80-5-101Z" fill="#9993D5" />
+      <path d="M89 11v100" fill="none" stroke="#FFE6A4" stroke-width="8" />
+      <path d="M36 75q53 28 108 0" fill="none" stroke="#F5CF78" stroke-width="4" />
+      <path d="M43 35q10-11 20-12" fill="none" stroke="#FFE9CB" stroke-width="5" />
+      <path d="m63 110-4 110m58-110 9 110" fill="none" stroke="#7C6378" stroke-width="2.8" />
+      <path d="M74 114h33v7H74Z" fill="#C8985C" stroke="#87654F" stroke-width="2" />
+    </g>
+  </g>
+  <g>
+    <g stroke="#815A49" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M54 213h75l-7 35c-10 8-49 8-61 0Z" fill="#E9BA73" stroke-width="3" />
+      <path d="M52 210h79v11H52Z" fill="#FFE0A0" stroke-width="2.5" />
+      <path d="m63 229 58 0m-57 10 55 0m-47-16 2 27m14-27v29m14-29-1 28m14-28-3 27" fill="none" stroke="#FFE0A3" stroke-width="2.5" />
+      <path d="m88 225 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="#8584CA" stroke="#75639D" stroke-width="1.6" />
+    </g>
+  </g>
+</svg>

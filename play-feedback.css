@@ -40,10 +40,10 @@
 .correct-peek-edge{position:absolute;z-index:2;left:13px;right:3px;bottom:6px;height:22px;border:3px solid #6c6d9e;border-radius:11px;background:#a4a6db;color:#fff1be;text-align:center;font-size:19px;line-height:21px;box-shadow:0 2px 0 #fff8e5}
 .correct-cheer-peek .correct-cheer-copy{left:9px;top:82px;width:228px;padding:14px 8px;background:#fff6dfed;border:2px solid #d7bc80;border-radius:23px 23px 7px 23px;box-shadow:0 4px 12px #9d835020}
 .correct-cheer-peek .correct-cheer-copy::after{content:"";position:absolute;right:-11px;bottom:22px;width:17px;height:17px;transform:rotate(45deg);border-top:2px solid #d7bc80;border-right:2px solid #d7bc80;background:#fff6df}
-/* Left-side clap: compact folded wings with two soft emphasis pulses. */
+/* Lumo waves from the left, with a soft pulse by the raised paw. */
 .correct-cheer-clap .correct-cheer-character{left:18px;top:41px;width:148px;height:167px;animation:correct-clap 1.06s ease-out both}
 .correct-cheer-clap .correct-cheer-copy{right:5px;top:92px;width:245px;transform:rotate(-4deg)}
-.correct-clap-lines{position:absolute;left:37%;top:56%;width:29%;height:25%;border:3px solid #e4b64d;border-top-color:transparent;border-bottom-color:transparent;border-radius:45%;animation:correct-clap-lines .7s .13s ease-out both}
+.correct-clap-lines{position:absolute;inset:38% 3% 40%;border:3px solid #e4b64d;border-top-color:transparent;border-bottom-color:transparent;border-radius:50%;animation:correct-clap-lines .7s .13s ease-out both}
 /* Centre jump: a small landing ripple, with the words below the character. */
 .correct-cheer-hop .correct-cheer-character{left:calc(50% - 71px);top:22px;width:142px;height:174px}
 .correct-cheer-hop .correct-buddy{position:relative;z-index:2;height:160px;animation:correct-hop 1.06s ease-out both}
@@ -51,15 +51,35 @@
 .correct-hop-ground{position:absolute;left:21px;right:21px;bottom:5px;height:17px;border:3px solid #ddbc63;border-radius:50%;animation:correct-landing 1.06s ease-out both}
 .correct-hop-spark{position:absolute;top:66px;color:#e4b54f;font-size:27px;animation:correct-hop-spark 1s ease-out both}
 .correct-hop-spark.first{left:-12px}.correct-hop-spark.second{right:-9px;top:36px;color:#a3a2d6;font-size:20px}
-/* Milestones use a star-hugging diagonal entrance or a basket rising at right. */
+/* Lumo rides a shooting star or waves from the rising balloon basket. */
 .correct-special{height:318px;animation-duration:1.3s}
 .correct-special-art{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
 .correct-special .correct-cheer-copy{animation-duration:1.27s}
 .correct-special-stars .correct-special-art{background:radial-gradient(ellipse at 25% 29%,#ffdf8660,transparent 43%),radial-gradient(ellipse at 78% 75%,#cfdef36b,transparent 47%)}
 .correct-cheer-stars .correct-cheer-character{left:24px;top:8px;width:220px;height:220px;animation:correct-star-ride 1.28s cubic-bezier(.2,.7,.35,1) both}
+.correct-cheer-stars .correct-buddy{
+  position:absolute;top:0;left:18%;width:69%;height:80%;
+}
+.correct-cheer-stars .correct-cheer-character::before{
+  content:"";position:absolute;left:2%;bottom:7%;width:52%;height:12%;transform:rotate(-18deg);
+  border-radius:80%;background:linear-gradient(90deg,transparent,#ffe2a0);
+}
+.correct-cheer-stars .correct-cheer-character::after{
+  content:"";position:absolute;left:33%;bottom:0;width:42%;aspect-ratio:1;transform:rotate(13deg);
+  background:linear-gradient(135deg,#fff6bc 20%,#ffd365 48%,#e69c39 82%);
+  clip-path:polygon(50% 0,62% 32%,98% 37%,72% 61%,79% 97%,50% 80%,17% 96%,24% 60%,1% 37%,37% 32%);
+}
 .correct-cheer-stars .correct-cheer-copy{right:4px;bottom:4px;width:330px;text-align:right;padding-right:13px}
 .correct-cheer-stars .correct-cheer-copy strong{font-size:35px}
-.correct-cheer-balloons .correct-cheer-character{right:16px;top:13px;width:180px;height:260px;animation:correct-basket-rise 1.28s ease-out both}
+.correct-cheer-balloons .correct-cheer-character{
+  right:16px;top:13px;width:180px;height:260px;
+  background:url("img/adventure/lumo/balloon.svg") center / contain no-repeat;
+  animation:correct-basket-rise 1.28s ease-out both;
+}
+.correct-cheer-balloons .correct-buddy{
+  position:absolute;left:20%;top:41%;width:60%;height:48%;
+  clip-path:inset(0 0 18% 0);
+}
 .correct-cheer-balloons .correct-cheer-copy{left:3px;top:97px;width:222px;text-align:left;padding-left:13px}
 .correct-cheer-balloons .correct-cheer-copy strong{font-size:34px}
 @keyframes correct-cheer-fade{0%,88%{opacity:1}100%{opacity:0}}

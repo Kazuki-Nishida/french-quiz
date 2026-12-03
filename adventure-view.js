@@ -115,7 +115,8 @@
   function memoryPicture(card, extraClass) {
     const place = node(card.placeId), theme = memoryTheme(card.themeId);
     const person = (card.available || card.collected) && characters().find(character => character.placeId === place.id);
-    const friend = '<img class="av-memory-friend" src="' + escape((person ? person.asset : ASSETS + 'companion-arrival.svg') + '?v=46-final') + '" width="' + (person ? 230 : 128) + '" height="' + (person ? 270 : 144) + '" alt="" aria-hidden="true">';
+    const friendImage = person ? person.asset + '?v=46-final' : companionImage('arrival');
+    const friend = '<img class="av-memory-friend" src="' + escape(friendImage) + '" width="' + (person ? 230 : 128) + '" height="' + (person ? 270 : 172) + '" alt="" aria-hidden="true">';
     return '<div class="av-memory-picture' + memoryClass(card) + ' ' + (extraClass || '') + '"><img class="av-memory-art" src="' + escape(art(place)) + '" width="960" height="300" alt="' + escape(place.name + ' · ' + (theme ? theme.name : '思い出')) + '">' + memorySky(card) + friend + '<span class="av-memory-time">' + (theme ? ruby(theme.name, theme.reading) : ja('思い出')) + '</span></div>';
   }
   function memoryActions(container, handlers) {
@@ -124,21 +125,19 @@
     connect(container, '[data-memory-pause]', () => { if (handlers.onPauseMemory) handlers.onPauseMemory(); });
     connect(container, '[data-memory-display]', data => { if (handlers.onDisplayMemory) handlers.onDisplayMemory(data.memoryDisplay); });
   }
-  function companion(reaction, extraClass) {
+  function companionImage(reaction) {
     const variant = ['idle', 'correct', 'wrong', 'arrival'].includes(reaction) ? reaction : 'idle';
-    return '<img class="av-companion ' + (extraClass || '') + '" src="' + ASSETS + 'companion-' + variant + '.svg?v=46-final" alt="" width="128" height="144" draggable="false">';
+    return ASSETS + 'lumo/' + variant + '.png';
+  }
+  function companion(reaction, extraClass) {
+    return '<img class="av-companion ' + (extraClass || '') + '" src="' + companionImage(reaction) + '" alt="" width="128" height="172" draggable="false">';
   }
   function ride(profile, reaction, extraClass) {
     const vehicle = selectedVehicle(profile);
     if (!vehicle) return companion(reaction, extraClass);
     const definition = (catalog().vehicles || []).find(item => item.id === vehicle.id) || vehicle;
     const rider = vehicle.rider || definition.rider || { x: 50, y: 65 };
-    const variant = ['idle', 'correct', 'wrong', 'arrival'].includes(reaction) ? reaction : 'idle';
-    // The basket passenger shares the bicycle's canvas, so its round paws
-    // and basket rim stay aligned at every responsive size and reaction.
-    const riderArt = vehicle.id === 'bicycle'
-      ? '<img class="av-bicycle-rider" src="' + ASSETS + 'rider-bicycle-' + variant + '.svg?v=46-final" alt="" width="320" height="220" draggable="false">'
-      : '<span class="av-rider" style="left:' + count(rider.x) + '%;top:' + count(rider.y) + '%">' + companion(reaction) + '</span>';
+    const riderArt = '<span class="av-rider" style="left:' + count(rider.x) + '%;top:' + count(rider.y) + '%">' + companion(reaction) + '</span>';
     const description = vehicle.id === 'bicycle' ? '自転車の前カゴに入った相棒' : vehicle.name + 'に乗った相棒';
     return '<span class="av-mounted av-vehicle-' + escape(vehicle.id) + ' ' + (extraClass || '') + '" role="img" aria-label="' + escape(description) + '">' + riderArt + '<img class="av-vehicle-art" src="' + escape((vehicle.asset || definition.asset) + '?v=46-final') + '" alt="" width="320" height="220" draggable="false"></span>';
   }

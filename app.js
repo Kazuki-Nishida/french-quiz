@@ -1,5 +1,5 @@
 "use strict";
-const APP_VER = "v58 · Room to think, a steadier journey";
+const APP_VER = "v59 · En voyage avec Lumo";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
 const AVATARS = ["🦊","🐰","🐻","🐼","🐸","🦁","🐱","🐶","🦄","🐧","🐹","🐨"];
@@ -117,13 +117,15 @@ function celebrateCorrect(treasure=false, memory=false){
   if(!panel) return;
   const variant = memory && !treasure ? 'stars' : correctCelebrationVariant(quiz ? quiz.correct : 0, treasure);
   const special = variant === 'stars' || variant === 'balloons';
-  const pictures = {
-    peek:['companion-arrival',128,144], clap:['cheer-clap',128,144],
-    hop:['companion-correct',128,144], stars:['cheer-star',180,180],
-    balloons:['cheer-balloon',180,260], treasure:['companion-correct',128,144]
+  const poses = {
+    peek: 'look-left',
+    clap: 'arrival',
+    hop: 'correct',
+    stars: 'run',
+    balloons: 'arrival',
+    treasure: 'correct'
   };
-  const picture = pictures[variant];
-  const buddy = '<img class="correct-buddy" src="img/adventure/'+picture[0]+'.svg?v=46-final" width="'+picture[1]+'" height="'+picture[2]+'" alt="" draggable="false">';
+  const buddy = '<img class="correct-buddy" src="img/adventure/lumo/'+poses[variant]+'.png" width="128" height="172" alt="" draggable="false">';
   if(special){
     const tones = ['#eaa33e','#66b6ab','#db8075','#a597cc','#e8c968'];
     const art = variant === 'stars'

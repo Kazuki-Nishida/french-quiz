@@ -202,9 +202,9 @@
   // Prototype thresholds use cumulative learning units, not level, speed, or currency.
   // Artwork is 320 × 220 with no rider. rider is a percentage anchor for the companion's bottom center.
   const vehicles = freeze([
-    { id: "bicycle", name: "自転車", reading: "じてんしゃ", requiredUnits: 3, asset: "img/adventure/vehicle-bicycle.svg", rider: { x: 42, y: 69 } },
-    { id: "car", name: "車", reading: "くるま", requiredUnits: 24, asset: "img/adventure/vehicle-car.svg", rider: { x: 52, y: 56 } },
-    { id: "balloon", name: "気球", reading: "ききゅう", requiredUnits: 72, asset: "img/adventure/vehicle-balloon.svg", rider: { x: 50, y: 81 } },
+    { id: "bicycle", name: "自転車", reading: "じてんしゃ", requiredUnits: 3, asset: "img/adventure/vehicle-bicycle.svg", rider: { x: 78, y: 58 } },
+    { id: "car", name: "車", reading: "くるま", requiredUnits: 24, asset: "img/adventure/vehicle-car.svg", rider: { x: 58, y: 56 } },
+    { id: "balloon", name: "気球", reading: "ききゅう", requiredUnits: 72, asset: "img/adventure/vehicle-balloon.svg", rider: { x: 50, y: 87 } },
     { id: "dragon", name: "ドラゴン", reading: "ドラゴン", requiredUnits: 120, asset: "img/adventure/vehicle-dragon.svg", fictional: true, rider: { x: 50, y: 61 } }
   ]);
 

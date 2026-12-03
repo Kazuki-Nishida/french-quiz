@@ -1372,8 +1372,9 @@ test('ordinary reactions rotate around the existing 3, 6 and 9 correct milestone
     assert.match(panel.innerHTML, /<img\b/, 'every reaction includes character artwork');
     for (const image of panel.innerHTML.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/g)) {
       const asset = image[1].split('?')[0];
-      assert.match(asset, /^img\/adventure\/[\w-]+\.svg$/);
-      assert.match(readFileSync(join(__dirname, '..', asset), 'utf8'), /<svg\b/, 'the chosen reaction artwork exists');
+      assert.match(asset, /^img\/adventure\/lumo\/[\w-]+\.png$/);
+      const png = readFileSync(join(__dirname, '..', asset));
+      assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', 'each celebration displays a supplied Lumo pose');
     }
     if (special) {
       assert.match(panel.innerHTML, new RegExp(total === 6 ? 'correct-special-balloons' : 'correct-special-stars'));
@@ -1528,6 +1529,7 @@ test('treasure completion takes priority over each ordinary reaction and both mi
     assert.equal(h.inspect('prof().adventure.finale.correctCount'), 10);
     assert.match(panel.innerHTML, /TRÉSOR/);
     assert.match(panel.innerHTML, /data-variant="treasure"/);
+    assert.match(panel.innerHTML, /src="img\/adventure\/lumo\/correct\.png"/);
     assert.doesNotMatch(panel.innerHTML, /correct-special-(stars|balloons)/);
     assert.ok(h.pendingTimerDelays().includes(1100));
     const saved = h.storage.raw;
@@ -1599,6 +1601,7 @@ test('postgame cards advance through real retries and report a single reward wit
   assert.equal(h.storage.raw,savedOnce);
   for(let i=1;i<10;i++){h.run('nextQ()');h.answer();}
   assert.match(h.document.getElementById('correct-celebration').innerHTML,/SOUVENIR/);
+  assert.match(h.document.getElementById('correct-celebration').innerHTML, /src="img\/adventure\/lumo\/run\.png"/);
   assert.deepEqual(h.inspect('quiz.memoryCompleted'),['eiffel--dawn']);
   assert.equal(h.inspect('quiz.qs[quiz.i].memoryCompletedId'),'eiffel--dawn');
   assert.equal(h.inspect('quiz.xpEarned'),19);

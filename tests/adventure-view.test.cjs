@@ -283,7 +283,7 @@ test("an explicit map details callback takes precedence over local focus and doe
   assert.equal(JSON.stringify(p), before);
 });
 
-test("the bicycle uses a basket passenger on the shared vehicle canvas for all four reactions", () => {
+test("the bicycle carries the matching Lumo pose in its front basket for all four reactions", () => {
   const p = profile(), h = harness(), container = h.container();
   correct(p, 3);
   Adventure.setVehicle(p, "bicycle");
@@ -293,24 +293,18 @@ test("the bicycle uses a basket passenger on the shared vehicle canvas for all f
   const before = JSON.stringify(p);
   for (const reaction of ["idle", "correct", "wrong", "arrival"]) {
     h.view.renderScene(container, p, { reaction });
-    const poses = container.querySelectorAll(".av-bicycle-rider");
-    assert.equal(poses.length, 1, "one basket passenger replaces the upright companion");
-    assert.equal(container.querySelector(".av-rider"), null);
-    assert.equal(container.querySelector(".av-companion"), null);
-    const pose = poses[0], vehicle = container.querySelector(".av-vehicle-art");
-    const [posePath, poseVersion] = pose.getAttribute("src").split("?");
-    const [vehiclePath, vehicleVersion] = vehicle.getAttribute("src").split("?");
-    assert.equal(posePath, "img/adventure/rider-bicycle-" + reaction + ".svg");
+    const bike = container.querySelector(".av-vehicle-bicycle");
+    assert.equal(bike.querySelectorAll(".av-companion").length, 1);
+    const rider = bike.querySelector(".av-rider"), pose = rider.querySelector(".av-companion");
+    assert.equal(rider.getAttribute("style"), "left:78%;top:58%", "seat is the front basket");
+    const posePath = pose.getAttribute("src");
+    assert.equal(posePath, "img/adventure/lumo/" + reaction + ".png");
+    const png = readFileSync(join(__dirname, "..", posePath));
+    assert.equal(png.subarray(1, 4).toString(), "PNG");
+    assert.equal(Number(pose.getAttribute("width")), png.readUInt32BE(16));
+    assert.equal(Number(pose.getAttribute("height")), png.readUInt32BE(20));
+    const vehiclePath = bike.querySelector(".av-vehicle-art").getAttribute("src").split("?")[0];
     assert.equal(vehiclePath, WorldData.getVehicle("bicycle").asset);
-    assert.ok(poseVersion, "the new pose has a cache version");
-    assert.equal(poseVersion, vehicleVersion, "the basket passenger and vehicle refresh together");
-    for (const [element, asset] of [[pose, posePath], [vehicle, vehiclePath]]) {
-      assert.equal(element.getAttribute("width"), "320");
-      assert.equal(element.getAttribute("height"), "220");
-      const svg = readFileSync(join(__dirname, "..", asset), "utf8").match(/<svg\b[^>]*>/)?.[0];
-      assert.ok(svg, asset + " exists and has an SVG root");
-      assert.match(svg, /\bviewBox="0 0 320 220"/, "both layers share the same coordinate system");
-    }
     assert.equal(JSON.stringify(p), before, "posing never changes learning or the selected vehicle");
   }
 });
@@ -331,10 +325,11 @@ test("switching from the bicycle removes its basket passenger from every shared 
       for (const { render, container } of screens) {
         render(container);
         if (vehicleId === "bicycle") {
-          assert.ok(container.querySelector(".av-bicycle-rider"));
+          assert.ok(container.querySelector(".av-vehicle-bicycle").querySelector(".av-companion"));
         } else {
-          assert.equal(container.querySelector(".av-bicycle-rider"), null, "the previous pose is removed");
-          assert.ok(container.querySelector(".av-companion"), "ordinary companions remain available");
+          assert.equal(container.querySelector(".av-vehicle-bicycle"), null, "the previous mount is removed");
+          const sprite = container.querySelector(".av-companion").getAttribute("src");
+          assert.match(sprite, /^img\/adventure\/lumo\/(idle|arrival)\.png$/, "Lumo accompanies every mode of travel");
           if (vehicleId === "walk") assert.equal(container.querySelector(".av-mounted"), null);
           else assert.ok(container.querySelector(".av-vehicle-" + vehicleId));
         }
@@ -490,7 +485,7 @@ test('memory filters show one theme at a time, conceal unearned stories, and res
   assert.equal(container.querySelectorAll('.av-memory-message').length, 0, 'completion stories stay hidden until earned');
   assert.equal(container.querySelectorAll('.av-learning-trail').length, 0);
   assert.equal(container.querySelectorAll('[data-memory-display]').length, 0);
-  assert.ok(container.querySelectorAll('.av-memory-friend').every(image => image.getAttribute('src').startsWith('img/adventure/companion-')), 'locked memories do not expose unmet collectible characters');
+  assert.ok(container.querySelectorAll('.av-memory-friend').every(image => image.getAttribute('src') === 'img/adventure/lumo/arrival.png'), 'Lumo accompanies locked memories without exposing unmet collectible characters');
   for (const theme of WorldData.memoryThemes) {
     click(container, '[data-memory-theme="' + theme.id + '"]');
     assert.ok(container.querySelectorAll('[data-memory-card]').every(card => WorldData.getMemory(card.dataset.memoryCard).themeId === theme.id));
