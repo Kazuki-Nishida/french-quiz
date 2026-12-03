@@ -841,6 +841,8 @@ test('grammar retries hide the completed sentence, explanation and pronunciation
   h.answer(false); h.flushTimers();
   assert.equal(h.document.getElementById('qarea').innerHTML, originalQuestion);
   assert.doesNotMatch(h.document.getElementById('qarea').innerHTML, /gramfull/);
+  assert.equal(h.document.getElementById('answer-detail').hidden, true);
+  assert.equal(h.document.getElementById('answer-detail').innerHTML, '');
   assert.equal(h.document.getElementById('expl').style.display, 'none');
   assert.equal(h.utterances.length, 0);
   assert.equal(h.inspect('quiz.results.length'), 0);
@@ -849,12 +851,42 @@ test('grammar retries hide the completed sentence, explanation and pronunciation
     assert.equal(button.parentNode.querySelectorAll('.ospeak').length, 0);
   }
   h.answer();
-  assert.match(h.document.getElementById('qarea').innerHTML, /gramfull/);
+  assert.equal(h.document.getElementById('qarea').innerHTML, originalQuestion, 'the completed sentence cannot grow the prompt above the choices');
+  assert.equal(h.document.getElementById('answer-detail').hidden, false);
+  assert.match(h.document.getElementById('answer-detail').innerHTML, /gramfull/);
   if (h.inspect('Boolean(quiz.qs[0].w.note)')) assert.equal(h.document.getElementById('expl').style.display, 'block');
   assert.ok(h.pendingTimerDelays().includes(650));
   h.flushTimers();
   assert.equal(h.utterances.at(-1).text, expectedSpeech);
   assert.equal(h.inspect('quiz.results[0].retried'), true);
+});
+
+test('correct answers preserve the prompt and reveal separate learning details once, then clear them for the next question', () => {
+  for (const lv of ['A1', 'はなし', 'ぶんぽう1']) for (const dir of ['jf', 'fj']) for (const kana of [true, false]) {
+    const h = harness();
+    h.run(`setup.lv=${JSON.stringify(lv)}; setup.dir=${JSON.stringify(dir)}; DB.settings.kana=${kana}; startQuiz(false)`);
+    const question = h.document.getElementById('qarea'), detail = h.document.getElementById('answer-detail');
+    const original = question.innerHTML, grammar = h.inspect('quiz.qs[0].dir') === 'gram';
+    assert.equal(detail.hidden, true);
+    assert.equal(detail.innerHTML, '', 'a new question cannot expose the previous answer');
+    h.answer();
+    assert.equal(question.innerHTML, original, `${lv}/${dir}: completion must not insert content above the choices`);
+    assert.equal(detail.hidden, false);
+    assert.equal((detail.innerHTML.match(/class="qlv"/g) || []).length, 1);
+    if (grammar) {
+      assert.ok(detail.innerHTML.includes(h.run('esc(quiz.qs[0].w.full)')));
+      assert.equal(/class="qkana"/.test(detail.innerHTML), kana);
+    } else assert.doesNotMatch(detail.innerHTML, /gramfull/);
+    const shown = detail.innerHTML;
+    h.answer(); h.answer(false);
+    assert.equal(detail.innerHTML, shown, 'repeated taps cannot duplicate the solved sentence or curriculum chip');
+    h.run('nextQ()');
+    assert.equal(detail.hidden, true);
+    assert.equal(detail.innerHTML, '');
+    h.answer(false);
+    assert.equal(detail.hidden, true, 'a wrong choice cannot reveal the new correct answer');
+    assert.equal(detail.innerHTML, '');
+  }
 });
 
 test('a corrected mistake remains in review until a later question is right on the first choice', () => {
@@ -988,16 +1020,17 @@ test('the three-question intro awards six XP for first choices or three XP for c
         h.answer(false);
         assert.equal(h.inspect('prof().xp'), index * gain);
         assert.equal(h.inspect('quiz.xpEarned'), index * gain);
-        assert.doesNotMatch(h.document.getElementById('quiz-xp').innerHTML, /xp-gain/);
+        assert.match(h.document.getElementById('quiz-xp').innerHTML, /class="xp-gain" hidden aria-hidden="true">\+2 XP<\/span>/, 'an unearned gain remains concealed in its reserved slot');
       }
       h.answer();
       assert.equal(h.inspect('quiz.results.at(-1).xp'), gain);
       assert.equal(h.inspect('quiz.xpEarned'), (index + 1) * gain);
       assert.equal(JSON.parse(h.storage.raw).profiles[0].xp, (index + 1) * gain);
+      assert.match(h.document.getElementById('quiz-xp').innerHTML, new RegExp('class="xp-gain">\\+' + gain + ' XP<\\/span>'), 'only the actual earned gain is exposed after completion');
       assert.match(visibleMarkup(h.document.getElementById('quiz-xp').innerHTML), new RegExp('\\+' + gain + ' XP'));
       assert.match(visibleMarkup(h.document.getElementById('quiz-xp').innerHTML), new RegExp('今回\\s*' + ((index + 1) * gain) + ' XP'));
       h.run('nextQ()');
-      if (index < 2) assert.doesNotMatch(h.document.getElementById('quiz-xp').innerHTML, /xp-gain/, 'the previous question reward does not flash on the next question');
+      if (index < 2) assert.match(h.document.getElementById('quiz-xp').innerHTML, /class="xp-gain" hidden aria-hidden="true">\+2 XP<\/span>/, 'the previous reward is concealed again when the next question begins');
     }
     const earned = 3 * gain;
     assert.equal(h.document.getElementById('result-xp-earned').textContent, '+' + earned);

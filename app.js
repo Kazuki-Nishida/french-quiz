@@ -1,5 +1,5 @@
 "use strict";
-const APP_VER = "v57 · The travel notebook comes to every lesson";
+const APP_VER = "v58 · Room to think, a steadier journey";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
 const AVATARS = ["🦊","🐰","🐻","🐼","🐸","🦁","🐱","🐶","🦄","🐧","🐹","🐨"];
@@ -768,6 +768,9 @@ function renderQ(){
   const retry = document.getElementById("retry-feedback");
   retry.hidden = true;
   retry.innerHTML = retryFeedbackHTML(q.opts.length - 1);
+  const detail = document.getElementById('answer-detail');
+  detail.hidden = true;
+  detail.innerHTML = '';
   renderQuizContext();
   renderJourneyScene('idle', quiz.intro ? 'まずは3問。ゆっくり考えよう。' : '自分のペースで進もう。');
   window.scrollTo(0,0); // つぎの もんだいは いつも いちばん うえから
@@ -965,15 +968,13 @@ function answer(idx){
   });
   if(q.dir === "fj") document.getElementById("gnote").style.display =
     q.opts.some(w => w.pos === "n") ? "block" : "none";
-  // どのレベルの ことばか みせる
-  document.getElementById("qarea").insertAdjacentHTML("beforeend",
-    '<div class="qlv"><span class="lvchip ' + q.w.lv + '">' + lvName(q.w.lv) + " (" + LEVEL_LABEL[q.w.lv] + ") の ことば</span></div>");
-  // ぶんぽう: こたえの ぶんを ぜんぶ みせる
-  if(q.dir === "gram"){
-    document.getElementById("qarea").insertAdjacentHTML("beforeend",
-      '<div class="gramfull">✅ ' + esc(q.w.full) +
-      (DB.settings.kana ? '<div class="qkana">' + esc(q.w.kana) + '</div>' : '') + '</div>');
-  }
+  // Put newly available learning below the choices. Inserting it into the
+  // prompt pushes the selected answer away just when the child has found it.
+  const detail = document.getElementById('answer-detail');
+  detail.innerHTML = '<div class="qlv"><span class="lvchip ' + q.w.lv + '">' + lvName(q.w.lv) + " (" + LEVEL_LABEL[q.w.lv] + ") の ことば</span></div>" +
+    (q.dir === 'gram' ? '<div class="gramfull">✅ ' + esc(q.w.full) +
+      (DB.settings.kana ? '<div class="qkana">' + esc(q.w.kana) + '</div>' : '') + '</div>' : '');
+  detail.hidden = false;
   // おとな向けかいせつ (かいわ文など note があるとき)
   if(q.w.note){
     document.getElementById("expltext").textContent = q.w.note;
@@ -1472,7 +1473,9 @@ document.getElementById('btnrecommended').addEventListener('click',()=>{
 function renderQuizContext(){
   if(!quiz) return;
   const q=quiz.qs[quiz.i];
-  const gain = quiz.answered ? '<span class="xp-gain">+'+quiz.results.at(-1).xp+' XP</span>' : '';
+  // Reserve the gain chip before answering, without exposing an unearned XP
+  // amount to sighted learners or assistive technology.
+  const gain = '<span class="xp-gain"'+(quiz.answered ? '' : ' hidden aria-hidden="true"')+'>+'+(quiz.answered ? quiz.results.at(-1).xp : 2)+' XP</span>';
   document.getElementById('quiz-xp').innerHTML = gain+'<span>'+UIJa.ruby('今回','こんかい')+' <b>'+quiz.xpEarned+' XP</b></span>';
   const unit=!quiz.review && StudyGuide.getUnit(quiz.settings.unitId);
   const recommendation=!quiz.review && WorldData.getRecommendation(quiz.settings.recommendationId);

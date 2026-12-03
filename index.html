@@ -296,7 +296,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <link rel="stylesheet" href="adventure.css?v=55">
 <link rel="stylesheet" href="learning-ui.css?v=54">
 <link rel="stylesheet" href="play-feedback.css?v=46-final">
-<link rel="stylesheet" href="hub-design.css?v=57">
+<link rel="stylesheet" href="hub-design.css?v=58">
 </head>
 <body>
 <div id="app">
@@ -439,21 +439,26 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
   <section class="screen" id="scr-quiz">
     <div id="correct-celebration" class="correct-celebration" aria-hidden="true" hidden></div>
     <div class="quiz-context" data-no-next><div id="quiz-subject"></div><label><ruby>演出<rt>えんしゅつ</rt></ruby><select id="quiz-effects"><option value="rich">たっぷり</option><option value="calm">ひかえめ</option></select></label></div>
-    <div id="adventure-scene" data-no-next></div>
-    <div class="quiz-progress">
-      <div id="qprog"></div>
-      <div id="quiz-xp" role="status" aria-live="polite" aria-atomic="true" data-no-next><span><ruby>今回<rt>こんかい</rt></ruby> <b>0 XP</b></span></div>
+    <div class="quiz-layout">
+      <aside class="quiz-journey" aria-label="旅の様子"><div id="adventure-scene" data-no-next></div></aside>
+      <div class="quiz-workspace">
+        <div class="quiz-progress">
+          <div id="qprog"></div>
+          <div id="quiz-xp" role="status" aria-live="polite" aria-atomic="true" data-no-next><span><ruby>今回<rt>こんかい</rt></ruby> <b>0 XP</b></span></div>
+        </div>
+        <div class="card qcard" id="qarea"></div>
+        <div id="retry-feedback" role="status" aria-live="polite" aria-atomic="true" data-no-next hidden></div>
+        <div class="opts" id="opts"></div>
+        <div class="quiz-next-slot"><div id="nextwrap"><button class="btn teal" id="btnnext">つぎへ ▶</button></div></div>
+        <div class="gnote" id="gnote">🔵 <b>le</b> = おとこのことば / 🔴 <b>la</b> = おんなのことば</div>
+        <div id="answer-detail" data-no-next hidden></div>
+        <div class="expl" id="expl" style="display:none">
+          <div class="expl-h">📖 かいせつ (おとなの ひと むけ)</div>
+          <div id="expltext"></div>
+          <div id="expltbl"></div>
+        </div>
+      </div>
     </div>
-    <div class="card qcard" id="qarea"></div>
-    <div id="retry-feedback" role="status" aria-live="polite" aria-atomic="true" data-no-next hidden></div>
-    <div class="opts" id="opts"></div>
-    <div class="gnote" id="gnote">🔵 <b>le</b> = おとこのことば / 🔴 <b>la</b> = おんなのことば</div>
-    <div class="expl" id="expl" style="display:none">
-      <div class="expl-h">📖 かいせつ (おとなの ひと むけ)</div>
-      <div id="expltext"></div>
-      <div id="expltbl"></div>
-    </div>
-    <div id="nextwrap"><button class="btn teal" id="btnnext">つぎへ ▶</button></div>
   </section>
 
   <!-- けっか -->
@@ -952,6 +957,6 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <script src="ui-ja.js?v=46-final"></script>
 <script src="profile-store.js?v=51"></script>
 <script src="adventure-view.js?v=56"></script>
-<script src="app.js?v=57"></script>
+<script src="app.js?v=58"></script>
 </body>
 </html>

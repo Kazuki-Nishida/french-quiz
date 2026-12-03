@@ -446,3 +446,60 @@ body:has(:is(#scr-quiz,#scr-result).on){
   #scr-quiz .option-wrap>.ospeak:hover{background:#e1eef7;border-color:#7da8c7}
   #scr-result .av-next-action:hover{background:#285879}
 }
+
+/* Answering must not insert new content above the choices. Keep transient XP
+   space reserved and let explanations grow below the answer/action area. */
+#scr-quiz{overflow-anchor:none}
+#scr-quiz .opt.good{animation:none}
+#scr-quiz :is(.quiz-layout,.quiz-journey,.quiz-workspace){min-width:0}
+#scr-quiz #quiz-xp{flex-wrap:nowrap}
+#scr-quiz #quiz-xp>span{white-space:nowrap}
+#scr-quiz #quiz-xp .xp-gain[hidden]{display:inline-block!important;visibility:hidden;pointer-events:none}
+#scr-quiz .av-scene-footer{display:grid;grid-template-columns:minmax(0,1fr) 76px;align-items:center;min-height:56px;gap:8px}
+#scr-quiz .av-scene-footer>span{min-width:0;overflow-wrap:anywhere}
+#scr-quiz .av-scene-footer>span+span{text-align:right}
+#scr-quiz #answer-detail{margin-top:12px;padding:12px 16px;background:#fffefb;border:1px solid #dbe4eb;border-radius:14px;text-align:center;overflow-wrap:anywhere}
+#scr-quiz #answer-detail .qlv{margin:0}
+#scr-quiz #answer-detail .gramfull{font-size:22px;line-height:1.6;margin-top:10px}
+#scr-quiz #answer-detail .qkana{font-size:14px;line-height:1.7}
+/* Independent columns prevent the journey's changing text from moving answers.
+   Small screens retain their single column and reachable floating Next. */
+@media(min-width:900px){
+  #app:has(> #scr-quiz.on){max-width:1120px;padding:18px 24px 36px}
+  #scr-quiz{padding-bottom:24px}
+  #scr-quiz .quiz-context{margin-bottom:16px;padding:8px 12px;border:1px solid #dbe4eb;border-radius:12px;box-shadow:0 3px 10px #29496106}
+  #scr-quiz .quiz-layout{display:grid;grid-template-columns:minmax(230px,.72fr) minmax(0,1.6fr);gap:24px;align-items:start}
+  #scr-quiz .quiz-journey{position:sticky;top:88px}
+  #scr-quiz .av-scene-panel{margin-bottom:0;box-shadow:0 8px 24px #25486c08}
+  #scr-quiz .av-scene{height:150px}
+  #scr-quiz .av-speech{left:10px;bottom:10px;padding:7px 9px 4px;font-size:12px;max-width:calc(100% - 90px);min-height:30px}
+  #scr-quiz .av-scene>.av-companion{right:10px;width:62px;height:71px}
+  #scr-quiz .av-scene>.av-mounted{width:132px;height:91px;right:1px}
+  #scr-quiz .av-mounted-scene .av-speech{max-width:calc(100% - 135px)}
+  #scr-quiz .av-scene-location{top:9px;left:9px;max-width:calc(100% - 18px);font-size:9px}
+  #scr-quiz .quiz-progress{margin:0 0 12px;min-height:30px}
+  #scr-quiz #qarea{padding:14px 18px}
+  #scr-quiz #qarea[data-direction="fj"]{display:grid;grid-template-columns:minmax(0,1fr) 96px;column-gap:14px;align-items:center;text-align:left}
+  #scr-quiz #qarea[data-direction="fj"]>.qfr{grid-column:1;grid-row:1}
+  #scr-quiz #qarea[data-direction="fj"]>.qkana{grid-column:1;grid-row:2}
+  #scr-quiz #qarea[data-direction="fj"]>.qhint{grid-column:1;grid-row:3}
+  #scr-quiz #qarea[data-direction="fj"]>.qgender{grid-column:2;grid-row:1;justify-self:center;margin:0}
+  #scr-quiz #qarea[data-direction="fj"]>.speakbtn{grid-column:2;grid-row:2 / span 2;justify-self:center;margin:0}
+  #scr-quiz #retry-feedback{margin-top:10px}
+  #scr-quiz .opts{gap:14px;margin-top:12px}
+  #scr-quiz .option-wrap{gap:8px}
+  #scr-quiz .option-wrap:has(>.ospeak){display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center}
+  #scr-quiz .option-wrap>.opt{height:100%}
+  #scr-quiz .option-wrap>.ospeak{min-width:44px;width:44px;padding:6px;align-self:center}
+  #scr-quiz .opt{padding:10px 12px}
+  #scr-quiz .opt:has(>.oemoji){display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;align-content:center;text-align:left}
+  #scr-quiz .opt>.oemoji{grid-column:1;grid-row:1;font-size:32px;text-align:center}
+  #scr-quiz .opt>.oja{grid-column:2;grid-row:1}
+  #scr-quiz .opt:has(>.oemoji)>.reveal{grid-column:1 / -1;grid-row:2;justify-self:center;text-align:center}
+  #scr-quiz .quiz-next-slot{display:flex;justify-content:flex-end;align-items:center;min-height:64px;margin-top:12px}
+  #scr-quiz #nextwrap{position:static;inset:auto;z-index:auto}
+  #scr-quiz #nextwrap .btn{min-width:150px;min-height:52px;font-size:17px;padding:12px 28px;border-radius:13px;box-shadow:0 3px 0 #9c4938}
+  #scr-quiz #gnote{margin-top:8px}
+  /* Center the celebration over the question column, not the empty page gutter. */
+  #scr-quiz .correct-celebration{left:calc(50% + min(14vw,160px));right:auto;transform:translateX(-50%);width:min(700px,66vw)}
+}
