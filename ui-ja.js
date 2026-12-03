@@ -81,7 +81,6 @@
   // Each source is a complete UI text node, never a substring of a question or name.
   const labels = new Map();
   function add(source, html) { labels.set(source, html); }
-  add("ことばと歩く、フランス。", "ことばと" + ruby("歩", "ある") + "く、フランス。");
   add("地図から出発", ruby("地図", "ちず") + "から" + ruby("出発", "しゅっぱつ"));
   add("旅の図鑑を見る", ruby("旅", "たび") + "の" + ruby("図鑑", "ずかん") + "を" + ruby("見", "み") + "る");
   add("テーマを外して、この教材全体から選ぶ", "テーマを" + ruby("外", "はず") + "して、この" + ruby("教材全体", "きょうざいぜんたい") + "から" + ruby("選", "えら") + "ぶ");
