@@ -1,5 +1,5 @@
 "use strict";
-const APP_VER = "v61 · Bonjour, Lumo !";
+const APP_VER = "v62 · Écoute et réessaie";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
 const AVATARS = ["🦊","🐰","🐻","🐼","🐸","🦁","🐱","🐶","🦄","🐧","🐹","🐨"];
@@ -81,6 +81,7 @@ function scheduleEffect(fn, delay){
 function clearTransientEffects(){
   effectEpoch++;
   effectTimers.forEach(clearTimeout); effectTimers.clear();
+  answerSpeechTimer = null;
   pendingSpeak = null;
   stopCorrectSound();
   try { if('speechSynthesis' in window) speechSynthesis.cancel(); } catch(e) {}
@@ -166,6 +167,7 @@ function frDisplay(w){ // 名詞は冠詞つき、文法問題は完成した文
 }
 /* フランス語の声を確実に選ぶ (声リストは非同期で届くのでキャッシュ+待機) */
 let FRVOICE = null, voicesReady = false, warnedNoFr = false, pendingSpeak = null;
+let answerSpeechTimer = null;
 const VOICE_F = /am[ée]lie|audrey|aur[ée]lie|marie|c[ée]line|chantal|virginie|julie|juliette|hortense|denise|[ée]loise|sylvie|charline|ariane|vivienne|coralie|brigitte|jacqueline|l[ée]a|manon|google fran/;
 const VOICE_M = /thomas|jacques|nicolas|henri|alain|claude|antoine|fabrice|guillaume|olivier|bruno|didier|paul|jean|guy/;
 function isFrenchVoice(v){ return /^fr(?:-|$)/.test((v.lang || "").toLowerCase().replace(/_/g,"-")); }
@@ -234,6 +236,12 @@ function populateVoiceSelect(frs, manual){
   sel.value = manual ? manual.name : "";
 }
 function speakText(text){
+  // A learner pressing a pronunciation button takes priority over automatic feedback.
+  if(answerSpeechTimer !== null){
+    clearTimeout(answerSpeechTimer);
+    effectTimers.delete(answerSpeechTimer);
+    answerSpeechTimer = null;
+  }
   try{
     stopCorrectSound(); // 手動の発音ボタンでも祝い音と声を重ねない
     speechSynthesis.cancel();
@@ -251,6 +259,13 @@ function speakText(text){
   }catch(e){}
 }
 function speak(w){ speakText(typeof w === "string" ? w : frDisplay(w)); }
+function speakAfterAnswerCue(word){
+  // Both feedback sounds finish before the spoken French starts.
+  answerSpeechTimer = scheduleEffect(() => {
+    answerSpeechTimer = null;
+    speak(word);
+  }, 650);
+}
 if("speechSynthesis" in window){
   speechSynthesis.onvoiceschanged = refreshVoices;
   refreshVoices();
@@ -890,6 +905,7 @@ function answer(idx){
   if(!Number.isInteger(idx) || idx < 0 || idx >= quiz.qs[quiz.i].opts.length) return;
   const q = quiz.qs[quiz.i];
   if(q.rejectedIndices.includes(idx)) return;
+  clearTransientEffects();
   const ok = idx === q.ansIdx;
   const p = prof(), key = wkey(q.w);
   // One learning record per question: retries finish the puzzle, but do not
@@ -909,7 +925,6 @@ function answer(idx){
   }
   if(!ok){
     q.rejectedIndices.push(idx);
-    clearTransientEffects();
     const selected = document.querySelectorAll("#opts .opt")[idx];
     selected.disabled = true;
     selected.classList.add('tried');
@@ -921,6 +936,8 @@ function answer(idx){
     renderQuizContext();
     save();
     sndNG();
+    if(DB.settings.sound) speakAfterAnswerCue(q.opts[idx]);
+    else speak(q.opts[idx]);
     // Disabled buttons leave the keyboard focus nowhere useful. Keep it on
     // an available choice, without clicking it or scrolling the page.
     const next = q.opts.findIndex((_, i) => !q.rejectedIndices.includes(i));
@@ -994,7 +1011,7 @@ function answer(idx){
   celebrateCorrect(!!move.finaleCompleted, !!move.memoryCompleted);
   renderQuizContext();
   sndOK(richEffects() ? move.memoryCompleted ? 'stars' : correctCelebrationVariant(quiz.correct, !!move.finaleCompleted) : 'normal');
-  scheduleEffect(() => speak(q.w), 650);
+  speakAfterAnswerCue(q.w);
   document.getElementById("nextwrap").style.display = "block";
   const prog = document.getElementById("qprog").children[quiz.i];
   prog.textContent = "⭐"; prog.classList.remove("cur");

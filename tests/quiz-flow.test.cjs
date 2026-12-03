@@ -652,7 +652,6 @@ test('wrong choices stay on the question, reject duplicate taps and record only 
   const buttons = h.document.querySelectorAll('#opts .opt');
   const wrongIndices = buttons.map((_, index) => index).filter(index => index !== answerIndex);
   const originalQuestion = h.document.getElementById('qarea').innerHTML;
-  const originalSpeech = h.utterances.length;
   const meanings = buttons.map(button => button.querySelector('.reveal'));
   assert.equal(h.document.getElementById('retry-feedback').hidden, true);
   assert.ok(h.document.getElementById('retry-feedback').innerHTML, 'the concealed retry instruction reserves its own space');
@@ -666,6 +665,7 @@ test('wrong choices stay on the question, reject duplicate taps and record only 
   }
   for (let attempt = 0; attempt < wrongIndices.length; attempt++) {
     const chosen = wrongIndices[attempt];
+    const spokenBefore = h.speech.length;
     h.run('answer(' + chosen + ')');
     assert.equal(h.inspect('quiz.answered'), false);
     assert.equal(h.inspect('quiz.results.length'), 0);
@@ -691,7 +691,6 @@ test('wrong choices stay on the question, reject duplicate taps and record only 
     }
     assert.equal(h.document.getElementById('qarea').innerHTML, originalQuestion);
     assert.equal(h.document.getElementById('expl').style.display, 'none');
-    assert.equal(h.pendingTimerDelays().includes(650), false, 'a wrong choice never schedules the correct pronunciation');
     assert.deepEqual(h.inspect('prof().words[' + JSON.stringify(key) + ']'), { c: 0, w: 1 });
     assert.deepEqual(h.inspect('prof().daily[todayKey()]'), { q: 1, c: 0 });
     assert.deepEqual(h.inspect('prof().stock'), [key]);
@@ -704,8 +703,10 @@ test('wrong choices stay on the question, reject duplicate taps and record only 
     assert.equal(h.storage.raw, saved);
     assert.equal(h.storage.writes, writes);
     assert.equal(h.audio.oscillators.length, tones, 'duplicate wrong taps do not repeat the error sound');
+    assert.equal(h.speech.length, spokenBefore, 'the error chime precedes pronunciation');
+    h.flushTimers();
+    assert.deepEqual(h.speech.slice(spokenBefore), [h.run('frDisplay(quiz.qs[0].opts[' + chosen + '])')], 'only the selected French is spoken, once');
   }
-  assert.equal(h.utterances.length, originalSpeech);
   h.answer();
   assert.equal(h.document.getElementById('retry-feedback').hidden, true);
   assert.equal(h.inspect('quiz.answered'), true);
@@ -765,8 +766,9 @@ test('French-to-Japanese wrong choices reveal only their own French with one usa
     assert.equal(h.utterances.length, initialSpeech, 'reserved pronunciation controls cannot reveal French before answering');
     for (let attempt = 0; attempt < 2; attempt++) {
       const index = wrongIndices[attempt];
+      const spokenBefore = h.speech.length;
       h.run('answer(' + index + ')');
-      assert.equal(h.utterances.length, initialSpeech + attempt, 'the newly revealed distractor is not spoken automatically');
+      h.flushTimers();
       for (let i = 0; i < buttons.length; i++) {
         const revealed = wrongIndices.slice(0, attempt + 1).includes(i);
         assert.equal(buttons[i].querySelectorAll('.reveal').length, 1);
@@ -782,6 +784,7 @@ test('French-to-Japanese wrong choices reveal only their own French with one usa
       const chosen = buttons[index];
       const displayed = h.run('esc(frDisplay(quiz.qs[0].opts[' + index + ']))');
       const pronunciation = h.inspect('frDisplay(quiz.qs[0].opts[' + index + '])');
+      assert.deepEqual(h.speech.slice(spokenBefore), [pronunciation], 'the French meaning of the chosen Japanese option is spoken automatically');
       const reading = h.run('esc(quiz.qs[0].opts[' + index + '].kana)');
       assert.ok(meanings[index].innerHTML.includes(displayed));
       if (kana) assert.ok(meanings[index].innerHTML.includes('<br>' + reading));
@@ -793,7 +796,7 @@ test('French-to-Japanese wrong choices reveal only their own French with one usa
       const speaker = chosen.parentNode.querySelectorAll('.ospeak')[0];
       assert.equal(speaker.disabled, false);
       speaker.click();
-      assert.equal(h.utterances.at(-1).text, pronunciation);
+      assert.deepEqual(h.speech.slice(spokenBefore), [pronunciation, pronunciation], 'the learner can play the same word again');
       assert.deepEqual(h.state(), state, 'pronunciation does not score or advance the unresolved question');
       assert.equal(meanings[index].innerHTML, html);
     }
@@ -833,18 +836,61 @@ test('French-to-Japanese wrong choices reveal only their own French with one usa
   }
 });
 
-test('grammar retries hide the completed sentence, explanation and pronunciation until the answer is correct', () => {
+test('an incorrect conversation choice speaks the selected French immediately when effect sounds are off', () => {
+  const audrey = frenchVoice('Audrey Premium');
+  for (const direction of ['jf', 'fj']) {
+    const h = harness(undefined, { voices: [audrey] });
+    h.run("DB.settings.sound=false; setup.lv='はなし'; setup.dir='" + direction + "'; startQuiz(false)");
+    const buttons = h.document.querySelectorAll('#opts .opt');
+    const index = (h.run('quiz.qs[0].ansIdx') + 1) % buttons.length;
+    const french = h.run('quiz.qs[0].opts[' + index + '].fr');
+    const spokenBefore = h.speech.length;
+    buttons[index].click();
+    assertSpokenWith(h, audrey, french);
+    h.flushTimers();
+    assert.deepEqual(h.speech.slice(spokenBefore), [french]);
+    assert.equal(h.audio.oscillators.length, 0);
+  }
+});
+
+test('a new choice, manual pronunciation or leaving the quiz cancels pending incorrect-choice speech', () => {
+  for (const action of ['retry', 'solve', 'listen', 'leave']) {
+    const h = harness();
+    h.run("setup.dir='jf'; startQuiz(false)");
+    const buttons = h.document.querySelectorAll('#opts .opt');
+    const correct = h.run('quiz.qs[0].ansIdx');
+    const rejected = buttons.map((_, index) => index).filter(index => index !== correct);
+    buttons[rejected[0]].click();
+    assert.deepEqual(h.speech, [], 'the wrong-answer sound has just begun');
+    let expected = [];
+    if (action === 'leave') {
+      h.run("go('scr-home')");
+    } else {
+      const next = action === 'solve' ? correct : rejected[1];
+      expected = [h.run('frDisplay(quiz.qs[0].opts[' + next + '])')];
+      if (action === 'listen') buttons[next].parentNode.querySelector('.ospeak').click();
+      else buttons[next].click();
+    }
+    h.flushTimers();
+    assert.deepEqual(h.speech, expected, action + ' must supersede the first rejected choice');
+  }
+});
+
+test('grammar retries speak only the chosen fragment and keep the completed sentence until the answer is correct', () => {
   const h = harness();
   h.run("setup={dir:'jf',lv:'ぶんぽう3',unitId:'grammar-3-subjunctive'}; startQuiz(false)");
   const originalQuestion = h.document.getElementById('qarea').innerHTML;
   const expectedSpeech = h.inspect('frDisplay(quiz.qs[0].w)');
-  h.answer(false); h.flushTimers();
+  const rejected = h.run('(quiz.qs[0].ansIdx + 1) % quiz.qs[0].opts.length');
+  const fragment = h.run('quiz.qs[0].opts[' + rejected + '].fr');
+  h.document.querySelectorAll('#opts .opt')[rejected].click();
+  h.flushTimers();
   assert.equal(h.document.getElementById('qarea').innerHTML, originalQuestion);
   assert.doesNotMatch(h.document.getElementById('qarea').innerHTML, /gramfull/);
   assert.equal(h.document.getElementById('answer-detail').hidden, true);
   assert.equal(h.document.getElementById('answer-detail').innerHTML, '');
   assert.equal(h.document.getElementById('expl').style.display, 'none');
-  assert.equal(h.utterances.length, 0);
+  assert.deepEqual(h.speech, [fragment]);
   assert.equal(h.inspect('quiz.results.length'), 0);
   for (const button of h.document.querySelectorAll('#opts .opt')) {
     assert.equal(button.querySelectorAll('.reveal').length, 0, 'grammar distractors have no fabricated standalone translations');
