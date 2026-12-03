@@ -1,5 +1,5 @@
 "use strict";
-const APP_VER = "v56 · A brighter journey through France";
+const APP_VER = "v57 · The travel notebook comes to every lesson";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
 const AVATARS = ["🦊","🐰","🐻","🐼","🐸","🦁","🐱","🐶","🦄","🐧","🐹","🐨"];
