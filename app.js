@@ -726,36 +726,36 @@ function distractorsFor(word, pool){
 }
 function firstEmoji(e){ return Array.from(e)[0] || e; }
 
-function startQuiz(review){
+function startQuiz(review, settings = setup){
   const p = prof(); if(!p) return;
   clearTransientEffects();
   const adventure = Adventure.ensure(p);
   const intro = !review && !!adventure && !adventure.introCompleted && !Adventure.getFinaleStatus(p).active;
-  const unit = !review && StudyGuide.getUnit(setup.unitId);
-  const recommendation = !review && WorldData.getRecommendation(setup.recommendationId);
+  const unit = !review && StudyGuide.getUnit(settings.unitId);
+  const recommendation = !review && WorldData.getRecommendation(settings.recommendationId);
   let pool;
   if(review){
     pool = p.stock.map(findWord).filter(Boolean);
     if(pool.length === 0){ alert("ふくしゅうボックスは からっぽだよ! すごい!"); return; }
   }else{
-    pool = setup.lv === "all" ? WORDS.slice()
-      : setup.lv === "abc" ? WORDS.filter(w => ["A1","A2","B1"].includes(w.lv))
-      : WORDS.filter(w => w.lv === setup.lv);
-    if(unit && unit.lv === setup.lv) pool = pool.filter(w => w.cat === unit.cat);
-    if(recommendation && recommendation.lv === setup.lv) pool = pool.filter(w => w.cat === recommendation.cat);
+    pool = settings.lv === "all" ? WORDS.slice()
+      : settings.lv === "abc" ? WORDS.filter(w => ["A1","A2","B1"].includes(w.lv))
+      : WORDS.filter(w => w.lv === settings.lv);
+    if(unit && unit.lv === settings.lv) pool = pool.filter(w => w.cat === unit.cat);
+    if(recommendation && recommendation.lv === settings.lv) pool = pool.filter(w => w.cat === recommendation.cat);
   }
   if(!pool.length){ toast('この教材には問題がありません。別の教材を選んでください。'); return; }
   const questionLimit = intro ? 3 : 10;
   const n = Math.min(questionLimit, pool.length);
   const words = review ? shuffle(pool).slice(0, n) : pickQuestions(pool, n);
   const dirOf = () => {
-    const d = review ? "mix" : setup.dir;
+    const d = review ? "mix" : settings.dir;
     return d === "mix" ? (Math.random() < .5 ? "jf" : "fj") : d;
   };
   quiz = {
-    review, intro, questionLimit, profileId:p.id,
+    review, intro, questionLimit, nextStudyCount:Math.min(10, pool.length), profileId:p.id,
     roundId:typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Date.now()+'-'+Math.random(),
-    settings:{...setup}, earned:0, xpEarned:0, arrivals:[], vehicleUnlocks:[], memoryCompleted:[], finaleCompleted:false, resultEffectsPlayed:false, finished:false,
+    settings:{...settings}, earned:0, xpEarned:0, arrivals:[], vehicleUnlocks:[], memoryCompleted:[], finaleCompleted:false, resultEffectsPlayed:false, finished:false,
     qs: words.map(w => {
       if(w.pos === "gram"){ // ぶんぽう: あなうめ4たく (せんたくしは もんだいに ついてくる)
         const opts = shuffle([w, ...w.d.map(t => ({ fr: t, pos: "gram", e: w.e, ja: "" }))]);
@@ -823,6 +823,7 @@ function renderQ(){
   // せんたくし
   const opts = document.getElementById("opts");
   opts.innerHTML = "";
+  document.getElementById("choice-meanings").innerHTML = "";
   q.opts.forEach((w, idx) => {
     const wrap = document.createElement('div'); wrap.className = 'option-wrap';
     const b = document.createElement("button");
@@ -887,6 +888,12 @@ function revealOptionMeaning(el, w, dir){
   el.dataset.meaningRevealed = 'true';
   const meaning = el.querySelector('.reveal');
   meaning.hidden = false; meaning.removeAttribute('aria-hidden');
+  // On phones the bilingual notes sit below all four choices. A long
+  // translation cannot push the remaining answers away from the child's tap.
+  const pair = document.createElement('div');
+  pair.innerHTML = '<dt lang="fr">'+esc(frDisplay(w))+'</dt><dd>'+
+    (DB.settings.kana ? '<span class="okana">'+esc(w.kana)+'</span>' : '')+esc(w.ja)+'</dd>';
+  document.getElementById('choice-meanings').prepend(pair);
   if(dir === 'fj'){
     const speaker = el.parentNode.querySelector('.ospeak');
     speaker.hidden = false; speaker.disabled = false;
@@ -1055,6 +1062,12 @@ function showResult(){
   const firstCorrect = c - nRetried;
   document.getElementById('result-xp-earned').textContent = '+' + quiz.xpEarned;
   document.getElementById('result-xp-total').textContent = prof().xp.toLocaleString('ja-JP');
+  const reviewCount = quiz.review ? Math.min(10, prof().stock.filter(findWord).length) : 0;
+  const continueButton = document.getElementById('btnagain');
+  const nextCount = quiz.review ? reviewCount : quiz.nextStudyCount;
+  continueButton.innerHTML = (nextCount
+    ? (quiz.review ? UIJa.ruby('復習','ふくしゅう')+'の' : '') + UIJa.ruby('次','つぎ')+'の'+nextCount+UIJa.ruby('問','もん')+'へ'
+    : UIJa.ruby('通常','つうじょう')+'クイズへ') + ' <span aria-hidden="true">→</span>';
   document.getElementById('result-xp-breakdown').innerHTML =
     '<span>'+UIJa.ruby('一発正解','いっぱつせいかい')+' '+firstCorrect+UIJa.ruby('問','もん')+' × 2 XP</span>'+
     '<span>'+UIJa.ruby('選','えら')+'び'+UIJa.ruby('直','なお')+'して'+UIJa.ruby('正解','せいかい')+' '+nRetried+UIJa.ruby('問','もん')+' × 1 XP</span>';
@@ -1090,7 +1103,7 @@ function showResult(){
   });
   // つぎのバッジまでのヒント (レベルをしぼった通常クイズのとき)
   const hint = document.getElementById("rnext");
-  const lvReal = (!quiz.review && setup.lv !== "all" && setup.lv !== "abc") ? setup.lv : null;
+  const lvReal = (!quiz.review && quiz.settings.lv !== "all" && quiz.settings.lv !== "abc") ? quiz.settings.lv : null;
   if(lvReal){
     const s = lvlStats(prof(), lvReal);
     const nextPct = (Math.floor(s.pct / 10) + 1) * 10;
@@ -1139,7 +1152,10 @@ function confetti(){
   }
 }
 document.getElementById("btnhome2").addEventListener("click", () => { renderHome(); go("scr-home"); });
-document.getElementById("btnagain").addEventListener("click", () => startQuiz(quiz.review));
+document.getElementById("btnagain").addEventListener("click", () => {
+  if(current !== 'scr-result' || !quiz?.finished || quiz.profileId !== DB.active) return;
+  startQuiz(quiz.review && prof().stock.some(findWord), quiz.settings);
+});
 /* ================= ふくしゅうボックス ================= */
 function renderStock(){
   const p = prof();

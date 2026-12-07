@@ -35,6 +35,7 @@ class Element {
   set innerHTML(value) { this.html = String(value); this.children = []; this.selectorNodes = new Map(); }
   get innerHTML() { return this.html || ""; }
   appendChild(child) { child.parentNode = this; child.ownerDocument = this.ownerDocument; this.children.push(child); return child; }
+  prepend(child) { child.parentNode = this; child.ownerDocument = this.ownerDocument; this.children.unshift(child); }
   insertAdjacentHTML(_where, value) { this.html = this.innerHTML + value; }
   querySelector(selector) {
     const child = this.querySelectorAll(selector)[0];
@@ -653,6 +654,8 @@ test('wrong choices stay on the question, reject duplicate taps and record only 
   const wrongIndices = buttons.map((_, index) => index).filter(index => index !== answerIndex);
   const originalQuestion = h.document.getElementById('qarea').innerHTML;
   const meanings = buttons.map(button => button.querySelector('.reveal'));
+  const mobileMeanings = h.document.getElementById('choice-meanings');
+  assert.equal(mobileMeanings.children.length, 0);
   assert.equal(h.document.getElementById('retry-feedback').hidden, true);
   assert.ok(h.document.getElementById('retry-feedback').innerHTML, 'the concealed retry instruction reserves its own space');
   for (const [index, button] of buttons.entries()) {
@@ -673,6 +676,8 @@ test('wrong choices stay on the question, reject duplicate taps and record only 
     assert.equal(h.inspect('prof().adventure.earnedUnits'), 0);
     assert.equal(h.document.getElementById('nextwrap').style.display, 'none');
     assert.equal(buttons[chosen].disabled, true);
+    assert.equal(mobileMeanings.children.length, attempt + 1);
+    assert.ok(mobileMeanings.children[0].innerHTML.includes(h.run('esc(quiz.qs[0].opts[' + chosen + '].ja)')));
     assert.ok(buttons[chosen].classList.contains('tried'));
     assert.equal(buttons.filter(button => button.disabled).length, attempt + 1);
     assert.equal(h.document.getElementById('retry-feedback').hidden, false);
@@ -733,6 +738,7 @@ test('wrong choices stay on the question, reject duplicate taps and record only 
   h.run('nextQ()');
   assert.equal(h.inspect('quiz.i'), 1);
   assert.deepEqual(h.inspect('quiz.qs[1].rejectedIndices'), []);
+  assert.equal(mobileMeanings.children.length, 0);
   assert.equal(h.inspect('quiz.qs[1].firstAttempt'), null);
   for (const button of h.document.querySelectorAll('#opts .opt')) {
     assert.equal(button.querySelectorAll('.reveal').length, 1);
@@ -1489,6 +1495,47 @@ test('repeating a milestone answer cannot duplicate or restart its celebration o
   h.answer();
   assert.equal(panel.hidden, true, 'an expired celebration cannot be replayed by repeating the answer');
   assert.equal(h.storage.raw, saved);
+});
+
+test('the primary result action starts the next ten directly with the finished settings and fresh round totals', () => {
+  const h = harness();
+  h.run("setup.dir='fj'; selectRecommendation('eiffel-numbers'); startQuiz(false)");
+  const button = h.document.getElementById('btnagain');
+  const selected = h.inspect('quiz.settings');
+  for (const size of [3, 10]) {
+    assert.equal(h.inspect('quiz.qs.length'), size);
+    h.finish();
+    assert.equal(h.inspect('current'), 'scr-result');
+    assert.match(visibleMarkup(button.innerHTML), /次の10問へ/);
+    const previousId = h.inspect('quiz.roundId'), saved = h.storage.raw;
+    h.run("setup.dir='jf'; setup.lv='B2'; setup.recommendationId=null");
+    button.click();
+    assert.equal(h.inspect('current'), 'scr-quiz');
+    assert.deepEqual(h.inspect('quiz.settings'), selected);
+    assert.ok(h.inspect("quiz.qs.every(q=>q.dir==='fj' && q.w.cat===WorldData.getRecommendation('eiffel-numbers').cat)"));
+    assert.deepEqual(h.inspect('[quiz.qs.length, quiz.i, quiz.xpEarned, quiz.results.length]'), [10, 0, 0, 0]);
+    const newId = h.inspect('quiz.roundId');
+    assert.notEqual(newId, previousId);
+    button.click();
+    assert.equal(h.inspect('quiz.roundId'), newId, 'a repeated tap must not start a second round');
+    assert.equal(h.storage.raw, saved);
+  }
+});
+
+test('review continues with the remaining count, then offers the selected study set once the box is empty', () => {
+  const h = harness();
+  h.run("prof().adventure.introCompleted=true; setup.lv='ぶんぽう3'; setup.unitId='grammar-3-subjunctive'; prof().stock=WORDS.filter(w=>w.lv==='A1').slice(0,12).map(wkey); startQuiz(true)");
+  const button = h.document.getElementById('btnagain');
+  h.finish();
+  assert.match(visibleMarkup(button.innerHTML), /復習の次の2問へ/);
+  button.click();
+  assert.deepEqual(h.inspect('[quiz.review, quiz.qs.length]'), [true, 2]);
+  h.finish();
+  assert.match(visibleMarkup(button.innerHTML), /通常クイズへ/);
+  button.click();
+  assert.deepEqual(h.inspect('[current, quiz.review, quiz.qs.length]'), ['scr-quiz', false, 10]);
+  assert.ok(h.inspect("quiz.qs.every(q => q.w.cat==='せつぞくほう' && q.dir==='gram')"));
+  assert.equal(h.alerts.length, 0);
 });
 
 test('a new round restarts celebration milestones while lifetime travel remains cumulative', () => {
