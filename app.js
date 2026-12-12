@@ -1,5 +1,5 @@
 "use strict";
-const APP_VER = "v78 · Carnet de voyage";
+const APP_VER = "v79 · Carnet de voyage";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
 // The v63 entries form a fixed prefix within each expanded level. Keep this
@@ -544,6 +544,10 @@ function totalAnswered(p){
   return Object.values(p.daily).reduce((a,d) => a + d.q, 0);
 }
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+// A narrow nonbreaking space keeps French punctuation with its word on screen.
+function frenchHTML(text){
+  return esc(String(text).replace(/ +([?!;:»])/g, '\u202f$1').replace(/« +/g, '«\u202f'));
+}
 // かいせつ用の表 (w.tbl: {t,h,r,f,hi}) を HTML に (おとな向けなので漢字OK)
 function tblHTML(tb){
   let s = "";
@@ -899,7 +903,7 @@ function renderQ(){
   const hint = '<div class="qhint"><span>'+prompt+'</span><span class="quiz-retry-prompt">あと'+
     '<span class="retry-remaining">'+(q.opts.length - 1)+'</span>つから'+UIJa.ruby('選','えら')+'ぼう</span></div>';
   if(q.dir === "gram"){
-    qa.innerHTML = '<div class="qfr small">' + esc(q.w.q) + '</div>' +
+    qa.innerHTML = '<div class="qfr small" lang="fr">' + frenchHTML(q.w.q) + '</div>' +
       '<div class="qja" style="font-size:19px;color:var(--sub)">' + esc(q.w.ja) + '</div>' +
       hint;
   } else if(q.dir === "jf"){
@@ -907,7 +911,7 @@ function renderQ(){
       hint;
   }else{
     const gchip = q.w.pos === "n" ? '<div class="qgender">' + gdot(q.w) + '</div>' : "";
-    qa.innerHTML = gchip + '<div class="qfr' + (q.w.pos === "conv" ? " small" : "") + '">' + esc(frDisplay(q.w)) + '</div>' +
+    qa.innerHTML = gchip + '<div class="qfr' + (q.w.pos === "conv" ? " small" : "") + '" lang="fr">' + frenchHTML(frDisplay(q.w)) + '</div>' +
       (DB.settings.kana ? '<div class="qkana">' + esc(q.w.kana) + '</div>' : '') +
       '<button class="speakbtn" id="qspeak">🔊 きく</button>' +
       hint;
@@ -923,10 +927,10 @@ function renderQ(){
     const b = document.createElement("button");
     b.className = "opt";
     if(q.dir === "gram"){
-      b.innerHTML = '<span class="ofr">' + esc(w.fr) + '</span>';
+      b.innerHTML = '<span class="ofr" lang="fr">' + frenchHTML(w.fr) + '</span>';
     } else if(q.dir === "jf"){
       b.innerHTML = (w.pos === "n" ? gdot(w) : "") +
-        '<span class="ofr' + (w.pos === "conv" ? " small" : "") + '">' + esc(frDisplay(w)) + '</span>' +
+        '<span class="ofr' + (w.pos === "conv" ? " small" : "") + '" lang="fr">' + frenchHTML(frDisplay(w)) + '</span>' +
         (DB.settings.kana ? '<span class="okana">' + esc(w.kana) + '</span>' : '');
     }else{
       b.innerHTML = '<span class="oemoji">' + w.e + '</span><span class="oja">' + esc(w.ja) + '</span>';
@@ -965,7 +969,7 @@ function createOptionMeaning(el, w, dir){
   if(dir === 'jf'){
     meaning.innerHTML = esc(w.e) + ' ' + esc(w.ja);
   }else{
-    meaning.innerHTML = (w.pos === 'n' ? gdot(w) + ' ' : '') + esc(frDisplay(w)) +
+    meaning.innerHTML = (w.pos === 'n' ? gdot(w) + ' ' : '') + frenchHTML(frDisplay(w)) +
       (DB.settings.kana ? '<br>' + esc(w.kana) : '');
     const speaker = document.createElement('button');
     speaker.type = 'button'; speaker.className = 'ospeak'; speaker.textContent = '🔊';
@@ -985,7 +989,7 @@ function revealOptionMeaning(el, w, dir){
   // On phones the bilingual notes sit below all four choices. A long
   // translation cannot push the remaining answers away from the child's tap.
   const pair = document.createElement('div');
-  pair.innerHTML = '<dt lang="fr">'+esc(frDisplay(w))+'</dt><dd>'+
+  pair.innerHTML = '<dt lang="fr">'+frenchHTML(frDisplay(w))+'</dt><dd>'+
     (DB.settings.kana ? '<span class="okana">'+esc(w.kana)+'</span>' : '')+esc(w.ja)+'</dd>';
   document.getElementById('choice-meanings').prepend(pair);
   if(dir === 'fj'){
@@ -1100,7 +1104,7 @@ function answer(idx){
   // prompt pushes the selected answer away just when the child has found it.
   const detail = document.getElementById('answer-detail');
   detail.innerHTML = '<div class="qlv"><span class="lvchip ' + q.w.lv + '">' + lvName(q.w.lv) + " (" + LEVEL_LABEL[q.w.lv] + ") の ことば</span></div>" +
-    (q.dir === 'gram' ? '<div class="gramfull">✅ ' + esc(q.w.full) +
+    (q.dir === 'gram' ? '<div class="gramfull">✅ ' + frenchHTML(q.w.full) +
       (DB.settings.kana ? '<div class="qkana">' + esc(q.w.kana) + '</div>' : '') + '</div>' : '');
   if(q.w.example){
     const example = document.getElementById('question-example');
@@ -1200,9 +1204,9 @@ function showResult(){
     const row = document.createElement("div");
     row.className = "rrow";
     row.innerHTML = '<span class="re">' + r.w.e + '</span>' +
-      '<div class="rt"><div class="fr">' + esc(frDisplay(r.w)) +
+      '<div class="rt"><div class="fr"><span lang="fr">' + frenchHTML(frDisplay(r.w)) + '</span>' +
       ' <span class="lvchip ' + r.w.lv + '" style="font-size:10.5px;padding:2px 8px">' + r.w.lv + '</span>' +
-      (DB.settings.kana ? ' <span style="color:var(--sub);font-size:12.5px">' + esc(r.w.kana) + '</span>' : '') +
+      (DB.settings.kana ? '<span class="word-reading">' + esc(r.w.kana) + '</span>' : '') +
       '</div><div class="ja">' + esc(r.w.ja) + '</div></div>' +
       '<button class="rspeak">🔊</button>' +
       '<span class="rmark ' + (r.retried ? 'retry' : 'ok') + '" role="img" aria-label="' + (r.retried ? '選び直して正解' : 'はじめに正解') + '">' + (r.retried ? '↻' : '⭕') + '</span>';
@@ -1297,8 +1301,8 @@ function renderStock(){
     const row = document.createElement("div");
     row.className = "srow";
     row.innerHTML = '<span class="se">' + w.e + '</span>' +
-      '<div class="st"><div class="fr">' + (w.pos === "n" ? gdot(w) + " " : "") + esc(frDisplay(w)) +
-      (DB.settings.kana ? ' <span style="color:var(--sub);font-size:12px">' + esc(w.kana) + '</span>' : "") +
+      '<div class="st"><div class="fr">' + (w.pos === "n" ? gdot(w) + " " : "") + '<span lang="fr">' + frenchHTML(frDisplay(w)) + '</span>' +
+      (DB.settings.kana ? '<span class="word-reading">' + esc(w.kana) + '</span>' : "") +
       '</div><div class="ja">' + esc(w.ja) + '</div></div>' +
       '<button class="sspeak">🔊</button><button class="sbtn">おぼえた!<br>はこから だす</button>';
     row.querySelector(".sspeak").addEventListener("click", () => speak(w));
@@ -1631,7 +1635,7 @@ function selectUnit(unit){
 function appendSpokenExample(container, example){
   const entry = document.createElement('div');
   entry.className = 'spoken-example';
-  entry.innerHTML = '<div><p lang="fr">'+esc(example.fr)+'</p><p>'+esc(example.ja)+'</p></div>';
+  entry.innerHTML = '<div><p lang="fr">'+frenchHTML(example.fr)+'</p><p>'+esc(example.ja)+'</p></div>';
   const listen = document.createElement('button');
   listen.type = 'button';
   listen.className = 'example-audio';

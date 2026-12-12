@@ -875,7 +875,7 @@ test('French-to-Japanese wrong choices reveal only their own French with one usa
       const pronunciation = h.inspect('frDisplay(quiz.qs[0].opts[' + index + '])');
       assert.deepEqual(h.speech.slice(spokenBefore), [pronunciation], 'the French meaning of the chosen Japanese option is spoken automatically');
       const reading = h.run('esc(quiz.qs[0].opts[' + index + '].kana)');
-      assert.ok(meanings[index].innerHTML.includes(displayed));
+      assert.ok(meanings[index].innerHTML.replaceAll('\u202f', ' ').includes(displayed));
       if (kana) assert.ok(meanings[index].innerHTML.includes('<br>' + reading));
       else assert.ok(!meanings[index].innerHTML.includes('<br>'), 'kana-off does not reveal a hidden reading');
       assert.equal(chosen.disabled, true);
@@ -996,6 +996,11 @@ test('grammar retries speak only the chosen fragment and keep the completed sent
   assert.equal(h.inspect('quiz.results[0].retried'), true);
 });
 
+test('French display keeps punctuation with the word and escapes markup', () => {
+  const h = harness();
+  assert.equal(h.run('frenchHTML("« Un mot ? » <ici>")'), '«\u202fUn mot\u202f?\u202f» &lt;ici&gt;');
+});
+
 test('correct answers preserve the prompt and reveal separate learning details once, then clear them for the next question', () => {
   for (const lv of ['A1', 'はなし', 'ぶんぽう1']) for (const dir of ['jf', 'fj']) for (const kana of [true, false]) {
     const h = harness();
@@ -1009,7 +1014,7 @@ test('correct answers preserve the prompt and reveal separate learning details o
     assert.equal(detail.hidden, false);
     assert.equal((detail.innerHTML.match(/class="qlv"/g) || []).length, 1);
     if (grammar) {
-      assert.ok(detail.innerHTML.includes(h.run('esc(quiz.qs[0].w.full)')));
+      assert.ok(detail.innerHTML.replaceAll('\u202f', ' ').includes(h.run('esc(quiz.qs[0].w.full)')));
       assert.equal(/class="qkana"/.test(detail.innerHTML), kana);
     } else assert.doesNotMatch(detail.innerHTML, /gramfull/);
     const shown = detail.innerHTML;

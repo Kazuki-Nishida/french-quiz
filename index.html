@@ -292,14 +292,14 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <link rel="preload" as="image" href="img/adventure/lumo/arrival.png">
 <link rel="preload" as="image" href="img/adventure/lumo/correct.png">
 <link rel="preload" as="image" href="img/adventure/lumo/run.png">
-<link rel="stylesheet" href="adventure.css?v=78">
+<link rel="stylesheet" href="adventure.css?v=79">
 <link rel="stylesheet" href="learning-ui.css?v=61">
 <link rel="stylesheet" href="play-feedback.css?v=59">
-<link rel="stylesheet" href="hub-design.css?v=78">
-<link rel="stylesheet" href="postcard-workshop.css?v=73">
-<link rel="stylesheet" href="profile-lobby.css?v=76">
-<link rel="stylesheet" href="home-journey.css?v=76">
-<link rel="stylesheet" href="setup-atelier.css?v=76">
+<link rel="stylesheet" href="hub-design.css?v=79">
+<link rel="stylesheet" href="postcard-workshop.css?v=79">
+<link rel="stylesheet" href="profile-lobby.css?v=79">
+<link rel="stylesheet" href="home-journey.css?v=79">
+<link rel="stylesheet" href="setup-atelier.css?v=79">
 </head>
 <body>
 <div id="app">
@@ -473,7 +473,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
     <div class="atelier-bookshelf">
       <section class="card phrasebook" aria-labelledby="phrasebook-title">
         <div class="phrasebook-cover">
-          <h2 id="phrasebook-title"><ruby>旅<rt>たび</rt></ruby>のことば<ruby>帳<rt>ちょう</rt></ruby></h2>
+          <h2 id="phrasebook-title"><span><ruby>旅<rt>たび</rt></ruby>の</span><wbr><span>ことば<ruby>帳<rt>ちょう</rt></ruby></span></h2>
           <img id="phrasebook-lumo" src="img/adventure/lumo/arrival.png" width="128" height="172" alt="">
         </div>
         <div class="phrasebook-page">
@@ -551,7 +551,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
   <section class="screen" id="scr-stock">
     <h1 class="title study-companion-title">
       <img id="stock-lumo" src="img/adventure/lumo/review.png" alt="" width="128" height="172" loading="lazy">
-      <span><ruby>復習<rt>ふくしゅう</rt></ruby>ボックス</span>
+      <span><ruby>復習<rt>ふくしゅう</rt></ruby><wbr><span class="title-phrase">ボックス</span></span>
     </h1>
     <div class="subtitle">まちがえた ことばが はいるよ。クイズで せいかいすると じどうで でていくよ!</div>
     <button class="btn yellow" id="btnreview" style="margin-bottom:14px">📦 ふくしゅうクイズを する</button>
@@ -560,7 +560,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 
   <!-- ぶんぽうの よみもの (おとなむけ・かんじあり) -->
   <section class="screen" id="scr-grammar">
-    <h1 class="title guidebook-heading">フランス語文法の地図</h1>
+    <h1 class="title guidebook-heading"><span><span class="title-phrase">フランス語</span><wbr><span class="title-phrase">文法の地図</span></span></h1>
     <div class="subtitle">クイズの前に読む15分 — 初級から上級まで、トピックのつながりがわかる読み物</div>
 
     <div class="gsec">
@@ -964,7 +964,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
       </div>
       <div class="tutoverlay">
       <div class="tut-host">
-        <div class="tuttitle"><ruby>仲間<rt>なかま</rt></ruby>と<ruby>乗<rt>の</rt></ruby>り<ruby>物<rt>もの</rt></ruby>を<ruby>集<rt>あつ</rt></ruby>め、<ruby>空<rt>そら</rt></ruby>の<ruby>城<rt>しろ</rt></ruby>の<ruby>宝探<rt>たからさが</rt></ruby>しへ！</div>
+        <div class="tuttitle"><span class="title-phrase"><ruby>仲間<rt>なかま</rt></ruby>と<ruby>乗<rt>の</rt></ruby>り<ruby>物<rt>もの</rt></ruby>を<ruby>集<rt>あつ</rt></ruby>め、</span><wbr><span class="title-phrase"><ruby>空<rt>そら</rt></ruby>の<ruby>城<rt>しろ</rt></ruby>の<ruby>宝探<rt>たからさが</rt></ruby>しへ！</span></div>
         <img class="tut-guide" src="img/adventure/lumo/look-left.png" width="128" height="172" alt="宝探しの案内に顔を向けるルモ">
       </div>
       <div class="tutgo">5<ruby>人<rt>にん</rt></ruby>のキャラと4つの<ruby>乗<rt>の</rt></ruby>り<ruby>物<rt>もの</rt></ruby>が、<ruby>最後<rt>さいご</rt></ruby>の<ruby>扉<rt>とびら</rt></ruby>を<ruby>開<rt>ひら</rt></ruby>く。<br>さあ、フランスの<ruby>旅<rt>たび</rt></ruby>へ！ 🎈✨</div>
@@ -1026,7 +1026,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <script src="profile-store.js?v=64"></script>
 <script src="travel-discoveries.js?v=73"></script>
 <script src="postcard-workshop.js?v=73"></script>
-<script src="adventure-view.js?v=78"></script>
-<script src="app.js?v=78"></script>
+<script src="adventure-view.js?v=79"></script>
+<script src="app.js?v=79"></script>
 </body>
 </html>

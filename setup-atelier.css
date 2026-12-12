@@ -21,9 +21,11 @@
 #scr-setup #setup-selection { color: #fff; font-size: clamp(14px, 2vw, 19px); line-height: 1.65 }
 #scr-setup .setup-launch #question-limit-note { color: #deebeb; margin: 0 }
 #scr-setup .setup-launch #btnstart {
-  padding: 4px clamp(9px, 2vw, 23px); color: #402f27; background: #ffe2aa;
-  border-color: #efc281; box-shadow: 0 3px 0 #a76e42; gap: 5px;
+  padding: 4px clamp(9px, 2vw, 23px); color: #432b24; background: #ffc098;
+  border-color: #edac83; box-shadow: 0 3px 0 #a45b40; gap: 5px;
 }
+#scr-setup .setup-launch #btnstart:focus-visible { outline: 3px solid #fff3d4; outline-offset: 3px }
+#scr-setup .setup-launch #btnstart:active { transform: translateY(2px); box-shadow: 0 1px 0 #a45b40 }
 #scr-setup #btnstart img { height: clamp(40px, 6vw, 63px) }
 #scr-setup .hub-setup-heading { margin: 0 2px 14px }
 #scr-setup .hub-setup-heading .title { margin: 0; color: var(--atelier-ink); line-height: 1.65; font-size: clamp(28px, 4vw, 41px) }
@@ -53,11 +55,11 @@
 #scr-setup #tool-mixed { --tool-ink: #854e36; --tool-wash: #d28d6432 }
 #scr-setup .study-tool img { display: block; width: min(100%, 220px); height: clamp(82px, 10.5vw, 132px); object-fit: contain; pointer-events: none }
 #scr-setup .study-tool > span {
-  display: inline-flex; align-items: baseline; gap: 4px; padding: 1px 9px 3px; border-radius: 14px;
+  display: inline-block; padding: 1px 9px 3px; border-radius: 14px;
 }
 #scr-setup .study-tool[aria-pressed="true"] > span { background: var(--tool-ink); color: #fff8e9 }
 #scr-setup .study-tool[aria-pressed="true"] > span::before {
-  content: "✓"; font: bold 12px/1 system-ui;
+  content: "✓"; margin-inline-end: 4px; font: bold 12px/1 system-ui;
 }
 #scr-setup .study-courses {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
@@ -83,7 +85,8 @@
 #scr-setup .direction-sample { display: block; font-size: 14px; line-height: 1.3; margin-bottom: 3px; white-space: nowrap }
 #scr-setup .direction-sample i { font: italic 600 17px/1.2 Georgia, serif }
 #scr-setup .atelier-bookshelf { display: grid; align-items: start; gap: clamp(18px, 3vw, 32px); margin: 0 0 16px }
-#scr-setup .phrasebook { margin: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; overflow: visible }
+#scr-setup .phrasebook { grid-template-columns: minmax(112px, 23%) minmax(0, 1fr); margin: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; overflow: visible }
+#scr-setup #phrasebook-title > span { display: inline-block; white-space: nowrap }
 #scr-setup .phrasebook-cover {
   min-height: 128px; padding: 11px 8px 55px 13px;
   background: linear-gradient(90deg, #244851 5px, #bba67b 6px, #345d60 8px, #30585e 100%);
@@ -112,6 +115,9 @@
   border: 0; border-bottom: 1px solid var(--atelier-rule); border-radius: 5px; box-shadow: none;
 }
 #scr-setup .recommendation-choice small, #scr-setup :is(.unit-number,.unit-progress) { color: #585f55 }
+#scr-setup .unit-choice:not([data-unit]) { display: block }
+#scr-setup .unit-choice[data-unit] { display: grid; grid-template-columns: auto minmax(0, 1fr) auto }
+#scr-setup .unit-choice small { display: inline-block }
 #scr-setup .recommendation-choice.selected, #scr-setup .unit-choice.selected {
   background: #355a6016; color: #284c50; border: 0; border-bottom: 1px solid var(--atelier-selected);
   border-radius: 5px; box-shadow: inset 3px 0 var(--atelier-selected);
@@ -120,18 +126,31 @@
 #scr-setup :is(button,select):focus-visible { outline: 3px solid #245e79; outline-offset: 3px }
 @media (min-width: 870px) {
   #scr-setup .atelier-bookshelf { grid-template-columns: .95fr 1.05fr }
+  #scr-setup .phrasebook { grid-template-columns: minmax(10rem, 30%) minmax(0, 1fr) }
 }
 @media (max-width: 600px) {
   #scr-setup .study-tools { grid-template-columns: repeat(2, minmax(0, 1fr)) }
   #scr-setup #courses-vocabulary { grid-template-columns: repeat(3, minmax(0, 1fr)) }
   #scr-setup .study-tool img { height: clamp(65px, 17vw, 94px) }
   #scr-setup .study-tool { padding-bottom: 5px }
+  #scr-setup #tool-mixed > span { padding-inline: 3px; word-break: keep-all }
+  #scr-setup .phrasebook { grid-template-columns: minmax(98px, 23%) minmax(0, 1fr) }
   #scr-setup .setup-launch { margin-bottom: 12px; padding: 8px 9px; gap: 8px }
   #scr-setup .setup-launch-copy { padding-left: 7px }
   #scr-setup .hub-setup-heading { margin-bottom: 9px }
   #scr-setup .study-courses { margin-top: 8px; padding-top: 8px }
 }
+@media (max-width: 440px) {
+  #scr-setup #dirchoices { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, .84fr) }
+  #scr-setup #dirchoices .choice { padding-inline: 3px }
+  #scr-setup :is(#courses-conversation, #courses-grammar) { grid-template-columns: minmax(0, 1fr) }
+  #scr-setup #lvchoices :is(#courses-conversation, #courses-grammar) .choice {
+    display: grid; grid-template-columns: minmax(6em, .85fr) minmax(0, 1.15fr);
+    align-items: center; gap: 8px; padding-inline: 12px; text-align: left;
+  }
+}
 @media (hover: hover) {
+  #scr-setup .setup-launch #btnstart:hover { background: #ffb789 }
   #scr-setup .study-tool:hover span { text-decoration: underline; text-underline-offset: .2em }
   #scr-setup :is(.choice,.unit-choice,.recommendation-choice):hover { text-decoration: underline; text-underline-offset: .2em }
 }

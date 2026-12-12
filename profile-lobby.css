@@ -26,7 +26,7 @@
 }
 #scr-profile .profile-picker-heading h2{color:#2c4856;font-size:clamp(20px,2.4vw,27px)}
 #scr-profile .profile-picker-heading p{color:#705c43;font-size:12px}
-#scr-profile .pgrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,183px),1fr));gap:10px}
+#scr-profile .pgrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:10px}
 #scr-profile .pslot.profile-ticket{
   align-self:start;padding:0;overflow:hidden;text-align:start;border:1px solid #c9b797;
   border-radius:12px;background:#fbf2df;box-shadow:0 2px 0 #d7c6a9;
@@ -54,7 +54,7 @@
 .profile-ticket-main{display:block;min-width:0;padding:4px 8px 8px 10px}
 #scr-profile .profile-ticket .pname{
   display:flex;align-items:center;min-height:38px;padding-inline-end:31px;
-  margin:0;font-size:16px;line-height:1.35;color:#243f4b;
+  margin:0;font-size:16px;line-height:1.45;color:#243f4b;text-wrap:balance;
 }
 .profile-ticket-place{
   position:relative;display:block;margin:2px 0 5px;padding-inline-start:10px;

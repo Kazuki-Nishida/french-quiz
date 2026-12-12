@@ -585,6 +585,11 @@ html:has(#scr-quiz.on){scrollbar-gutter:stable}
   #scr-quiz .opt>.oemoji{grid-column:1;grid-row:1;font-size:32px;text-align:center}
   #scr-quiz .opt>.oja{grid-column:2;grid-row:1}
   #scr-quiz .opt:has(>.oemoji)>.reveal{grid-column:1 / -1;grid-row:2;justify-self:center;text-align:center}
+  /* Conversation answers need the whole line for the sentence and its translation. */
+  #scr-quiz .quiz-layout:has(#qarea[data-kind="conv"]){grid-template-columns:minmax(205px,.55fr) minmax(0,1.65fr)}
+  #scr-quiz #qarea[data-kind="conv"]~.opts .opt:has(>.oja){display:block;align-content:center;text-align:left}
+  #scr-quiz #qarea[data-kind="conv"]~.opts .oemoji{font-size:20px;margin-inline-end:.35em}
+  #scr-quiz #qarea[data-kind="conv"]~.opts .reveal{display:block;text-align:left}
   #scr-quiz .quiz-next-slot{display:flex;justify-content:flex-end;align-items:center;min-height:64px;margin-top:12px}
   #scr-quiz #nextwrap{position:static;inset:auto;z-index:auto}
   #scr-quiz #nextwrap .btn{min-width:150px;min-height:52px;font-size:17px;padding:12px 28px;border-radius:13px;box-shadow:0 3px 0 #9c4938}
@@ -650,12 +655,7 @@ html:has(#scr-quiz.on){scrollbar-gutter:stable}
   #scr-quiz #qarea[data-kind="conv"]~.opts .ofr{font-size:16px}
   #scr-quiz #qarea[data-kind="conv"]~.opts .oemoji{display:none}
   #scr-quiz #qarea[data-kind="conv"]~.opts .ospeak{width:44px}
-  #scr-quiz #opts .reveal,#scr-quiz #opts .reveal[hidden]{display:none!important}
-  #scr-quiz #choice-meanings:not(:empty){display:grid;gap:6px;margin:8px 0 0;padding:10px 12px;background:#fff8ed;border:1px solid #e6d8c2;border-radius:12px}
   #scr-quiz #retry-feedback:not([hidden])~#choice-meanings{order:-1}
-  #choice-meanings dt{font-weight:750;color:#324d63}
-  #choice-meanings dd{margin:2px 0 0;color:#69533f}
-  #choice-meanings .okana{display:block;font-size:13px;color:#647383}
   #scr-quiz #retry-feedback[hidden]{display:none!important}
   #scr-quiz .quiz-next-slot{display:block}
   #scr-quiz #nextwrap{
@@ -717,12 +717,34 @@ html:has(#scr-quiz.on){scrollbar-gutter:stable}
   #scr-quiz #opts .ospeak{width:44px}
 }
 @media(min-width:560px) and (max-width:1024px) and (max-height:350px){
+  #app:has(#scr-quiz.on #qarea[data-kind="conv"]){--quiz-columns:minmax(124px,.7fr) minmax(0,2fr)}
+  #scr-quiz #qarea[data-kind="conv"][data-direction="jf"]{grid-template-columns:minmax(0,1fr)}
+  #scr-quiz #qarea[data-kind="conv"][data-direction="jf"]>.qemoji{grid-area:1 / 1}
+  #scr-quiz #qarea[data-kind="conv"][data-direction="jf"]>.qja{grid-area:2 / 1;word-break:keep-all;overflow-wrap:anywhere}
+  #scr-quiz #qarea[data-kind="conv"][data-direction="jf"]>.qhint{grid-area:3 / 1;word-break:keep-all;overflow-wrap:anywhere}
   #scr-quiz.on{display:grid;grid-template-columns:var(--quiz-columns);column-gap:10px;align-items:start}
   #scr-quiz .quiz-layout,#scr-quiz .quiz-workspace{display:contents}
   #scr-quiz .quiz-context{grid-area:3 / 1 / 4 / -1}
   #scr-quiz .quiz-journey{grid-column:1 / -1}
 }
 
+/* Keep long translations together below the choices on shorter displays. */
+@media(max-width:899px), (max-height:750px){
+  #scr-quiz #opts .reveal,#scr-quiz #opts .reveal[hidden]{display:none!important}
+  #scr-quiz #choice-meanings:not(:empty){display:grid;gap:6px;margin:8px 0 0;padding:10px 12px;background:#fff8ed;border:1px solid #e6d8c2;border-radius:12px}
+  #choice-meanings dt{font-weight:750;color:#324d63}
+  #choice-meanings dd{margin:2px 0 0;color:#69533f}
+  #choice-meanings .okana{display:block;font-size:13px;color:#647383}
+}
+@media(min-width:900px) and (min-height:501px) and (max-height:750px), (min-width:1025px) and (max-height:500px){
+  #scr-quiz .quiz-workspace{display:flex;flex-direction:column}
+  #scr-quiz .quiz-workspace>:is(.quiz-progress,#qarea,#opts){order:-3}
+  #scr-quiz :is(#retry-feedback,.quiz-next-slot){order:-2}
+  #scr-quiz #choice-meanings{order:-1}
+  #scr-quiz #retry-feedback[hidden],#scr-quiz:not([data-answered="true"]) .quiz-next-slot{display:none!important}
+  #scr-quiz .opts{margin-top:8px;gap:8px}
+  #scr-quiz .opt{padding-block:7px}
+}
 /* Keep the journey and the next round within reach on short screens. */
 @media(max-width:559px) and (max-height:660px){
   #scr-result .round-recap #result-travel{order:-2}
@@ -815,10 +837,31 @@ html:has(#scr-quiz.on){scrollbar-gutter:stable}
 #scr-stats .study-companion-title::after{background-image:url("img/adventure/study-mixed.webp")}
 #scr-grammar .guidebook-heading::after{background-image:url("img/adventure/study-grammar.webp")}
 #scr-grammar .guidebook-heading{gap:10px;font-size:clamp(21px,4vw,32px);line-height:1.55}
+.title-phrase{display:inline-block;max-inline-size:100%}
 #scr-stock .srow,#scr-stock .stockempty,#scr-stats>.card,#scr-grammar .gsec{background:transparent;border:0;border-bottom:1px solid var(--travel-rule);border-radius:0;box-shadow:none}
 #scr-stats #chartwrap{background:#f5ecda;border-color:#d9ccb3}
 #scr-stats .statbar>div{background:linear-gradient(90deg,#34697b,#73a89e)}
 @media(max-width:600px){
   #scr-grammar .gtbl{display:block;max-width:100%;overflow-x:auto}
   #scr-grammar .gsec{overflow-wrap:anywhere}
+}
+@media(max-width:380px){
+  #scr-stock .study-companion-title,#scr-grammar .guidebook-heading{gap:6px;padding-inline:8px}
+  #scr-stock .study-companion-title::after,#scr-grammar .guidebook-heading::after{width:42px}
+}
+
+#scr-tutorial :is(.tuttitle,.tuttext,.tutgo){text-wrap:balance;line-break:strict}
+#scr-result .row .btn{flex:1 1 max-content;min-width:0;max-width:100%;text-wrap:balance}
+#scr-result .row{flex-wrap:wrap}
+:is(#scr-result,#scr-stock) .word-reading{display:block;color:var(--sub);font-size:13px;font-weight:600;line-height:1.55}
+#scr-quiz :is(.qkana,.okana),:is(#scr-result,#scr-stock) .word-reading{word-break:keep-all;overflow-wrap:anywhere}
+#scr-result .rrow .rt{min-width:0}
+#scr-result .rrow .rspeak{flex:none;min-width:44px;min-height:44px}
+@media(orientation:landscape) and (max-height:500px){
+  #scr-tutorial .tutoverlay{bottom:76px;max-height:calc(100% - 128px);overflow-y:auto}
+  #scr-tutorial .tutfoot{bottom:7px}
+  #scr-tutorial .tutfoot .btn{min-height:44px;padding:7px 12px;font-size:17px}
+  #scr-tutorial .tutdots{margin-bottom:5px}
+  #scr-tutorial .tutgo{font-size:clamp(18px,3.8vw,26px);line-height:1.65}
+  #scr-tutorial .tut-host{margin-bottom:4px}
 }

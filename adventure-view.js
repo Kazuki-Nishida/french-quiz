@@ -463,7 +463,8 @@
         const mainReading = item.id === 'provence' ? item.markerReading : item.reading;
         const status = item.id === startRegion ? (targetRegion === startRegion ? '移動中' : targetRegion ? '出発地' : '現在地') : item.id === targetRegion ? '行き先' : '';
         const caption = item.status === 'planned' ? '制作中' : item.id === 'provence' ? item.name : item.markerName || '';
-        return '<button type="button" class="av-region-marker' + (item.status === 'planned' ? ' is-planned' : '') + (selected === item.id ? ' is-selected' : '') + '" style="left:' + label[0] + '%;top:' + label[1] + '%" data-region="' + escape(item.id) + '" data-av-focus="region-' + escape(item.id) + '" aria-pressed="' + (selected === item.id) + '"><span>' + (mainReading ? ruby(mainName, mainReading) : ja(mainName)) + '</span><small>' + ja(caption) + '</small>' + (status ? '<span class="av-region-status">' + ja(status) + '</span>' : '') + '</button>';
+        const landmarks = caption.split('／').map(name => '<span>' + ja(name) + '</span>').join('／<wbr/>');
+        return '<button type="button" class="av-region-marker' + (item.status === 'planned' ? ' is-planned' : '') + (selected === item.id ? ' is-selected' : '') + '" style="left:' + label[0] + '%;top:' + label[1] + '%" data-region="' + escape(item.id) + '" data-av-focus="region-' + escape(item.id) + '" aria-pressed="' + (selected === item.id) + '"><span>' + (mainReading ? ruby(mainName, mainReading) : ja(mainName)) + '</span><small>' + landmarks + '</small>' + (status ? '<span class="av-region-status">' + ja(status) + '</span>' : '') + '</button>';
       }).join('');
     }
     const shortNames = { trocadero: 'トロカデロ広場', seine: 'セーヌ川', eiffel: 'エッフェル塔', 'champ-de-mars': 'シャン・ド・マルス' };
@@ -497,7 +498,7 @@
     const places = nodes().filter(place => place.regionId === regionId);
     if (places.length < 2) return '';
     return '<div class="av-region-places" role="group" aria-label="この地方の旅先">' + places.map(place =>
-      '<button type="button" data-place="' + escape(place.id) + '" data-av-focus="place-' + escape(place.id) + '" aria-pressed="' + (selectedId === place.id) + '">' + glyph(place.id) + nodeLabel(place) + '</button>'
+      '<button type="button" data-place="' + escape(place.id) + '" data-av-focus="place-' + escape(place.id) + '" aria-pressed="' + (selectedId === place.id) + '">' + glyph(place.id) + '<span>' + nodeLabel(place) + '</span></button>'
     ).join('') + '</div>';
   }
   function sourceLink(source, label) {
@@ -645,7 +646,8 @@
     }
     const vehicle = selectedVehicle(profile);
     const transport = vehicle ? ruby(vehicle.name, vehicle.reading) : ja('徒歩');
-    return '<aside class="av-map-ticket' + (choice && !arrived ? ' is-preview' : '') + '"><img src="' + escape(art(target)) + '" alt="" width="90" height="65"><div role="status"><small>' + status + ' · ' + transport + '</small><strong>' + nodeLabel(node(route.from)) + ' → ' + nodeLabel(target) + '</strong><span>' + detail + '</span>' + (leg && !choice && !arrived ? progressBar(state) : '') + '</div>' + action + '</aside>';
+    const journey = '<strong><span>' + nodeLabel(node(route.from)) + '</span> <span>→ ' + nodeLabel(target) + '</span></strong>';
+    return '<aside class="av-map-ticket' + (choice && !arrived ? ' is-preview' : '') + '"><img src="' + escape(art(target)) + '" alt="" width="90" height="65"><div role="status"><small>' + status + ' · ' + transport + '</small>' + journey + '<span>' + detail + '</span>' + (leg && !choice && !arrived ? progressBar(state) : '') + '</div>' + action + '</aside>';
   }
   function renderMap(container, profile, handlers) {
     if (!container) return;

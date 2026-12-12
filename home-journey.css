@@ -40,6 +40,12 @@
   border-color: #c0ae8d;
   box-shadow: 0 2px 0 #d9c8a9;
 }
+#scr-home .av-departure-choice small {
+  position: relative; display: block; padding-inline-end: 20px;
+}
+#scr-home .av-departure-choice small > span {
+  position: absolute; inset-inline-end: 0; bottom: 0; line-height: 1.2;
+}
 #scr-home .hub-home-header.home-ticket {
   position: relative;
   isolation: isolate;
@@ -191,7 +197,11 @@
   #scr-home .home-ticket h1 { font-size: clamp(20px, 5.2vw, 26px); margin-block: 2px 7px; }
   .home-ticket-place { font-size: 11px; }
   #scr-home .home-ticket .home-study-start { min-height: 44px; padding: 5px 12px; font-size: 15px; }
+  #scr-home .modeseg .segbtn { flex: 1 1 max-content; min-width: 0; max-width: 100%; }
   .home-carnet-heading img { height: 64px; }
+}
+@media (max-width: 370px) {
+  #scr-home .home-ticket .home-study-start { gap: 5px; padding-inline: 8px; white-space: nowrap; }
 }
 @media (max-width: 460px) {
   .hub-home-nav :is(.home-atlas-action, .home-album-action) { flex-direction: column; min-height: 74px; gap: 3px; padding: 5px 2px 2px; }
