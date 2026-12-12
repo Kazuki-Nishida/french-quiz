@@ -168,7 +168,7 @@ test('a perfect ten-answer round marks only the actual stretch of the selected r
   assert.match(panel.querySelector('.av-route-stops').textContent, /出発地トロカデロ.*行き先ヴェルサイユ/);
   assert.equal(panel.querySelector('.av-route-key').textContent, '今回進んだ道');
   assert.equal(panel.querySelector('.av-hop-total').getAttribute('aria-label'), '10マス');
-  assert.match(panel.querySelector('.av-in-transit').textContent, /到着まで あと 3 マス/);
+  assert.equal(panel.querySelector('.av-in-transit').querySelector('h3').getAttribute('aria-label'), '到着まで あと 3 マス');
   assert.match(panel.querySelector('.av-arrival-view').getAttribute('src'), /versailles/);
   assert.equal(panel.querySelectorAll('.av-hop-stone').length, 10);
   assert.deepEqual(panel.querySelector('.av-hop-digits').children.map(n => Number(n.textContent)), [0,1,2,3,4,5,6,7,8,9,10]);
@@ -183,6 +183,28 @@ test('a perfect ten-answer round marks only the actual stretch of the selected r
   h.view.renderRoundTravel(panel, p, { ...options, earned: 0 });
   assert.equal(panel.querySelector('.av-route-key'), null, 'no new travel is claimed during a parked round');
   assert.equal(panel.querySelectorAll('.av-hop-stone').length, 0);
+});
+
+test('the moving close-up follows the equipped ride and lights only this round’s numbered spaces', () => {
+  const p = profile(), h = harness(), panel = h.container();
+  Adventure.selectPath(p, 'trocadero--strasbourg', NOW);
+  correct(p, 17, 'earlier-steps');
+  Adventure.setVehicle(p, 'bicycle');
+  correct(p, 10, 'new-steps');
+  const saved = JSON.stringify(p);
+  for (const animate of [true, false]) {
+    h.view.renderRoundTravel(panel, p, { startEdgeId: 'trocadero--strasbourg', earned: 10, animate });
+    const actor = panel.querySelector('.av-follow-actor');
+    assertMountedPicture(actor.querySelector('.av-mounted'), 'bicycle');
+    const closeup = panel.querySelector('.av-follow-road');
+    assert.deepEqual(closeup.querySelectorAll('.av-hop-stone').map(s => Number(s.textContent)), [18,19,20,21,22,23,24,25,26,27]);
+    assert.equal(closeup.querySelector('.is-ahead').textContent, '28');
+    assert.equal(panel.querySelector('[role="progressbar"]').getAttribute('aria-valuenow'), '56');
+    const transit = panel.querySelector('.av-in-transit');
+    assert.equal(transit.querySelector('h3').getAttribute('aria-label'), '到着まで あと 21 マス');
+    assert.deepEqual(transit.querySelector('.av-hop-digits').children.map(s => Number(s.textContent)), [31,30,29,28,27,26,25,24,23,22,21]);
+    assert.equal(JSON.stringify(p), saved);
+  }
 });
 
 test('unspent learning leaves the traveler at the actual stop and offers a route on the map', () => {
@@ -212,7 +234,7 @@ test('arriving partway through a round fills only the chosen road and does not s
   h.view.renderRoundTravel(panel, p, { earned: 10, arrivals: ['seine'], startEdgeId: 'trocadero--seine', onMap: id => map.push(id) });
   assert.ok(panel.querySelector('[data-journey="arrival"]'));
   assert.equal(panel.querySelector('h3').textContent, 'おめでとう！' + WorldData.getNode('seine').name + 'に到着！');
-  assert.equal(panel.querySelector('.av-welcome').querySelector('img').getAttribute('src'), 'img/adventure/lumo/arrival.png');
+  assert.equal(panel.querySelector('.av-follow-actor').querySelector('img').getAttribute('src'), 'img/adventure/lumo/arrival.png');
   assert.match(panel.querySelector('.av-arrival-view').getAttribute('src'), /seine/);
   assert.equal(panel.querySelector('.av-hop-total').getAttribute('aria-label'), '1マス');
   assert.equal(panel.querySelectorAll('.av-hop-stone').length, 1);
@@ -225,8 +247,11 @@ test('arriving partway through a round fills only the chosen road and does not s
   assert.match(panel.querySelector('.av-route-stops').textContent, /出発地トロカデロ.*到着地セーヌ川/);
   assert.doesNotMatch(panel.textContent, /問|XP/);
   const next = panel.querySelector('[data-round-map]');
+  assert.match(next.textContent, /次の行き先/);
   click(panel, '[data-round-map]');
   assert.deepEqual(map, [next.dataset.roundMap]);
+  h.view.renderRoundTravel(panel, p, { earned: 10, arrivals: ['seine'], startEdgeId: 'trocadero--seine', guided: true });
+  assert.match(panel.querySelector('.av-distance-status').textContent, /残りの9マス.*地図/);
   assert.equal(JSON.stringify(p), saved);
 });
 
@@ -269,9 +294,12 @@ test('guided previews, map steps, quiz and recap use the ten-space road without 
   const before = JSON.stringify(p);
   h.view.renderHomePreview(panel, p, handlers);
   assert.match(panel.querySelector('[data-guided-depart]').textContent, /セーヌ川.*10マス/);
+  assert.deepEqual(panel.querySelectorAll('.av-step-stone').map(s => s.dataset.step), ['0','1','2','3','4','5','6']);
+  assert.equal(panel.querySelector('.av-whole-road').getAttribute('style'), '--av-now:0%');
   click(panel, '[data-guided-depart]');
   h.view.renderMap(panel, p, handlers);
   const ticket = panel.querySelector('.av-map-ticket');
+  assert.equal(panel.querySelector('.av-map-close').querySelector('.av-step-board').getAttribute('aria-valuenow'), '0');
   assert.match(ticket.textContent, /すごろく.*セーヌ川.*10 マス/);
   const road = () => panel.querySelector('[data-board-edge="trocadero--seine"]');
   const dots = road().querySelectorAll('[data-board-step]').map(space => Number(space.dataset.boardStep));
@@ -1319,6 +1347,11 @@ test('home, scene and pocket show the same numbered spaces from saved learning t
   h.view.renderScene(scene, p, { reaction: 'idle', pocket });
   assert.equal(pocket.querySelector('.av-step-board'), null);
   assert.match(pocket.textContent, /ストラスブール/);
+  const nextRoad = Adventure.getGuidedRoad(p);
+  h.view.renderScene(scene, p, { reaction: 'idle', pocket, nextRoad });
+  assert.match(pocket.textContent, /次の行き先/);
+  assert.equal(pocket.querySelector('strong').getAttribute('title'), WorldData.getNode(nextRoad.to).name);
+  assert.ok(scene.querySelector('.av-scene-footer').textContent.includes(WorldData.getNode(nextRoad.to).name));
   assert.equal(JSON.stringify(p), saved);
 });
 
@@ -1367,7 +1400,11 @@ test('choosing a pin previews the fare and only a confirmed departure plays once
   assert.equal(JSON.stringify(p), before, 'browsing spends none of the three banked answers');
   click(preview, '[data-action="choose"]');
   assert.ok(map.querySelector('.av-map-canvas').matches('.is-departing'));
-  assert.match(map.querySelector('.av-map-ticket').textContent, /出発！.*3 \/ 8/);
+  assert.match(map.querySelector('.av-map-ticket').textContent, /出発！/);
+  const closeup = map.querySelector('.av-map-close');
+  assert.match(closeup.textContent, /ルーヴル.*3 \/ 8/);
+  assert.equal(closeup.querySelector('.is-here').dataset.step, '3');
+  assertMountedPicture(closeup.querySelector('.av-mounted'), 'bicycle');
   assert.ok(map.querySelector('.av-traveler').querySelector('.av-vehicle-bicycle'));
   const saved = JSON.stringify(p);
   const reopened = JSON.parse(saved);
@@ -1525,4 +1562,33 @@ test('the castle chart reflects actual unlocks and the treasure requires a confi
   h.view.renderResult(result, ready, { finaleCompleted: true });
   assert.ok(map.querySelector('.av-finale-card').matches('.is-complete'));
   assert.equal(result.querySelector('.av-result-treasure').querySelector('img').getAttribute('src').split('?')[0], WorldData.finale.treasureAsset);
+});
+
+test('pocket destinations use short familiar names and retain the full landmark and exact progress through retries', () => {
+  const h = harness({ UIJa: require('../ui-ja.js') });
+  const scene = h.container(), pocket = h.container();
+  for (const [id, label] of Object.entries({
+    strasbourg: 'ストラスブール', caen: 'カーン', marseille: 'マルセイユ', louvre: 'ルーヴル',
+    versailles: 'ヴェルサイユ', 'notre-dame': 'ノートルダム', 'champ-de-mars': 'シャン・ド・マルス',
+    'mont-saint-michel': 'モン・サン・ミシェル'
+  })) {
+    const p = profile(), place = WorldData.getNode(id);
+    Adventure.selectPath(p, 'trocadero--seine', NOW);
+    correct(p, 3, 'intro');
+    Adventure.setVehicle(p, 'bicycle');
+    assert.ok(Adventure.selectPath(p, 'seine--' + id, NOW).changed);
+    correct(p, 3, 'pocket');
+    const saved = JSON.stringify(p);
+    for (const reaction of ['idle', 'wrong']) {
+      h.view.renderScene(scene, p, { reaction, pocket });
+      assert.ok(scene.querySelector('.av-mounted-scene').querySelector('.av-vehicle-bicycle'));
+      assert.equal(pocket.querySelector('strong').textContent, label + 'へ');
+      assert.equal(pocket.querySelector('strong').getAttribute('title'), place.name);
+      const progress = pocket.querySelector('[role="progressbar"]');
+      assert.ok(progress.getAttribute('aria-label').includes(place.name));
+      assert.equal(progress.getAttribute('aria-valuenow'), '3');
+      assert.equal(progress.querySelectorAll('.av-step-stone').length, 7);
+    }
+    assert.equal(JSON.stringify(p), saved);
+  }
 });

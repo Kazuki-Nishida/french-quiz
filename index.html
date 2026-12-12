@@ -292,15 +292,15 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <link rel="preload" as="image" href="img/adventure/lumo/arrival.png">
 <link rel="preload" as="image" href="img/adventure/lumo/correct.png">
 <link rel="preload" as="image" href="img/adventure/lumo/run.png">
-<link rel="stylesheet" href="adventure.css?v=81">
+<link rel="stylesheet" href="adventure.css?v=83">
 <link rel="stylesheet" href="learning-ui.css?v=61">
 <link rel="stylesheet" href="play-feedback.css?v=59">
-<link rel="stylesheet" href="hub-design.css?v=82">
+<link rel="stylesheet" href="hub-design.css?v=83">
 <link rel="stylesheet" href="postcard-workshop.css?v=79">
 <link rel="stylesheet" href="profile-lobby.css?v=80">
-<link rel="stylesheet" href="home-journey.css?v=79">
+<link rel="stylesheet" href="home-journey.css?v=83">
 <link rel="stylesheet" href="setup-atelier.css?v=82">
-<link rel="stylesheet" href="route-track.css?v=82">
+<link rel="stylesheet" href="route-track.css?v=83">
 </head>
 <body>
 <div id="app">
@@ -349,21 +349,16 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
   <section class="screen" id="scr-home">
     <div class="home-journey card hub-home-card">
       <header class="hub-home-header home-ticket">
-        <img class="home-ticket-picture" id="home-ticket-picture" src="img/adventure/travel-kit.webp" width="480" height="320" alt="">
+        <div class="home-ticket-window"><img class="home-ticket-picture" id="home-ticket-picture" src="img/adventure/travel-kit.webp" width="480" height="320" alt=""></div>
         <div class="home-ticket-copy">
           <div class="home-ticket-place" id="home-ticket-place"></div>
           <h1><span>ルモと</span><wbr><span>フランスめぐり</span></h1>
           <button type="button" class="btn home-study-start" id="btnquiz">クイズで あそぶ <span aria-hidden="true">→</span></button>
         </div>
       </header>
-      <div class="hub-home-launch">
-      <div class="xp-home">
-        <div class="xp-home-line">
-          <span class="xp-label">これまでの<ruby>経験値<rt>けいけんち</rt></ruby></span>
-          <span class="xp-value"><span id="home-xp-total">0</span><span class="xp-unit">XP</span></span>
-        </div>
-        <p class="xp-rule"><span><ruby>一発正解<rt>いっぱつせいかい</rt></ruby> <b>2 XP</b></span><span><span class="xp-rule-separator" aria-hidden="true">/</span><ruby>選<rt>えら</rt></ruby>び<ruby>直<rt>なお</rt></ruby>して<ruby>正解<rt>せいかい</rt></ruby> <b>1 XP</b></span></p>
-      </div>
+      <div class="hub-home-journey">
+        <p id="home-journey-status"></p>
+        <div id="home-journey-visual"></div>
       </div>
       <nav class="home-journey-actions hub-home-nav" aria-label="旅の地図と図鑑">
         <button type="button" class="home-atlas-action" id="btnmap">
@@ -376,10 +371,16 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
         </button>
       </nav>
       <p id="journal-count"></p>
-      <div class="hub-home-journey">
-      <p id="home-journey-status"></p>
-      <div id="home-journey-visual"></div>
+      <div class="hub-home-launch">
+        <div class="xp-home">
+          <div class="xp-home-line">
+            <span class="xp-label">これまでの<ruby>経験値<rt>けいけんち</rt></ruby></span>
+            <span class="xp-value"><span id="home-xp-total">0</span><span class="xp-unit">XP</span></span>
+          </div>
+          <p class="xp-rule"><span><ruby>一発正解<rt>いっぱつせいかい</rt></ruby> <b>2 XP</b></span><span><span class="xp-rule-separator" aria-hidden="true">/</span><ruby>選<rt>えら</rt></ruby>び<ruby>直<rt>なお</rt></ruby>して<ruby>正解<rt>せいかい</rt></ruby> <b>1 XP</b></span></p>
+        </div>
       </div>
+      <div id="home-journey-extras"></div>
     </div>
     <div class="journey-migration card" id="journey-migration" hidden><p id="journey-migration-text"></p><button class="btn ghost small" id="dismiss-migration">わかった</button></div>
     <div class="hub-home-side">
@@ -435,7 +436,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
           <strong id="tour-title">ルモとすごろく</strong>
           <button type="button" id="tour-easy">かんたん</button>
           <button type="button" id="tour-normal">ふつう</button>
-          <button type="button" id="tour-free"><ruby>自由<rt>じゆう</rt></ruby>に<ruby>選<rt>えら</rt></ruby>ぶ</button>
+          <button type="button" id="tour-free"><ruby>教材<rt>きょうざい</rt></ruby>を<ruby>選<rt>えら</rt></ruby>ぶ</button>
         </div>
         <div id="tour-note" aria-live="polite"></div>
       </div>
@@ -1044,7 +1045,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <script src="profile-store.js?v=64"></script>
 <script src="travel-discoveries.js?v=73"></script>
 <script src="postcard-workshop.js?v=73"></script>
-<script src="adventure-view.js?v=82"></script>
-<script src="app.js?v=82"></script>
+<script src="adventure-view.js?v=83"></script>
+<script src="app.js?v=83"></script>
 </body>
 </html>

@@ -680,15 +680,8 @@ body{background:radial-gradient(ellipse at 15% 0,#fff9eb 0,transparent 55%),line
   box-shadow: 0 0 0 2px #825939, 0 3px 4px #57382150;
 }
 .av-board-map .av-traveler > img { bottom: 8px; height: clamp(32px,5vw,47px); width: auto }
-.av-map-ticket > .av-ticket-board {
-  grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0,1fr) auto;
-  align-items: end; justify-items: stretch; gap: 15px; padding: 2px 4px 3px;
-  border-top: 1px dashed #cdbd9a;
-}
-.av-map-ticket > .av-ticket-board > span { padding-bottom: 4px; white-space: nowrap; color: #674a37; font-weight: 750 }
 @media(max-width:520px) {
   #scr-map .av-map-canvas.av-board-map { min-height: 302px }
   #scr-map .av-board-map .av-place-name { padding-inline: 5px }
   #scr-map .av-board-map [data-board-place="mont-saint-michel"] { max-width: 46%; font-size: 10.5px }
-  .av-map-ticket > .av-ticket-board { column-gap: 8px }
 }

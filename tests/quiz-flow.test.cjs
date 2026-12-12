@@ -1767,7 +1767,7 @@ test('the setup road picker spends banked steps only after a choice and starts t
   assert.equal(h.inspect('prof().adventure.currentNodeId'), 'seine');
 });
 
-test('setup reflects immediate arrivals, preserves free play and keeps special trips out of the pickup list', () => {
+test('after a manual instant arrival, starting a lesson takes the next road and retains leftover steps', () => {
   const h = harness();
   const roads = h.document.getElementById('setup-roads');
   const picker = h.document.getElementById('setup-departure');
@@ -1781,8 +1781,11 @@ test('setup reflects immediate arrivals, preserves free play and keeps special t
   assert.ok(roads.children.length > 0);
   assert.ok(roads.children.every(button => button.dataset.road.startsWith('seine--')));
   h.document.getElementById('btnstart').click();
-  assert.equal(h.inspect('quiz.startEdgeId'), null);
+  assert.deepEqual(h.inspect('[quiz.startEdgeId,quiz.guided,quiz.startGuided,prof().adventure.pendingUnits]'),
+    ['seine--eiffel',false,true,1]);
+});
 
+test('special trips keep the manual road picker hidden', () => {
   const special = harness();
   readyForTreasure(special);
   special.run("Adventure.startFinale(prof()); go('scr-setup')");
@@ -1818,6 +1821,87 @@ test('a fresh profile starts in mixed mode and a resumed grammar profile keeps i
   assert.deepEqual(selected(), ['mix']);
   h.document.getElementById('btnstart').click();
   assert.ok(h.inspect("quiz.qs.every(q => q.dir === 'gram')"));
+});
+
+test('a legacy traveler previews the same route everywhere and keeps a chosen level across departures', () => {
+  const h = harness();
+  const el = id => h.document.getElementById(id);
+  let home, map, result;
+  h.context.AdventureView.renderHomePreview = (_, p, options) => { home = options; };
+  h.context.AdventureView.renderMap = (_, p, options) => { map = options; };
+  h.context.AdventureView.renderRoundTravel = (_, p, options) => { result = options; };
+  const initial = h.inspect('prof().adventure');
+  h.run('renderHome(); showMap()');
+  assert.equal(home.extras, el('home-journey-extras'));
+  assert.equal(home.guidedRoad.id, 'trocadero--seine');
+  assert.deepEqual(map.guidedRoad, home.guidedRoad);
+  map.onStudy();
+  h.document.querySelectorAll('#lvchoices .choice').find(c => c.dataset.lv === 'B2').click();
+  for (const id of ['home-journey-status', 'setup-journey']) {
+    assert.match(visibleMarkup(el(id).innerHTML), /トロカデロ.*セーヌ川.*3.*マス/);
+  }
+  assert.deepEqual(h.inspect('prof().adventure'), initial, 'previews never depart or spend steps');
+  el('btnstart').click();
+  for (const [place, next] of [['seine','eiffel'], ['eiffel','champ-de-mars'], ['champ-de-mars','arc-de-triomphe']]) {
+    assert.deepEqual(h.inspect('[quiz.guided,quiz.startGuided,prof().adventure.activeLeg.to]'), [false,true,place]);
+    assert.ok(h.inspect('quiz.qs.every(q => q.w.lv === "B2")'));
+    h.finish();
+    assert.equal(result.guided, true, 'the travel view shows the next road even for a hand-picked lesson');
+    assert.equal(Adventure.getRoundTravel(h.inspect('prof()'), result).nextStop.to, next);
+    assert.equal(h.inspect('Object.hasOwn(prof(), "tour")'), false);
+    assert.equal(h.inspect('prof().adventure.pendingUnits'), 0);
+    el('btnagain').click();
+  }
+  assert.equal(h.inspect('prof().xp'), 46);
+});
+
+test('changing lessons and reloading resume an unfinished road without moving the automatic lesson sequence', () => {
+  const h = harness();
+  h.run("prof().tour={mode:'normal',stage:2}; prof().adventure.introCompleted=true; startQuiz(false)");
+  for (let i=0; i<4; i++) { h.answer(); h.run('nextQ()'); }
+  h.run("go('scr-setup'); selectUnit(StudyGuide.getUnit('grammar-3-subjunctive')); startQuiz(false)");
+  assert.deepEqual(h.inspect('[quiz.guided,quiz.challenge,quiz.startProgress,quiz.startEdgeId]'),
+    [false,false,4,'trocadero--seine']);
+  h.answer();
+  const fresh = harness(h.storage.raw);
+  fresh.run('renderProfiles()');
+  fresh.document.getElementById('pgrid').children[0].click();
+  fresh.run("go('scr-setup'); startQuiz(false)");
+  assert.deepEqual(fresh.inspect('[quiz.settings.unitId,quiz.startProgress,quiz.startEdgeId]'),
+    ['grammar-3-subjunctive',5,'trocadero--seine']);
+  fresh.finish();
+  assert.deepEqual(fresh.inspect('[quiz.arrivals,quiz.bonusXP,prof().tour.stage,prof().adventure.pendingUnits]'),
+    [['seine'],0,2,5]);
+  fresh.document.getElementById('btnagain').click();
+  assert.deepEqual(fresh.inspect('[quiz.startEdgeId,quiz.startProgress,quiz.settings.unitId]'),
+    ['seine--eiffel',0,'grammar-3-subjunctive']);
+});
+
+test('a traveler with every stop visited can loop back to Paris with a chosen course, preserving first visits', () => {
+  const p = legacyProfile();
+  Adventure.ensure(p).introCompleted = true;
+  p.tour = {mode:'free',stage:1};
+  for (let i=1; i<Adventure.nodes.length; i++) {
+    const road = Adventure.getGuidedRoad(p);
+    Adventure.startGuidedRoad(p);
+    for (let n=0; n<road.cost; n++) Adventure.addCorrect(p, road.id + ':' + n);
+  }
+  assert.equal(Object.keys(p.adventure.visited).length, Adventure.nodes.length);
+  const h = harness(JSON.stringify({profiles:[p], active:1}));
+  h.run("renderHome(); go('scr-setup')");
+  assert.match(visibleMarkup(h.document.getElementById('setup-journey').innerHTML), /マルセイユ.*トロカデロ.*30.*マス/);
+  assert.equal(h.document.getElementById('setup-departure').hidden, true);
+  h.run("setup.lv='はなし'; startQuiz(false)");
+  for (const progress of [0,10,20]) {
+    assert.deepEqual(h.inspect('[quiz.startEdgeId,quiz.revisit,quiz.startProgress,quiz.settings.lv]'),
+      ['marseille--trocadero',true,progress,'はなし']);
+    h.finish();
+    h.document.getElementById('btnagain').click();
+  }
+  assert.deepEqual(h.inspect('[quiz.startEdgeId,prof().adventure.repeatUnits,prof().tour.stage]'),
+    ['trocadero--seine',30,1]);
+  assert.deepEqual(h.inspect('prof().adventure.visited'), p.adventure.visited);
+  assert.deepEqual(h.inspect('prof().adventure.characters'), p.adventure.characters);
 });
 
 test('guided trip starts with three, then advances A1, conversation, bonus and the next A1 without banking Paris answers', () => {
@@ -1979,7 +2063,7 @@ test('either one-way choice applies to every question in the current and next se
   }
 });
 
-test('the primary result action starts the next ten directly with the finished settings and fresh round totals', () => {
+test('the primary result action starts the next ten with the finished settings and saves only the new departure', () => {
   const h = harness();
   h.run("setup.dir='fj'; selectRecommendation('eiffel-numbers'); startQuiz(false)");
   const button = h.document.getElementById('btnagain');
@@ -1998,13 +2082,21 @@ test('the primary result action starts the next ten directly with the finished s
     assert.deepEqual(h.inspect('[quiz.qs.length, quiz.i, quiz.xpEarned, quiz.results.length]'), [10, 0, 0, 0]);
     const newId = h.inspect('quiz.roundId');
     assert.notEqual(newId, previousId);
+    // The automatic departure now persists immediately, before any answers.
+    const departure = h.storage.raw;
+    const expected = JSON.parse(saved);
+    const leg = h.inspect('prof().adventure.activeLeg');
+    assert.equal(leg.progressUnits, 0);
+    assert.equal(leg.edgeId, size === 3 ? 'seine--eiffel' : 'eiffel--champ-de-mars');
+    expected.profiles[0].adventure.activeLeg = leg;
+    assert.deepEqual(JSON.parse(departure), expected);
     button.click();
     assert.equal(h.inspect('quiz.roundId'), newId, 'a repeated tap must not start a second round');
-    assert.equal(h.storage.raw, saved);
+    assert.equal(h.storage.raw, departure);
   }
 });
 
-test('a ten-question result retains the completed route and counts retries and surplus once', () => {
+test('a manually selected road keeps its surplus and the next ten travel a new road automatically', () => {
   const h = harness();
   const reports = [];
   h.context.AdventureView.renderRoundTravel = (element, profile, options) => {
@@ -2023,10 +2115,12 @@ test('a ten-question result retains the completed route and counts retries and s
   assert.deepEqual(reports.at(-1), reports[0]);
   assert.equal(h.storage.raw, saved);
   h.document.getElementById('btnagain').click();
-  assert.equal(h.inspect('quiz.startEdgeId'), null);
+  assert.equal(h.inspect('quiz.startEdgeId'), 'eiffel--seine');
+  assert.equal(h.inspect('quiz.startProgress'), 0);
   h.finish();
-  assert.equal(reports.at(-1).kind, 'preview');
-  assert.equal(h.inspect('prof().adventure.currentNodeId'), 'eiffel');
+  assert.equal(reports.at(-1).kind, 'arrival');
+  assert.equal(h.inspect('prof().adventure.currentNodeId'), 'seine');
+  assert.equal(h.inspect('prof().adventure.pendingUnits'), 2);
 });
 
 test('illustrated tools switch between real courses, remember the level and keep the question direction independent', () => {

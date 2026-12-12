@@ -1,5 +1,5 @@
 "use strict";
-const APP_VER = "v82 · Carnet de voyage";
+const APP_VER = "v83 · Carnet de voyage";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
 const MAX_PROFILES = 6;
@@ -586,6 +586,7 @@ function renderHome(){
   const p = prof(); if(!p) return;
   document.getElementById('home-xp-total').textContent = p.xp.toLocaleString('ja-JP');
   const a = Adventure.ensure(p);
+  const road = Adventure.getGuidedRoad(p);
   const homePlace = a && WorldData.getNode(a.currentNodeId);
   const ticketPicture = document.getElementById('home-ticket-picture');
   const equipped = a && WorldData.getVehicle(a.vehicleId);
@@ -594,7 +595,8 @@ function renderHome(){
     ? UIJa.ruby('現在地', 'げんざいち') + ' · ' + UIJa.ruby(homePlace.name, homePlace.reading)
     : '';
   AdventureView.renderHomePreview(document.getElementById('home-journey-visual'), p, {
-    guidedRoad:tourPlan(p)?.road, onStudy:()=>go('scr-setup'),
+    extras:document.getElementById('home-journey-extras'),
+    guidedRoad:road, onStudy:()=>go('scr-setup'),
     onFinaleDetails:showFinaleDetails,
     onJournal:tab=>showJournal(tab),
     onMap:id=>showMap(id),
@@ -606,7 +608,7 @@ function renderHome(){
     },
     onChoose:edgeId=>chooseTravelPath(edgeId, renderHome)
   });
-  document.getElementById('home-journey-status').innerHTML = a ? journeyText(p,tourPlan(p)) : '旅の記録はそのまま保管中です。教材は引き続き使えます。';
+  document.getElementById('home-journey-status').innerHTML = a ? journeyText(p,road) : '旅の記録はそのまま保管中です。教材は引き続き使えます。';
   const places=a ? WorldData.nodes.filter(n=>a.visited[n.id]).length : 0;
   const characters=a ? WorldData.characters.filter(c=>a.characters?.[c.id]).length : 0;
   document.getElementById('journal-count').innerHTML=UIJa.ruby('名所','めいしょ')+' '+places+'/'+WorldData.nodes.length+' · キャラ '+characters+'/'+WorldData.characters.length+' · '+UIJa.ruby('乗り物','のりもの')+' '+Adventure.getVehicles(p).filter(v=>v.unlocked).length+'/'+WorldData.vehicles.length;
@@ -728,8 +730,8 @@ document.getElementById("btnstats").addEventListener("click", () => { renderStat
 const defaultSetup = { dir:"mix", lv:"A1", unitId:null, recommendationId:null };
 let setup = { ...defaultSetup };
 const recentToolCourses = new Map();
-// The route and the lesson are previewed without spending any saved steps.
-// Old profiles keep their chosen courses until the player opts in.
+// The mode controls the lesson only. Every ordinary quiz follows a road,
+// including profiles that chose a course before automatic lessons existed.
 const tourModes = ['easy','normal','free'];
 const tourBonus = 2;
 function tourState(p){
@@ -742,27 +744,25 @@ function setTourMode(mode){
   p.tour = {mode, stage:tourState(p).stage};
   save();
 }
-function tourPlan(p){
+function tourPlan(p, road = Adventure.getGuidedRoad(p)){
   const {mode, stage} = tourState(p);
-  if(mode === 'free') return null;
-  const road = Adventure.getGuidedRoad(p);
-  if(!road) return null;
+  if(mode === 'free' || !road) return null;
   const intro = !p.adventure.introCompleted;
   const challenge = !intro && mode === 'normal' && stage === 2;
   const conversation = !intro && stage === 1;
   const lv = conversation ? 'はなし' : 'A1';
   const title = conversation ? UIJa.ruby('会話','かいわ')+' · Koto と Kai'
     : challenge ? 'A1・A2 ＋ B1 <b>★ +'+tourBonus+' XP</b>' : UIJa.level(lv);
-  return {mode, stage, road, challenge, lv, title};
+  return {mode, stage, challenge, lv, title};
 }
-function renderTour(p, plan){
+function renderTour(p, plan, road){
   const panel = document.getElementById('tour');
-  panel.hidden = !plan && !Adventure.getGuidedRoad(p);
+  panel.hidden = !road;
   if(panel.hidden) return;
   for(const mode of tourModes) markSetupChoice(document.getElementById('tour-'+mode), tourState(p).mode === mode);
   const note = document.getElementById('tour-note');
   if(!plan){
-    note.innerHTML = '「かんたん」「ふつう」は、'+UIJa.ruby('道','みち')+'と'+UIJa.ruby('教材','きょうざい')+'をルモにおまかせ。';
+    note.innerHTML = UIJa.ruby('好','す')+'きな'+UIJa.ruby('教材','きょうざい')+'で、ルモとすごろくを'+UIJa.ruby('進','すす')+'もう！';
     return;
   }
   const steps = ['A1', UIJa.ruby('会話','かいわ'), plan.mode === 'normal' ? 'A1・A2 ＋ B1 ★' : 'A1'];
@@ -895,7 +895,8 @@ function startQuiz(review, settings = setup){
   const p = prof(); if(!p) return;
   clearTransientEffects();
   const adventure = Adventure.ensure(p);
-  const plan = review ? null : tourPlan(p);
+  const road = review ? null : Adventure.getGuidedRoad(p);
+  const plan = tourPlan(p, road);
   if(plan) settings = {...settings, lv:plan.lv, unitId:null, recommendationId:null};
   const intro = !review && !!adventure && !adventure.introCompleted && !Adventure.getFinaleStatus(p).active;
   const unit = !review && StudyGuide.getUnit(settings.unitId);
@@ -923,7 +924,9 @@ function startQuiz(review, settings = setup){
       words.push(...pickQuestions(extra, level === 'A2' ? 2 : 1));
     }
   }
-  if(plan && !adventure.activeLeg && Adventure.startGuidedRoad(p).changed) save();
+  // Commit only after finding a playable lesson. Resume a selected or saved
+  // road as-is, and keep the free map's banked answers for manual departures.
+  if(road && !adventure.activeLeg && Adventure.startGuidedRoad(p).changed) save();
   const leg = adventure?.activeLeg;
   const dirOf = () => {
     const d = review ? "mix" : settings.dir;
@@ -1351,7 +1354,8 @@ function showResult(){
       badgeQueue.map(b => BADGE[b.lv] + (b.m > 10 ? "✨" : "") + " " + b.lv + " " + (b.m * 10) + "%").join(" ／ ");
   } else rb.style.display = "none";
   const travel = {
-    startEdgeId:quiz.startEdgeId, earned:quiz.earned, arrivals:quiz.arrivals, guided:quiz.guided,
+    startEdgeId:quiz.startEdgeId, earned:quiz.earned, arrivals:quiz.arrivals,
+    guided:!quiz.review && !!quiz.startEdgeId,
     startGuided:quiz.startGuided, startRequiredUnits:quiz.startRequiredUnits, startProgress:quiz.startProgress,
     revisit:quiz.revisit,
     finaleCompleted:quiz.finaleCompleted, memoryCompleted:quiz.memoryCompleted,
@@ -1567,7 +1571,7 @@ function resetSetupForProfile(p){
     }
   }
 }
-function journeyText(p, plan){
+function journeyText(p, road){
   const a = Adventure.ensure(p);
   if(!a) return '旅の記録を保管しています。教材は自由に選べます。';
   const finale = Adventure.getFinaleStatus(p);
@@ -1577,9 +1581,9 @@ function journeyText(p, plan){
   if(memory) return UIJa.ruby('思い出','おもいで')+'めぐり · '+UIJa.ruby(WorldData.getNode(memory.placeId).name,WorldData.getNode(memory.placeId).reading)+' · あと <b>'+(memory.requiredCorrect-memory.progress)+'</b> '+UIJa.ruby('問','もん');
   const node = Adventure.nodes.find(n => n.id === a.currentNodeId);
   const label = n => UIJa.ruby(n.name,n.reading);
-  if(plan && !a.activeLeg){
-    return label(WorldData.getNode(plan.road.from))+' → '+label(WorldData.getNode(plan.road.to))+
-      ' · <b>'+plan.road.cost+'</b> マス';
+  if(road && !a.activeLeg){
+    return label(WorldData.getNode(road.from))+' → '+label(WorldData.getNode(road.to))+
+      ' · <b>'+road.cost+'</b> マス';
   }
   if(a.activeLeg){
     const destination = Adventure.nodes.find(n => n.id === a.activeLeg.to);
@@ -1639,7 +1643,7 @@ function renderSetupRoads(state, plan){
 function renderMap(focusFinale=false){
   const p = prof(); if(!p) return;
   AdventureView.renderMap(document.getElementById('adventure-map'), p, {
-    guidedRoad:tourPlan(p)?.road,
+    guidedRoad:Adventure.getGuidedRoad(p),
     focusPlaceId:mapFocusPlaceId,
     focusFinale,
     onFinaleDetails:showFinaleDetails,
@@ -1721,10 +1725,10 @@ function selectRecommendation(id){
   setup={...setup,lv:item.lv,unitId:null,recommendationId:item.id};
   go('scr-setup');
 }
-function renderRecommendations(p){
+function renderRecommendations(p, road){
   const panel=document.getElementById('place-recommendations');
   const state=Adventure.status(p).ok && p.adventure;
-  const place=state && WorldData.getNode(state.activeLeg?.to || state.currentNodeId);
+  const place=state && WorldData.getNode(road?.to || state.currentNodeId);
   panel.innerHTML=''; panel.hidden=!place;
   if(!place) return;
   const picture=document.createElement('img');
@@ -1843,9 +1847,10 @@ function renderPhrasebook(){
 function renderSetup(){
   const p = prof(); if(!p) return;
   const a = Adventure.ensure(p);
-  const plan = tourPlan(p);
+  const road = Adventure.getGuidedRoad(p);
+  const plan = tourPlan(p, road);
   if(plan) Object.assign(setup, {lv:plan.lv, unitId:null, recommendationId:null});
-  renderTour(p,plan);
+  renderTour(p,plan,road);
   document.querySelectorAll('#lvchoices .choice').forEach(b => markSetupChoice(b, b.dataset.lv === setup.lv));
   document.querySelectorAll('#dirchoices .choice').forEach(b => markSetupChoice(b, b.dataset.dir === setup.dir));
   document.querySelectorAll('#scr-setup .study-tool').forEach(button => {
@@ -1856,9 +1861,9 @@ function renderSetup(){
       lv: setup.lv, unitId: setup.unitId, recommendationId: setup.recommendationId
     });
   });
-  document.getElementById('setup-journey').innerHTML = journeyText(p, plan);
+  document.getElementById('setup-journey').innerHTML = journeyText(p, road);
   renderSetupRoads(a, plan);
-  renderRecommendations(p);
+  renderRecommendations(p, road);
   renderPhrasebook();
   const unitLabel = StudyGuide.getUnit(setup.unitId);
   const recLabel = WorldData.getRecommendation(setup.recommendationId);
@@ -1917,7 +1922,12 @@ function renderQuizContext(){
 function renderJourneyScene(reaction,message,animate=true){
   if(!quiz) return;
   quiz.sceneMessage=message;
-  AdventureView.renderScene(document.getElementById('adventure-scene'),prof(),{reaction,message,animate,pocket:document.getElementById('quiz-route-chip'),finaleCompleted:quiz.finaleCompleted,memoryCompletedId:quiz.qs[quiz.i].memoryCompletedId,subject:'',questionIndex:quiz.i+1,questionCount:quiz.qs.length});
+  const nextRoad = quiz.arrivals.length && !quiz.review ? Adventure.getGuidedRoad(prof()) : null;
+  AdventureView.renderScene(document.getElementById('adventure-scene'),prof(),{
+    reaction,message,animate,nextRoad,pocket:document.getElementById('quiz-route-chip'),
+    finaleCompleted:quiz.finaleCompleted,memoryCompletedId:quiz.qs[quiz.i].memoryCompletedId,
+    subject:'',questionIndex:quiz.i+1,questionCount:quiz.qs.length
+  });
 }
 function renderResultGuide(){
   const panel=document.getElementById('result-guide'); panel.innerHTML='';

@@ -859,3 +859,67 @@ html:has(#scr-quiz.on){scrollbar-gutter:stable}
   #scr-tutorial .tutgo{font-size:clamp(18px,3.8vw,26px);line-height:1.65}
   #scr-tutorial .tut-host{margin-bottom:4px}
 }
+
+/* The route stays in the same 44px slot when Next replaces the profile.
+   Give the center column the space between the two controls, even at 320px. */
+@media(max-width:899px), (max-width:1024px) and (max-height:500px){
+  #app:has(> #scr-quiz.on)>#topbar{
+    display:grid;grid-template-columns:clamp(64px,19vw,90px) minmax(0,228px) 94px;
+    column-gap:4px;justify-content:space-between;
+  }
+  #app:has(> #scr-quiz.on)>#topbar .backbtn{
+    padding:4px;font-size:clamp(12px,3.8vw,15px);line-height:1.5;white-space:nowrap;
+  }
+  #app:has(> #scr-quiz.on)>#topbar #whochip{
+    grid-column:3;max-width:100%;height:44px;padding:4px 7px;gap:4px;font-size:14px;justify-content:center;
+  }
+  #app:has(> #scr-quiz.on)>#topbar #whoav{font-size:20px}
+  #app:has(> #scr-quiz.on) #quiz-route-chip:not([hidden]){
+    grid-template-columns:minmax(0,1fr);grid-template-rows:23px 21px;align-items:center;
+    height:44px;margin:0;container:quiz-trip / inline-size;
+  }
+  #topbar #quiz-route-chip strong{font-size:14px;line-height:1.5;color:#2e5157}
+  #topbar #quiz-route-chip rt{font-size:.5em;line-height:1.1}
+  #topbar #quiz-route-chip .av-pocket-path{max-width:216px;gap:5px;height:21px}
+  #topbar #quiz-route-chip .av-pocket-path>span{
+    min-width:calc(5ch + 2em);font:750 12px/1.35 system-ui;font-variant-numeric:tabular-nums;
+  }
+  #topbar #quiz-route-chip .av-step-board{
+    --stone-size:11px;--stone-size:clamp(9px,calc((100cqi - 45px) / 8),14px);
+    max-width:148px;padding:3px 1px 0;
+  }
+  #topbar #quiz-route-chip .av-step-stone{border:1.5px solid #9c8058;box-shadow:0 1px #b19d80}
+  #topbar #quiz-route-chip .av-step-stone.is-past{border-color:#3a645a;background:#518174;box-shadow:0 1px #33574d}
+  #topbar #quiz-route-chip .av-step-stone.is-here{border-color:#a34226;background:#fdb251;box-shadow:0 0 0 2px #fff3d4}
+  #topbar #quiz-route-chip .av-step-lumo{
+    width:18px;height:20px;bottom:calc((var(--stone-size) - 20px) / 2);
+    filter:drop-shadow(0 1px 1px #5e321d5c);
+  }
+  #topbar #quiz-route-chip .av-pocket-saved{font-size:11px}
+}
+@container quiz-trip (max-width:188px){
+  #quiz-route-chip .av-pocket-long .av-pocket-direction{display:none}
+}
+@container quiz-trip (max-width:176px){
+  #quiz-route-chip .av-pocket-unit{display:none}
+  #topbar #quiz-route-chip strong{font-size:clamp(11px,9cqi,14px)}
+  #topbar #quiz-route-chip .av-pocket-path>span{min-width:5ch;font-size:11px}
+  #topbar #quiz-route-chip .av-pocket-saved{font-size:10px}
+}
+
+/* In a narrow conversation column the retry message needs the full width.
+   Give it a stable caption row, clear of the rider and the place label. */
+@media(min-width:900px) and (min-height:501px), (min-width:1025px){
+  #scr-quiz .av-scene-panel{container:quiz-scene / inline-size}
+  #scr-quiz .av-mounted-scene>.av-mounted{width:158px;height:109px}
+  #scr-quiz .av-mounted-scene .av-speech{max-width:calc(100% - 170px);text-wrap:pretty}
+}
+@container quiz-scene (max-width:274px){
+  #scr-quiz .av-mounted-scene{height:200px}
+  #scr-quiz .av-mounted-scene>.av-mounted{bottom:50px}
+  #scr-quiz .av-mounted-scene .av-spark{bottom:120px}
+  #scr-quiz .av-mounted-scene .av-speech{
+    inset:auto 0 0;max-width:none;min-height:50px;padding:3px 8px;align-content:center;
+    background:var(--lesson-card);border:0;border-radius:0;text-align:center;line-height:1.8;
+  }
+}
