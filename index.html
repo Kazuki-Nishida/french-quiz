@@ -277,9 +277,9 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <link rel="stylesheet" href="adventure.css?v=93">
 <link rel="stylesheet" href="learning-ui.css?v=61">
 <link rel="stylesheet" href="play-feedback.css?v=59">
-<link rel="stylesheet" href="hub-design.css?v=93">
+<link rel="stylesheet" href="hub-design.css?v=94">
 <link rel="stylesheet" href="postcard-workshop.css?v=88">
-<link rel="stylesheet" href="profile-lobby.css?v=91">
+<link rel="stylesheet" href="profile-lobby.css?v=94">
 <link rel="stylesheet" href="home-journey.css?v=83">
 <link rel="stylesheet" href="setup-atelier.css?v=87">
 <link rel="stylesheet" href="route-track.css?v=83">
@@ -297,17 +297,21 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 
   <!-- だれがあそぶ? -->
   <section class="screen" id="scr-profile">
-    <figure class="profile-cover">
-      <div class="profile-window">
-        <img class="profile-paris" src="img/adventure/paris-welcome.webp"
-             srcset="img/adventure/paris-welcome-small.webp 640w, img/adventure/paris-welcome.webp 1280w"
+    <figure class="title-flight">
+      <div class="flight-sky">
+        <img src="img/adventure/intro-star.webp"
+             srcset="img/adventure/intro-star-small.webp 768w, img/adventure/intro-star.webp 1536w"
              sizes="(min-width: 1080px) 520px, (min-width: 800px) 51vw, (min-width: 640px) 600px, 100vw"
-             width="1280" height="854" fetchpriority="high"
-             alt="エッフェル塔が見えるセーヌ川のほとりで、地図を持ったルモが手を振っている">
+             width="1536" height="1024" fetchpriority="high"
+             alt="夕暮れのパリ。気球のかごからルモが金色の流れ星に手を伸ばす">
+        <svg class="flight-trail" viewBox="0 0 1536 1024" aria-hidden="true">
+          <path id="star-trail" pathLength="1" d="M845 241 C541 116 308 61 197 164 S295 334 492 350"/>
+        </svg>
+        <i class="flight-glow" aria-hidden="true"></i>
       </div>
       <figcaption>
-        <h1>ルモとフランスめぐり</h1>
-        <p>パリ・セーヌ<ruby>川<rt>がわ</rt></ruby></p>
+        <h1>ルモ<span>と</span>フランスめぐり</h1>
+        <button type="button" id="btnopening"><span aria-hidden="true">▶</span> オープニングを<ruby>見<rt>み</rt></ruby>る</button>
       </figcaption>
     </figure>
     <div class="profile-picker">
@@ -328,6 +332,51 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
       </div>
       <div id="verinfo"></div>
     </div>
+  </section>
+
+  <!-- はじめての旅。旅人を選ぶ前にも再生できる。 -->
+  <section class="screen" id="scr-opening" aria-label="ルモとフランスめぐり　オープニング" data-ui-ja-skip>
+    <header class="flight-bar">
+      <div class="flight-route" aria-hidden="true"><i></i><i></i><i></i></div>
+      <button id="opening-skip" type="button">スキップ <span aria-hidden="true">»</span></button>
+    </header>
+    <div class="flight-stage">
+      <div class="flight-sky" id="flight-star">
+        <img loading="lazy" src="img/adventure/intro-star.webp"
+             srcset="img/adventure/intro-star-small.webp 768w, img/adventure/intro-star.webp 1536w"
+             sizes="(max-width: 1060px) 100vw, 1060px" width="1536" height="1024"
+             alt="パリの空。ルモの手の先に、流れ星がひとつ。">
+        <svg class="flight-trail" viewBox="0 0 1536 1024" aria-hidden="true"><use href="#star-trail"/></svg>
+        <button id="opening-star" class="flight-glow" type="button" aria-label="絵の中の星をつかまえる"></button>
+      </div>
+      <div class="flight-sky" id="flight-castle" hidden>
+        <img loading="lazy" src="img/adventure/intro-castle.webp" width="1122" height="699"
+             alt="星の中に、雲に浮かぶお城と、金色に輝く王冠が見える。">
+        <svg class="flight-trail" viewBox="0 0 1122 699" aria-hidden="true">
+          <path pathLength="1" d="M0 690 C488 616 380 547 139 471 S218 378 323 362 Q458 341 561 167"/>
+        </svg>
+      </div>
+      <div class="flight-sky" id="flight-road" hidden>
+        <img loading="lazy" src="img/adventure/intro-road.webp" width="1122" height="699"
+             alt="朝のセーヌ川のほとり。足元のマスが輝き、ルモが振り返って手を振った。">
+        <div class="flight-steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
+    <div class="flight-caption" aria-live="polite" aria-atomic="true">
+      <div id="flight-star-line">
+        <h2><span id="opening-name"></span>つかまえて！</h2>
+        <p>「ぼくはルモ。きみを<ruby>迎<rt>むか</rt></ruby>えに<ruby>来<rt>き</rt></ruby>たよ。<br>わっ、<ruby>流<rt>なが</rt></ruby>れ<ruby>星<rt>ぼし</rt></ruby>がこっちに<ruby>来<rt>く</rt></ruby>る！」</p>
+      </div>
+      <div id="flight-castle-line" hidden>
+        <h2>あっ、<ruby>星<rt>ほし</rt></ruby>あかりの<ruby>城<rt>しろ</rt></ruby>だ！</h2>
+        <p>「てっぺんに、ことばの<ruby>王冠<rt>おうかん</rt></ruby>が！<br><ruby>合言葉<rt>あいことば</rt></ruby>はフランス<ruby>語<rt>ご</rt></ruby>で『こんにちは』」</p>
+      </div>
+      <div id="flight-road-line" hidden>
+        <h2>パリに<ruby>光<rt>ひかり</rt></ruby>の<ruby>道<rt>みち</rt></ruby>ができた！</h2>
+        <p>「１<ruby>問<rt>もん</rt></ruby><ruby>正解<rt>せいかい</rt></ruby>で、１マス<ruby>先<rt>さき</rt></ruby>へ。<br><ruby>仲間<rt>なかま</rt></ruby>を<ruby>集<rt>あつ</rt></ruby>めて、お<ruby>城<rt>しろ</rt></ruby>をめざそう！」</p>
+      </div>
+    </div>
+    <button id="opening-next" type="button"></button>
   </section>
 
   <!-- ホーム -->
@@ -953,6 +1002,6 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <script src="postcard-workshop.js?v=88"></script>
 <script src="adventure-view.js?v=90"></script>
 <script src="story-book.js?v=93"></script>
-<script src="app.js?v=93"></script>
+<script src="app.js?v=94"></script>
 </body>
 </html>

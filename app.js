@@ -1,5 +1,5 @@
 "use strict";
-const APP_VER = "v93 · Carnet de voyage";
+const APP_VER = "v94 · Carnet de voyage";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
 const MAX_PROFILES = 6;
@@ -382,7 +382,7 @@ function sndStep(step){
 }
 
 /* ================= がめん いどう ================= */
-const SCREENS = ["scr-profile","scr-home","scr-map","scr-journal","scr-setup","scr-quiz","scr-result","scr-stock","scr-stats","scr-tutorial","scr-grammar"];
+const SCREENS = ["scr-profile","scr-opening","scr-home","scr-map","scr-journal","scr-setup","scr-quiz","scr-result","scr-stock","scr-stats","scr-tutorial","scr-grammar"];
 let current = "scr-profile";
 function go(id){
   clearTransientEffects();
@@ -445,6 +445,7 @@ function currentLevelText(p){
 }
 let dragId = null;
 function renderProfiles(){
+  document.getElementById("scr-profile").classList.toggle("calm", prof()?.adventure?.effectsMode === "calm");
   const g = document.getElementById("pgrid");
   g.innerHTML = "";
   DB.profiles.forEach((p, idx) => {
@@ -516,7 +517,7 @@ function renderProfiles(){
     el.addEventListener("click", () => {
       DB.active = p.id; save();
       resetSetupForProfile(p);
-      if(!p.tut) showTutorial();
+      if(!p.tut) showOpening(p);
       else { renderHome(); go("scr-home"); }
     });
     g.appendChild(el);
@@ -600,7 +601,7 @@ document.getElementById("btnpcreate").addEventListener("click", () => {
   DB.profiles.push(p); DB.active = p.id; save();
   resetSetupForProfile(p);
   document.getElementById("newpform").style.display = "none";
-  showTutorial(); // はじめての おともだちには おはなしを みせる
+  showOpening(p);
 });
 function totalAnswered(p){
   return Object.values(p.daily).reduce((a,d) => a + d.q, 0);
@@ -731,7 +732,7 @@ document.getElementById("voicesel").addEventListener("change", ev => {
 document.getElementById("togsound").addEventListener("click", () => { DB.settings.sound = !DB.settings.sound; save(); refreshTogs(); if(DB.settings.sound) sndOK(); });
 document.getElementById("togkana").addEventListener("click", () => { DB.settings.kana = !DB.settings.kana; save(); refreshTogs(); });
 document.getElementById("btnquiz").addEventListener("click", () => go("scr-setup"));
-document.getElementById("btntut").addEventListener("click", () => showTutorial(true));
+document.getElementById("btntut").addEventListener("click", showStoryShelf);
 document.getElementById("btngrammar").addEventListener("click", () => go("scr-grammar"));
 
 /* ================= チュートリアル (おはなし) ================= */
@@ -773,16 +774,73 @@ function badgeCount(p){
   return n;
 }
 let badgeQueue = [];
+
+// The title preview must work without an active traveler and never consumes a first visit.
+const openingScreen = document.getElementById("scr-opening");
+const openingNext = document.getElementById("opening-next");
+const openingScenes = ["star", "castle", "road"];
+let openingPreview = false;
+function showOpening(traveler){
+  openingPreview = !traveler;
+  if(traveler && !traveler.tut){ traveler.tut = 1; save(); }
+  document.getElementById("opening-name").textContent = traveler ? traveler.name + "、" : "ねえ、";
+  openingScreen.classList.toggle("calm", prof()?.adventure?.effectsMode === "calm");
+  // Load the other two paintings only once someone starts the opening.
+  openingScreen.querySelectorAll("img[loading]").forEach(img => { img.loading = "eager"; });
+  setOpeningScene("star");
+  go("scr-opening");
+  openingNext.focus({preventScroll:true});
+}
+function setOpeningScene(scene){
+  openingScreen.dataset.scene = scene;
+  for(const key of openingScenes){
+    document.getElementById("flight-" + key).hidden = key !== scene;
+    document.getElementById("flight-" + key + "-line").hidden = key !== scene;
+  }
+  if(scene === "star") openingNext.innerHTML = UIJa.ruby("星","ほし") + "をつかまえる";
+  else if(scene === "castle") openingNext.innerHTML = '<span lang="fr">Bonjour !</span> とこたえる';
+  else openingNext.innerHTML = openingPreview ? UIJa.ruby("旅人","たびびと") + "をえらぶ" : "ルモと" + UIJa.ruby("出発","しゅっぱつ") + "！";
+}
+function closeOpening(){
+  if(current !== "scr-opening") return;
+  if(openingPreview){
+    go("scr-profile");
+    document.getElementById("btnopening").focus({preventScroll:true});
+  }else{
+    renderHome(); go("scr-home");
+    document.getElementById("btnquiz").focus({preventScroll:true});
+  }
+}
+function advanceOpening(){
+  if(current !== "scr-opening") return;
+  const scene = openingScreen.dataset.scene;
+  if(scene === "road") return closeOpening();
+  if(scene === "star"){
+    setOpeningScene("castle");
+    sndOK("stars");
+  }else{
+    setOpeningScene("road");
+    if(DB.settings.sound) speakText("Bonjour !");
+  }
+  openingNext.focus({preventScroll:true});
+}
+document.getElementById("btnopening").addEventListener("click", () => showOpening());
+document.getElementById("opening-star").addEventListener("click", advanceOpening);
+document.getElementById("opening-skip").addEventListener("click", closeOpening);
+openingNext.addEventListener("click", advanceOpening);
+openingScreen.addEventListener("keydown", event => {
+  if(event.key === "Escape") closeOpening();
+});
+
 const storyBook = StoryBook.create({
   document, speak: speakText, stop: clearTransientEffects, sound: () => DB.settings.sound,
   home() { renderHome(); go("scr-home"); }
 });
-function showTutorial(fromShelf = false){
+function showStoryShelf(){
   const p = prof();
   if(!p) return;
-  if(!p.tut){ p.tut = 1; save(); }
   go("scr-tutorial");
-  storyBook.open(p.name, fromShelf, richEffects());
+  storyBook.open(p.name, true, richEffects());
 }
 document.getElementById("btnstock").addEventListener("click", () => { renderStock(); go("scr-stock"); });
 document.getElementById("btnstats").addEventListener("click", () => { renderStats(); go("scr-stats"); });

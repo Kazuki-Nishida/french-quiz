@@ -1,24 +1,53 @@
-/* The river window and its ticket wallet share the blue enamel and brass trim. */
-#scr-profile.on{align-items:start}
-#scr-profile .profile-cover{
-  padding:clamp(7px,1vw,12px);border:1px solid #253e4a;border-radius:22px;
-  background:linear-gradient(140deg,#426170,#284854 56%,#203e4a);
-  box-shadow:inset 0 0 0 2px #ffffff20,0 12px 26px #2c414322;
+/* The title and the opening share one painting. Keep the star anchored to its
+   actual position in the painting at every size, including phone landscape. */
+.title-flight{
+  position:relative;isolation:isolate;container-type:inline-size;margin:0;min-width:0;
+  overflow:hidden;border-radius:22px;background:#10254c;box-shadow:0 12px 30px #55382036;
 }
-.profile-window{
-  overflow:hidden;border:2px solid #c7ad7f;border-radius:15px 15px 8px 8px;
-  background:#d6bb92;box-shadow:0 0 0 1px #172f3b,0 2px 6px #172f3b70;
+.title-flight::after{
+  content:"";position:absolute;inset:6px;border:1px solid #ffe4a988;
+  border-radius:17px;pointer-events:none;
 }
-#scr-profile .profile-cover figcaption{
-  align-items:center;gap:3px 12px;padding:12px 5px 2px;border:0;container-type:inline-size;
+.flight-sky{position:relative}
+.flight-sky img{display:block;width:100%;height:auto}
+.flight-trail{
+  position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
+  fill:none;stroke:#fffde6;stroke-width:7;stroke-linecap:round;
+  stroke-dasharray:.046 1.1;stroke-dashoffset:.08;
+  filter:drop-shadow(0 0 3px #fff3a1) drop-shadow(0 0 7px #ffae00);
 }
-#scr-profile .profile-cover h1{
-  color:#fff7e2;font-weight:650;letter-spacing:.025em;
-  font-size:min(clamp(20px,2.4vw,27px),9cqi);text-wrap:balance;
+.flight-glow{
+  position:absolute;left:32%;top:34%;translate:-50% -50%;width:17%;aspect-ratio:1;
+  background:radial-gradient(circle,#fffbd895 0%,#ffdb5b50 35%,transparent 69%);border-radius:50%;
 }
-#scr-profile .profile-cover figcaption p{
-  padding:1px 9px;border:1px solid #ddc69b80;border-radius:5px;color:#fae3b8;font-weight:650;
+.title-flight figcaption{
+  display:grid;place-items:center;gap:2.1cqi;padding:13cqi 3% 4.5cqi;
+  margin-top:-20cqi;background:linear-gradient(transparent,#0b1c42e8 51%,#112952);
+  text-align:center;
 }
+#scr-profile .title-flight h1{
+  color:#fff6d8;font:900 7.6cqi/1.26 "Hiragino Mincho ProN","Yu Mincho",serif;
+  letter-spacing:.04em;margin:0;text-shadow:0 2px 1px #301732,0 0 15px #fdac502b;
+}
+.title-flight h1 span{display:inline-block;font-size:.7em;color:#ffdc8d;padding:0 .06em}
+#btnopening{
+  min-height:44px;padding:4px 20px 6px;color:#ffe4a1;font-size:clamp(14px,3.8cqi,17px);
+  font-weight:700;letter-spacing:.04em;border-radius:50px;border:1px solid #eed39a88;
+  background:linear-gradient(#38507985,#40537840);
+}
+#btnopening span{font-size:.77em;margin-right:.35em}
+.title-flight .flight-sky{z-index:-1}
+#btnopening::before{content:"";position:absolute;inset:0;z-index:1;border-radius:22px}
+#scr-profile #btnopening:focus-visible{outline-color:#ffde84;outline-offset:2px}
+@media(hover:hover){
+  #btnopening:hover{background:#ffdf91;color:#172f4a}
+}
+@media(min-width:800px){
+  #scr-profile.on{align-items:center;margin-top:clamp(10px,calc(34vh - 180px),130px)}
+  #scr-profile.on:has(#newpform[style*="block"]){align-items:start;margin-top:8px}
+}
+#scr-profile .pslot.empty:only-child .profile-plus{background:#ba5133;color:#fff}
+#scr-profile .pslot.empty:only-child .pname{color:#87412d;font-size:17px}
 #scr-profile .profile-picker{
   padding:clamp(9px,1.5vw,19px);border:0;
   background:transparent;box-shadow:none;
@@ -157,7 +186,6 @@
   }
 }
 @media(max-width:799px){
-  #scr-profile .profile-cover figcaption{padding:7px 3px 1px}
   #scr-profile .profile-picker{padding:8px 4px}
   #scr-profile .profile-picker-heading{margin-bottom:9px;padding-bottom:7px}
 }
@@ -171,6 +199,118 @@
 }
 @media(max-width:350px){
   #scr-profile .profile-play{grid-template-columns:60px minmax(0,1fr)}
-  #scr-profile .profile-cover h1{font-size:18px}
-  #scr-profile .profile-cover figcaption p{font-size:10px}
 }
+
+/* Prologue. Size the painting and the controls independently. A large font
+   can grow the page rather than clipping the dialogue or the skip button. */
+body:has(#scr-opening.on){
+  background:radial-gradient(ellipse at 50% 25%,#2c4774,#102345 63%,#091830);
+}
+#app:has(> #scr-opening.on){max-width:none;padding:0}
+#app:has(> #scr-opening.on)>#topbar{display:none}
+#scr-opening.on{
+  display:grid;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;
+  min-height:100vh;min-height:100svh;padding:4px 0 max(16px,env(safe-area-inset-bottom));
+  color:#fff9e8;animation:none;
+  --frame:min(100%,1060px,max(260px,calc(160svh - 448px)));
+}
+#scr-opening [hidden]{display:none}
+.flight-bar{
+  width:var(--frame);display:flex;justify-content:space-between;align-items:center;
+  padding:0 12px 3px;min-height:47px;
+}
+.flight-route{display:flex;align-items:center;padding:0 8px;gap:27px}
+.flight-route i{
+  position:relative;display:block;width:9px;height:9px;rotate:45deg;
+  background:#152d51;outline:1px solid #e6c793;
+}
+.flight-route i+i::before{
+  content:"";position:absolute;inset:50% auto auto 50%;height:1px;width:21px;
+  transform-origin:left;transform:rotate(135deg) translateX(7px);background:#dcc594;
+}
+[data-scene="star"] .flight-route i:first-child,
+[data-scene="castle"] .flight-route i:nth-child(2),
+[data-scene="road"] .flight-route i:last-child{background:#ffdf8a;box-shadow:0 0 11px #ffd171}
+#opening-skip{color:#fff3dc;min-height:44px;padding:3px 8px;font-size:15px;font-weight:650}
+#opening-skip span{color:#ffd58b;font-size:20px;vertical-align:-1px}
+#scr-opening button:focus-visible{outline:3px solid white;outline-offset:3px}
+.flight-stage{
+  width:var(--frame);position:relative;isolation:isolate;align-self:center;overflow:hidden;
+  aspect-ratio:1122/699;display:grid;grid-template:100% / 100%;align-items:center;
+}
+.flight-sky#flight-castle::after{
+  content:"";width:20%;aspect-ratio:1;position:absolute;left:40%;top:6%;
+  background:radial-gradient(circle,#fffbe0bf,transparent 58%);mix-blend-mode:screen;
+}
+#opening-star{min-width:50px;padding:0;box-shadow:0 0 14px #ffe699;border:2px solid #fff3a7}
+#opening-star:hover{box-shadow:0 0 22px 4px #fff3a1}
+.flight-steps{position:absolute;inset:0;pointer-events:none}
+.flight-steps i{
+  position:absolute;border-radius:50%;aspect-ratio:2.5;
+  background:radial-gradient(#fffcef 8%,#fff5b9 22%,#ffbe40aa 52%,transparent 71%);
+  translate:-50% -50%;mix-blend-mode:screen;opacity:0;
+}
+.flight-steps i:nth-child(1){left:22%;top:90%;width:30%}
+.flight-steps i:nth-child(2){left:33%;top:78%;width:19%;animation-delay:.19s}
+.flight-steps i:nth-child(3){left:39%;top:70.5%;width:15%;animation-delay:.38s}
+.flight-steps i:nth-child(4){left:44%;top:66%;width:11%;animation-delay:.57s}
+.flight-steps i:nth-child(5){left:48%;top:62%;width:9%;animation-delay:.76s}
+.flight-caption{
+  display:grid;width:100%;min-width:0;text-align:center;padding:14px 12px 10px;
+  overflow-wrap:anywhere;line-break:strict;text-wrap:pretty;
+}
+/* Reserve the tallest of the three captions so the button never jumps. */
+.flight-caption>div{grid-area:1/1;align-self:center}
+#scr-opening .flight-caption>[hidden]{display:block!important;visibility:hidden}
+.flight-caption h2{
+  margin:0 0 5px;color:#ffe5a0;font-size:clamp(20px,3.8vw,29px);line-height:1.55;text-wrap:balance;
+}
+.flight-caption p{
+  margin:0;color:#fffbef;font-size:clamp(15px,2.4vw,18px);font-weight:550;line-height:1.95;text-wrap:balance;
+}
+.flight-caption rt,#opening-next rt{font-size:.52em}
+#opening-next{
+  min-height:54px;width:min(90%,320px);
+  color:#472910;font-size:clamp(17px,3vw,20px);font-weight:800;
+  padding:7px 13px 9px;border-radius:32px;border:1px solid #fff1bb;
+  background:linear-gradient(#ffe8a6,#ffc65e);box-shadow:0 4px 0 #b8672c,0 6px 16px #020f2ebb;
+}
+#opening-next::after{content:"";display:inline-block;width:.44em;height:.44em;rotate:45deg;
+  border-top:2px solid;border-right:2px solid;margin:0 0 .11em .65em}
+#opening-next [lang=fr]{font-family:Georgia,serif;font-size:1.17em}
+#opening-next:hover{background:#fff0b0}
+#opening-next:active{translate:0 2px;box-shadow:0 2px 0 #b8672c}
+@media(min-width:620px){
+  .flight-stage{border-radius:18px;box-shadow:0 0 0 1px #e6c27b88}
+}
+@media(max-width:619px) and (max-height:680px){
+  .flight-caption{padding-block:8px;font-size:14px}
+  .flight-caption p{font-size:14px;line-height:1.85}
+  .flight-caption h2{font-size:19px}
+  #opening-next{min-height:48px}
+}
+@media(min-aspect-ratio: 7/5) and (max-height:610px){
+  #scr-opening.on{
+    padding:6px 12px 12px;grid-template-columns:minmax(0,1.35fr) minmax(252px,1fr);
+    grid-template-rows:auto auto auto;gap:0 2vw;max-width:1360px;margin:auto;
+  }
+  .flight-stage{grid-column:1;grid-row:1/4;width:min(100%,calc(150svh - 32px));border-radius:11px}
+  .flight-bar{width:100%;padding:0;min-height:44px}
+  .flight-caption{padding:5px 0 10px}
+  .flight-caption h2{font-size:clamp(17px,3vw,24px)}
+  .flight-caption p{font-size:clamp(13px,2vw,17px);line-height:1.82}
+  #opening-next{width:min(96%,270px);font-size:16px;min-height:46px;padding:5px 13px 7px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #scr-profile.on:not(.calm) .flight-trail,
+  #scr-opening.on:not(.calm) .flight-trail{animation:painted-trail 1.35s .15s ease-in-out}
+  #scr-profile.on:not(.calm) .flight-glow,
+  #scr-opening.on:not(.calm) .flight-glow{animation:star-beacon 1.8s ease-in-out 2}
+  #scr-opening.on:not(.calm) .flight-sky{animation:sky-reveal .48s ease-out}
+  #scr-opening.on:not(.calm) #flight-castle::after{animation:star-beacon 1.6s ease-in-out 2}
+  #scr-opening.on:not(.calm) .flight-steps i{animation-name:path-light;animation-duration:.65s}
+}
+@keyframes painted-trail{to{stroke-dashoffset:-1.03}}
+@keyframes star-beacon{0%,100%{scale:1}50%{scale:1.2;opacity:.5}}
+@keyframes sky-reveal{from{opacity:.42;translate:0 6px}to{opacity:1;translate:0 0}}
+@keyframes path-light{0%,100%{opacity:0}40%{opacity:1}}

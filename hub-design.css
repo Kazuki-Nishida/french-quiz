@@ -260,11 +260,6 @@ body:has(:is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,
 /* Opening spread: the illustration and the profile controls share a baseline. */
 #app:has(> #scr-profile.on)>#topbar{display:none}
 #scr-profile.on{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:clamp(20px,3vw,38px);align-items:start;margin:clamp(8px,3.8vw,48px) auto 0}
-.profile-cover{margin:0;min-width:0;overflow:hidden;border:1px solid #d5c6ad;border-radius:18px;background:#fffcf4;box-shadow:0 10px 24px #4e443915}
-.profile-paris{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;object-position:50% 50%}
-.profile-cover figcaption{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:5px 16px;padding:15px clamp(14px,2vw,25px) 17px;border-top:1px solid #e0cfb6}
-#scr-profile .profile-cover h1{margin:0;color:#2c414b;font:800 clamp(21px,2.25vw,30px)/1.45 "Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:.025em}
-.profile-cover figcaption p{margin:0;color:#6b5744;font-size:12px;line-height:1.75;white-space:nowrap}
 .profile-picker{min-width:0}
 .profile-picker-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid #d9cdb9;margin-bottom:14px}
 #scr-profile .profile-picker-heading h2{color:#283f4d;margin:0;font-size:clamp(21px,2.5vw,29px);line-height:1.65}
@@ -292,15 +287,10 @@ body:has(:is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,
 #scr-profile #verinfo{margin:12px 0 0;color:#5e6f77;text-align:right;font-size:11px;line-height:1.5}
 @media(max-width:799px){
   #scr-profile.on{max-width:600px;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:3px}
-  .profile-paris{aspect-ratio:1.75;object-position:50% 30%}
-  .profile-cover figcaption{padding:8px 14px 10px}
   .profile-picker-heading{margin-bottom:10px;padding-bottom:5px}
 }
 @media(max-width:379px){
   #scr-profile.on{gap:12px}
-  .profile-cover figcaption{padding:5px 10px 7px;gap:2px 6px}
-  #scr-profile .profile-cover h1{font-size:19px}
-  .profile-cover figcaption p{font-size:11px}
 }
 #scr-stock #btnreview{max-width:460px;background:#c45f4a;color:#fff;border-color:#b4513e;box-shadow:0 3px 0 #9e4c39}
 #scr-stock #stocklist{display:grid;grid-template-columns:1fr;gap:12px}

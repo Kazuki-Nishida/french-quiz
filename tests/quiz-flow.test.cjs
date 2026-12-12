@@ -3401,14 +3401,26 @@ test('all story choices change the scene and ending, with working artwork and na
   assert.equal(endings.size, 6);
 });
 
-test('a new traveler starts in story one, can backtrack to both branches and hear the current French line', () => {
+test('a new traveler sees the three opening scenes before reading either branch of story one from home', () => {
   const h = harness(null), el = id => h.document.getElementById(id);
   el('nameinput').value = 'そら<&>';
   el('btnpcreate').click();
-  assert.deepEqual(h.inspect('[current, prof().tut]'), ['scr-tutorial', 1]);
+  assert.deepEqual(h.inspect('[current, prof().tut]'), ['scr-opening', 1]);
   assert.equal(JSON.parse(h.storage.raw).profiles[0].tut, 1);
+  const before = h.inspect('prof()');
+  assert.ok(el('opening-name').textContent.includes(before.name));
+  for (let scene = 1; scene <= 3; scene++) {
+    assert.equal(h.inspect('current'), 'scr-opening');
+    el('opening-next').click();
+  }
+  assert.equal(h.inspect('current'), 'scr-home');
+  assert.deepEqual(h.inspect('prof()'), before);
+  el('btntut').click();
+  assert.ok(!el('story-shelf').hidden && el('story-reader').hidden);
+  el('story-books').children[0].click();
+  assert.equal(h.inspect('current'), 'scr-tutorial');
   assert.ok(el('story-shelf').hidden && !el('story-reader').hidden);
-  const before = h.inspect('prof()'), first = el('story-copy').innerHTML;
+  const first = el('story-copy').innerHTML;
   assert.ok(first);
   el('btntutnext').click();
   const choice = el('story-copy').innerHTML;
@@ -3438,6 +3450,79 @@ test('a new traveler starts in story one, can backtrack to both branches and hea
   el('btntutclose').click();
   assert.equal(h.inspect('current'), 'scr-home');
   assert.deepEqual(h.inspect('prof()'), before);
+});
+
+test('a returning profile without a tutorial flag can skip the opening and only sees it once', () => {
+  const pending = {...legacyProfile(), xp:31};
+  delete pending.tut;
+  const h = harness(JSON.stringify({profiles:[pending, legacyProfile(2)], active:2}));
+  const before = h.inspect('DB.profiles'), el = id => h.document.getElementById(id);
+  h.run('renderProfiles()');
+  el('pgrid').children[0].click();
+  assert.equal(h.inspect('current'), 'scr-opening');
+  assert.ok(el('opening-name').textContent.includes(pending.name));
+  el('opening-next').click();
+  el('opening-skip').click();
+  assert.equal(h.inspect('current'), 'scr-home');
+  assert.deepEqual(JSON.parse(h.storage.raw).profiles, [{...before[0], tut:1}, before[1]]);
+
+  const restored = harness(h.storage.raw);
+  restored.run('renderProfiles()');
+  for (const index of [0, 1]) {
+    restored.document.getElementById('pgrid').children[index].click();
+    assert.deepEqual(restored.inspect('[current, prof().id]'), ['scr-home', before[index].id]);
+    restored.document.getElementById('whochip').click();
+  }
+});
+
+test('the painted star reveals the castle and Bonjour lights the road with optional speech', () => {
+  for (const sound of [true, false]) {
+    const h = harness(null), el = id => h.document.getElementById(id);
+    h.run('DB.settings.sound = ' + sound);
+    el('btnopening').click();
+    const visible = () => ['star', 'castle', 'road'].filter(scene => {
+      const art = el('flight-' + scene);
+      assert.equal(art.hidden, el('flight-' + scene + '-line').hidden);
+      return !art.hidden;
+    });
+    assert.deepEqual(visible(), ['star']);
+    el('opening-star').click();
+    assert.deepEqual(visible(), ['castle']);
+    assert.match(el('opening-next').innerHTML, /Bonjour/);
+    assert.deepEqual(h.speech, []);
+    el('opening-next').click();
+    assert.deepEqual(visible(), ['road']);
+    assert.deepEqual(h.speech, sound ? ['Bonjour !'] : []);
+    el('opening-skip').click();
+    el('btnopening').click();
+    assert.deepEqual(visible(), ['star']);
+  }
+});
+
+test('the anonymous opening preview always returns to profile selection without saving or consuming a first visit', () => {
+  const first = legacyProfile();
+  delete first.tut;
+  for (const initial of [null, JSON.stringify({profiles:[first], active:1})]) {
+    const h = harness(initial), el = id => h.document.getElementById(id);
+    h.run('renderProfiles()');
+    const before = h.inspect('DB'), writes = h.storage.writes;
+    for (const skip of [true, false]) {
+      el('btnopening').click();
+      assert.equal(h.inspect('current'), 'scr-opening');
+      assert.ok(!el('opening-name').textContent.includes(first.name));
+      el('opening-next').click();
+      if (skip) el('opening-skip').click();
+      else {
+        el('opening-next').click();
+        assert.equal(h.inspect('current'), 'scr-opening');
+        el('opening-next').click();
+      }
+      assert.equal(h.inspect('current'), 'scr-profile');
+      assert.deepEqual(h.inspect('DB'), before);
+      assert.equal(h.storage.raw, initial);
+      assert.equal(h.storage.writes, writes);
+    }
+  }
 });
 
 test('the home bookshelf opens all three stories and reading or closing leaves saved learning and travel intact', () => {
