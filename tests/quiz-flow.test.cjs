@@ -214,6 +214,7 @@ function harness(initial, options = {}) {
   const id = ++nextHarness; let round = 0;
   const context = vm.createContext({
     ...curriculum, Adventure, WorldData, ProfileStore, StudyGuide, VerbPractice, NumberPractice, PostcardWorkshop, TravelParty, document, localStorage,
+    StoryBook: require('../story-book.js'),
     UIJa: { apply() {}, ruby: (base, reading) => `<ruby>${base}<rt>${reading}</rt></ruby>`, level: value => value },
     AdventureView: { renderMap() {}, renderScene() {}, renderResult() {}, renderRoundTravel() {}, renderJournal() {}, renderHomePreview() {}, renderNextStep() {}, reactLumo() {} },
     crypto: { randomUUID: () => `harness-${id}-round-${++round}` },
@@ -1397,7 +1398,11 @@ test('result rewards use correct answers before the first question and newly rea
   h.document.getElementById('btnagain').click();
   assert.deepEqual(h.inspect('[quiz.startUnits, quiz.newVisits]'), [3, []]);
   h.finish();
-  assert.deepEqual(results[2], [3, ['eiffel'], 13, 2]);
+  assert.deepEqual(results[2], [3, [], 13, 2]);
+  h.document.getElementById('btnagain').click(); h.finish();
+  assert.deepEqual(results[3], [13, [], 23, 2]);
+  h.document.getElementById('btnagain').click(); h.finish();
+  assert.deepEqual(results[4], [23, ['eiffel'], 33, 3]);
   assert.equal(h.run("Object.hasOwn(prof(), 'travelParty')"), false, 'earning a choice does not save a preference');
 });
 
@@ -1432,7 +1437,7 @@ test('arrival postcards share journal stamps and speech without replaying a roun
     results.push({ stamp:profile.postcardStamps?.seine, ...actions });
   };
   assert.equal(openStampWorkshop(h)('seine', 'sun'), true);
-  h.run('prof().adventure.introCompleted=true; startQuiz(false)');
+  h.run('startQuiz(false)');
   h.finish();
   const first = results[0];
   assert.equal(first.stamp, 'sun');
@@ -1454,12 +1459,12 @@ test('arrival postcards share journal stamps and speech without replaying a roun
 
   h.document.getElementById('btnagain').click();
   assert.deepEqual(h.inspect('[current, quiz.qs.length, quiz.i, quiz.startEdgeId, prof().xp, prof().adventure.earnedUnits]'),
-    ['scr-quiz', 10, 0, 'seine--eiffel', 20, 10]);
+    ['scr-quiz', 10, 0, 'seine--eiffel', 6, 3]);
   assert.equal(first.onStamp('seine', 'star'), false);
   h.finish();
   assert.equal(first.onStamp('seine', []), false, 'a previous round must stay inactive on a later result screen');
   assert.deepEqual(h.inspect('[prof().xp, prof().adventure.earnedUnits, prof().postcardStamps]'),
-    [40, 20, {seine:trio}]);
+    [26, 13, {seine:trio}]);
   assert.equal(results[1].onStamp('eiffel', 'star'), true);
   const journal = openStampWorkshop(h);
   assert.equal(results[1].onStamp('eiffel', 'sun'), false);
@@ -1951,15 +1956,15 @@ test("place recommendation selects only its real curriculum topic without changi
 
 test("actual answers register a character and curriculum footprint once, and survive reload", () => {
   const h=harness();
-  h.run("Adventure.selectPath(prof(),'trocadero--eiffel'); startQuiz(false)");
-  h.finish();
+  h.run("prof().adventure.introCompleted=true; Adventure.selectPath(prof(),'trocadero--eiffel'); startQuiz(false)");
+  h.finish(); h.run("startQuiz(false)"); h.finish();
   h.run("startQuiz(false)");
-  for(let i=0;i<5;i++){h.answer();if(i<4)h.run('nextQ()');}
+  for(let i=0;i<10;i++){h.answer();if(i<9)h.run('nextQ()');}
   assert.equal(h.inspect("prof().adventure.currentNodeId"),'eiffel');
   assert.deepEqual(h.inspect("Object.keys(prof().adventure.characters)"),['lumie']);
   const footprint=h.inspect("Adventure.summarizeLearning(prof().adventure.visited.eiffel.learning)");
-  assert.equal(footprint.total,8);
-  assert.equal(footprint.countsByLevel.A1,8);
+  assert.equal(footprint.total,30);
+  assert.equal(footprint.countsByLevel.A1,30);
   assert.equal(footprint.reviewCount,0);
   assert.ok(footprint.sampleKeys.length>0 && footprint.sampleKeys.length<=6);
   const saved=h.storage.raw;
@@ -2096,7 +2101,7 @@ test('a chosen friend joins only star and balloon celebrations without replacing
     h.run('nextQ()');
     assert.equal(panel.innerHTML, '');
   }
-  assert.deepEqual(h.inspect('[prof().xp, prof().adventure.earnedUnits, quiz.newVisits]'), [26, 13, ['eiffel']]);
+  assert.deepEqual(h.inspect('[prof().xp, prof().adventure.earnedUnits, quiz.newVisits]'), [26, 13, []]);
   h.run("renderHome(); go('scr-home')");
   assert.equal(select({outfitId:'auto', friendId:'solo'}), true);
   h.run('startQuiz(false)');
@@ -2283,6 +2288,15 @@ test('a legacy traveler previews the same route everywhere and keeps a chosen le
   for (const [place, next] of [['seine','eiffel'], ['eiffel','champ-de-mars'], ['champ-de-mars','arc-de-triomphe']]) {
     assert.deepEqual(h.inspect('[quiz.guided,quiz.startGuided,prof().adventure.activeLeg.to]'), [false,true,place]);
     assert.ok(h.inspect('quiz.qs.every(q => q.w.lv === "B2")'));
+    if (place !== 'seine') {
+      for (const before of [0,10]) {
+        h.finish();
+        const trip = Adventure.getRoundTravel(h.inspect('prof()'), result);
+        assert.deepEqual([trip.kind,trip.beforeUnits,trip.progressUnits,trip.requiredUnits], ['travel',before,before+10,30]);
+        el('btnagain').click();
+        assert.ok(h.inspect('quiz.qs.every(q => q.w.lv === "B2")'));
+      }
+    }
     h.finish();
     assert.equal(result.guided, true, 'the travel view shows the next road even for a hand-picked lesson');
     assert.equal(Adventure.getRoundTravel(h.inspect('prof()'), result).nextStop.to, next);
@@ -2290,7 +2304,7 @@ test('a legacy traveler previews the same route everywhere and keeps a chosen le
     assert.equal(h.inspect('prof().adventure.pendingUnits'), 0);
     el('btnagain').click();
   }
-  assert.equal(h.inspect('prof().xp'), 46);
+  assert.equal(h.inspect('prof().xp'), 126);
 });
 
 test('changing lessons and reloading resume an unfinished road without moving the automatic lesson sequence', () => {
@@ -2307,6 +2321,11 @@ test('changing lessons and reloading resume an unfinished road without moving th
   fresh.run("go('scr-setup'); startQuiz(false)");
   assert.deepEqual(fresh.inspect('[quiz.settings.unitId,quiz.startProgress,quiz.startEdgeId]'),
     ['grammar-3-subjunctive',5,'trocadero--seine']);
+  for (const progress of [15,25]) {
+    fresh.finish();
+    assert.equal(fresh.inspect('prof().adventure.activeLeg.progressUnits'),progress);
+    fresh.document.getElementById('btnagain').click();
+  }
   fresh.finish();
   assert.deepEqual(fresh.inspect('[quiz.arrivals,quiz.bonusXP,prof().tour.stage,prof().adventure.pendingUnits]'),
     [['seine'],0,2,5]);
@@ -2355,13 +2374,13 @@ test('guided trip starts with three, then advances A1, conversation, bonus and t
   assert.match(visibleMarkup(el('setup-journey').innerHTML),/セーヌ川.*3.*マス/);
   el('btnstart').click();
   const levelList = () => h.inspect('quiz.qs.map(q=>q.w.lv)');
-  for(const [to, n, lv, next] of [
-    ['seine',3,'A1',/A1/], ['eiffel',10,'A1',/会話/], ['champ-de-mars',10,'はなし',/B1.*\+2 XP/]
+  for(const [arrivals, n, lv, before, next] of [
+    [['seine'],3,'A1',0,/A1/], [[],10,'A1',0,/会話/], [[],10,'はなし',10,/B1.*\+2 XP/]
   ]){
     assert.deepEqual(levelList(),Array(n).fill(lv));
-    assert.deepEqual(h.inspect('[quiz.startGuided,quiz.startRequiredUnits,quiz.startProgress]'),[true,n,0]);
+    assert.deepEqual(h.inspect('[quiz.startGuided,quiz.startRequiredUnits,quiz.startProgress]'),[true,n === 3 ? 3 : 30,before]);
     h.finish();
-    assert.deepEqual(h.inspect('[quiz.arrivals,prof().adventure.pendingUnits]'),[[to],0]);
+    assert.deepEqual(h.inspect('[quiz.arrivals,prof().adventure.pendingUnits]'),[arrivals,0]);
     assert.match(visibleMarkup(el('btnagain').innerHTML),next);
     el('btnagain').click();
   }
@@ -2374,14 +2393,14 @@ test('guided trip starts with three, then advances A1, conversation, bonus and t
   assert.deepEqual(h.inspect('[quiz.xpEarned,prof().tour.stage,quiz.arrivals]'),[18,2,[]]);
   h.answer(); h.answer();
   const raw = h.storage.raw;
-  assert.deepEqual(h.inspect('[quiz.xpEarned,quiz.bonusXP,prof().xp,prof().tour.stage,quiz.arrivals]'),[21,2,67,0,['arc-de-triomphe']]);
+  assert.deepEqual(h.inspect('[quiz.xpEarned,quiz.bonusXP,prof().xp,prof().tour.stage,quiz.arrivals]'),[21,2,67,0,['eiffel']]);
   h.run('nextQ();showResult()');
   assert.match(visibleMarkup(el('result-xp-breakdown').innerHTML),/B1 ボーナス \+2 XP/);
   assert.equal(el('result-xp-earned').textContent,'+21');
   assert.equal(h.storage.raw,raw);
   const restored = harness(raw);
   restored.run("go('scr-setup');startQuiz(false)");
-  assert.deepEqual(restored.inspect('[quiz.startEdgeId,prof().xp,quiz.qs.every(q=>q.w.lv==="A1")]'),['arc-de-triomphe--louvre',67,true]);
+  assert.deepEqual(restored.inspect('[quiz.startEdgeId,prof().xp,quiz.qs.every(q=>q.w.lv==="A1")]'),['eiffel--champ-de-mars',67,true]);
 });
 
 test('guided A1 time questions can fill four choices without borrowing A2 words', () => {
@@ -2428,7 +2447,7 @@ test('guided travel does not spend the free map balance or replace a special des
   h.document.getElementById('tour-normal').click();
   const saved = h.inspect('prof().adventure.pendingLearning');
   h.run("startQuiz(false)");
-  assert.deepEqual(h.inspect('[quiz.startProgress,quiz.startRequiredUnits,quiz.arrivals]'),[0,10,[]]);
+  assert.deepEqual(h.inspect('[quiz.startProgress,quiz.startRequiredUnits,quiz.arrivals]'),[0,30,[]]);
   h.finish();
   assert.deepEqual(h.inspect('prof().adventure.pendingLearning'),saved);
   assert.equal(h.inspect('prof().adventure.pendingUnits'),18);
@@ -2453,7 +2472,7 @@ test('guided course choices, a road in progress, and the next lesson survive exp
   h.answer(); h.run("go('scr-profile'); renderProfiles()");
   const first = h.inspect('prof()');
   assert.deepEqual(first.tour,{mode:'normal', stage:1});
-  assert.equal(first.adventure.activeLeg.progressUnits,1);
+  assert.equal(first.adventure.activeLeg.progressUnits,11);
   h.document.getElementById('pgrid').children[1].click();
   h.run("go('scr-setup')");
   assert.equal(h.document.getElementById('tour-free').getAttribute('aria-pressed'),'true');
@@ -2466,7 +2485,7 @@ test('guided course choices, a road in progress, and the next lesson survive exp
   restored.run('renderProfiles()');
   restored.document.getElementById('pgrid').children[0].click();
   restored.run("go('scr-setup');startQuiz(false)");
-  assert.deepEqual(restored.inspect('[quiz.startProgress,quiz.startRequiredUnits,quiz.qs[0].w.lv]'),[1,10,'はなし']);
+  assert.deepEqual(restored.inspect('[quiz.startProgress,quiz.startRequiredUnits,quiz.qs[0].w.lv]'),[11,30,'はなし']);
 });
 
 test('arrival fanfare waits for the greeting, and leaving early cancels landing sounds', () => {
@@ -2513,7 +2532,7 @@ test('the primary result action starts the next ten with the finished settings a
   h.run("setup.dir='fj'; selectRecommendation('eiffel-numbers'); startQuiz(false)");
   const button = h.document.getElementById('btnagain');
   const selected = h.inspect('quiz.settings');
-  for (const size of [3, 10]) {
+  for (const [size,progress,next] of [[3,0,"eiffel"],[10,10,"eiffel"],[10,20,"eiffel"],[10,0,"champ-de-mars"]]) {
     assert.equal(h.inspect('quiz.qs.length'), size);
     h.finish();
     assert.equal(h.inspect('current'), 'scr-result');
@@ -2531,8 +2550,8 @@ test('the primary result action starts the next ten with the finished settings a
     const departure = h.storage.raw;
     const expected = JSON.parse(saved);
     const leg = h.inspect('prof().adventure.activeLeg');
-    assert.equal(leg.progressUnits, 0);
-    assert.equal(leg.edgeId, size === 3 ? 'seine--eiffel' : 'eiffel--champ-de-mars');
+    assert.equal(leg.progressUnits, progress);
+    assert.equal(leg.edgeId, next === 'eiffel' ? 'seine--eiffel' : 'eiffel--champ-de-mars');
     expected.profiles[0].adventure.activeLeg = leg;
     assert.deepEqual(JSON.parse(departure), expected);
     button.click();
@@ -2541,14 +2560,15 @@ test('the primary result action starts the next ten with the finished settings a
   }
 });
 
-test('a manually selected road keeps its surplus and the next ten travel a new road automatically', () => {
+test('a previously saved eight-step manual road keeps its surplus and the next ten travel a new road automatically', () => {
   const h = harness();
   const reports = [];
   h.context.AdventureView.renderRoundTravel = (element, profile, options) => {
     assert.equal(element, h.document.getElementById('result-travel'));
     reports.push(Adventure.getRoundTravel(profile, options));
   };
-  h.run("prof().adventure.introCompleted=true; Adventure.selectPath(prof(),'trocadero--eiffel'); startQuiz(false)");
+  h.run("prof().adventure.introCompleted=true; Adventure.selectPath(prof(),'trocadero--eiffel'); prof().adventure.activeLeg.requiredUnits=8; save()");
+  h.run("startQuiz(false)");
   h.finish(i => i !== 0);
   const saved = h.storage.raw;
   assert.equal(h.inspect('quiz.xpEarned'), 19);
@@ -2563,8 +2583,10 @@ test('a manually selected road keeps its surplus and the next ten travel a new r
   assert.equal(h.inspect('quiz.startEdgeId'), 'eiffel--seine');
   assert.equal(h.inspect('quiz.startProgress'), 0);
   h.finish();
-  assert.equal(reports.at(-1).kind, 'arrival');
-  assert.equal(h.inspect('prof().adventure.currentNodeId'), 'seine');
+  assert.equal(reports.at(-1).kind, 'travel');
+  assert.equal(h.inspect('prof().adventure.currentNodeId'), 'eiffel');
+  assert.equal(reports.at(-1).progressUnits, 10);
+  assert.equal(reports.at(-1).requiredUnits, 30);
   assert.equal(h.inspect('prof().adventure.pendingUnits'), 2);
 });
 
@@ -2631,7 +2653,7 @@ function assertBalanced(values, expected) {
 
 const practiceTenses = ['現在形', '複合過去', '半過去', '単純未来', '条件法現在'];
 for (const course of ['verbs', 'grammar-mix', 'vocab-mix', ...countingCourses]) {
-  test(course + ' starts with ten balanced questions and continues on the next road without repeats', () => {
+  test(course + ' starts with ten balanced questions and continues on the same thirty-space road without repeats', () => {
     const h = harness(null);
     h.document.getElementById('btnpcreate').click();
     assert.equal(h.inspect('prof().adventure.introCompleted'), false);
@@ -2678,7 +2700,10 @@ for (const course of ['verbs', 'grammar-mix', 'vocab-mix', ...countingCourses]) 
       assert.equal(saved.xp, 20 * round);
       assert.equal(saved.adventure.earnedUnits, 10 * round);
       assert.equal(saved.adventure.introCompleted, true);
-      assert.equal(saved.adventure.currentNodeId, round === 1 ? 'seine' : 'eiffel');
+      assert.equal(saved.adventure.currentNodeId, 'trocadero');
+      assert.equal(saved.adventure.activeLeg.to, 'seine');
+      assert.equal(saved.adventure.activeLeg.requiredUnits, 30);
+      assert.equal(saved.adventure.activeLeg.progressUnits, round * 10);
       assert.equal(saved.adventure.pendingUnits, 0);
       const again = h.document.getElementById('btnagain');
       assert.match(visibleMarkup(again.innerHTML), /次の10問へ/);
@@ -3337,5 +3362,110 @@ test('a failed import leaves the live quiz, protected source, and baseline uncha
   h.importText(JSON.stringify({ profiles: [legacyProfile(9)], active: 9, settings: {} }));
   assert.equal(h.alerts.length, 2);
   assert.deepEqual(h.inspect('({DB,quiz,storageBaseline,unreadableBackup,storageLocked})'), before);
+  assert.equal(h.storage.raw, raw);
+});
+
+test('all story choices change the scene and ending, with working artwork and narrated French', () => {
+  const h = harness(), el = id => h.document.getElementById(id);
+  const images = new Set(), endings = new Set();
+  function checkPage(n) {
+    assert.equal(el('story-number').textContent, n + ' / 4');
+    for (const id of ['story-title', 'story-copy', 'story-ja']) {
+      const markup = el(id).innerHTML;
+      assert.doesNotMatch(markup.replace(/<ruby>[^<]+<rt>[ぁ-ゖー]+<\/rt><\/ruby>/gu, ''), /[\p{Script=Han}\[\]{}]/u);
+    }
+    const art = el('story-art').src;
+    assert.equal(readFileSync(join(__dirname, '..', art)).toString('ascii', 8, 12), 'WEBP');
+    images.add(art);
+    const phrase = el('story-fr').textContent;
+    assert.ok(phrase.trim());
+    el('story-read').click();
+    assert.equal(h.speech.at(-1), phrase);
+  }
+  h.run('DB.settings.sound = false');
+  el('btntut').click();
+  for (const cover of el('story-books').children) {
+    for (const choice of ['story-a', 'story-b']) {
+      cover.click(); checkPage(1);
+      el('btntutnext').click(); checkPage(2);
+      const count = h.speech.length;
+      el(choice).click();
+      assert.equal(h.speech.length, count, 'sound off suppresses automatic choice reading');
+      checkPage(3);
+      el('btntutnext').click(); checkPage(4);
+      endings.add(el('story-copy').innerHTML);
+      el('story-library').click();
+    }
+  }
+  assert.equal(images.size, 15);
+  assert.equal(endings.size, 6);
+});
+
+test('a new traveler starts in story one, can backtrack to both branches and hear the current French line', () => {
+  const h = harness(null), el = id => h.document.getElementById(id);
+  el('nameinput').value = 'そら<&>';
+  el('btnpcreate').click();
+  assert.deepEqual(h.inspect('[current, prof().tut]'), ['scr-tutorial', 1]);
+  assert.equal(JSON.parse(h.storage.raw).profiles[0].tut, 1);
+  assert.ok(el('story-shelf').hidden && !el('story-reader').hidden);
+  const before = h.inspect('prof()'), first = el('story-copy').innerHTML;
+  assert.ok(first);
+  el('btntutnext').click();
+  const choice = el('story-copy').innerHTML;
+  assert.ok(choice.includes('そら&lt;&amp;&gt;'));
+  assert.ok(!choice.includes(before.name));
+  function readBranch(button) {
+    el(button).click();
+    const french = el('story-fr').textContent, count = h.speech.length;
+    assert.ok(french.trim());
+    el('story-read').click();
+    assert.deepEqual(h.speech.slice(count), [french]);
+    return el('story-copy').innerHTML;
+  }
+  const branchA = readBranch('story-a');
+  el('story-prev').click();
+  assert.equal(el('story-copy').innerHTML, choice);
+  const branchB = readBranch('story-b');
+  assert.notEqual(branchA, branchB);
+  el('btntutnext').click();
+  assert.equal(h.inspect('current'), 'scr-tutorial');
+  assert.notEqual(el('story-copy').innerHTML, branchB);
+  el('btntutnext').click();
+  assert.equal(h.inspect('current'), 'scr-home');
+  el('btntut').click();
+  el('story-books').children[0].click();
+  assert.equal(el('story-copy').innerHTML, first);
+  el('btntutclose').click();
+  assert.equal(h.inspect('current'), 'scr-home');
+  assert.deepEqual(h.inspect('prof()'), before);
+});
+
+test('the home bookshelf opens all three stories and reading or closing leaves saved learning and travel intact', () => {
+  const h = harness(), el = id => h.document.getElementById(id);
+  h.run('startQuiz(false)');
+  h.finish(i => i !== 0);
+  el('btnhome2').click();
+  const before = h.inspect('prof()'), raw = h.storage.raw, openings = new Set();
+  el('btntut').click();
+  const books = el('story-books');
+  assert.equal(books.children.length, 3);
+  for (let i = 0; i < 3; i++) {
+    assert.equal(h.inspect('current'), 'scr-tutorial');
+    assert.ok(!el('story-shelf').hidden && el('story-reader').hidden);
+    assert.equal(books.children[i].tagName, 'BUTTON');
+    books.children[i].click();
+    assert.ok(el('story-shelf').hidden && !el('story-reader').hidden);
+    openings.add(el('story-copy').innerHTML);
+    el('btntutnext').click();
+    el('story-a').click();
+    el('btntutnext').click();
+    assert.equal(h.inspect('current'), 'scr-tutorial');
+    el('story-library').click();
+  }
+  assert.equal(openings.size, 3);
+  assert.ok(!el('story-shelf').hidden && el('story-reader').hidden);
+  el('btntutclose').click();
+  assert.equal(h.inspect('current'), 'scr-home');
+  assert.deepEqual(h.inspect('prof()'), before);
   assert.equal(h.storage.raw, raw);
 });

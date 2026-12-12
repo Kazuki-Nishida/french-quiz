@@ -29,7 +29,7 @@ function correct(p, count, prefix, context = { level: "A1", review: false, wordK
 
 function clearedProfile(id = 1) {
   const p = profile(id);
-  for (const [from, to, cost] of [["trocadero", "eiffel", 8], ["eiffel", "versailles", 16], ["versailles", "chambord", 24], ["chambord", "mont-saint-michel", 48], ["mont-saint-michel", "marseille", 48]]) {
+  for (const [from, to, cost] of [["trocadero", "eiffel", 30], ["eiffel", "versailles", 30], ["versailles", "chambord", 30], ["chambord", "mont-saint-michel", 48], ["mont-saint-michel", "marseille", 48]]) {
     Adventure.selectPath(p, from + "--" + to, NOW);
     correct(p, cost, "visit-" + to);
   }

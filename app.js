@@ -1,5 +1,5 @@
 "use strict";
-const APP_VER = "v92 · Carnet de voyage";
+const APP_VER = "v93 · Carnet de voyage";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
 const MAX_PROFILES = 6;
@@ -731,7 +731,7 @@ document.getElementById("voicesel").addEventListener("change", ev => {
 document.getElementById("togsound").addEventListener("click", () => { DB.settings.sound = !DB.settings.sound; save(); refreshTogs(); if(DB.settings.sound) sndOK(); });
 document.getElementById("togkana").addEventListener("click", () => { DB.settings.kana = !DB.settings.kana; save(); refreshTogs(); });
 document.getElementById("btnquiz").addEventListener("click", () => go("scr-setup"));
-document.getElementById("btntut").addEventListener("click", () => showTutorial());
+document.getElementById("btntut").addEventListener("click", () => showTutorial(true));
 document.getElementById("btngrammar").addEventListener("click", () => go("scr-grammar"));
 
 /* ================= チュートリアル (おはなし) ================= */
@@ -773,26 +773,17 @@ function badgeCount(p){
   return n;
 }
 let badgeQueue = [];
-let tutPage = 0;
-function showTutorial(){
-  const p = prof();
-  if(p && !p.tut){ p.tut = 1; save(); }
-  tutPage = 0; renderTut();
-  go("scr-tutorial");
-}
-function renderTut(){
-  document.getElementById("tutpage0").classList.toggle("on", tutPage === 0);
-  document.getElementById("tutpage1").classList.toggle("on", tutPage === 1);
-  document.getElementById("tutdot0").className = "tdot" + (tutPage === 0 ? " on" : "");
-  document.getElementById("tutdot1").className = "tdot" + (tutPage === 1 ? " on" : "");
-  document.getElementById("btntutnext").textContent = tutPage === 0 ? "つぎへ ▶" : "🚀 ぼうけんスタート!";
-  window.scrollTo(0,0);
-}
-document.getElementById("btntutnext").addEventListener("click", () => {
-  if(tutPage === 0){ tutPage = 1; renderTut(); }
-  else { renderHome(); go("scr-home"); }
+const storyBook = StoryBook.create({
+  document, speak: speakText, stop: clearTransientEffects, sound: () => DB.settings.sound,
+  home() { renderHome(); go("scr-home"); }
 });
-document.getElementById("btntutclose").addEventListener("click", () => { renderHome(); go("scr-home"); });
+function showTutorial(fromShelf = false){
+  const p = prof();
+  if(!p) return;
+  if(!p.tut){ p.tut = 1; save(); }
+  go("scr-tutorial");
+  storyBook.open(p.name, fromShelf, richEffects());
+}
 document.getElementById("btnstock").addEventListener("click", () => { renderStock(); go("scr-stock"); });
 document.getElementById("btnstats").addEventListener("click", () => { renderStats(); go("scr-stats"); });
 

@@ -222,24 +222,6 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 .ptable td:first-child{text-align:left;font-size:13.5px;white-space:nowrap;}
 .ptable .pc{color:var(--teal);}
 
-/* ---- チュートリアル (ぜんがめん) ---- */
-#scr-tutorial.on{display:block;position:fixed;inset:0;z-index:40;background:#2E2560;}
-.tutpage{display:none;}
-.tutpage.on{display:block;position:absolute;inset:0;animation:fadein .3s ease;}
-.tutbg{position:absolute;inset:0;overflow:hidden;}
-.tutbg .tutimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
-.tutbg svg{position:absolute;inset:0;width:100%;height:100%;}
-.tutscrim{position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(180deg,rgba(20,15,40,0),rgba(20,15,40,.58) 55%,rgba(20,15,40,.92));}
-.tutoverlay{position:absolute;left:50%;transform:translateX(-50%);bottom:118px;width:min(680px,94vw);text-align:center;z-index:2;}
-.tuttitle{font-size:clamp(22px,3.2vw,30px);font-weight:900;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.65);margin-bottom:10px;}
-.tuttext{font-size:clamp(15px,2vw,19px);font-weight:800;line-height:2.15;color:#fff;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.8),0 0 26px rgba(0,0,0,.55);}
-.tutgo{font-size:clamp(30px,5vw,46px);font-weight:900;color:#fff;line-height:1.5;text-shadow:0 3px 18px rgba(255,120,80,.9),0 2px 6px rgba(0,0,0,.45);animation:gopulse 1.2s ease infinite;}
-@keyframes gopulse{50%{transform:scale(1.07);}}
-.tutfoot{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;width:min(640px,92vw);z-index:3;}
-.tutdots{display:flex;gap:8px;justify-content:center;margin-bottom:10px;}
-.tdot{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.45);}
-.tdot.on{background:#FFD93D;}
-#btntutclose{position:absolute;top:14px;right:14px;z-index:4;background:rgba(255,255,255,.88);border-radius:99px;width:42px;height:42px;font-size:18px;font-weight:800;box-shadow:0 3px 10px rgba(0,0,0,.25);}
 .hbadge{font-size:17px;}
 
 /* ---- レベルチップ ---- */
@@ -292,16 +274,17 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <link rel="preload" as="image" href="img/adventure/lumo/arrival.png">
 <link rel="preload" as="image" href="img/adventure/lumo/correct.png">
 <link rel="preload" as="image" href="img/adventure/lumo/run.png">
-<link rel="stylesheet" href="adventure.css?v=83">
+<link rel="stylesheet" href="adventure.css?v=93">
 <link rel="stylesheet" href="learning-ui.css?v=61">
 <link rel="stylesheet" href="play-feedback.css?v=59">
-<link rel="stylesheet" href="hub-design.css?v=92">
+<link rel="stylesheet" href="hub-design.css?v=93">
 <link rel="stylesheet" href="postcard-workshop.css?v=88">
 <link rel="stylesheet" href="profile-lobby.css?v=91">
 <link rel="stylesheet" href="home-journey.css?v=83">
 <link rel="stylesheet" href="setup-atelier.css?v=87">
 <link rel="stylesheet" href="route-track.css?v=83">
 <link rel="stylesheet" href="travel-party.css?v=90">
+<link rel="stylesheet" href="story-book.css?v=93">
 </head>
 <body>
 <div id="app">
@@ -386,6 +369,11 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
     </div>
     <div class="journey-migration card" id="journey-migration" hidden><p id="journey-migration-text"></p><button class="btn ghost small" id="dismiss-migration">わかった</button></div>
     <div class="hub-home-side">
+    <button type="button" id="btntut">
+      <img src="img/adventure/story-balloon.webp" width="622" height="412" alt="">
+      <span>ルモのおはなし<small><ruby>選<rt>えら</rt></ruby>んで<ruby>進<rt>すす</rt></ruby>む３つの<ruby>冒険<rt>ぼうけん</rt></ruby>・<ruby>遊<rt>あそ</rt></ruby>び<ruby>方<rt>かた</rt></ruby></small></span>
+      <span aria-hidden="true">›</span>
+    </button>
     <div class="lvlcard hub-progress-card">
       <div class="home-carnet-heading">
         <h2 class="hub-section-title"><ruby>学<rt>まな</rt></ruby>びの<ruby>足<rt>あし</rt></ruby>あと <span id="homebadges"></span></h2>
@@ -397,7 +385,6 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
     <div class="menu hub-learning-actions">
       <button class="btn yellow" id="btnstock">📦 ふくしゅうボックス<span class="badge" id="stockbadge">0</span></button>
       <button class="btn purple" id="btnstats">📈 きろくを みる</button>
-      <button class="btn ghost" id="btntut">▶️ おはなしを みる (あそびかた)</button>
       <button class="btn ghost" id="btngrammar">📖 ぶんぽうの よみもの (おとなむけ)</button>
     </div>
     </div>
@@ -863,203 +850,53 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
     </div>
   </section>
 
-  <!-- チュートリアル (おはなし) -->
-  <section class="screen" id="scr-tutorial">
-    <div class="tutpage" id="tutpage0">
-      <div class="tutbg">
-      <!-- img/tutorial1.png があればその絵を、なければ下のSVGを表示 -->
-      <img class="tutimg" src="img/tutorial1.png" alt="" style="display:none"
-        onload="this.style.display='block';document.getElementById('tutsvg1').style.display='none'">
-      <svg id="tutsvg1" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="tsky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#5FA8F5"/>
-            <stop offset=".55" stop-color="#BFE3FF"/>
-            <stop offset="1" stop-color="#FFE8C7"/>
-          </linearGradient>
-          <radialGradient id="tsun" cx=".5" cy=".5" r=".5">
-            <stop offset="0" stop-color="#FFF3B0" stop-opacity=".95"/>
-            <stop offset="1" stop-color="#FFF3B0" stop-opacity="0"/>
-          </radialGradient>
-          <radialGradient id="tbal" cx=".35" cy=".3" r=".95">
-            <stop offset="0" stop-color="#FF9A70"/>
-            <stop offset=".55" stop-color="#E8484F"/>
-            <stop offset="1" stop-color="#A82C3F"/>
-          </radialGradient>
-          <linearGradient id="thill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#9CD98F"/><stop offset="1" stop-color="#57A067"/>
-          </linearGradient>
-          <linearGradient id="triver" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#A5DBF9"/><stop offset="1" stop-color="#5FA8DB"/>
-          </linearGradient>
-          <clipPath id="tclip"><rect width="400" height="260"/></clipPath>
-        </defs>
-        <g clip-path="url(#tclip)">
-          <rect width="400" height="260" fill="url(#tsky)"/>
-          <circle cx="330" cy="44" r="72" fill="url(#tsun)"/>
-          <circle cx="330" cy="44" r="19" fill="#FFF0A6"/>
-          <path d="M-10 152 L60 92 L128 152 L190 106 L258 158 L-10 158 Z" fill="#A9B6E8" opacity=".6"/>
-          <path d="M140 162 L232 88 L318 162 L400 118 L400 176 L140 176 Z" fill="#8C9BD8" opacity=".7"/>
-          <path d="M223 104 L232 88 L241 104 Z" fill="#FFFFFF" opacity=".9"/>
-          <path d="M382 132 L400 118 L400 140 Z" fill="#FFFFFF" opacity=".7"/>
-          <g opacity=".95">
-            <rect x="299" y="120" width="13" height="34" fill="#7E6BC4"/>
-            <rect x="325" y="114" width="13" height="40" fill="#8A77D0"/>
-            <rect x="311" y="130" width="15" height="24" fill="#9384D8"/>
-            <path d="M297 120 L305.5 104 L314 120 Z" fill="#5E4DA8"/>
-            <path d="M323 114 L331.5 96 L340 114 Z" fill="#5E4DA8"/>
-            <path d="M309 130 L318.5 116 L328 130 Z" fill="#6A58B5"/>
-            <rect x="303" y="132" width="4" height="6" fill="#FFE49A"/>
-            <rect x="329" y="126" width="4" height="6" fill="#FFE49A"/>
-            <line x1="331.5" y1="96" x2="331.5" y2="87" stroke="#5E4DA8" stroke-width="2"/>
-            <path d="M331.5 87 l10 3 l-10 3 Z" fill="#FF5A5A"/>
-          </g>
-          <ellipse cx="105" cy="298" rx="300" ry="102" fill="url(#thill)"/>
-          <ellipse cx="365" cy="312" rx="225" ry="110" fill="#6FBE77"/>
-          <path d="M256 176 C 238 204 300 216 266 260 L 208 260 C 250 222 194 206 224 176 Z" fill="url(#triver)"/>
-          <path d="M241 188 C 234 208 271 226 252 250" stroke="#EAF8FF" stroke-width="3" fill="none" opacity=".85" stroke-linecap="round"/>
-          <g>
-            <rect x="64" y="210" width="5" height="13" fill="#7A5A3A"/><circle cx="66.5" cy="203" r="12" fill="#4E9E5F"/><circle cx="60" cy="208" r="7" fill="#57AB68"/>
-            <rect x="128" y="228" width="5" height="12" fill="#7A5A3A"/><circle cx="130.5" cy="221" r="11" fill="#57AB68"/>
-            <rect x="332" y="220" width="5" height="12" fill="#7A5A3A"/><circle cx="334.5" cy="212" r="12" fill="#4E9E5F"/>
-          </g>
-          <ellipse cx="70" cy="38" rx="34" ry="12" fill="#fff" opacity=".92"/>
-          <ellipse cx="98" cy="46" rx="26" ry="10" fill="#fff" opacity=".7"/>
-          <ellipse cx="214" cy="24" rx="26" ry="9" fill="#fff" opacity=".85"/>
-          <g>
-            <ellipse cx="120" cy="96" rx="54" ry="62" fill="url(#tbal)"/>
-            <path d="M99 40 C 85 62 85 132 104 155 M141 40 C 155 62 155 132 136 155" stroke="#FFD9A0" stroke-width="5" fill="none" opacity=".85"/>
-            <path d="M120 34 C 107 60 107 132 120 158 M120 34 C 133 60 133 132 120 158" stroke="#FFF3DC" stroke-width="2.5" fill="none" opacity=".55"/>
-            <ellipse cx="100" cy="64" rx="15" ry="25" fill="#FFFFFF" opacity=".3"/>
-            <path d="M76 122 Q120 148 164 122" stroke="#FFC94D" stroke-width="5" fill="none"/>
-            <path d="M96 149 L106 174 M144 149 L134 174" stroke="#8B6B44" stroke-width="2.6"/>
-            <rect x="102" y="172" width="36" height="25" rx="6" fill="#B08048" stroke="#7D5A33" stroke-width="2.5"/>
-            <path d="M102 180 h36 M102 188 h36 M114 172 v25 M126 172 v25" stroke="#8F6A3E" stroke-width="1.5" opacity=".8"/>
-          </g>
-          <g font-family="sans-serif" font-weight="bold" font-size="13">
-            <text x="192" y="66" font-size="21">⭐</text>
-            <text x="296" y="92" font-size="15">⭐</text>
-            <text x="206" y="150" font-size="16">⭐</text>
-            <rect x="218" y="52" rx="12" width="72" height="24" fill="#FFFDF4" stroke="#FFC94D" stroke-width="3"/>
-            <text x="231" y="69">chat 🐱</text>
-            <rect x="240" y="118" rx="12" width="94" height="24" fill="#FFFDF4" stroke="#FFC94D" stroke-width="3"/>
-            <text x="252" y="135">bonjour 👋</text>
-            <text x="176" y="36" font-size="12">✨</text>
-            <text x="352" y="152" font-size="13">✨</text>
-            <text x="58" y="122" font-size="12">✨</text>
-          </g>
-        </g>
-      </svg>
-      <div class="tutscrim"></div>
+  <!-- 初回は気球のお話から。ホームからは好きな巻を開ける。 -->
+  <section class="screen" id="scr-tutorial" aria-label="ルモのおはなし" data-ui-ja-skip>
+    <div class="story-shell">
+      <header class="story-nav">
+        <button type="button" id="story-library" hidden>‹ <ruby>本棚<rt>ほんだな</rt></ruby></button>
+        <span id="story-number"></span>
+        <button type="button" id="btntutclose" aria-label="おはなしを閉じてホームへ">×</button>
+      </header>
+      <div id="story-shelf" hidden>
+        <h1 id="story-heading" tabindex="-1">ルモのおはなし</h1>
+        <p>どっちへ<ruby>進<rt>すす</rt></ruby>む？ きみが<ruby>選<rt>えら</rt></ruby>ぶ、３つの<ruby>冒険<rt>ぼうけん</rt></ruby>。</p>
+        <div id="story-books"></div>
+        <details id="story-help">
+          <summary>クイズの<ruby>遊<rt>あそ</rt></ruby>び<ruby>方<rt>かた</rt></ruby></summary>
+          <p>フランス<ruby>語<rt>ご</rt></ruby>のクイズに<ruby>正解<rt>せいかい</rt></ruby>すると、１<ruby>問<rt>もん</rt></ruby>で１マス。まちがえても<ruby>選<rt>えら</rt></ruby>び<ruby>直<rt>なお</rt></ruby>せるよ。スピーカーのボタンで<ruby>発音<rt>はつおん</rt></ruby>も<ruby>聞<rt>き</rt></ruby>いてみよう。</p>
+          <p><ruby>宝探<rt>たからさが</rt></ruby>しの<ruby>仲間<rt>なかま</rt></ruby>５<ruby>人<rt>にん</rt></ruby>と４つの<ruby>乗<rt>の</rt></ruby>り<ruby>物<rt>もの</rt></ruby>がそろったら、<ruby>星<rt>ほし</rt></ruby>あかりの<ruby>城<rt>しろ</rt></ruby>へ！</p>
+        </details>
       </div>
-      <div class="tutoverlay">
-      <div class="tut-host">
-        <img class="tut-guide" src="img/adventure/lumo/arrival.png" width="128" height="172" alt="手を振るルモ">
-        <div class="tuttitle">ことば<ruby>集<rt>あつ</rt></ruby>めの<ruby>大冒険<rt>だいぼうけん</rt></ruby>！</div>
-      </div>
-      <div class="tuttext">
-        フランスごの ことばに せいかいすると ⭐<b>おぼえた!</b>に なるよ。<br>
-        <ruby>借<rt>か</rt></ruby>りた<ruby>気球<rt>ききゅう</rt></ruby>でパリへ<ruby>到着<rt>とうちゃく</rt></ruby>。ここから<ruby>自分<rt>じぶん</rt></ruby>の<ruby>旅<rt>たび</rt></ruby>を<ruby>始<rt>はじ</rt></ruby>めよう。<br>
-        🔊を おして、ほんものの フランスごも きいてみよう!
-      </div>
-      </div>
+      <article id="story-reader" hidden>
+        <div class="story-scene">
+          <img id="story-art" alt="">
+          <span class="story-light" aria-hidden="true"></span>
+          <span id="story-place" lang="fr"></span>
+        </div>
+        <div class="story-paper">
+          <h1 id="story-title" tabindex="-1"></h1>
+          <p id="story-copy" aria-live="polite" aria-atomic="true"></p>
+          <div class="story-speech">
+            <img id="story-lumo" width="128" height="172" alt="ルモ">
+            <button type="button" id="story-read" title="フランス語を聞く">
+              <span><b id="story-fr" lang="fr"></b><span id="story-ja"></span></span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" aria-hidden="true">
+                <path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor" stroke-linejoin="round"/>
+                <path d="M16 8q4 4 0 8m3-11q7 7 0 14"/>
+              </svg>
+            </button>
+          </div>
+          <p id="story-tip" hidden><ruby>正解<rt>せいかい</rt></ruby>すると１マス。<ruby>宝探<rt>たからさが</rt></ruby>しの<ruby>仲間<rt>なかま</rt></ruby>５<ruby>人<rt>にん</rt></ruby>と４つの<ruby>乗<rt>の</rt></ruby>り<ruby>物<rt>もの</rt></ruby>を<ruby>集<rt>あつ</rt></ruby>めて、お<ruby>城<rt>しろ</rt></ruby>へ！</p>
+          <footer class="story-actions">
+            <button type="button" id="story-prev" aria-label="前のページに戻る" hidden>‹</button>
+            <button type="button" id="story-a" class="story-path" hidden></button>
+            <button type="button" id="story-b" class="story-path" hidden></button>
+            <button type="button" id="btntutnext"></button>
+          </footer>
+        </div>
+      </article>
     </div>
-    <div class="tutpage" id="tutpage1">
-      <div class="tutbg">
-      <!-- img/tutorial2.png があればその絵を、なければ下のSVGを表示 -->
-      <img class="tutimg" src="img/tutorial2.png" alt="" style="display:none"
-        onload="this.style.display='block';document.getElementById('tutsvg2').style.display='none'">
-      <svg id="tutsvg2" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="dsky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#2E2560"/>
-            <stop offset=".45" stop-color="#7B5BD6"/>
-            <stop offset=".78" stop-color="#E77FA8"/>
-            <stop offset="1" stop-color="#FFD9A0"/>
-          </linearGradient>
-          <linearGradient id="gisl" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#8FD98F"/><stop offset="1" stop-color="#57A868"/>
-          </linearGradient>
-          <linearGradient id="grock" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#9A7A5F"/><stop offset="1" stop-color="#4E3826"/>
-          </linearGradient>
-          <radialGradient id="gcrown" cx=".5" cy=".5" r=".5">
-            <stop offset="0" stop-color="#FFE9A8" stop-opacity=".9"/>
-            <stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/>
-          </radialGradient>
-          <clipPath id="dclip"><rect width="400" height="260"/></clipPath>
-        </defs>
-        <g clip-path="url(#dclip)">
-          <rect width="400" height="260" fill="url(#dsky)"/>
-          <circle cx="46" cy="40" r="17" fill="#FFF4D6" opacity=".95"/>
-          <circle cx="53" cy="36" r="15" fill="#4A3D8F" opacity=".9"/>
-          <g fill="#fff">
-            <circle cx="90" cy="26" r="1.6" opacity=".9"/><circle cx="150" cy="44" r="1.3" opacity=".7"/>
-            <circle cx="216" cy="22" r="1.7" opacity=".9"/><circle cx="262" cy="52" r="1.2" opacity=".6"/>
-            <circle cx="308" cy="26" r="1.5" opacity=".8"/><circle cx="128" cy="76" r="1.2" opacity=".6"/>
-            <circle cx="30" cy="90" r="1.4" opacity=".7"/><circle cx="378" cy="120" r="1.4" opacity=".7"/>
-            <circle cx="196" cy="96" r="1.2" opacity=".55"/><circle cx="342" cy="160" r="1.2" opacity=".5"/>
-          </g>
-          <path d="M60 196 C 100 188 100 176 125 166 S 165 148 190 138 S 235 116 258 108 S 300 88 318 80 S 342 62 352 56"
-            stroke="#FFE9A8" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="0.1 18" opacity=".28"/>
-          <path d="M60 196 C 100 188 100 176 125 166 S 165 148 190 138 S 235 116 258 108 S 300 88 318 80 S 342 62 352 56"
-            stroke="#FFE9A8" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-dasharray="0.1 18"/>
-          <g text-anchor="middle" font-family="sans-serif" font-weight="bold">
-            <path d="M34 206 L86 206 L74 224 L60 232 L46 224 Z" fill="url(#grock)"/>
-            <ellipse cx="60" cy="205" rx="30" ry="10" fill="url(#gisl)"/>
-            <circle cx="60" cy="188" r="15" fill="#FFFDF4" stroke="#22B573" stroke-width="3"/>
-            <text x="60" y="194" font-size="15">🥐</text>
-            <path d="M100 178 L150 178 L139 194 L125 202 L112 194 Z" fill="url(#grock)"/>
-            <ellipse cx="125" cy="177" rx="28" ry="9.5" fill="url(#gisl)"/>
-            <circle cx="125" cy="160" r="15" fill="#FFFDF4" stroke="#4DA3FF" stroke-width="3"/>
-            <text x="125" y="166" font-size="15">🗼</text>
-            <path d="M166 150 L214 150 L204 165 L190 173 L177 165 Z" fill="url(#grock)"/>
-            <ellipse cx="190" cy="149" rx="27" ry="9" fill="url(#gisl)"/>
-            <circle cx="190" cy="132" r="15" fill="#FFFDF4" stroke="#9B6BFF" stroke-width="3"/>
-            <text x="190" y="138" font-size="15">🏰</text>
-            <path d="M234 120 L282 120 L272 135 L258 143 L245 135 Z" fill="url(#grock)"/>
-            <ellipse cx="258" cy="119" rx="27" ry="9" fill="url(#gisl)"/>
-            <circle cx="258" cy="102" r="15" fill="#FFFDF4" stroke="#FF7FA5" stroke-width="3"/>
-            <text x="258" y="108" font-size="15">⛰️</text>
-            <path d="M296 92 L340 92 L331 106 L318 114 L306 106 Z" fill="url(#grock)"/>
-            <ellipse cx="318" cy="91" rx="25" ry="8.5" fill="url(#gisl)"/>
-            <circle cx="318" cy="75" r="14" fill="#FFFDF4" stroke="#FF9A62" stroke-width="3"/>
-            <text x="318" y="81" font-size="14">🎨</text>
-            <circle cx="356" cy="42" r="34" fill="url(#gcrown)"/>
-            <path d="M330 62 L384 62 L373 79 L357 88 L342 79 Z" fill="url(#grock)"/>
-            <ellipse cx="357" cy="61" rx="31" ry="10" fill="url(#gisl)"/>
-            <rect x="344" y="40" width="8" height="21" fill="#8A77D0"/>
-            <rect x="362" y="37" width="8" height="24" fill="#7E6BC4"/>
-            <path d="M342 40 L348 30 L354 40 Z" fill="#5E4DA8"/>
-            <path d="M360 37 L366 26 L372 37 Z" fill="#5E4DA8"/>
-            <text x="357" y="24" font-size="19">👑</text>
-            <text x="384" y="46" font-size="13">✨</text>
-            <text x="332" y="14" font-size="12">✨</text>
-            <text x="304" y="52" font-size="11">✨</text>
-          </g>
-          <g>
-            <ellipse cx="30" cy="142" rx="14" ry="16" fill="url(#tbal)"/>
-            <path d="M30 126 C 26 134 26 152 30 158 M30 126 C 34 134 34 152 30 158" stroke="#FFD9A0" stroke-width="2" fill="none" opacity=".8"/>
-            <path d="M24 155 L27 164 M36 155 L33 164" stroke="#8B6B44" stroke-width="1.5"/>
-            <rect x="25" y="163" width="10" height="8" rx="2.5" fill="#B08048"/>
-          </g>
-        </g>
-      </svg>
-      <div class="tutscrim"></div>
-      </div>
-      <div class="tutoverlay">
-      <div class="tut-host">
-        <div class="tuttitle"><span class="title-phrase"><ruby>仲間<rt>なかま</rt></ruby>と<ruby>乗<rt>の</rt></ruby>り<ruby>物<rt>もの</rt></ruby>を<ruby>集<rt>あつ</rt></ruby>め、</span><wbr><span class="title-phrase"><ruby>空<rt>そら</rt></ruby>の<ruby>城<rt>しろ</rt></ruby>の<ruby>宝探<rt>たからさが</rt></ruby>しへ！</span></div>
-        <img class="tut-guide" src="img/adventure/lumo/look-left.png" width="128" height="172" alt="宝探しの案内に顔を向けるルモ">
-      </div>
-      <div class="tutgo"><ruby>宝探<rt>たからさが</rt></ruby>しの<ruby>仲間<rt>なかま</rt></ruby>5<ruby>人<rt>にん</rt></ruby>と4つの<ruby>乗<rt>の</rt></ruby>り<ruby>物<rt>もの</rt></ruby>が、<ruby>最後<rt>さいご</rt></ruby>の<ruby>扉<rt>とびら</rt></ruby>を<ruby>開<rt>ひら</rt></ruby>く。<br>さあ、フランスの<ruby>旅<rt>たび</rt></ruby>へ！ 🎈✨</div>
-      </div>
-    </div>
-    <div class="tutfoot">
-      <div class="tutdots"><span class="tdot on" id="tutdot0"></span><span class="tdot" id="tutdot1"></span></div>
-      <button class="btn" id="btntutnext">つぎへ ▶</button>
-    </div>
-    <button id="btntutclose" title="とじる">✕</button>
   </section>
 
   <!-- きろく -->
@@ -1106,15 +943,16 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <script src="words.js?v=64"></script>
 <script src="world-data.js?v=81"></script>
 <script src="travel-party.js?v=89"></script>
-<script src="adventure.js?v=85"></script>
+<script src="adventure.js?v=93"></script>
 <script src="verb-practice.js?v=86"></script>
 <script src="number-practice.js?v=87"></script>
 <script src="study-guide.js?v=64"></script>
-<script src="ui-ja.js?v=87"></script>
+<script src="ui-ja.js?v=93"></script>
 <script src="profile-store.js?v=64"></script>
 <script src="travel-discoveries.js?v=73"></script>
 <script src="postcard-workshop.js?v=88"></script>
 <script src="adventure-view.js?v=90"></script>
-<script src="app.js?v=92"></script>
+<script src="story-book.js?v=93"></script>
+<script src="app.js?v=93"></script>
 </body>
 </html>

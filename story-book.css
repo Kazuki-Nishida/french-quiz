@@ -1,0 +1,160 @@
+/* A bound book on the home screen and an open spread in the reader. */
+#scr-home #btntut{
+  display:grid;grid-template-columns:30% minmax(0,1fr) 24px;align-items:center;gap:12px;
+  padding:0;min-height:84px;isolation:isolate;overflow:hidden;text-align:left;
+  background:linear-gradient(115deg,#314a62,#20374c);color:#fff3d4;border-radius:6px 15px 15px 6px;
+  box-shadow:inset 0 0 0 1px #23425d,0 3px 0 #f6e8cd,0 5px 0 #a88b5d;
+  font-weight:800;font-size:17px;line-height:1.6;
+}
+#btntut>img{width:100%;height:100%;max-height:106px;object-fit:cover;border-right:3px double #f5cd80}
+#btntut small{display:block;color:#ffdea4;font-size:12px;line-height:2;margin-top:3px}
+#btntut>span:last-child{font-size:26px;color:#edca89}
+body:has(#scr-tutorial.on){overflow:hidden}
+#app:has(>#scr-tutorial.on)>#topbar{display:none}
+#scr-tutorial.on{
+  position:fixed;inset:0;z-index:40;display:grid;overflow:auto;overscroll-behavior:contain;
+  padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  background:radial-gradient(ellipse at 38% 30%,#38566a 0%,#1d334c 54%,#142239);
+  color:#fff6e2;line-break:strict;animation:none;
+}
+#scr-tutorial [hidden]{display:none}
+#scr-tutorial button{font:inherit;font-weight:750;min-height:44px}
+#scr-tutorial :is(button,summary):focus-visible,#btntut:focus-visible{outline:3px solid #ee9b40;outline-offset:3px}
+#scr-tutorial h1{outline:none;margin:0;text-wrap:balance}
+#scr-tutorial rt,#btntut rt{font-size:.54em;letter-spacing:0;font-weight:550}
+#scr-tutorial button:active{transform:translateY(2px)}
+.story-shell{width:min(100%,1020px);min-width:0;margin:auto;position:relative}
+.story-nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-bottom:12px}
+#story-number{grid-column:2;grid-row:1;color:#ffe4ae;letter-spacing:.13em;font:600 16px Georgia,serif;text-align:center}
+#story-number::before,#story-number::after{content:"✦";font-size:11px;margin:0 12px;color:#e3b875}
+#story-library,#btntutclose{grid-row:1;border:1px solid #f6e4bd55;border-radius:24px;color:#fff4d7;background:#f8eaca0e}
+#story-library{justify-self:start;grid-column:1;font-size:14px;padding:4px 16px 2px}
+#btntutclose{justify-self:end;grid-column:3;width:44px;font:400 27px/1 system-ui}
+#story-shelf{text-align:center}
+#story-heading{font-size:clamp(23px,3vw,34px);line-height:1.55;letter-spacing:.04em}
+#story-shelf>p{font-size:15px;line-height:2;margin:.4em auto 1.4em}
+#story-books{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2.4vw,27px)}
+#story-books button{
+  display:grid;align-content:start;isolation:isolate;position:relative;padding:0;
+  background:#faf0d8;border-radius:6px 14px 14px 6px;
+  text-align:left;color:#253f53;box-shadow:0 3px #ceb98b,0 6px #fff3da,0 9px #b2834f,0 14px 18px #091a2d70;
+}
+#story-books button::after{content:"";position:absolute;inset:0 auto 0 0;width:10px;border-radius:6px 0 0 6px;background:linear-gradient(90deg,#24130580,#ffedc84d,#673e2055)}
+#story-books img{display:block;aspect-ratio:1.51;width:100%;height:auto;object-fit:cover;border-radius:6px 14px 0 0}
+#story-books span{padding:14px 12px 19px 21px;line-height:1.9;font-size:clamp(15px,1.65vw,19px);text-wrap:balance}
+#story-books small{display:block;color:#98502d;font:600 14px/1.6 Georgia,serif;margin-bottom:5px}
+#story-help{margin:28px auto 0;width:min(100%,620px);color:#fff1d2;font-size:14px;line-height:2}
+#story-help summary{cursor:pointer;min-height:44px;padding:7px}
+#story-help p{text-align:left;margin:6px 0;color:#fffbef}
+#story-reader{
+  display:grid;grid-template-columns:minmax(0,1.07fr) minmax(0,1fr);background:#fcf4e3;
+  color:#253f51;border-radius:14px;box-shadow:0 3px #cfbb96,0 5px #f4e9d4,0 8px #a37346,0 17px 37px #08172380;
+}
+.story-scene{position:relative;min-width:0;isolation:isolate;overflow:hidden;border-radius:14px 0 0 14px;background:#1a3b55;min-height:min(39vw,428px)}
+#story-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#story-place{position:absolute;bottom:15px;left:15px;color:#fff2cc;padding:5px 12px;background:#10273cdb;border:1px solid #fbe7b780;border-radius:14px;font:italic 600 15px/1.3 Georgia,serif}
+.story-paper{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:14px;
+  padding:clamp(18px,3vw,36px);background:linear-gradient(90deg,#d9c6a575,transparent 5%,#fffdfa40 70%,#ffe4b933);border-radius:0 14px 14px 0}
+#story-title{font-size:clamp(19px,2vw,24px);line-height:1.8;color:#823f2e}
+#story-copy{margin:auto 0;white-space:pre-line;line-height:2;font-weight:600;font-size:clamp(16px,1.65vw,19px);overflow-wrap:anywhere;text-wrap:balance}
+.story-speech{display:flex;align-items:center;gap:14px}
+#story-lumo{width:clamp(55px,6.6vw,78px);height:auto;flex:none;filter:drop-shadow(0 3px 2px #915b282b)}
+#story-read{position:relative;display:flex;align-items:center;flex:1;justify-content:space-between;gap:8px;
+  border-radius:17px;padding:12px 14px;background:#e2ece9;color:#164d58;text-align:left;box-shadow:0 2px #9fbebc}
+#story-read::before{content:"";position:absolute;left:-9px;top:44%;border:5px solid transparent;border-right:6px solid #e2ece9}
+#story-read svg{width:22px;flex:none}
+#story-fr{display:block;line-height:1.3;font:700 clamp(17px,2vw,21px)/1.3 Georgia,serif;text-wrap:balance}
+#story-ja{display:block;font-size:14px;line-height:1.8;margin-top:3px}
+#story-tip{margin:0;font-size:14px;font-weight:600;color:#6b563d;line-height:1.9}
+.story-actions{display:flex;gap:10px;align-items:stretch}
+#story-prev{flex:none;width:46px;color:#5a4a3c;font:28px/1 system-ui;border-radius:13px;border:1px solid #ba9f74}
+#btntutnext,#scr-tutorial .story-path{flex:1;min-width:0;padding:12px 5px;background:#b74930;color:#fffbef;
+  box-shadow:0 4px #873923;border-radius:13px;line-height:1.75;font-size:17px;text-wrap:balance}
+#scr-tutorial .story-path{padding:8px 3px;font-size:15px}
+#scr-tutorial #story-b{background:#275875;box-shadow:0 4px #18394e}
+.story-path small{display:block;font:italic 600 14px/1.35 Georgia,serif}
+#btntutnext span{padding-left:6px}
+@media (hover:hover) {
+  #scr-tutorial button:hover,#btntut:hover{filter:brightness(1.07)}
+}
+@media (prefers-reduced-motion:no-preference){
+  #scr-tutorial[data-effects="rich"] #story-books button{transition:transform .18s ease-out}
+  #scr-tutorial[data-effects="rich"] #story-books button:hover{transform:translateY(-5px)}
+  #scr-tutorial[data-effects="rich"] #story-lumo{animation:storyHop .42s ease-out}
+  #scr-tutorial[data-effects="rich"] [data-page="1"] #story-lumo{animation-name:storyTilt}
+  #scr-tutorial[data-effects="rich"] [data-page="3"] #story-lumo{animation-name:storyTilt}
+  #scr-tutorial[data-effects="rich"] :is([data-page="2"],[data-page="3"]) .story-light{
+    position:absolute;inset:0;background:radial-gradient(ellipse,#ffe99088,transparent 68%);animation:storyGlimmer .68s ease-out both}
+}
+@keyframes storyHop{0%,100%{transform:none}45%{transform:translateY(-7px) rotate(5deg)}}
+@keyframes storyTilt{0%,100%{transform:none}45%{transform:rotate(-8deg) scale(1.06)}}
+@keyframes storyGlimmer{0%{opacity:0;transform:scale(.3)}30%{opacity:.9}100%{opacity:0;transform:scale(1.2)}}
+@media(max-width:799px) and (min-height:521px), (max-width:559px){
+  .story-shell{max-width:540px}
+  .story-nav{margin-bottom:8px}
+  #story-reader{grid-template-columns:1fr}
+  .story-scene{min-height:0;height:min(41dvh,66vw,350px);border-radius:14px 14px 0 0}
+  #story-place{bottom:9px;left:9px;font-size:13px}
+  .story-paper{gap:10px;border-radius:0 0 14px 14px;padding:14px 18px 18px;background:linear-gradient(#e3ceb14f,transparent 8%)}
+  #story-title{font-size:19px}
+  #story-copy{font-size:16px;line-height:1.9}
+  #story-lumo{width:54px}
+  #story-read{padding:9px 12px}
+  #story-books{grid-template-columns:1fr;gap:18px}
+  #story-books button{grid-template-columns:36% minmax(0,1fr);align-content:stretch;align-items:center;min-height:92px}
+  #story-books img{height:100%;border-radius:6px 0 0 6px}
+  #story-books span{font-size:16px;padding:10px 8px 10px 15px}
+  #story-books small{font-size:13px;margin:0}
+  #story-help{margin-top:19px}
+  #story-shelf:not([hidden]){padding-bottom:2px}
+  .story-nav:has(#story-library[hidden]) #story-number{font-size:clamp(12px,3.55vw,16px);letter-spacing:.06em}
+  .story-nav:has(#story-library[hidden]) #story-number::before,
+  .story-nav:has(#story-library[hidden]) #story-number::after{margin:0 6px}
+}
+@media(max-height:735px) and (max-width:799px), (max-width:359px), (max-height:520px){
+  #scr-tutorial.on{padding:4px 9px 13px}
+  .story-nav{margin-bottom:5px}
+  #story-shelf>p{font-size:13px;margin:0 0 9px}
+  #story-books span{font-size:14px;line-height:1.75;padding:7px 5px 10px 10px}
+  #story-books small{font-size:12px}
+  .story-paper{padding:9px 13px 14px;gap:7px}
+  #story-title{font-size:17px;line-height:1.7}
+  #story-copy{font-size:15px;line-height:1.8}
+  #story-lumo{width:45px}
+  #story-read{padding:7px 10px}
+  #story-fr{font-size:16px}
+  #story-ja,#story-tip{font-size:12px;line-height:1.75}
+  #story-prev{width:44px}
+  #btntutnext{padding:7px;font-size:15px}
+  #scr-tutorial .story-path{font-size:13px;padding:5px 1px}
+  .story-actions{gap:7px}
+  .story-path small{font-size:13px}
+}
+@media(max-height:735px) and (max-width:559px), (min-height:521px) and (max-height:735px) and (max-width:799px){
+  .story-scene{height:clamp(115px,calc(100dvh - 398px),62vw)}
+  #story-reader:has(#story-tip:not([hidden])) .story-scene{height:clamp(110px,calc(100dvh - 429px),62vw)}
+}
+@media(max-height:520px) and (min-width:560px){
+  #story-reader{grid-template-columns:39% 61%}
+  .story-scene{min-height:0;height:100%}
+  #story-heading{font-size:20px}
+  #story-books img{height:clamp(64px,25vh,138px)}
+  #story-help{margin:13px auto 0}
+  #story-help summary{padding:2px}
+  #story-place{bottom:6px;left:6px;font-size:12px}
+  #story-number{font-size:14px}
+  .story-paper{padding:6px 12px 9px;gap:4px}
+  #story-title{font-size:16px}
+  #story-copy{font-size:14px;line-height:1.72}
+  #story-lumo{width:37px}
+  #story-read{padding:4px 10px}
+  #story-ja{margin-top:0}
+}
+@media(max-height:350px) and (min-width:560px){
+  #story-title,#story-shelf>p{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #story-books img{height:62px}
+  #story-books span{padding-block:3px 6px;font-size:13px}
+  #story-books small{font-size:11px;margin:0}
+  #story-heading{margin-bottom:5px}
+  #story-help{margin-top:9px}
+}

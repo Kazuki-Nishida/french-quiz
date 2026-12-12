@@ -109,7 +109,7 @@ body:has(:is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,
 #scr-home .hub-learning-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #scr-home .hub-learning-actions .row{display:contents}
 #scr-home .hub-learning-actions .btn{height:100%;margin:0;padding:14px 10px 10px;font-size:13px;line-height:2}
-#scr-home .hub-learning-actions :is(#btntut,#btngrammar){font-size:11px}
+#scr-home .hub-learning-actions #btngrammar{grid-column:1/-1;font-size:11px}
 #scr-home .hub-settings{background:#ffffffd9;border:1px solid #d7e2ea;border-radius:16px;margin-top:20px;padding:0 19px;color:#47667d}
 #scr-home .hub-settings>summary{cursor:pointer;font-size:14px;line-height:2;font-weight:700;padding:15px 0 12px;min-height:53px;list-style-position:inside}
 #scr-home .hub-settings[open]>summary{border-bottom:1px solid #e2e9ee}
@@ -376,7 +376,6 @@ body:has(:is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,
   #scr-home #journal-count{font-size:9px;line-height:1.9}
   #scr-home .hub-progress-card{padding:19px}#scr-home .hub-progress-card .big{font-size:18px}
   #scr-home .hub-home-side{gap:15px}#scr-home .hub-learning-actions .btn{font-size:12px;padding:12px 8px 9px}
-  #scr-home .hub-learning-actions :is(#btntut,#btngrammar){font-size:11px}
   #scr-home .hub-settings{padding-inline:15px}#scr-home .settings{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   #scr-home .tog{font-size:11px;padding:10px 6px 7px}#scr-home .segbtn{font-size:11px;flex:1;min-width:120px;padding:10px 6px 7px}
   #scr-setup .setup-launch{top:5px;padding:11px 12px;gap:11px;border-radius:13px;margin-bottom:18px}
@@ -839,22 +838,12 @@ html:has(#scr-quiz.on){scrollbar-gutter:stable}
   #scr-stock .study-companion-title::after,#scr-grammar .guidebook-heading::after{width:42px}
 }
 
-#scr-tutorial :is(.tuttitle,.tuttext,.tutgo){text-wrap:balance;line-break:strict}
 #scr-result .row .btn{flex:1 1 max-content;min-width:0;max-width:100%;text-wrap:balance}
 #scr-result .row{flex-wrap:wrap}
 :is(#scr-result,#scr-stock) .word-reading{display:block;color:var(--sub);font-size:13px;font-weight:600;line-height:1.55}
 #scr-quiz :is(.qkana,.okana),:is(#scr-result,#scr-stock) .word-reading{word-break:keep-all;overflow-wrap:anywhere}
 #scr-result .rrow .rt{min-width:0}
 #scr-result .rrow .rspeak{flex:none;min-width:44px;min-height:44px}
-@media(orientation:landscape) and (max-height:500px){
-  #scr-tutorial .tutoverlay{bottom:76px;max-height:calc(100% - 128px);overflow-y:auto}
-  #scr-tutorial .tutfoot{bottom:7px}
-  #scr-tutorial .tutfoot .btn{min-height:44px;padding:7px 12px;font-size:17px}
-  #scr-tutorial .tutdots{margin-bottom:5px}
-  #scr-tutorial .tutgo{font-size:clamp(18px,3.8vw,26px);line-height:1.65}
-  #scr-tutorial .tut-host{margin-bottom:4px}
-}
-
 /* The route stays in the same 44px slot when Next replaces the profile.
    Give the center column the space between the two controls, even at 320px. */
 @media(max-width:899px), (max-width:1024px) and (max-height:500px){

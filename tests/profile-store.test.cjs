@@ -91,7 +91,7 @@ function legacyV38Journeys() {
 }
 
 function collectFinaleRequirements(p) {
-  for (const [from, to, cost] of [["trocadero", "eiffel", 8], ["eiffel", "versailles", 16], ["versailles", "chambord", 24], ["chambord", "mont-saint-michel", 48], ["mont-saint-michel", "marseille", 48]]) {
+  for (const [from, to, cost] of [["trocadero", "eiffel", 30], ["eiffel", "versailles", 30], ["versailles", "chambord", 30], ["chambord", "mont-saint-michel", 48], ["mont-saint-michel", "marseille", 48]]) {
     Adventure.selectPath(p, from + "--" + to, NOW);
     for (let i = 0; i < cost; i++) Adventure.addCorrect(p, p.id + ":prepare:" + to + ":" + i, NOW + i, { level: "A1", review: false, wordKey: to });
   }
@@ -378,7 +378,7 @@ test("character collection and mixed learning footprints round trip with pending
   const db = ProfileStore.prepare(legacyData(), Adventure);
   const p = db.profiles[0];
   Adventure.selectPath(p, "trocadero--eiffel", NOW);
-  for (let i = 0; i < 11; i++) Adventure.addCorrect(p, "visit:" + i, NOW + i, { level: i % 2 ? "A1" : "C2", review: i % 3 === 0, wordKey: "word-" + i });
+  for (let i = 0; i < 33; i++) Adventure.addCorrect(p, "visit:" + i, NOW + i, { level: i % 2 ? "A1" : "C2", review: i % 3 === 0, wordKey: "word-" + i });
   p.adventure.characters.lumie.extraCharacter = "keep";
   p.adventure.visited.eiffel.learning.extraLearning = "keep";
   const second = clone(legacyData().profiles[0]); second.id = 102; second.xp = 0;
@@ -389,7 +389,7 @@ test("character collection and mixed learning footprints round trip with pending
   const imported = ProfileStore.importData(JSON.stringify(db), storage, LS_KEY, Adventure);
   assert.deepEqual(imported, db);
   assert.equal(imported.profiles[0].adventure.pendingUnits, 3);
-  assert.equal(Adventure.summarizeLearning(imported.profiles[0].adventure.visited.eiffel.learning).total, 8);
+  assert.equal(Adventure.summarizeLearning(imported.profiles[0].adventure.visited.eiffel.learning).total, 30);
   assert.equal(Adventure.summarizeLearning(imported.profiles[0].adventure.pendingLearning).total, 3);
   assert.deepEqual(imported.profiles[1].adventure.characters, {});
   assert.equal(imported.profiles[0].adventure.characters.lumie.extraCharacter, "keep");
@@ -399,10 +399,10 @@ test("character collection and mixed learning footprints round trip with pending
 test("inconsistent footprints and fabricated character locations fail import without replacing good storage", () => {
   const good = ProfileStore.prepare(legacyData(), Adventure);
   Adventure.selectPath(good.profiles[0], "trocadero--eiffel", NOW);
-  for (let i = 0; i < 8; i++) Adventure.addCorrect(good.profiles[0], "visit:" + i, NOW + i, { level: "B2", review: true, wordKey: "mot" });
+  for (let i = 0; i < 30; i++) Adventure.addCorrect(good.profiles[0], "visit:" + i, NOW + i, { level: "B2", review: true, wordKey: "mot" });
   for (const mutate of [
-    s => { s.visited.eiffel.learning.buckets["B2|review"] = 7; },
-    s => { s.visited.eiffel.learning.samples[0].count = 9; },
+    s => { s.visited.eiffel.learning.buckets["B2|review"] = 29; },
+    s => { s.visited.eiffel.learning.samples[0].count = 31; },
     s => { s.characters.lumie.placeId = "chambord"; },
     s => { delete s.characters.lumie; }
   ]) {
@@ -444,6 +444,53 @@ test("actual v38 two-profile backup preserves all schema-two journey bytes on lo
   assert.equal(JSON.stringify(reload.profiles[1]), secondBefore);
 });
 
+test("backups keep old manual and guided distances through the last step, then preview a thirty-step road", () => {
+  for (const [to, cost, guided] of [
+    ["seine", 3, false], ["eiffel", 8, false], ["versailles", 16, false], ["caen", 24, false],
+    ["marseille", 48, false], ["seine", 10, true], ["chambord", 20, true], ["strasbourg", 30, true]
+  ]) {
+    const raw = legacyData(), state = Adventure.ensure(raw.profiles[0], NOW);
+    state.introCompleted = true;
+    const edgeId = "trocadero--" + to, progress = cost - 1;
+    state.activeLeg = { edgeId, from: "trocadero", to, requiredUnits: cost, progressUnits: progress,
+      learning: { buckets: { "A1|regular": progress }, samples: [] } };
+    if (guided) {
+      state.activeLeg.guided = true;
+      state.pendingUnits = 2;
+      state.pendingLearning.buckets["B1|review"] = 2;
+    }
+    state.earnedUnits = state.pendingUnits + progress;
+    const storage = memoryStorage();
+    const imported = ProfileStore.importData(JSON.stringify(raw), storage, LS_KEY, Adventure);
+    const p = imported.profiles[0];
+    assert.deepEqual(p.adventure, state, edgeId);
+    assert.equal(Adventure.getGuidedRoad(p).cost, cost);
+    assert.equal(Adventure.getRoundTravel(p).remainingUnits, 1);
+    assert.equal(Adventure.addCorrect(p, "last", NOW).arrived, to);
+    const report = Adventure.getRoundTravel(p, {
+      startEdgeId: edgeId, startGuided: guided, startRequiredUnits: cost, startProgress: progress,
+      guided: true, earned: 1, arrivals: [to]
+    });
+    assert.deepEqual([report.beforeUnits, report.requiredUnits, report.nextStop.requiredUnits], [progress, cost, 30]);
+    assert.deepEqual(p.adventure.pendingLearning, state.pendingLearning);
+    assert.equal(Adventure.summarizeLearning(p.adventure.visited[to].learning).total, cost);
+    assert.deepEqual(ProfileStore.importData(JSON.stringify(imported), storage, LS_KEY, Adventure), imported);
+    assert.equal(Adventure.startGuidedRoad(p, NOW).changed, true);
+    assert.equal(p.adventure.activeLeg.requiredUnits, 30);
+  }
+});
+
+test("an old price cannot be borrowed from an unrelated road or a different travel mode", () => {
+  const raw = legacyData(), p = raw.profiles[0];
+  Adventure.selectPath(p, "trocadero--eiffel", NOW);
+  for (const [guided, requiredUnits] of [[false, 10], [false, 16], [false, 24], [true, 8], [true, 20]]) {
+    Object.assign(p.adventure.activeLeg, { guided, requiredUnits });
+    const storage = memoryStorage();
+    assert.throws(() => ProfileStore.importData(JSON.stringify(raw), storage, LS_KEY, Adventure), /対応していない旅/);
+    assert.equal(storage.writes, 0);
+  }
+});
+
 test("new Versailles and Marseille discoveries, carryover, and learning remain independent across backup", () => {
   const db = ProfileStore.prepare(legacyData(), Adventure);
   const second = clone(legacyData().profiles[0]); second.id = 102; second.xp = 0;
@@ -451,7 +498,7 @@ test("new Versailles and Marseille discoveries, carryover, and learning remain i
   db.profiles.push(second);
   const a = db.profiles[0], b = db.profiles[1];
   Adventure.selectPath(a, "trocadero--versailles", NOW);
-  for (let i = 0; i < 18; i++) Adventure.addCorrect(a, "versailles:" + i, NOW + i, { level: "A1", review: true, wordKey: "jardin::庭" });
+  for (let i = 0; i < 32; i++) Adventure.addCorrect(a, "versailles:" + i, NOW + i, { level: "A1", review: true, wordKey: "jardin::庭" });
   Adventure.selectPath(b, "trocadero--marseille", NOW);
   for (let i = 0; i < 49; i++) Adventure.addCorrect(b, "marseille:" + i, NOW + i, { level: "C2", review: false, wordKey: "port::港" });
   const storage = memoryStorage();
@@ -461,7 +508,7 @@ test("new Versailles and Marseille discoveries, carryover, and learning remain i
   assert.deepEqual(Object.keys(restored.profiles[1].adventure.characters), ["sol"]);
   assert.equal(restored.profiles[0].adventure.pendingUnits, 2);
   assert.equal(restored.profiles[1].adventure.pendingUnits, 1);
-  assert.equal(Adventure.summarizeLearning(restored.profiles[0].adventure.visited.versailles.learning).reviewCount, 16);
+  assert.equal(Adventure.summarizeLearning(restored.profiles[0].adventure.visited.versailles.learning).reviewCount, 30);
   assert.deepEqual(Adventure.summarizeLearning(restored.profiles[1].adventure.visited.marseille.learning).countsByLevel, { C2: 48 });
   const bBefore = JSON.stringify(restored.profiles[1]);
   Adventure.returnTo(restored.profiles[0], "trocadero");
