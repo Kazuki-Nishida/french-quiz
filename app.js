@@ -1,5 +1,5 @@
 "use strict";
-const APP_VER = "v83 · Carnet de voyage";
+const APP_VER = "v84 · Carnet de voyage";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
 const MAX_PROFILES = 6;

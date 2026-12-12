@@ -1264,6 +1264,26 @@ test('saving after an XP write failure recovers the latest total without repeati
   assert.equal(fresh.inspect('totalAnswered(prof())'), 2);
 });
 
+test('home speech cancels the last line and only reads the newest request when voices load', () => {
+  const h = harness(undefined, { voices: [] });
+  let say, cancels = 0;
+  h.context.AdventureView.renderHomePreview = (_container, _profile, actions) => { say = actions.onSpeak; };
+  h.context.speechSynthesis.cancel = () => { cancels++; };
+  h.run('renderHome()');
+  const lines = WorldData.sceneryLines.trocadero;
+  say(lines[0][0]);
+  say(lines[1][0]);
+  assert.deepEqual(h.speech, []);
+  const voice = frenchVoice('Audrey (Premium)');
+  h.setVoices([voice]);
+  h.flushTimers();
+  assert.deepEqual(h.speech, [lines[1][0]]);
+  const before = cancels;
+  say(lines[2][0]);
+  assert.equal(cancels, before + 1);
+  assertSpokenWith(h, voice, lines[2][0]);
+});
+
 test('talking saves only the current profile’s place-specific conversation and includes it in the backup', async () => {
   const h = harness();
   let onTalk;

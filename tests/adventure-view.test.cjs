@@ -510,23 +510,32 @@ test("home preview shows the actual next vehicle and does not invent another rew
   }
 });
 
-test("Lumo talks about each postcard without altering the journey and speaks only on request", () => {
+test("Lumo speaks each new French line once and the speaker replays it without advancing", () => {
   const h = harness(), home = h.container(), p = profile();
   const spoken = [];
-  for (const place of [WorldData.getNode('trocadero'), WorldData.getNode('strasbourg')]) {
-    if (place.id === 'strasbourg') Adventure.selectPath(p, 'trocadero--strasbourg', NOW);
+  p.adventure.introCompleted = true;
+  for (let i = 0; i < WorldData.nodes.length - 1; i++) {
+    const road = Adventure.getGuidedRoad(p);
+    Adventure.startGuidedRoad(p, NOW);
+    correct(p, road.cost, 'talk-' + i);
+  }
+  for (const place of [...WorldData.nodes, WorldData.finale]) {
+    if (place === WorldData.finale) Adventure.startFinale(p, NOW);
+    else Adventure.returnTo(p, place.id);
     const saved = JSON.stringify(p);
+    spoken.length = 0;
     h.view.renderHomePreview(home, p, {onSpeak: line => spoken.push(line)});
+    assert.deepEqual(spoken, [], 'rendering the home screen stays silent');
     const picture = home.querySelector('.av-scene-art').getAttribute('src').split('?')[0];
-    assert.equal(picture, place.postcard);
+    assert.equal(picture, place.postcard || place.illustration);
     const expected = WorldData.sceneryLines[place.id];
     for (const line of [...expected, expected[0]]) {
       const before = spoken.length;
       click(home, '[data-lumo-hello]');
       assert.equal(home.querySelector('.av-quote-text').querySelector('strong').textContent, line[0]);
-      assert.equal(spoken.length, before);
+      assert.deepEqual(spoken.slice(before), [line[0]]);
       click(home, '[data-lumo-speak]');
-      assert.equal(spoken.at(-1), line[0]);
+      assert.deepEqual(spoken.slice(before), [line[0], line[0]]);
     }
     assert.equal(JSON.stringify(p), saved);
   }
@@ -584,13 +593,15 @@ test("Lumo resumes the right place's line, including its French audio, without a
   });
   p.lumoTalk = { [place.id]: lines.length - 1 };
   show();
+  assert.deepEqual(spoken, []);
   click(home, '[data-lumo-speak]');
   assert.equal(spoken.at(-1), lines.at(-1)[0]);
   assert.deepEqual(updates, []);
   click(home, '[data-lumo-hello]');
   assert.deepEqual(updates, [[place.id, 0]]);
   click(home, '[data-lumo-speak]');
-  assert.equal(spoken.at(-1), lines[0][0]);
+  assert.deepEqual(spoken, [lines.at(-1)[0], lines[0][0], lines[0][0]]);
+  assert.deepEqual(updates, [[place.id, 0]], 'replay does not change the saved position');
   for (const invalid of [-1, lines.length, '1']) {
     p.lumoTalk[place.id] = invalid;
     show();

@@ -375,6 +375,7 @@
       lineIndex = (lineIndex + 1) % lines.length;
       line = lines[lineIndex];
       container.querySelector('.av-quote-text').innerHTML = quoteText();
+      handlers.onSpeak?.(line[0]);
       handlers.onTalk?.(place.id, lineIndex);
       const motion = modeOf(state) === 'rich' && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       const poses = [['look-up', 'look'], ['arrival', 'wave'], ['look-left', 'look'], ['correct', 'hop']];
