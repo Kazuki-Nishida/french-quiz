@@ -9,7 +9,7 @@
     {
       id: "fruit", title: "りんごとみかん",
       open: ["Tu préfères les pommes ou les mandarines ?","りんごとみかん、どっちが[好|す]き？"],
-      ask: [["Et toi, pommes ou mandarines ?","ルモはりんごとみかん、どっちが[好|す]き？"],["Les mandarines ! J’adore leur parfum sur mes doigts.","みかん！ [指|ゆび]に[残|のこ]るみかんの[香|かお]りが[大好|だいす]き。"]],
+      ask: [["Lumo, tu préfères les pommes ou les mandarines ?","ルモはりんごとみかん、どっちが[好|す]き？"],["Les mandarines ! J’adore leur parfum sur mes doigts.","みかん！ [指|ゆび]に[残|のこ]るみかんの[香|かお]りが[大好|だいす]き。"]],
       branches: [
         [["Je préfère les mandarines !","みかんのほうが[好|す]き！"],
           ["Moi aussi ! On partage cette mandarine ?","ぼくもだよ！ このみかん、[半分|はんぶん]こする？"], [
@@ -43,7 +43,7 @@
     {
       id: "glace", title: "アイスをどうぞ",
       open: ["Quel parfum de glace tu veux goûter ?","どんな[味|あじ]のアイスを[食|た]べてみたい？"],
-      ask: [["Tu inventerais quel parfum ?","ルモならどんな[味|あじ]を[作|つく]る？"],["Nuage au miel ! Tout doux, tout léger.","はちみつ[雲|ぐも]のアイス！ やさしい[甘|あま]さで、ふわふわ。"]],
+      ask: [["Tu inventerais quel parfum de glace ?","ルモならどんな[味|あじ]のアイスを[作|つく]る？"],["Nuage au miel ! Tout doux, tout léger.","はちみつ[雲|ぐも]のアイス！ やさしい[甘|あま]さで、ふわふわ。"]],
       branches: [
         [["Fraise !","いちご！"],
           ["Une belle boule rose ! En pot ou en cornet ?","ピンクのまんまるアイス！ カップにする？ コーンにする？"], [
@@ -60,7 +60,7 @@
     {
       id: "picnic", title: "ピクニックのかご",
       open: ["On met quoi dans notre panier de pique-nique ?","ピクニックのかごに[何|なに]を[入|い]れようか？"],
-      ask: [["Tu as pensé à la nappe ?","ルモ、[敷物|しきもの]もちゃんと[持|も]った？"],["Oui, la rouge à carreaux. Elle me sert de cape !","うん、[赤|あか]いチェックのだよ。[今|いま]はぼくのマント！"]],
+      ask: [["Tu as pris une nappe pour le pique-nique ?","ピクニックの[敷物|しきもの]は[持|も]った？"],["Oui, la rouge à carreaux. Elle me sert de cape !","うん、[赤|あか]いチェックのだよ。[今|いま]はぼくのマント！"]],
       branches: [
         [["Des sandwichs !","サンドイッチ！"],
           ["Bonne idée ! On les garnit avec quoi ?","いいね！ [何|なに]をはさむ？"], [
@@ -145,7 +145,7 @@
     {
       id: "marche", title: "マルシェの[朝|あさ]",
       open: ["Sur le marché, tu préfères les fruits ou les fromages ?","マルシェでは、くだものとチーズのどっちが[好|す]き？"],
-      ask: [["Qu’est-ce que tu dis au marchand ?","ルモ、お[店|みせ]の[人|ひと]になんて[言|い]うの？"],["Je dis bonjour, puis je demande si je peux goûter !","こんにちはって[言|い]ってから、[味見|あじみ]してもいいか[聞|き]くよ！"]],
+      ask: [["Au marché, tu dis quoi au marchand ?","マルシェでお[店|みせ]の[人|ひと]になんて[言|い]うの？"],["Je dis bonjour, puis je demande si je peux goûter !","こんにちはって[言|い]ってから、[味見|あじみ]してもいいか[聞|き]くよ！"]],
       branches: [
         [["Les fruits, surtout les cerises !","くだもの、[特|とく]にさくらんぼ！"],
           ["Regarde ces cerises ! Tu en veux combien ?","あのさくらんぼを[見|み]て！ どのくらいほしい？"], [
@@ -215,7 +215,7 @@
     {
       id: "france", title: "フランスのどこが[好|す]き？",
       open: ["En France, tu préfères Paris ou le bord de mer ?","フランスなら、パリと[海辺|うみべ]、どっちが[好|す]き？"],
-      ask: [["Et toi, quel est ton endroit préféré en France ?","ルモはフランスのどこがいちばん[好|す]き？"],["Le Vieux-Port de Marseille ! Les bateaux dansent sur l’eau.","マルセイユの[旧港|きゅうこう]！ [船|ふね]が[水|みず]の[上|うえ]でおどってるんだ。"]],
+      ask: [["Quel est ton endroit préféré en France, Lumo ?","ルモはフランスのどこがいちばん[好|す]き？"],["Le Vieux-Port de Marseille ! Les bateaux dansent sur l’eau.","マルセイユの[旧港|きゅうこう]！ [船|ふね]が[水|みず]の[上|うえ]でおどってるんだ。"]],
       branches: [
         [["J’adore Paris !","パリが[大好|だいす]き！"],
           ["Paris, alors ! Tu me montres quoi en premier ?","じゃあパリだね！ [最初|さいしょ]に[何|なに]を[見|み]せてくれる？"], [
@@ -300,7 +300,7 @@
     {
       id: "strasbourg", title: "ストラスブールのさかさまの[町|まち]",
       open: ["À Strasbourg, tu regardes les maisons ou leur reflet dans l’eau ?","ストラスブールで[家|いえ]を[見|み]る？ それとも[水|みず]に[映|うつ]った[家|いえ]？"],
-      ask: [["Où veux-tu te promener ?","ルモはどこを[散歩|さんぽ]したい？"],["À la Petite France. Je veux dessiner au bord de l’eau.","プティット・フランスだよ。[水辺|みずべ]で[絵|え]をかきたいんだ。"]],
+      ask: [["Où veux-tu te promener à Strasbourg ?","ルモはストラスブールのどこを[散歩|さんぽ]したい？"],["À la Petite France. Je veux dessiner au bord de l’eau.","プティット・フランスだよ。[水辺|みずべ]で[絵|え]をかきたいんだ。"]],
       branches: [
         [["Les maisons colorées !","カラフルな[家|いえ]！"],
           ["Et toi, tu voudrais une porte de quelle couleur ?","きみなら、どんな[色|いろ]のドアがいい？"], [
@@ -317,7 +317,7 @@
     {
       id: "mont-saint-michel", title: "モン・サン・ミシェルの[秘密|ひみつ]",
       open: ["De loin, le Mont-Saint-Michel ressemble à quoi ?","[遠|とお]くから[見|み]ると、モン・サン・ミシェルは[何|なに]に[見|み]える？"],
-      ask: [["Tu préfères le Mont le matin ou le soir ?","ルモは[朝|あさ]と[夕方|ゆうがた]、どっちのモン・サン・ミシェルが[好|す]き？"],["Le soir, quand la première lumière s’allume tout en haut.","[夕方|ゆうがた]かな。てっぺんに[最初|さいしょ]の[明|あ]かりがつくころ。"]],
+      ask: [["Tu préfères le Mont-Saint-Michel le matin ou le soir ?","ルモは[朝|あさ]と[夕方|ゆうがた]、どっちのモン・サン・ミシェルが[好|す]き？"],["Le soir, quand la première lumière s’allume tout en haut.","[夕方|ゆうがた]かな。てっぺんに[最初|さいしょ]の[明|あ]かりがつくころ。"]],
       branches: [
         [["À un château de sable.","[砂|すな]のお[城|しろ]みたい。"],
           ["Un château géant ! Qui a pu le construire ?","すごく[大|おお]きなお[城|しろ]だね！ だれが[作|つく]ったのかな？"], [
@@ -368,7 +368,7 @@
     {
       id: "versailles", title: "ヴェルサイユの[舞踏会|ぶとうかい]",
       open: ["Ce soir, il y a un bal à Versailles. Tu fais quoi ?","[今夜|こんや]はヴェルサイユで[舞踏会|ぶとうかい]だよ。きみは[何|なに]をする？"],
-      ask: [["Tu mets quoi pour le bal ?","ルモは[舞踏会|ぶとうかい]に[何|なに]を[着|き]ていくの？"],["Un nœud papillon. Le mien est presque aussi grand que moi !","ちょうネクタイだよ。ぼくと[同|おな]じくらい[大|おお]きいんだ！"]],
+      ask: [["Tu mettrais quoi pour un bal à Versailles ?","ヴェルサイユの[舞踏会|ぶとうかい]なら、[何|なに]を[着|き]ていく？"],["Un nœud papillon. Le mien est presque aussi grand que moi !","ちょうネクタイだよ。ぼくと[同|おな]じくらい[大|おお]きいんだ！"]],
       branches: [
         [["Je danse avec toi !","ルモとおどる！"],
           ["Tu m’apprends un pas de danse ?","ダンスのステップを[教|おし]えてくれる？"], [
@@ -421,7 +421,7 @@
     {
       id: "today", title: "[今日|きょう]の[気分|きぶん]",
       open: ["Comment ça va aujourd’hui ?","[今日|きょう]はどんな[気分|きぶん]？"],
-      ask: [["Et toi, ça va ?","ルモは[元気|げんき]？"],["Oui ! J’aime bien discuter avec toi.","うん！ きみとおしゃべりするの、[好|す]きなんだ。"]],
+      ask: [["Ça va, Lumo ?","ルモは[元気|げんき]？"],["Oui ! J’aime bien discuter avec toi.","うん！ きみとおしゃべりするの、[好|す]きなんだ。"]],
       branches: [
         [["Super bien !","すっごく[元気|げんき]！"],
           ["Génial ! On fait quoi pour fêter ça ?","やった！ お[祝|いわ]いに[何|なに]する？"], [
@@ -627,7 +627,7 @@
     {
       id: "clouds", title: "くものおうち",
       open: ["On habite sur un nuage. On construit quoi ?","くもの[上|うえ]にすむよ。なにを[作|つく]ろう？"],
-      ask: [["Où est ton lit ?","ルモのベッドはどこ？"],["Sous mon oreiller ! Ici, tout est moelleux.","まくらの[下|した]だよ！ ここはどこもふかふかなんだ。"]],
+      ask: [["Sur un nuage, où serait ton lit ?","くもの[上|うえ]なら、ルモのベッドはどこ？"],["Sous mon oreiller ! Ici, tout est moelleux.","まくらの[下|した]だよ！ ここはどこもふかふかなんだ。"]],
       branches: [
         [["Un grand toboggan !","おおきなすべり[台|だい]！"],
           ["J’y monte ! On glisse jusqu’où ?","のぼったよ！ どこまですべる？"], [
@@ -661,7 +661,7 @@
     {
       id: "tiny", title: "ちいさくなったら",
       open: ["On a la taille d’une fourmi ! On va où ?","アリとおなじおおきさになったよ！ どこへいく？"],
-      ask: [["Tu as peur ?","ルモ、こわい？"],["Un peu. Ta main, s’il te plaît !","ちょっとね。[手|て]、つないで！"]],
+      ask: [["Ça te fait peur d’être aussi petit qu’une fourmi ?","アリくらい[小|ちい]さくなるの、こわい？"],["Un peu. Ta main, s’il te plaît !","ちょっとね。[手|て]、つないで！"]],
       branches: [
         [["Dans une fleur.","お[花|はな]のなか。"],
           ["Ça sent bon ! On attend qui ?","いいにおい！ だれをまとうか？"], [
@@ -695,7 +695,7 @@
     {
       id: "invisible", title: "とうめいマント",
       open: ["J’ai une cape magique. Tu veux l’essayer ?","まほうのマントがあるよ。きてみる？"],
-      ask: [["Elle est de quelle couleur ?","なんいろのマント？"],["Mystère ! Même la cape est invisible.","なぞだよ！ マントまでとうめいなんだ。"]],
+      ask: [["De quelle couleur est ta cape magique ?","ルモのまほうのマントはなんいろ？"],["Mystère ! Même la cape est invisible.","なぞだよ！ マントまでとうめいなんだ。"]],
       branches: [
         [["Oui, à moi !","うん、かして！"],
           ["Je ne te vois plus ! Tu es où ?","きみが[見|み]えない！ どこ？"], [
@@ -729,7 +729,7 @@
     {
       id: "stars", title: "[星|ほし]をつないで",
       open: ["Relie ces étoiles avec ton doigt. Tu vois quoi ?","あの[星|ほし]を[指|ゆび]でつないでみて。[何|なに]が[見|み]える？"],
-      ask: [["Et toi, tu vois quoi dans le ciel ?","ルモには[空|そら]に[何|なに]が[見|み]える？"],["Une patte ! Regarde, là, les quatre petits coussinets !","どうぶつの[足|あし]！ ほら、あそこに[小|ちい]さな[肉球|にくきゅう]がよっつ！"]],
+      ask: [["Tu vois quoi dans les étoiles, Lumo ?","ルモには[星|ほし]が[何|なに]に[見|み]える？"],["Une patte ! Regarde, là, les quatre petits coussinets !","どうぶつの[足|あし]！ ほら、あそこに[小|ちい]さな[肉球|にくきゅう]がよっつ！"]],
       branches: [
         [["Un chat avec une longue queue.","しっぽの[長|なが]いねこ。"],
           ["Oh, sa queue bouge ! Qu’est-ce qu’il regarde ?","あっ、しっぽが[動|うご]いた！ [何|なに]を[見|み]てるのかな？"], [
@@ -746,7 +746,7 @@
     {
       id: "time-machine", title: "タイムマシン",
       open: ["Ma machine à voyager dans le temps marche ! On va quand ?","タイムマシンが[動|うご]いたよ！ いつの[時代|じだい]に[行|い]く？"],
-      ask: [["Comment on rentre chez nous ?","どうやっておうちに[帰|かえ]るの？"],["On appuie sur le bouton en forme de maison. Facile !","おうちの[形|かたち]のボタンを[押|お]すんだ。かんたんだよ！"]],
+      ask: [["Comment on rentre avec ta machine à voyager dans le temps ?","タイムマシンでどうやっておうちに[帰|かえ]るの？"],["On appuie sur le bouton en forme de maison. Facile !","おうちの[形|かたち]のボタンを[押|お]すんだ。かんたんだよ！"]],
       branches: [
         [["Au temps des dinosaures !","[恐竜|きょうりゅう]の[時代|じだい]！"],
           ["Un bébé dinosaure nous suit ! Il veut quoi ?","[赤|あか]ちゃん[恐竜|きょうりゅう]がついてくる！ [何|なに]がしたいのかな？"], [
@@ -763,7 +763,7 @@
     {
       id: "castle", title: "お[城|しろ]のひみつの[部屋|へや]",
       open: ["Deux portes dans la tour du château ! Laquelle on ouvre ?","お[城|しろ]の[塔|とう]にドアがふたつ！ どっちを[開|あ]けよう？"],
-      ask: [["Tu dormirais dans ce château ?","ルモはこのお[城|しろ]で[寝|ね]てみたい？"],["Oui, dans la tour ! Mais pas le soir où les fantômes répètent.","うん、[塔|とう]の[中|なか]でね！ でも、おばけたちが[練習|れんしゅう]する[夜|よる]はパス。"]],
+      ask: [["Tu dormirais dans un château ?","ルモはお[城|しろ]で[寝|ね]てみたい？"],["Oui, dans la tour ! Mais pas le soir où les fantômes répètent.","うん、[塔|とう]の[中|なか]でね！ でも、おばけたちが[練習|れんしゅう]する[夜|よる]はパス。"]],
       branches: [
         [["La porte avec la couronne.","[王冠|おうかん]のついたドア。"],
           ["Un trône minuscule ! Qui est le roi ici ?","ちっちゃな[王様|おうさま]のいすだ！ ここの[王様|おうさま]はだれかな？"], [
@@ -780,7 +780,7 @@
     {
       id: "magic-paint", title: "[魔法|まほう]の[絵|え]の[具|ぐ]",
       open: ["Tout ce qu’on dessine prend vie ! Tu dessines quoi ?","[描|か]いたものがみんな[動|うご]きだすよ！ [何|なに]を[描|か]く？"],
-      ask: [["Tu as déjà essayé ce pinceau ?","ルモはもうこの[筆|ふで]を[使|つか]ってみた？"],["Oui. J’ai dessiné mes chaussures et elles sont parties sans moi !","うん。くつを[描|か]いたら、ぼくを[置|お]いて[行|い]っちゃった！"]],
+      ask: [["Tu as déjà essayé un pinceau magique ?","まほうの[筆|ふで]を[使|つか]ったことある？"],["Oui. J’ai dessiné mes chaussures et elles sont parties sans moi !","うん。くつを[描|か]いたら、ぼくを[置|お]いて[行|い]っちゃった！"]],
       branches: [
         [["Un petit robot.","[小|ちい]さなロボット。"],
           ["Il ouvre un œil. Quel est son premier mot ?","[片目|かため]を[開|あ]けたよ。[最初|さいしょ]になんて[言|い]うかな？"], [
@@ -814,7 +814,7 @@
     {
       id: "wishes", title: "[願|ねが]いがかなう[噴水|ふんすい]",
       open: ["Cette fontaine réalise un vœu. Tu souhaites quoi ?","この[噴水|ふんすい]は[願|ねが]いをひとつかなえてくれるよ。[何|なに]をお[願|ねが]いする？"],
-      ask: [["Et toi, quel serait ton vœu ?","ルモなら[何|なに]をお[願|ねが]いする？"],["Une poche sans fond pour garder tous nos souvenirs !","ふたりの[思|おも]い[出|で]を[全部|ぜんぶ]しまえる、[底|そこ]なしのポケット！"]],
+      ask: [["Si tu pouvais faire un vœu, ce serait quoi ?","ルモなら[何|なに]をお[願|ねが]いする？"],["Une poche sans fond pour garder tous nos souvenirs !","ふたりの[思|おも]い[出|で]を[全部|ぜんぶ]しまえる、[底|そこ]なしのポケット！"]],
       branches: [
         [["Comprendre les animaux !","どうぶつのことばがわかるようになりたい！"],
           ["Écoute le pigeon sur le banc. Qu’est-ce qu’il dit ?","ベンチのハトに[耳|みみ]をすませて。なんて[言|い]ってる？"], [

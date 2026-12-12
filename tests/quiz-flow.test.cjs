@@ -278,9 +278,9 @@ function frenchVoice(name, lang = 'fr-FR', extras = {}) {
 
 test('café replies, spoken previews, side questions, transcript and undo preserve the quiz and travel records', () => {
   const h = harness(), el = id => h.document.getElementById(id);
-  h.run("renderHome();go('scr-home')");
+  h.run("renderHome();go('scr-home');Math.random=()=>0.99999");
   const initial = h.inspect('DB'), raw = h.storage.raw, writes = h.storage.writes;
-  const fruit = h.context.LumoTopics.snacks[0], france = h.context.LumoTopics.voyages[0];
+  const [fruit,crepe] = h.context.LumoTopics.snacks;
   const option = (i,j=0) => el('chat-replies').children[i].children[j];
   el('btnchat').click();
   assert.equal(h.inspect('current'),'scr-chat');
@@ -307,14 +307,21 @@ test('café replies, spoken previews, side questions, transcript and undo preser
   el('chat-undo').click();
   option(1).click();
   assert.equal(h.speech.at(-1),fruit.branches[0][2][1][1][0]);
+  assert.ok(el('chat-next').hidden);
+  const turn = el('chat-line').innerHTML;
   option(0).click();
-  assert.equal(h.speech.at(-1),france.ask[1][0]);
-  assert.equal(el('chat-scene').src,WorldData.getNode('marseille').postcard);
-  assert.equal(el('chat-transcript').children.length,3);
-  el('chat-transcript').children[2].click();
-  assert.equal(h.speech.at(-1),france.open[0]);
-  option(0).click();
-  assert.equal(el('chat-scene').src,WorldData.getNode('eiffel').postcard);
+  assert.equal(h.speech.at(-1),crepe.ask[1][0]);
+  assert.equal(el('chat-transcript').children.length,10);
+  el('chat-transcript').children[9].click();
+  assert.equal(h.speech.at(-1),crepe.open[0]);
+  el('chat-undo').click();
+  assert.equal(el('chat-line').innerHTML,turn);
+  const prompt = option(1).innerHTML;
+  option(1).click();
+  assert.equal(h.speech.at(-1),crepe.open[0]);
+  assert.ok(el('chat-transcript').children[7].innerHTML.includes(prompt));
+  el('chat-undo').click();
+  assert.equal(option(1).innerHTML,prompt);
   el('btnback').click();
   assert.equal(h.inspect('current'),'scr-home');
   assert.deepEqual(h.inspect('DB'),initial);
@@ -324,25 +331,26 @@ test('café replies, spoken previews, side questions, transcript and undo preser
   assert.equal(h.inspect('current'),'scr-tutorial');
 });
 
-test('topic picker returns to the pending turn and can start with the child, with manual playback while muted', () => {
+test('a child can lead straight into a new conversation and play phrases while autoplay is off', () => {
   const h = harness(), el = id => h.document.getElementById(id);
-  h.run("DB.settings.sound=false;renderHome();go('scr-home')");
+  h.run("DB.settings.sound=false;renderHome();go('scr-home');Math.random=()=>0.99999");
   el('btnchat').click();
   assert.equal(el('chat-auto').getAttribute('aria-pressed'),'false');
   assert.equal(h.speech.length,0);
-  const previous = el('chat-line').innerHTML;
-  el('chat-menu').click();
-  assert.ok(el('chat-table').hidden);
-  assert.equal(el('chat-topics').children.length,12);
-  el('chat-themes').children[2].click();
-  el('chat-menu').click();
-  assert.equal(el('chat-line').innerHTML,previous);
-  el('chat-menu').click();
-  el('chat-initiate').click();
-  el('chat-themes').children[1].click();
-  const topics = h.context.LumoTopics.voyages;
+  const topics = Object.values(h.context.LumoTopics).flat();
   const caen = topics.find(t => t.id==='caen');
-  const selected = el('chat-topics').children[topics.indexOf(caen)];
+  for(let i=0;i<topics.indexOf(caen)-1;i++){
+    if(topics[i].id === 'france'){
+      el('chat-replies').children[2].children[0].click();
+      assert.equal(el('chat-scene').src,WorldData.getNode('marseille').postcard);
+      el('chat-replies').children[0].children[0].click();
+      assert.equal(el('chat-scene').src,WorldData.getNode('eiffel').postcard);
+    }
+    el('chat-next').click();
+  }
+  el('chat-replies').children[0].children[0].click();
+  el('chat-replies').children[0].children[0].click();
+  const selected = el('chat-replies').children[1].children[0];
   assert.ok(selected.innerHTML.replaceAll('\u202f',' ').includes(caen.ask[0][0]));
   selected.click();
   assert.equal(h.speech.length,0);
@@ -362,27 +370,70 @@ test('topic picker returns to the pending turn and can start with the child, wit
   assert.equal(h.inspect('DB.settings.sound'),false);
 });
 
-test('automatic conversations cover all 48 without repetition and stay separate for each traveler', () => {
+test('conversation shuffles from the first line with no menu, avoids repeats across laps and separates travelers', () => {
+  assert.doesNotMatch(page,/id="chat-(?:menu|library|themes|topic|direction)"|話題を選ぶ/);
   const h = harness(JSON.stringify({profiles:[legacyProfile(1),legacyProfile(2)],active:1}));
   const el = id => h.document.getElementById(id);
-  h.run("renderHome();go('scr-home')");
+  h.run("renderHome();go('scr-home');Math.random=()=>0");
   el('btnchat').click();
-  const seen = new Set(), first = el('chat-topic').innerHTML;
-  for(let i=0;i<48;i++){
-    const title = el('chat-topic').innerHTML;
-    assert.ok(!seen.has(title));
-    seen.add(title);
+  const lines = Object.values(h.context.LumoTopics).flat().map(t=>t.open[0]);
+  assert.equal(h.speech.at(-1),lines[1]);
+  // With these two deterministic draws, the last item in the first shuffle
+  // would also be the first of the next. The app must rotate it out.
+  h.run("Math.random=()=>0.99999");
+  const seen = [];
+  for(let i=0;i<lines.length*2;i++){
+    const line = h.speech.at(-1);
+    seen.push(line);
     el('chat-next').click();
-    assert.notEqual(el('chat-topic').innerHTML,title);
+    assert.notEqual(h.speech.at(-1),line);
+    assert.ok(el('chat-transcript').children.length<=3);
   }
-  assert.equal(seen.size,48);
+  assert.deepEqual(new Set(seen.slice(0,lines.length)),new Set(lines));
+  assert.deepEqual(new Set(seen.slice(lines.length)),new Set(lines));
   el('whochip').click();
   assert.equal(h.inspect('current'),'scr-profile');
   h.run("DB.active=2;renderHome();go('scr-home')");
   el('btnchat').click();
-  assert.equal(el('chat-topic').innerHTML,first);
+  assert.equal(h.speech.at(-1),lines[0]);
   assert.ok(el('chat-log').hidden);
   assert.equal(h.inspect('prof().xp'),0);
+  el('btnback').click();
+  el('btnchat').click();
+  assert.equal(h.speech.at(-1),lines[1]);
+  assert.ok(el('chat-log').hidden);
+});
+
+test('only reply buttons are needed for two full laps, including detours and changing who asks', () => {
+  const h = harness(), el = id => h.document.getElementById(id);
+  h.run("renderHome();go('scr-home')");
+  const initial = h.inspect('DB'), writes = h.storage.writes;
+  const reply = i => el('chat-replies').children.at(i).children[0].click();
+  const all = Object.values(h.context.LumoTopics).flat();
+  const seen = [];
+  el('btnchat').click();
+  for(let turn=0;turn<all.length*2;turn++){
+    const current = all.find(t=>[t.open[0],t.ask[1][0]].includes(h.speech.at(-1)));
+    assert.ok(current);
+    assert.notEqual(current,seen.at(-1));
+    seen.push(current);
+    const i = turn%2, j = (turn>>1)%2;
+    reply(i);
+    assert.equal(h.speech.at(-1),current.branches[i][1][0]);
+    if(turn%3===0 && el('chat-replies').children.length===3){
+      reply(2);
+      assert.equal(h.speech.at(-1),current.ask[1][0]);
+    }
+    reply(j);
+    assert.equal(h.speech.at(-1),current.branches[i][2][j][1][0]);
+    assert.ok(el('chat-next').hidden);
+    assert.ok(el('chat-transcript').children.length<=24);
+    reply(turn%2 ? -1 : -2);
+  }
+  assert.equal(new Set(seen.slice(0,all.length)).size,all.length);
+  assert.equal(new Set(seen.slice(all.length)).size,all.length);
+  assert.deepEqual(h.inspect('DB'),initial);
+  assert.equal(h.storage.writes,writes);
 });
 
 test('the v63 badge migration uses exactly the original level keys, including completed laps', () => {

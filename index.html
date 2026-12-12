@@ -274,7 +274,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <link rel="stylesheet" href="route-track.css?v=83">
 <link rel="stylesheet" href="travel-party.css?v=90">
 <link rel="stylesheet" href="story-book.css?v=93">
-<link rel="stylesheet" href="lumo-chat.css?v=98">
+<link rel="stylesheet" href="lumo-chat.css?v=99">
 </head>
 <body>
 <div id="app">
@@ -610,21 +610,11 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
     <header class="chat-toolbar">
       <h1 id="chat-title">ルモとおしゃべり</h1>
       <button type="button" id="chat-auto" aria-pressed="true"></button>
-      <button type="button" id="chat-menu" aria-controls="chat-library" aria-expanded="false"></button>
     </header>
-    <section id="chat-library" hidden aria-label="話題を選ぶ">
-      <div id="chat-direction" role="group" aria-label="どちらから話すか">
-        <button type="button" id="chat-receive">ルモから</button>
-        <button type="button" id="chat-initiate">きみから<ruby>質問<rt>しつもん</rt></ruby></button>
-      </div>
-      <div id="chat-themes" role="group" aria-label="テーマ"></div>
-      <div id="chat-topics"></div>
-    </section>
     <div id="chat-table">
       <div class="chat-left">
         <div class="chat-view">
           <img id="chat-scene" alt="">
-          <h2 id="chat-topic"></h2>
           <button type="button" id="chat-character" aria-label="ルモの声をもう一度聞く">
             <img id="chat-lumo" width="128" height="172" src="img/adventure/lumo/idle.png" alt="">
           </button>
@@ -642,11 +632,11 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
         <div id="chat-replies"></div>
         <div class="chat-controls">
           <button type="button" id="chat-undo">ひとつ<ruby>戻<rt>もど</rt></ruby>る</button>
-          <button type="button" id="chat-next"></button>
+          <button type="button" id="chat-next"><ruby>話<rt>はなし</rt></ruby>を<ruby>変<rt>か</rt></ruby>える <span aria-hidden="true">→</span></button>
         </div>
       </div>
       <details id="chat-log" hidden>
-        <summary>ここまでの<ruby>会話<rt>かいわ</rt></ruby>を<ruby>聞<rt>き</rt></ruby>きなおす</summary>
+        <summary>さっきの<ruby>会話<rt>かいわ</rt></ruby>を<ruby>聞<rt>き</rt></ruby>きなおす</summary>
         <div id="chat-transcript"></div>
       </details>
     </div>
@@ -941,10 +931,10 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <script src="postcard-workshop.js?v=88"></script>
 <script src="adventure-view.js?v=90"></script>
 <script src="story-book.js?v=98"></script>
-<script src="lumo-topics.js?v=98"></script>
-<script src="lumo-chat.js?v=98"></script>
+<script src="lumo-topics.js?v=99"></script>
+<script src="lumo-chat.js?v=99"></script>
 <script src="grammar-lessons.js?v=97"></script>
 <script src="grammar-reader.js?v=97"></script>
-<script src="app.js?v=98"></script>
+<script src="app.js?v=99"></script>
 </body>
 </html>

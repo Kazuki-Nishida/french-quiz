@@ -28,7 +28,8 @@ function line(pair, question = false) {
   }
 }
 
-test('four conversation shelves have distinct topics, including fruit and France, and existing travel scenes', () => {
+test('all conversation starters are distinct and have matching travel scenes', () => {
+  assert.equal(new Set(all.map(t=>t.open[0])).size,all.length);
   for(const key of ['snacks','voyages','everyday','magic']){
     assert.ok(topics[key].length >= 12, key);
   }

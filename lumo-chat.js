@@ -1,13 +1,17 @@
-/* Short, branching conversations. Only the current visit has a transcript. */
+/* One ongoing conversation. Only the current visit has a short transcript. */
 (function(root, factory){
   if(typeof module === 'object' && module.exports) module.exports = factory();
   else root.LumoChat = factory();
 })(typeof globalThis !== 'undefined' ? globalThis : this, function(){
   'use strict';
-  const themes = {
-    snacks: '[食|た]べもの', voyages: 'フランスの[旅|たび]',
-    everyday: '[毎日|まいにち]のこと', magic: 'もしも…'
-  };
+  const invitations = [
+    ['À toi, Lumo !','こんどはルモの[番|ばん]だよ！'],
+    ['Pose-moi une question !','ルモからも[質問|しつもん]して！'],
+    ['On continue ? À toi !','もっとおしゃべりしよう。ルモの[番|ばん]！'],
+    ['Et toi, tu penses à quoi ?','ルモは[何|なに]を[考|かんが]えてる？'],
+    ['Encore une question, Lumo !','もうひとつ[聞|き]いて、ルモ！'],
+    ['À ton tour de me poser une question !','こんどはルモから[聞|き]いてみて！']
+  ];
   const views = {snacks:'seine', voyages:'eiffel', everyday:'champ-de-mars', magic:'mont-saint-michel'};
   const settings = {picnic:'champ-de-mars', glace:'marseille', chocolat:'strasbourg', marche:'caen',
     drawing:'louvre', music:'seine', reading:'trocadero', sounds:'notre-dame', castle:'chambord',
@@ -39,7 +43,7 @@
     const all = Object.values(topics).flat();
     const themesOf = new Map(Object.entries(topics).flatMap(([k,list])=>list.map(t=>[t,k])));
     const queues = new WeakMap();
-    let topic, path, childFirst, browsing, theme, initiate, auto, remaining;
+    let topic, path, childFirst, lead, invitation, auto, remaining, recent, prompts;
     const lineHTML = ([fr,ja]) => '<span lang="fr">' + frenchHTML(fr) + '</span><span class="chat-ja">' + format(ja) + '</span>';
     function button(container, cls, html, click){
       const b = document.createElement('button');
@@ -52,23 +56,28 @@
       if(active()) speak(line[0]);
     }
     function sayAgain(){
-      if(!active() || browsing) return;
+      if(!active()) return;
       const {last} = dialogue(topic,path,childFirst);
       gesture(el('lumo'), 'correct', 'wave');
       listen(last);
     }
-    function start(selected, fromChild = false){
-      topic = selected; theme = themesOf.get(topic);
-      childFirst = fromChild; path = [];
-      const index = remaining.indexOf(topic);
-      if(index !== -1) remaining.splice(index,1);
-      // A new lap never starts with the topic that just ended.
-      if(!remaining.length) remaining.push(...shuffle(all.filter(t => t !== topic)),topic);
-      el('topic').innerHTML = format(topic.title);
-      const screen = document.getElementById('scr-chat');
-      screen.dataset.theme = theme;
-      screen.dataset.topic = topic.id;
-      showLibrary(false);
+    // Shuffle the full deck, including the very first turn. Keep a preview ready
+    // so the child can lead with a real question instead of choosing a category.
+    function advance(fromChild = false, request = null){
+      if(topic){
+        recent.push({topic, path, childFirst, lead, invitation});
+        if(recent.length > 2) recent.shift();
+      }
+      topic = remaining.shift();
+      if(!remaining.length){
+        remaining.push(...shuffle(all));
+        if(remaining[0] === topic) remaining.push(remaining.shift());
+      }
+      if(!prompts.length) prompts = shuffle(invitations);
+      invitation = prompts.pop();
+      childFirst = fromChild;
+      lead = request;
+      path = [];
       render();
     }
 
@@ -77,8 +86,9 @@
       row.className = 'chat-choice' + (caption ? ' ask' : '');
       const before = path;
       button(row, 'chat-reply', (caption ? '<small>'+format(caption)+'</small>' : '') + lineHTML(line), ()=>{
-        if(before !== path || browsing) return;
-        if(move === 'change'){ start(remaining[0],true); return; }
+        if(before !== path) return;
+        if(move === 'change'){ advance(true); return; }
+        if(move === 'invite'){ advance(false,line); return; }
         path = [...path,move];
         render();
       });
@@ -88,7 +98,10 @@
     }
     function render(){
       stop();
-      const {lines, last, previous, options, asked, prompt} = dialogue(topic,path,childFirst);
+      const state = dialogue(topic,path,childFirst);
+      const {last, options, asked, prompt} = state;
+      const previous = state.previous || lead;
+      document.getElementById('scr-chat').dataset.theme = themesOf.get(topic);
       const asking = path.at(-1) === 'ask' || (childFirst && !path.length);
       const isEnd = !options.length;
       const branch = path.find(i=>i!=='ask');
@@ -112,66 +125,51 @@
       }
       el('replies').innerHTML = '';
       options.forEach(([answer], i)=>choose(answer,i));
-      if(!asked) choose(topic.ask[0],'ask','ルモに[質問|しつもん]');
-      if(isEnd) choose(remaining[0].ask[0],'change','[次|つぎ]はきみから · '+remaining[0].title);
-      el('undo').hidden = !path.length;
-      el('next').innerHTML = format(isEnd ? 'ルモから[次|つぎ]の[話|はなし]へ' : 'ほかの[話|はなし]へ')+' <span aria-hidden="true">→</span>';
-      el('next').classList.toggle('primary',isEnd);
+      if(!asked) choose(topic.ask[0],'ask',isEnd ? '' : 'ルモに[質問|しつもん]');
+      if(isEnd){
+        choose(remaining[0].ask[0],'change');
+        choose(invitation,'invite');
+      }
+      el('undo').hidden = !path.length && !recent.length;
+      el('next').hidden = isEnd;
       el('log').open = false;
-      el('log').hidden = !previous;
+      el('log').hidden = !previous && !recent.length;
       const log = el('transcript');
       log.innerHTML = '';
       function logLine(line,mine){
         button(log,mine?'mine':'', '<small>'+(mine?'きみ':'ルモ')+'</small><span>'+lineHTML(line)+'</span>'+speaker,()=>listen(line));
       }
-      lines.forEach((line,i)=>{
-        logLine(line,(lines.length-i)%2===0);
-        // After answering the child's first question Lumo takes a second turn.
-        if(childFirst && i===1) logLine(topic.open,false);
-      });
+      function logExchange(t, lines, first, request){
+        if(request) logLine(request,true);
+        lines.forEach((line,i)=>{
+          logLine(line,(lines.length-i)%2===0);
+          if(first && i===1) logLine(t.open,false);
+        });
+      }
+      for(const entry of recent){
+        const past = dialogue(entry.topic,entry.path,entry.childFirst);
+        logExchange(entry.topic,past.lines,entry.childFirst,entry.lead);
+      }
+      logExchange(topic,state.lines,childFirst,lead);
       const [pose,motion] = topic.id==='today' && branch===1 && !asking ? ['review','look'] :
         asking ? ['look-up','look'] : isEnd ? ['arrival','hop'] :
-        !previous ? ['idle','wave'] : path.at(-1) === 0 ? ['correct','hop'] : ['review','look'];
+        !path.length ? ['idle','wave'] : path.at(-1) === 0 ? ['correct','hop'] : ['review','look'];
       gesture(el('lumo'),pose,motion);
       top();
       el('line').focus({preventScroll:true});
       if(auto) listen(last);
     }
 
-    function showLibrary(open){
-      browsing = open;
-      el('menu').setAttribute('aria-expanded',String(open));
-      el('menu').innerHTML = format(open ? '[会話|かいわ]に[戻|もど]る' : '[話題|わだい]を[選|えら]ぶ');
-      el('library').hidden = !open;
-      el('table').hidden = open;
-      if(open){
-        stop();
-        theme = themesOf.get(topic);
-        initiate = false;
-        buildLibrary();
-      }
-    }
-    function buildLibrary(){
-      el('receive').setAttribute('aria-pressed',String(!initiate));
-      el('initiate').setAttribute('aria-pressed',String(initiate));
-      for(const b of el('themes').children) b.setAttribute('aria-pressed',String(b.dataset.theme===theme));
-      const list = el('topics');
-      list.innerHTML = '';
-      for(const t of topics[theme]){
-        const b = button(list,'chat-topic', '<span>'+format(t.title)+'</span>' + lineHTML(initiate ? t.ask[0] : t.open),()=>start(t,initiate));
-        if(t===topic) b.setAttribute('aria-current','true');
-      }
-    }
-    for(const [key,name] of Object.entries(themes)){
-      const b = button(el('themes'),'',format(name),()=>{ theme = key; buildLibrary(); });
-      b.dataset.theme = key;
-    }
-    el('menu').addEventListener('click',()=>{showLibrary(!browsing); top();});
-    el('receive').addEventListener('click',()=>{initiate = false; buildLibrary();});
-    el('initiate').addEventListener('click',()=>{initiate = true; buildLibrary();});
-    el('next').addEventListener('click',()=>{ if(active() && !browsing) start(remaining[0]); });
+    el('next').addEventListener('click',()=>{ if(active()) advance(); });
     el('undo').addEventListener('click',()=>{
-      if(active() && !browsing && path.length){ path = path.slice(0,-1); render(); }
+      if(!active()) return;
+      if(path.length) path = path.slice(0,-1);
+      else if(recent.length){
+        remaining.unshift(topic);
+        prompts.push(invitation);
+        ({topic, path, childFirst, lead, invitation} = recent.pop());
+      }else return;
+      render();
     });
     el('play').innerHTML = speaker;
     el('play').addEventListener('click',sayAgain);
@@ -183,7 +181,7 @@
     el('auto').addEventListener('click',()=>{
       auto = !auto;
       audioLabel();
-      if(auto && !browsing) sayAgain();
+      if(auto) sayAgain();
       else stop();
     });
 
@@ -192,13 +190,12 @@
         auto = !!sound;
         audioLabel();
         document.getElementById('scr-chat').dataset.effects = animated ? 'rich' : 'calm';
-        // The first conversation in each theme makes a varied introduction.
-        if(!queues.has(profile)){
-          const first = Object.values(topics).map(list=>list[0]);
-          queues.set(profile,[...first,...shuffle(all.filter(t=>!first.includes(t)))]);
-        }
+        topic = null;
+        recent = [];
+        prompts = [];
+        if(!queues.has(profile)) queues.set(profile,shuffle(all));
         remaining = queues.get(profile);
-        start(remaining[0]);
+        advance();
       }
     };
   }
