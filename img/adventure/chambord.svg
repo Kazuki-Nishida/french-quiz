@@ -1,7 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300">
   <title>白い石の左右対称の城と多数の屋根塔、緑の庭が広がるシャンボール城</title>
   <defs>
-    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#b8d8ef"/><stop offset="1" stop-color="#f7f6ef"/></linearGradient>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#93b3c2"/><stop offset=".62" stop-color="#e3e1cb"/><stop offset="1" stop-color="#f5e1be"/></linearGradient>
+    <linearGradient id="cosson" x2="0" y2="1"><stop stop-color="#c1c5ad"/><stop offset=".33" stop-color="#9eb6ae"/><stop offset="1" stop-color="#72989c"/></linearGradient>
+    <clipPath id="cossonBank"><path d="M0 271q139-27 279-10 146 12 274 4 216-22 407-6v41H0Z"/></clipPath>
+    <g id="reeds" fill="none" stroke-linecap="round"><path d="M0 0q1-17-2-29M4 0q0-15 7-25m-11 24q-7-12-14-14m19 10q3-10 14-14" stroke="#69836e" stroke-width="2.4"/><path d="m-2-28-1-6m14 10 2-6" stroke="#917756" stroke-width="3.3"/></g>
     <pattern id="paper" width="43" height="31" patternUnits="userSpaceOnUse"><path d="M4 8h5m22 17h5" stroke="#ffffff" stroke-width="1" opacity=".12"/></pattern>
     <g id="window"><path d="M0 0h8v15H0Z" fill="#42576d"/><path d="M-2-2h12v3H-2m-1 17h14" stroke="#c9bda8" stroke-width="2"/><path d="M4 1v13M0 6h8" stroke="#fff7e9" stroke-width="1"/></g>
     <g id="smallTower"><path d="M-9 0h18v32H-9Z" fill="#f4ead8"/><path d="m-13 0 13-24L13 0Z" fill="#42546e"/><path d="M0-24v-7" stroke="#5c6b7b" stroke-width="2"/><path d="M-3 8h6v12h-6Z" fill="#42576d"/></g>
@@ -11,9 +14,11 @@
   <path fill="url(#sky)" d="M0 0h960v300H0Z"/>
   <path d="M78 68c8-19 33-20 41-4 9-15 32-9 35 7 18-5 30 1 34 12H79m592-45c11-19 34-17 41-1 16-10 37-3 39 13h-82" fill="#fffdf8" opacity=".65"/>
   <path d="M0 207c87-44 190-37 280-19s196-19 351-14 220-1 329 26v100H0Z" fill="#b3c6a8"/>
+  <path d="M0 218v-29q9-15 20-12 3-14 18-12 5-14 18-8 7-16 21-7 12-11 22 3 17-11 27 3 13-7 21 5 18-2 23 11 22-4 36 11 25-2 49 25Zm822-12q16-10 28-8 8-16 27-9 12-16 27-9 10-17 26-11 18-14 30-7v56Z" fill="#91aa96"/>
   <path d="M0 240h960v60H0Z" fill="#8ca87a"/>
   <path d="M286 228h536l84 24H206Z" fill="#ede2cd"/>
   <!-- Symmetric wings and the central keep, with the varied roofline as the focus. -->
+  <g id="chambordPalace">
   <path d="M314 167h178v67H314m178-108h149v108H492m149-67h168v67H641" fill="#fff4e1"/>
   <path d="m307 167 29-35h158v35m144 0v-35h147l30 35" fill="#52637b"/>
   <path d="M482 127 505 92h113l28 35Z" fill="#384b62"/>
@@ -29,6 +34,7 @@
   <g><use href="#window" x="353" y="182"/><use href="#window" x="384" y="182"/><use href="#window" x="415" y="182"/><use href="#window" x="446" y="182"/><use href="#window" x="353" y="207"/><use href="#window" x="384" y="207"/><use href="#window" x="415" y="207"/><use href="#window" x="446" y="207"/><use href="#window" x="680" y="182"/><use href="#window" x="711" y="182"/><use href="#window" x="742" y="182"/><use href="#window" x="773" y="182"/><use href="#window" x="680" y="207"/><use href="#window" x="711" y="207"/><use href="#window" x="742" y="207"/><use href="#window" x="773" y="207"/><use href="#window" x="515" y="164"/><use href="#window" x="540" y="164"/><use href="#window" x="585" y="164"/><use href="#window" x="610" y="164"/><use href="#window" x="515" y="203"/><use href="#window" x="610" y="203"/></g>
   <path d="M549 233v-32a17 17 0 0 1 34 0v32Z" fill="#566174"/><path d="M556 233v-27a10 10 0 0 1 20 0v27Z" fill="#394b5e"/>
   <path d="M313 235h499m-501 5h503" stroke="#bba98c" stroke-width="3"/>
+  </g>
   <path d="M545 250h41l38 50H507Z" fill="#f8e7c7"/>
   <path d="M226 258h263l-21 24H168Zm415 0h233l63 24H664Z" fill="#4f7b5d"/>
   <path d="M249 264h215l-10 10H218Zm417 0h195l20 10H674Z" fill="#a3bc7c"/>
@@ -40,5 +46,15 @@
     <path d="M338 217v14m30-14v14m30-14v14m30-14v14m30-14v14m209-14v14m31-14v14m31-14v14m31-14v14m31-14v14" stroke="#b4a28b" stroke-width="1.5"/>
   </g>
   <g fill="#d3af76"><path d="M533 247h7v7h-7m53-7h7v7h-7"/><ellipse cx="536" cy="246" rx="6" ry="3"/><ellipse cx="589" cy="246" rx="6" ry="3"/></g>
+  <g clip-path="url(#cossonBank)">
+    <path d="M0 245h960v55H0Z" fill="url(#cosson)"/>
+    <use href="#chambordPalace" transform="translate(0 342) scale(1 -.34)" opacity=".37"/>
+    <path d="M89 279q98-9 162-4m9 10 98-3m18-6h69m42 13 130-4m49 5h85m28-15 113 3" fill="none" stroke="#dddfc8" stroke-linecap="round" stroke-width="2.6"/>
+  </g>
+  <path d="M0 270q144-27 279-10 146 12 274 4 216-22 407-6" fill="none" stroke="#e0d0a6" stroke-width="2.3"/>
+  <path d="M0 300v-10q49-13 104-9 29 5 88 4l29 15Z" fill="#829779"/>
+  <use href="#reeds" transform="translate(37 288) scale(.8)"/><use href="#reeds" transform="translate(83 288) scale(.6)"/>
+  <!-- A heron stands still at the edge of the shallow water. -->
+  <g transform="translate(153 287)"><path d="m0-4-1 9-5 5m10-15 4 10-3 5" fill="none" stroke="#7d7763" stroke-width="1.5"/><path d="m-14-4 8-7q8-5 14-1 1-4-2-9-3-7 3-9 5-2 7 3l-6 2q6 9 5 16-2 8-16 6Z" fill="#c2c7bd" stroke="#818d89" stroke-width="1"/><path d="m-13-4 9-7q6-3 12-2-4 7-12 9Z" fill="#758a90"/><path d="m14-27 11 2-10 1Z" fill="#c7a86f"/></g>
   <path fill="url(#paper)" d="M0 0h960v300H0Z"/>
 </svg>

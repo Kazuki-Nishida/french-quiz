@@ -6,6 +6,7 @@
     <linearGradient id="miro-face" x2="0" y2="1"><stop stop-color="#fff2d8"/><stop offset="1" stop-color="#f1d1b3"/></linearGradient>
     <linearGradient id="miro-mirror" x2=".8" y2="1"><stop stop-color="#f2ffff"/><stop offset=".5" stop-color="#b8dded"/><stop offset="1" stop-color="#88b3dc"/></linearGradient>
   </defs>
+  <g fill="none" stroke="#b8a2c2" stroke-linecap="round"><path d="M22 161q-4-20 8-36m-8 27q-11-3-13-14 11 2 13 14m2-13q0-12 11-17 1 12-11 17" fill="#b9c9b0" stroke="#91a591" stroke-width="1.4"/><path d="m183 46 2 7 6 3-6 3-2 7-3-7-6-3 6-3Z" fill="#dec2d8" stroke="none"/><circle cx="31" cy="102" r="3" fill="#dabacb" stroke="none"/></g>
   <ellipse cx="113" cy="253" rx="63" ry="8" fill="#55405420"/>
   <g stroke="#534052" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
     <path d="m83 221 4 23 21 2 5-24m14-2 3 24 23-1-7-25" fill="#c5afd5"/>

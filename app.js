@@ -1,5 +1,5 @@
 "use strict";
-const APP_VER = "v65 · En route avec Lumo";
+const APP_VER = "v66 · Carnet de voyage";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
 // The v63 entries form a fixed prefix within each expanded level. Keep this

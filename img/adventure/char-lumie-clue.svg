@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220">
+  <title>星の針が回る旅の方位盤</title>
+  <defs><linearGradient id="metal" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="#ffedaa"/><stop offset="1" stop-color="#d99749"/></linearGradient></defs>
+  <ellipse cx="113" cy="193" rx="55" ry="6" fill="#79514e" opacity=".12"/>
+  <g stroke="#79514e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M92 64C55 37 89 9 120 34c19 15 34 10 38-3 7 11 0 25-16 28-23 6-37-23-50-14-6 4-2 10 7 14Z" fill="#ce7160"/>
+  <path d="M88 51c-9-13 9-27 30-10 11 9 21 12 30 9" fill="none" stroke="#ffe0a6" stroke-width="2" stroke-dasharray="3 5"/>
+  <circle cx="103" cy="65" r="13" fill="#f3c376"/><circle cx="103" cy="65" r="7" fill="#fff1cd"/>
+  <circle cx="107" cy="128" r="56" fill="url(#metal)"/><circle cx="107" cy="125" r="49" fill="#faf2cd" stroke="#ae774c"/>
+  <circle cx="107" cy="125" r="42" fill="#f5e5bb" stroke="#d2a571" stroke-width="1.5"/>
+  <g fill="#758493" stroke="none"><path d="m107 83 3 12h-6Zm41 42-11 3v-6Zm-41 41-3-11h6Zm-41-41 11-3v6Z"/><circle cx="80" cy="99" r="2"/><circle cx="134" cy="99" r="2"/><circle cx="80" cy="152" r="2"/><circle cx="134" cy="152" r="2"/></g>
+  <g transform="rotate(22 107 125)"><path d="m107 86 12 39-12 8-12-8Z" fill="#d97865"/><path d="m107 163 12-38-12 6-12-6Z" fill="#5987a8"/></g>
+  <circle cx="107" cy="125" r="6" fill="url(#metal)"/><path d="M69 94q13-20 37-21" fill="none" stroke="#fff4c2"/>
+  <path d="m160 139 4 9 10 1-7 7 1 10-9-5-8 4 2-10-7-7 10-1Z" fill="#ffd675" stroke-width="2"/>
+  </g>
+</svg>

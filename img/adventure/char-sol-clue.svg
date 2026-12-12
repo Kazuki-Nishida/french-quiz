@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220">
+  <title>港の風を受ける帆飾りの帽子</title>
+  <defs><linearGradient id="metal" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="#ffe4a3"/><stop offset="1" stop-color="#efbd66"/></linearGradient></defs>
+  <ellipse cx="113" cy="193" rx="55" ry="6" fill="#655058" opacity=".12"/>
+  <g stroke="#655058" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M48 143q3-26 15-56 10-26 39-26 37-2 56 26 14 20 18 44l-9 18Z" fill="url(#metal)"/>
+  <g stroke="#c79759" stroke-width="2" fill="none"><path d="M67 107q15-36 39-36m-47 49q13-35 25-44m46-1q19 12 28 38m-84-5 9 2m4-13 9 2m47-15 9 4m5 7 7 3"/></g>
+  <path d="M54 120q56 14 117-6l4 14q-62 26-126 11Z" fill="#4a9eaa"/><path d="M53 125q52 14 116-6" fill="none" stroke="#9bd1cb" stroke-width="2"/>
+  <path d="M42 129q48 17 122-4 15-4 23 0 7 6-8 14-56 30-121 13-30-8-16-23Z" fill="#ecc076"/>
+  <path d="M44 138q41 16 101 1" fill="none" stroke="#fae8af" stroke-width="3"/>
+  <g transform="translate(116 26) rotate(7)"><path d="M9 10v75" fill="none" stroke="#8b644f"/><path d="M6 17-20 66 6 62Z" fill="#f8f2dc"/><path d="m13 13 24 48-24 1Z" fill="#fff7df"/><path d="M16 33q8 6 13 13l-13 1Z" fill="#e88870" stroke="none"/><path d="m-25 72 69-5-9 11-47 3Z" fill="#da7a65"/></g>
+  <path d="m128 143 37 12-12 7-3 14-28-25Z" fill="#e8866e"/><path d="m129 146 20 13" fill="none" stroke="#ffd8a9" stroke-width="2"/>
+  <path d="M26 179q15-9 31-4m105-85q14-7 24-2m-11 6 14-1" fill="none" stroke="#82bbb8" stroke-width="2.5"/>
+  </g>
+</svg>

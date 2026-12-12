@@ -5,6 +5,7 @@
     <linearGradient id="lumie-hair" x2=".4" y2="1"><stop stop-color="#dc9851"/><stop offset="1" stop-color="#ad603a"/></linearGradient>
     <linearGradient id="lumie-face" x2="0" y2="1"><stop stop-color="#fff0d1"/><stop offset="1" stop-color="#f8d3aa"/></linearGradient>
   </defs>
+  <g fill="none" stroke="#cf9958" stroke-linecap="round"><path d="M25 138a91 91 0 0 1 43-82m93 1a93 93 0 0 1 44 74" opacity=".37" stroke-width="1.8" stroke-dasharray="2 6"/><path d="m23 145 2 6 6 2-6 2-2 6-2-6-6-2 6-2m166 19 3 6 6 3-6 2-3 6-2-6-6-2 6-3" fill="#f1ca83" stroke="none"/></g>
   <ellipse cx="113" cy="253" rx="62" ry="8" fill="#55405420"/>
   <g stroke="#593d45" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
     <path d="m84 222-5 20 25 1 5-20m20 0 5 21 24-2-7-24" fill="#6578a7"/>

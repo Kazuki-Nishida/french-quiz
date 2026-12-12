@@ -117,7 +117,7 @@
     },
     {
       id: "mont-saint-michel", name: "モン・サン・ミシェル", reading: "モン・サン・ミシェル", french: "Le Mont-Saint-Michel", regionId: "normandy",
-      lat: 48.6361, lon: -1.5115, x: 50, y: 50, scene: "riverside", illustration: "img/adventure/mont-saint-michel.svg",
+      lat: 48.6361, lon: -1.5115, x: 50, y: 50, scene: "riverside", illustration: "img/adventure/mont-saint-michel.svg", fieldArt: "img/adventure/view-mont-saint-michel.webp",
       description: "岩山の村の頂上に、修道院がそびえています。",
       descriptionReading: "いわやまのむらのちょうじょうに、しゅうどういんがそびえています。", source: sources.mont,
       recommendations: [
@@ -128,7 +128,7 @@
     },
     {
       id: "chambord", name: "シャンボール城", reading: "シャンボールじょう", french: "Le château de Chambord", regionId: "loire",
-      lat: 47.6161, lon: 1.5163, x: 50, y: 50, scene: "park", illustration: "img/adventure/chambord.svg",
+      lat: 47.6161, lon: 1.5163, x: 50, y: 50, scene: "park", illustration: "img/adventure/chambord.svg", fieldArt: "img/adventure/view-chambord.webp",
       description: "ルネサンス時代の城。中心には、2つのらせんが重なる階段があります。",
       descriptionReading: "ルネサンスじだいのしろ。ちゅうしんには、ふたつのらせんがかさなるかいだんがあります。", source: sources.chambord,
       recommendations: [
@@ -140,7 +140,7 @@
     {
       id: "marseille", name: "マルセイユ旧港", reading: "マルセイユきゅうこう", french: "Le Vieux-Port de Marseille", regionId: "provence",
       // Keep the existing regional marker: this is an approximate Old Port location, not an entrance or a walking waypoint.
-      lat: 43.2965, lon: 5.3698, x: 50, y: 50, scene: "riverside", illustration: "img/adventure/marseille.svg",
+      lat: 43.2965, lon: 5.3698, x: 50, y: 50, scene: "riverside", illustration: "img/adventure/marseille.svg", fieldArt: "img/adventure/view-marseille.webp",
       description: "地中海につながる港。水辺に船が並び、入口を2つの砦が見守ります。",
       descriptionReading: "ちちゅうかいにつながるみなと。みずべにふねがならび、いりぐちをふたつのとりでがみまもります。", source: sources.marseille,
       recommendations: [
@@ -151,7 +151,7 @@
     },
     {
       id: "versailles", name: "ヴェルサイユ宮殿", reading: "ヴェルサイユきゅうでん", french: "Le château de Versailles", regionId: "versailles",
-      lat: 48.804328, lon: 2.120936, x: 50, y: 50, scene: "park", illustration: "img/adventure/versailles.svg",
+      lat: 48.804328, lon: 2.120936, x: 50, y: 50, scene: "park", illustration: "img/adventure/versailles.svg", fieldArt: "img/adventure/view-versailles.webp",
       description: "庭園と「鏡の回廊」がある宮殿。回廊では窓の向かいに鏡が並びます。",
       descriptionReading: "ていえんと「かがみのかいろう」があるきゅうでん。かいろうではまどのむかいにかがみがならびます。", source: sources.versailles,
       coordinateSource: sources.versaillesCoordinates,

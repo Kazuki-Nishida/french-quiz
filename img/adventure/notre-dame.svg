@@ -1,14 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300">
   <title>ノートルダム大聖堂の二つの四角い塔、中央のバラ窓と三つの門</title>
   <defs>
-    <linearGradient id="notre-sky" x2="0" y2="1"><stop stop-color="#aecfe9"/><stop offset="1" stop-color="#edf4fa"/></linearGradient>
+    <linearGradient id="notre-sky" x2=".12" y2="1"><stop stop-color="#a7bed3"/><stop offset=".58" stop-color="#f0d7c7"/><stop offset="1" stop-color="#fff0d2"/></linearGradient>
+    <linearGradient id="parvis" x2="1" y2=".2"><stop stop-color="#c5b7a5"/><stop offset=".55" stop-color="#efddc3"/><stop offset="1" stop-color="#d0bb9e"/></linearGradient>
+    <g id="planeLeaves"><path d="M0 0q1-27 21-27 1-13 18-14 19 1 24 16 15 1 18 18-7 12-24 10-12 17-28 4Q13 18 0 0Z" fill="#b99164"/><path d="M3-7q13-19 27-16-2-9 10-14 14-1 20 9-14-2-18 9-20-4-25 8Z" fill="#d2af77"/><path d="m18-6 7-5-3 6m14-12 6-4-2 5m16 4 7-3-3 6" fill="#ebcf94"/></g>
     <linearGradient id="notre-stone" x2=".7" y2="1"><stop stop-color="#fff0d7"/><stop offset="1" stop-color="#dec4a0"/></linearGradient>
     <pattern id="notre-paper" width="41" height="31" patternUnits="userSpaceOnUse"><path d="M4 8h4m23 16h6" stroke="#ffffff" stroke-width="1" opacity=".12"/></pattern>
     <g id="notre-tree"><path d="M0 0v37" stroke="#7d8168" stroke-width="5"/><path d="M-26 3c-11-17-3-38 14-38 11-20 37-13 42 4 18 12 9 36-8 38-19 8-36 2-48-4Z" fill="#74967d"/><path d="M-16-9q8-15 22-16" fill="none" stroke="#a4bc9d" stroke-width="5" stroke-linecap="round"/></g>
     <g id="notre-arch"><path d="M0 24V9Q4 0 9-3q5 3 9 12v15Z" fill="#4a607b"/><path d="M-2 25V9Q2-2 9-6q7 4 11 15v16" fill="none" stroke="#b89a77" stroke-width="2"/><path d="M9 0v24" stroke="#f8e7cb" stroke-width="2"/></g>
     <g id="notre-gallery"><path d="M0 15V5q4-10 8 0v10" fill="none" stroke="#8c7966" stroke-width="2.4"/><path d="M-1 16h10" stroke="#fff1da" stroke-width="2"/></g>
     <g id="notre-king"><path d="M0 0v12" stroke="#b49a78" stroke-width="4" stroke-linecap="round"/><circle cy="-4" r="2.4" fill="#b49a78"/><path d="M-3 13h6" stroke="#c6a984" stroke-width="2"/></g>
-    <g id="notre-petal"><path d="M0-3c-7-4-8-11 0-16 8 5 7 12 0 16Z" fill="#8aabc7" stroke="#d5b98e" stroke-width="1.5"/></g>
+    <g id="notre-petal"><path d="M0-3c-7-4-8-11 0-16 8 5 7 12 0 16Z" fill="#89adbd" stroke="#d8c6a9" stroke-width="1.3"/><path d="m0-16 2.5 5L0-6l-2.5-5Z" fill="#aa7895"/></g>
   </defs>
   <path d="M0 0h960v300H0Z" fill="url(#notre-sky)"/>
   <circle cx="743" cy="53" r="27" fill="#f8eec2"/>
@@ -20,7 +22,7 @@
   <path d="M109 165v12m17-12v12m52-24v14m18-14v14m18-14v14m43 1v11m17-11v11m468-16v13m17-13v13m45-19v14m18-14v14m18-14v14m57-1v12m16-12v12" stroke="#657d92" stroke-width="4"/>
   <path d="M174 173h42m585 4h38" stroke="#f9edda" stroke-width="2"/>
   <path d="M0 231q234-32 479-11 261-20 481 8v72H0Z" fill="#ddd4c5"/>
-  <path d="M264 247h456l102 53H169Z" fill="#f3e5d0"/>
+  <path d="M264 247h456l102 53H169Z" fill="url(#parvis)"/>
   <ellipse cx="491" cy="247" rx="158" ry="10" fill="#ad9e8d" opacity=".6"/>
   <!-- A slight side view suggests the nave; the west facade stays the focus. -->
   <path d="m559 129 143 18 23 98-166-3Z" fill="#d5bfa0"/>
@@ -31,9 +33,9 @@
   <path d="m582 152 15 3v43l-15-2m32-40 15 3v41l-15-2m31-38 15 3v39l-15-2m30-36 15 3v37l-15-2" fill="#526984"/>
   <path d="m580 190 20-30 9 60m7-25 20-31 9 63m4-28 20-29 10 65m4-29 17-26 11 60" fill="none" stroke="#f1dec1" stroke-width="6" stroke-linejoin="round"/>
   <path d="M362 114h211v131H362Z" fill="url(#notre-stone)" stroke="#b69b7c" stroke-width="1.5"/>
-  <path d="M362 37h67v83h-67m77-83h67v83h-67" fill="url(#notre-stone)" stroke="#b69b7c" stroke-width="1.5"/>
+  <path d="M362 37h67v83h-67Zm144 0h67v83h-67Z" fill="url(#notre-stone)" stroke="#b69b7c" stroke-width="1.5"/>
   <path d="m429 37 11 10v73h-11m144-83 10 10v78h-10" fill="#c3a581"/>
-  <path d="M358 32h76v8h-76m140-8h79v8h-79" fill="#f9e6c6" stroke="#b29a79" stroke-width="1.5"/>
+  <path d="M358 32h76v8h-76Zm144 0h75v8h-75Z" fill="#f9e6c6" stroke="#b29a79" stroke-width="1.5"/>
   <path d="M365 27h4v7m10-7v7m10-7v7m10-7v7m10-7v7m10-7v7m87-7v7m10-7v7m10-7v7m10-7v7m10-7v7m10-7v7m10-7v7" stroke="#b99e78" stroke-width="2.5"/>
   <path d="M371 94V65q8-24 19-27 11 4 19 27v29Zm143 0V65q8-24 19-27 11 4 19 27v29Z" fill="#455c77"/>
   <path d="M390 44v50m143-50v50" stroke="#ffefd1" stroke-width="5"/>
@@ -59,7 +61,12 @@
   <path d="m365 263-47 37m104-37-17 37m105-37 18 37m40-37 51 37" stroke="#bfb3a1" stroke-width="2"/>
   <path d="M251 274h454m-497 15h538" stroke="#cdbfab" stroke-width="2"/>
   <use href="#notre-tree" x="111" y="220"/><use href="#notre-tree" x="254" y="222"/><use href="#notre-tree" x="795" y="220"/><use href="#notre-tree" x="910" y="226"/>
-  <path d="M0 280q82-25 164 20H0m820 0q59-25 140-15v15" fill="#7d9b76"/>
+  <path d="M0 251q116-3 190 6l-83 43H0Zm775 10 185-13v52h-82Z" fill="#c6b8a8"/><path d="m0 252 185 5-33 13m624-9 184-12" fill="none" stroke="#ead7bc" stroke-width="3"/>
+  <!-- Eight bronze points mark the parvis in front of the western doors. -->
+  <g transform="translate(431 281) scale(1 .37)"><circle r="26" fill="#a38d72" stroke="#e4d3b8" stroke-width="4"/><circle r="19" fill="#727779" stroke="#d5b47f" stroke-width="2"/><path d="m0-17 3 10 8-5-4 9 10 3-10 3 5 8-9-4-3 10-3-10-8 5 4-9-10-3 10-3-5-8 9 4Z" fill="#e1be75"/></g>
+  <path d="M-5 199q28-25 42-67 4-15 18-35m-39 72 45-25 26-30" fill="none" stroke="#787267" stroke-width="5"/>
+  <use href="#planeLeaves" transform="translate(-39 141) scale(1.02)"/><use href="#planeLeaves" transform="translate(8 125) scale(.9)"/><use href="#planeLeaves" transform="translate(47 122) scale(.66)"/>
+  <g fill="#ac835a"><path d="m176 270 7-2 5 2-8 2Zm51 12 9-2 4 2-8 2Zm-63 7 11 1-5 2Z"/></g>
   <g fill="none" stroke-linecap="round">
     <path d="M365 80h9m32 0h20m86 0h5m34 0h20M365 135h8m39 0h16m81 0h17m29 0h15M364 165h64m79 0h62" stroke="#c7ae8b" stroke-width="1.2"/>
     <path d="M367 40h58m85 0h58M364 125h208M358 202h218" stroke="#fff7e5" stroke-width="1.5"/>

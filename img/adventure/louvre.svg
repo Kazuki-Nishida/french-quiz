@@ -1,9 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300">
   <title>ルーブル美術館の宮殿の窓列と、中庭のガラスのピラミッド</title>
   <defs>
-    <linearGradient id="louvre-sky" x2="0" y2="1"><stop stop-color="#b5d7f0"/><stop offset="1" stop-color="#f7f7f2"/></linearGradient>
-    <linearGradient id="louvre-glass" x2=".6" y2="1"><stop stop-color="#e0f3fc" stop-opacity=".86"/><stop offset="1" stop-color="#8fbed7" stop-opacity=".9"/></linearGradient>
-    <linearGradient id="louvre-pool" x2="0" y2="1"><stop stop-color="#9ad0e7"/><stop offset="1" stop-color="#5da7cc"/></linearGradient>
+    <linearGradient id="louvre-sky" x2="0" y2="1"><stop stop-color="#556d96"/><stop offset=".55" stop-color="#b8afbb"/><stop offset="1" stop-color="#fbd9af"/></linearGradient>
+    <linearGradient id="louvre-glass" x2=".16" y2="1"><stop stop-color="#a1c9d3" stop-opacity=".97"/><stop offset=".44" stop-color="#8eb8c9" stop-opacity=".95"/><stop offset="1" stop-color="#ffce88" stop-opacity=".98"/></linearGradient>
+    <linearGradient id="louvre-pool" x2=".12" y2="1"><stop stop-color="#849cad"/><stop offset=".45" stop-color="#a5a9a7"/><stop offset="1" stop-color="#6e8799"/></linearGradient>
+    <g id="courtyardVisitor"><circle cy="-12" r="2.5" fill="#6a5861"/><path d="m-2-9 4-1 2 7h-5Z" fill="currentColor"/><path d="m0-3-2 5m4-5 2 5" fill="none" stroke="#5d606d" stroke-width="2" stroke-linecap="round"/></g>
     <pattern id="louvre-paper" width="39" height="31" patternUnits="userSpaceOnUse"><path d="M4 9h4m21 15h6" stroke="#ffffff" stroke-width="1" opacity=".12"/></pattern>
     <g id="louvre-window"><path d="M0 0h10v19H0Z" fill="#43586e"/><path d="M-2-2h14v3H-2m-1 20h16" stroke="#bba183" stroke-width="2"/><path d="M5 1v17M0 9h10" stroke="#fff0d7" stroke-width="1.2"/></g>
     <g id="louvre-bay"><path d="M0 0h23v70H0Z" fill="#f6e7cd"/><use href="#louvre-window" x="6" y="8"/><use href="#louvre-window" x="6" y="40"/><path d="M0 32h23M0 66h23" stroke="#c2a888" stroke-width="2"/></g>
@@ -13,10 +14,10 @@
     <clipPath id="louvre-side"><path d="m468 117 106 135 64-27Z"/></clipPath>
   </defs>
   <path d="M0 0h960v300H0Z" fill="url(#louvre-sky)"/>
-  <circle cx="749" cy="51" r="27" fill="#f9efc5"/>
+  <path d="M757 29a22 22 0 1 0 17 33q-29 8-28-14 0-10 11-19Z" fill="#fff2cc"/><g fill="#fff0d6"><circle cx="647" cy="31" r="1.8"/><circle cx="692" cy="65" r="1.2"/><circle cx="228" cy="26" r="1.5"/><circle cx="276" cy="52" r="1.4"/></g>
   <path d="M49 64c10-19 33-19 42-3 13-20 40-9 41 7 21-7 34 1 37 12H51m278-50c9-13 28-14 35-1 13-11 29-5 33 8h-70m365 51c9-15 27-11 31 1 18-9 34-1 34 12h-68" fill="#fffdf8" opacity=".64"/>
   <path d="M0 191q159-24 316-7t305-7 339 12v111H0Z" fill="#d7dfe2"/>
-  <path d="M0 223h960v77H0Z" fill="#e6dfd3"/>
+  <path d="M0 223h960v77H0Z" fill="#c4b8aa"/><path d="m94 220 202 0-122 80H0v-37Zm712 0h83l71 38v35Z" fill="#d8c8b3"/>
   <!-- The palace wings frame an open courtyard; the pyramid is the foreground focus. -->
   <path d="M85 133h737v78H85Z" fill="#efdbb9"/>
   <path d="m77 134 25-35h703l25 35Z" fill="#53657b"/>
@@ -42,6 +43,7 @@
   <path d="M235 242h405l45 31H212Z" fill="url(#louvre-pool)"/>
   <path d="M232 260h412m-353 7h199" stroke="#d8f2ff" stroke-width="2" stroke-linecap="round"/>
   <path d="m468 117-139 131 245 4 64-27Z" fill="url(#louvre-glass)" stroke="#6c9db8" stroke-width="2.5" stroke-linejoin="round"/>
+  <g clip-path="url(#louvre-front)"><path d="m459 118-63 146h40l48-141Z" fill="#d7f0ee" opacity=".35"/><path d="m518 185-34 74h65Z" fill="#ffdfa1" opacity=".65"/></g>
   <path d="m468 117 106 135 64-27Z" fill="#6c9fbe" opacity=".72"/>
   <g clip-path="url(#louvre-front)" fill="none" stroke="#e5f7ff" stroke-width="1.5">
     <path d="M225 280 445 73 M255 280 475 73 M285 280 505 73 M315 280 535 73 M345 280 565 73 M375 280 595 73 M405 280 625 73 M435 280 655 73 M465 280 685 73 M495 280 715 73 M525 280 745 73 M555 280 775 73 M585 280 805 73"/>
@@ -53,7 +55,10 @@
   <path d="m262 211-51 39 96 2Z" fill="#b9d9eb" stroke="#6d9db6" stroke-width="2"/><path d="m262 211 11 40m-30-19 43 1m-62 11 73 1" fill="none" stroke="#ecfaff" stroke-width="1.5"/>
   <path d="M201 282h514m-376 3-21 15m198-15 21 15m97-15 42 15" stroke="#bdb2a1" stroke-width="2"/>
   <use href="#louvre-tree" x="42" y="210"/><use href="#louvre-tree" x="893" y="214"/>
-  <path d="M0 278q58-23 132 22H0m797 0q80-24 163-14v14" fill="#8fa47e"/>
+  <path d="M0 276q63-19 108-10l63 34H0m787 0 94-44 79 4v40" fill="#acaaa0"/>
+  <g fill="#f3cb8f" opacity=".64"><path d="m342 254 109 1-12 5-73 1Zm125 0 100 2-12 4-65-1Zm-63 11 111-2-11 5-72 1Z"/></g>
+  <path d="M88 241 44 257m124-16-38 17m595-11 74 28m-50-47 76 23" fill="none" stroke="#ead2b1" stroke-width="2.2"/>
+  <use href="#courtyardVisitor" x="170" y="243" color="#676682"/><use href="#courtyardVisitor" transform="translate(177 244) scale(.72)" color="#aa7264"/><use href="#courtyardVisitor" transform="translate(717 235) scale(.85)" color="#627786"/>
   <g fill="none" stroke-linecap="round">
     <path d="M109 105h684M98 117h271m181 0h259M394 99h132m-116-36h94" stroke="#91a0b1" stroke-width="1.2"/>
     <path d="M101 172h260m197 0h252m-705 5v6m13-6v6m13-6v6m13-6v6m13-6v6m13-6v6m13-6v6m13-6v6m13-6v6m13-6v6m13-6v6m13-6v6m13-6v6m13-6v6m13-6v6m13-6v6m13-6v6m13-6v6m13-6v6m13-6v6" stroke="#927b5e" stroke-width="1"/>

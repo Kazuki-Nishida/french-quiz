@@ -6,6 +6,7 @@
     <linearGradient id="mare-face" x2="0" y2="1"><stop stop-color="#fff0dd"/><stop offset="1" stop-color="#f0cfb9"/></linearGradient>
     <linearGradient id="mare-water" x2=".8" y2="1"><stop stop-color="#b0efe9"/><stop offset="1" stop-color="#57abc5"/></linearGradient>
   </defs>
+  <g fill="none" stroke="#7ab7c8" stroke-linecap="round"><path d="M28 140c-17-24-9-53 15-61m139-8c28 17 21 51 9 61" opacity=".3" stroke-width="2"/><path d="M18 167q6-5 12 0t12 0m151-28q6-5 12 0t12 0" opacity=".7" stroke-width="2.5"/><circle cx="23" cy="106" r="6" fill="#d0e9e9" stroke-width="1.5"/><circle cx="185" cy="54" r="3" fill="#c6e7ea"/></g>
   <ellipse cx="116" cy="253" rx="66" ry="8" fill="#55405420"/>
   <g stroke="#514355" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
     <path d="M85 221v23h24l5-23m18-1 3 24h22l-8-26" fill="#839cc0"/>

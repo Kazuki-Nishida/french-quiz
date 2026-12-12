@@ -1,7 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300">
   <title>大きなアーチと石の彫刻、段状の頂部があるパリの凱旋門</title>
   <defs>
-    <linearGradient id="arc-sky" x2="0" y2="1"><stop stop-color="#bed8ee"/><stop offset="1" stop-color="#f8f3eb"/></linearGradient>
+    <linearGradient id="arc-sky" x2=".12" y2="1"><stop stop-color="#87abc2"/><stop offset=".58" stop-color="#f8d4af"/><stop offset="1" stop-color="#ffe8be"/></linearGradient>
+    <linearGradient id="arc-road" x2=".22" y2="1"><stop stop-color="#b9b2aa"/><stop offset=".58" stop-color="#9f9e9d"/><stop offset="1" stop-color="#8d9394"/></linearGradient>
+    <g id="avenueLamp"><path d="M0 0v-38q-1-8-7-8h-4m11 10q1-10 7-10h4" fill="none" stroke="#525d63" stroke-width="2.5"/><path d="m-15-47 4-4 4 4-1 6h-6Zm22 0 4-4 4 4-1 6H8Z" fill="#ffe5ab" stroke="#666b6b" stroke-width="1.5"/><path d="M-3 1h6" stroke="#525d63" stroke-width="3"/></g>
+    <g id="avenueCar"><ellipse cx="22" cy="3" rx="26" ry="3" fill="#68747a" opacity=".55"/><path d="M0-2v-5l7-1 7-8h15l8 8 9 2v6H0Z" fill="currentColor"/><path d="m11-8 5-6h7v6Zm15 0v-6h3l5 6Z" fill="#c2d4d7"/><path d="M1-4h5m35 0h4" stroke="#ffe8b7" stroke-width="2"/><g fill="#4d5960"><circle cx="9" r="3.5"/><circle cx="36" r="3.5"/></g></g>
     <linearGradient id="arc-stone" x2=".8" y2="1"><stop stop-color="#fff0d4"/><stop offset="1" stop-color="#dfbf8e"/></linearGradient>
     <pattern id="arc-paper" width="41" height="29" patternUnits="userSpaceOnUse"><path d="M4 8h4m23 14h6" stroke="#ffffff" stroke-width="1" opacity=".12"/></pattern>
     <g id="arc-tree"><path d="M0 0v35" stroke="#7c8067" stroke-width="5"/><path d="M-27 1c-13-17-1-41 16-39 12-21 37-12 40 5 18 10 16 33-3 38-15 8-37 7-53-4Z" fill="#75947e"/><path d="M-15-9q7-15 20-16" fill="none" stroke="#a0b99a" stroke-width="5" stroke-linecap="round"/></g>
@@ -14,8 +17,9 @@
   <path d="M231 74q8-7 16 0m0 0q8-7 16 0m480 62q6-6 12 0m0 0q6-6 12 0" fill="none" stroke="#809db6" stroke-width="2" stroke-linecap="round"/>
   <path d="M0 194q117-39 261-16t310-3 389 10v115H0Z" fill="#cbd6df"/>
   <g><use href="#arc-house" x="72" y="163"/><use href="#arc-house" x="124" y="151"/><use href="#arc-house" x="177" y="157"/><use href="#arc-house" x="234" y="166"/><use href="#arc-house" x="440" y="167"/><use href="#arc-house" x="492" y="160"/><use href="#arc-house" x="688" y="164"/><use href="#arc-house" x="741" y="153"/><use href="#arc-house" x="795" y="161"/><use href="#arc-house" x="850" y="167"/></g>
-  <path d="M0 225q220-29 478-8 252-20 482 9v74H0Z" fill="#d0d5d8"/>
-  <path d="M0 285 360 231l256 0 344 59v10H0Z" fill="#e8ded0"/>
+  <path d="M0 225q220-29 478-8 252-20 482 9v74H0Z" fill="url(#arc-road)"/>
+  <path d="m0 260 271-33-45 12L0 278Zm686-32 274 30v9l-209-27Zm-264 5 37-30h13l-21 29Z" fill="#dcceba"/>
+  <path d="M0 274q85-14 208-30m503 5q113 12 249 36M159 300q31-13 68-24m509-2 71 26" fill="none" stroke="#e9ddc9" stroke-width="2.4" stroke-linecap="round"/>
   <path d="M198 252q288-57 559 1l-15 15q-259-45-528-1Z" fill="#fff0d3"/>
   <ellipse cx="490" cy="247" rx="153" ry="12" fill="#b1a592" opacity=".7"/>
   <!-- The monumental opening remains transparent to the distant avenue. -->
@@ -45,7 +49,10 @@
   <path d="m368 267-73 33m136-35-22 35m107-35 28 35m55-36 85 36" stroke="#c0b7a9" stroke-width="2"/>
   <path d="M281 251v14m57-22v14m273-14v14m57-6v14" stroke="#5d6d78" stroke-width="4" stroke-linecap="round"/>
   <use href="#arc-tree" x="97" y="214"/><use href="#arc-tree" x="234" y="217"/><use href="#arc-tree" x="740" y="216"/><use href="#arc-tree" x="861" y="224"/>
-  <path d="M0 279q80-28 164 21H0m801 0q63-28 159-20v20" fill="#6d8d71"/>
+  <path d="M0 278q91-20 164 22H0m656 0q92-33 142-18l29 18" fill="#b9b1a3"/><path d="M0 282q83-18 148 18m528 0q58-16 98-18" fill="none" stroke="#f8dfbf" stroke-width="3"/>
+  <g><use href="#avenueLamp" transform="translate(52 252) scale(1.3)"/><use href="#avenueLamp" transform="translate(171 230) scale(.8)"/><use href="#avenueLamp" transform="translate(781 235) scale(.95)"/></g>
+  <use href="#avenueCar" transform="translate(141 252) scale(.72)" color="#9b6254"/><use href="#avenueCar" transform="translate(305 236) scale(-.40 .40)" color="#526f78"/><use href="#avenueCar" transform="translate(729 253) scale(-.68 .68)" color="#738698"/>
+  <path d="m394 246 35 0-88 16-43 1Zm119 0h55l-94 16-52 2Z" fill="#8f8176" opacity=".35"/>
   <g fill="none" stroke-linecap="round">
     <path d="M369 95h44m110 0h45M368 215h45m111 0h44M585 87l30-10m-30 14 30-10m-31 141 30-9" stroke="#b69973" stroke-width="1.3"/>
     <path d="M364 54h212m-207 23h45m110 0h46" stroke="#fff9ea" stroke-width="2"/>

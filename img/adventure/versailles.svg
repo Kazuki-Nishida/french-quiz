@@ -1,7 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300">
   <title>庭園側から見るヴェルサイユ宮殿の長い石の正面と、整えられた花壇・水の庭</title>
   <defs>
-    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#b4d7f0"/><stop offset="1" stop-color="#faf2e6"/></linearGradient>
+    <linearGradient id="sky" x2=".15" y2="1"><stop stop-color="#a3cddd"/><stop offset=".56" stop-color="#dae6d9"/><stop offset="1" stop-color="#fff0ca"/></linearGradient>
+    <linearGradient id="mirrorWater" x2=".05" y2="1"><stop stop-color="#76a4af"/><stop offset=".46" stop-color="#b1d0ca"/><stop offset="1" stop-color="#82b1bc"/></linearGradient>
+    <g id="orangeBox"><path d="M-13 0h26l-2 16h-22Z" fill="#7f9c90" stroke="#496f65" stroke-width="2"/><path d="m-11 2 20 12m0-12-19 12m-5-14h28" fill="none" stroke="#d8d0a6" stroke-width="2"/><path d="M0-1v-22" stroke="#89745b" stroke-width="3.5"/><circle cy="-29" r="15" fill="#4d806a"/><path d="M-13-32q0-12 14-11" stroke="#8bac76" stroke-width="4" fill="none" stroke-linecap="round"/><g fill="#e3a258"><circle cx="-7" cy="-29" r="2.3"/><circle cx="4" cy="-34" r="2"/><circle cx="6" cy="-24" r="2.3"/></g></g>
+    <g id="waterStatue"><path d="M-14 1h28l4 4h-36Zm4-2 1-4 9-2 7-8 4 1 2 7-4 1 1-4-6 8Z" fill="#536f69"/><circle cx="6" cy="-16" r="2.7" fill="#64796e"/><path d="m-8-4 8-1 6-7" fill="none" stroke="#bfa97a" stroke-width="1.5" stroke-linecap="round"/></g>
     <pattern id="paper" width="41" height="29" patternUnits="userSpaceOnUse"><path d="M4 8h6m22 15h5" stroke="#ffffff" stroke-width="1" opacity=".12"/></pattern>
     <g id="bay"><path d="M0 0h26v65H0Z" fill="#f1dfbd"/><path d="M6 9a7 7 0 0 1 14 0v23H6Z" fill="#47647e"/><path d="M5 39h16v21H5Z" fill="#536a7e"/><path d="M13 4v29M6 17h14M13 40v19m-8-9h16" stroke="#fff5df" stroke-width="1.5"/><path d="M1 0v65m24-65v65" stroke="#c2a57a" stroke-width="2"/><path d="M-2 35h30" stroke="#bea078" stroke-width="3"/></g>
     <g id="statue"><path d="M0 0v-7m-4 6 2-12h4l2 12m-7 2h10" fill="#e9cf9c" stroke="#b49a72" stroke-width="1"/><circle cx="0" cy="-16" r="3" fill="#e9cf9c"/></g>
@@ -10,6 +13,7 @@
   <path d="M0 0h960v300H0Z" fill="url(#sky)"/>
   <path d="M93 60c9-18 32-17 40-3 14-16 36-9 40 7 20-6 35 3 36 15H94m541-35c7-13 26-17 33-4 13-16 35-8 36 8h-68" fill="#fffdf8" opacity=".65"/>
   <path d="M0 189c109-42 179-24 257-5l455-5c98-23 170-23 248 8v113H0Z" fill="#b6c6ae"/>
+  <path d="M0 205v-28q4-18 21-18 5-15 18-10 6-19 24-13 10-13 26-1 15-3 24 11 20-12 31 1 15 0 21 12 21-6 35 14l26 22Z" fill="#91aa8d"/><path d="M0 218v-29q22-23 50-7 22-24 47-8 18-6 35 5 30-12 53 10l54 27Z" fill="#789981"/>
   <path d="M0 227h960v73H0Z" fill="#91ad7c"/>
   <!-- Garden façade: long horizontal wings, classical bays and roof balustrades. -->
   <path d="M229 142h237v82H229m0-90h237v9H229m196-19h244v112H425m244-82h247v82H669m0-90h247v9H669" fill="#f1dfbd"/>
@@ -27,12 +31,16 @@
   <path d="M191 237h749l20 15H153Z" fill="#f4e5ca"/><path d="M525 244h39l54 56H472Z" fill="#fff2d6"/>
   <!-- Paired reflecting basins and formal beds echo the gardens without claiming a route map. -->
   <path d="m282 249 199 0-29 24H209Zm331 0h198l76 24H642Z" fill="#d7bd98" stroke="#fff0d4" stroke-width="3"/>
-  <path d="m291 254 177 0-16 14H231Zm334 0h177l61 14H644Z" fill="#6eb4d3"/>
+  <path d="m291 254 177 0-16 14H231Zm334 0h177l61 14H644Z" fill="url(#mirrorWater)"/>
   <path d="M295 259h150m204 0h139" stroke="#d4f0fa" stroke-width="2" stroke-linecap="round"/>
   <path d="m211 281 231 0-25 19H130Zm444 0h229l76 19H684Z" fill="#4c7a58"/>
-  <path d="M251 286h159l-7 8H202Zm433 0h166l33 8H697Z" fill="#a8bf78"/>
+  <path d="M251 286h159l-7 8H202Zm433 0h166l33 8H697Z" fill="#c8b07e"/>
+  <path d="M221 292q28-9 65-1t95-2m325 1q43 8 87-1 24-3 51 3" fill="none" stroke="#d38d83" stroke-width="4" stroke-linecap="round"/>
   <use href="#topiary" x="203" y="244"/><use href="#topiary" x="467" y="244"/><use href="#topiary" x="625" y="244"/><use href="#topiary" x="887" y="244"/>
   <path d="M0 292c65-21 111-32 172-34l-33 42H0" fill="#648b62"/><path d="M28 279c26-16 50-28 85-31" stroke="#9db881" stroke-width="4" fill="none"/>
+  <use href="#orangeBox" transform="translate(101 265) scale(1.3)"/><use href="#orangeBox" transform="translate(163 246) scale(.83)"/><use href="#orangeBox" transform="translate(935 249) scale(.83)"/>
+  <use href="#waterStatue" x="321" y="249"/><use href="#waterStatue" transform="translate(777 249) scale(-1 1)"/>
+  <g fill="#d9c799" opacity=".8"><path d="m313 254 21 0-5 3-25 1Zm453 0h26l11 3h-32Z"/></g>
   <g fill="none">
     <path d="M236 148h185m250 0h237M432 134h228m-422 80h179m257 0h231" stroke="#fff6e2" stroke-width="2"/>
     <path d="M446 101v8m14-8v8m14-8v8m157-8v8m14-8v8m14-8v8" stroke="#a9895d" stroke-width="2"/>

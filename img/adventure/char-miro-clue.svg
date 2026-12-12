@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220">
+  <title>花飾りの手鏡とラベンダー色のリボン</title>
+  <defs><linearGradient id="metal" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="#fff1bd"/><stop offset="1" stop-color="#d6a467"/></linearGradient></defs>
+  <ellipse cx="113" cy="193" rx="55" ry="6" fill="#665068" opacity=".12"/>
+  <g stroke="#665068" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="rotate(20 111 110)">
+  <path d="M104 139v39q-2 15 8 15 11 0 9-15l-1-38Z" fill="url(#metal)"/>
+  <path d="M111 153v24" fill="none" stroke="#fff0b6" stroke-width="3"/>
+  <ellipse cx="112" cy="90" rx="46" ry="56" fill="url(#metal)"/><ellipse cx="112" cy="90" rx="37" ry="46" fill="#abcfdf" stroke="#b38e61"/>
+  <path d="M78 95q0-30 20-42l30-4-48 72q-2-10-2-26Z" fill="#ddf3f1" stroke="none"/>
+  <path d="m92 112 39-53m-23 53 24-32" fill="none" stroke="#f8fbf2" stroke-width="4"/>
+  <path d="M102 145q-17-12-24-5-4 10 18 13l-10 20 9-3 4 7 9-22 9-2 12 16 3-9 8 2-15-16q15-8 7-16-7-7-23 10Z" fill="#b69bc8"/>
+  <circle cx="109" cy="147" r="5" fill="#edc986" stroke-width="2"/>
+  <g transform="translate(110 38)" fill="#f0c0c6" stroke="#ad7e86" stroke-width="1.7"><path d="M0-2c-10-14 1-23 7-10 9-12 19-1 7 6 15 4 8 15-4 9 1 14-11 15-13 2-12 8-19-3-5-7Z"/><circle cx="4" r="4" fill="#f3d37e"/></g></g>
+  <path d="m162 55 4 10 10 4-10 4-4 10-4-10-10-4 10-4Z" fill="#f3ce78" stroke="none"/>
+  <circle cx="47" cy="123" r="3" fill="#b7a3d4" stroke="none"/>
+  </g>
+</svg>

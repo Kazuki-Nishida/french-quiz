@@ -168,7 +168,6 @@ body{background:radial-gradient(ellipse at 15% 0,#fff9eb 0,transparent 55%),line
 .av-journal>header{padding:28px 25px 18px}.av-journal h2{font-size:27px;line-height:1.9;margin:8px 0}.av-journal>header>p:not(.av-eyebrow){font-size:12px;line-height:2.3;color:#6b7a63;margin:0}
 .av-journal-tabs{display:flex;margin:0 20px 21px;border-bottom:1px solid #d6dcc5;gap:8px}.av-journal-tabs button{flex:1;padding:14px 10px 12px;display:flex;align-items:center;justify-content:center;gap:12px;font-weight:800;font-size:14px;line-height:1.9;border-bottom:3px solid transparent;color:#7b856c}.av-journal-tabs button[aria-selected=true]{border-bottom-color:#467d5d;color:#2f6a4e;background:#eef2df;border-radius:8px 8px 0 0}.av-journal-tabs .av-tab-count{font-size:10px;font-weight:500;color:#7d896c}
 .av-journal-cards{display:grid;grid-template-columns:1fr 1fr;gap:17px;padding:0 20px 24px}.av-postcard{border:1px solid #dedfca;background:#fffdf6;border-radius:14px;overflow:hidden;box-shadow:0 3px 12px #5f69490b}.av-postcard-art{position:relative;aspect-ratio:1.65;background:#e6ecd9;overflow:hidden}.av-postcard-art>img{width:100%;height:100%;object-fit:cover}.av-postcard-art>span{position:absolute;bottom:10px;left:11px;padding:5px 8px 3px;border-radius:4px;background:#fffaf0f0;color:#567153;font-size:9px;line-height:1.9}
-.av-landmark-silhouette{width:100%;height:100%;display:grid;place-items:center;background:radial-gradient(ellipse,#d9e2c7,transparent 65%);color:#98ad8d}.av-landmark-silhouette svg{width:72px;height:72px;opacity:.6}
 .av-postcard-copy{padding:19px 17px}.av-postcard-copy h3{font-size:17px;line-height:2;margin:7px 0 9px;overflow-wrap:anywhere}.av-postcard-copy>p:not(.av-eyebrow){font-size:11px;line-height:2.3;margin:0;color:#6b7d62}.av-postcard .av-eyebrow{font-size:8px!important;letter-spacing:.13em}.av-postcard.is-unfound{background:#f7f7ec}.av-postcard.is-unfound .av-eyebrow{color:#8d967c}
 .av-character-card{grid-column:1/-1;display:grid;grid-template-columns:37% 1fr;border:1px solid #dce0c7;border-radius:17px;overflow:hidden;background:#fffdf5;box-shadow:0 4px 14px #5e704b0b}.av-character-art{position:relative;min-height:265px;display:flex;justify-content:center;align-items:center;background:radial-gradient(circle at 50% 45%,#fff5cb,#e4ead2 63%,#d4e0c7)}
 .av-character-art:before{content:'';position:absolute;inset:16px;border:1px solid #a9b48b66;border-radius:10px;pointer-events:none}.av-character-art>img{position:relative;width:85%;height:90%;max-height:270px;object-fit:contain;filter:drop-shadow(0 8px 5px #536b4614)}.av-character-art>.av-silhouette{filter:brightness(0) saturate(0);opacity:.22}
@@ -421,7 +420,7 @@ body{background:radial-gradient(ellipse at 15% 0,#fff9eb 0,transparent 55%),line
 /* Vehicle journal: a single, immediate boarding preview for the selected ride. */
 .av-transport-deck{grid-column:1/-1;min-width:0}
 .av-transport-preview{overflow:hidden;margin:0;border:1px solid #c9d8e3;border-radius:16px;background:#fff}
-.av-transport-scene{position:relative;isolation:isolate;overflow:hidden;height:clamp(128px,23vw,194px);background:#dce7ed}
+.av-transport-scene{position:relative;isolation:isolate;overflow:hidden;height:clamp(164px,29vw,228px);background:#dce7ed}
 .av-transport-scene .av-home-location{z-index:1;background:#fffdf5f2;color:#38546a}
 .av-transport-passenger{position:absolute;right:9%;bottom:3%;display:block;transform-origin:50% 88%}
 .av-transport-passenger>.av-companion{display:block;width:clamp(42px,8vw,66px);height:auto}
@@ -433,21 +432,28 @@ body{background:radial-gradient(ellipse at 15% 0,#fff9eb 0,transparent 55%),line
 .av-transport-preview figcaption :is(strong,.av-eyebrow){display:block}
 .av-transport-preview figcaption strong{font-size:clamp(15px,2vw,20px);line-height:1.75}
 .av-transport-preview figcaption p{margin:0;padding-inline-start:14px;border-inline-start:1px solid #d6e0e8;font-size:13px;line-height:1.85}
+.av-transport-specimen{display:grid;place-items:center;--av-paper:#f6ead4;--av-line:#e4cbaa;background:radial-gradient(ellipse at 50% 65%,#fffdf9 12%,transparent 72%),var(--av-paper)}
+.av-transport-specimen.av-boarding-car{--av-paper:#deedea;--av-line:#b8d5d0}
+.av-transport-specimen.av-boarding-balloon{--av-paper:#f5e1d7;--av-line:#e3c3b4}
+.av-transport-specimen.av-boarding-dragon{--av-paper:#eee5f2;--av-line:#d8c6df}
+.av-transport-specimen::before{content:"";position:absolute;inset:7px;border:1px solid var(--av-line);border-radius:8px;pointer-events:none}
+.av-transport-sample{position:relative;width:95%;height:100%;object-fit:contain;min-height:0;filter:drop-shadow(0 3px 2px #533c5320)}
+.av-transport-equip,.av-transport-unlock{margin-inline-start:auto;flex:none;border-radius:8px;padding:7px 12px;font-family:inherit;font-size:12px;font-weight:700;line-height:1.7}
+.av-transport-equip{min-height:44px;background:#264e6b;color:white;border:1px solid #264e6b;cursor:pointer;font:inherit;font-weight:700}
+.av-transport-unlock{background:#f7eddc;color:#704d2a;font-weight:700;font-size:12px}
 .av-transport-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:10px}
 .av-transport-option{display:grid;align-content:center;justify-items:center;min-height:60px;min-width:0;padding:7px 3px;border:1px solid #c2d0db;border-radius:11px;background:#fff;color:#284f6e;line-height:1.6;font-family:inherit;cursor:pointer}
-.av-transport-option>img{width:64px;max-width:100%;height:39px;object-fit:contain}
+.av-transport-option>img{width:96px;max-width:100%;height:62px;object-fit:contain}
 .av-transport-option strong{font-size:14px}
 .av-transport-option small{font-size:11px;line-height:1.7;color:#41647c}
-.av-transport-option:disabled{opacity:1;background:#f3f5f6;color:#535f69;cursor:default}
-.av-transport-option:disabled img{filter:grayscale(1);opacity:.55}
-.av-transport-option:disabled small{color:#535f69}
 .av-transport-option[aria-pressed=true]{background:#e8f4fc;border-color:#427393;box-shadow:inset 0 0 0 1px #427393}
-.av-transport-option:focus-visible{outline:3px solid #a34a24;outline-offset:2px}
+.av-transport-option:focus-visible,.av-transport-equip:focus-visible{outline:3px solid #a34a24;outline-offset:2px}
 @media(max-width:550px){
   .av-transport-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-  .av-transport-option>img{height:30px}
-  .av-transport-preview figcaption{gap:9px;padding:7px 10px}
+  .av-transport-option>img{height:51px}
+  .av-transport-preview figcaption{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 9px;padding:7px 10px}
   .av-transport-preview figcaption p{font-size:12px;padding-inline-start:9px}
+  .av-transport-preview :is(.av-transport-equip,.av-transport-unlock){grid-column:1/-1;justify-self:end}
 }
 @media(prefers-reduced-motion:no-preference){
   .av-mode-rich .av-transport-scene.is-boarding .av-transport-passenger{animation:var(--av-boarding-motion) .82s ease-out}
@@ -479,3 +485,31 @@ body{background:radial-gradient(ellipse at 15% 0,#fff9eb 0,transparent 55%),line
 .av-postcard-dialog figcaption{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 0 0}
 .av-postcard-dialog .av-postcard-voice{width:32px;height:40px}.av-postcard-dialog figcaption>div{display:grid;gap:2px}
 .av-postcard-dialog figcaption strong{font:italic 600 clamp(16px,2.2vw,21px)/1.35 Georgia,serif}.av-postcard-dialog figcaption span{font-size:12px;line-height:1.8}
+
+/* Illustrated clues keep a companion's identity hidden until arrival. */
+.av-hue-lumie{--clue-wash:#f8dfbe;--clue-ink:#955c4c}
+.av-hue-mare{--clue-wash:#cce7eb;--clue-ink:#416e90}
+.av-hue-plume{--clue-wash:#f0d7b7;--clue-ink:#805971}
+.av-hue-sol{--clue-wash:#cce4dc;--clue-ink:#3b7476}
+.av-hue-miro{--clue-wash:#e5d7ed;--clue-ink:#7b638d}
+#scr-journal .av-character-card:is(.is-unmet,.is-met) .av-character-art,
+.av-result-encounters .av-character-card .av-character-art{
+  background-color:var(--clue-wash);background-image:radial-gradient(ellipse at 50% 46%,#fff9eede 9%,transparent 72%),radial-gradient(#fff9 1px,transparent 1.4px);background-size:auto,10px 10px
+}
+.av-character-card .av-character-art:before{inset:10% 12%;border:1px solid var(--clue-ink);border-radius:50% 50% 9% 9% / 44% 44% 9% 9%;opacity:.31;outline:1px dashed var(--clue-ink);outline-offset:5px}
+.av-character-card.is-unmet .av-character-art>.av-encounter-picture{width:80%;height:88%;max-height:236px}
+.av-character-card .av-character-copy>.av-eyebrow{color:var(--clue-ink)}
+#scr-map .av-meeting-teaser[class*="av-hue-"]{border-left:4px solid var(--clue-ink);background:linear-gradient(110deg,var(--clue-wash),#fffcf6 76%);color:#354e61}
+.av-meeting-teaser .av-encounter-picture{width:74px;height:76px;max-width:23%}
+.av-finale-card .av-finale-requirements li>button{display:flex;align-items:center;gap:8px;min-height:44px}
+.av-finale-clue-text{min-width:0}.av-finale-card .av-finale-requirements li>button>.av-finale-clue-text{display:grid;justify-items:start;gap:1px;margin:0}
+.av-finale-requirements .av-encounter-picture{width:42px;height:42px;object-fit:contain;flex:none;border-radius:10px;background:#fbf4e3}
+.av-finale-clue-text strong{font-size:12px;color:#425766}.av-finale-clue-text small{color:#645b54}
+.av-finale-card.is-chart .av-finale-landscape{background:#364761}
+.av-finale-card.is-chart .av-finale-landscape>img{opacity:.68}
+.av-finale-card.is-chart .av-finale-landscape:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#20364da6,transparent 57%);border:6px solid #fff4d916}
+.av-finale-landscape>.av-castle-chart{position:absolute;z-index:1;left:4%;top:10%;width:30%;max-width:186px;text-align:center;color:#fff4d6}
+.av-castle-chart svg{display:block;width:100%;height:auto}.av-castle-chart small{font-size:clamp(9px,1.3vw,12px);line-height:2;color:#fff6e2;font-weight:700;text-shadow:0 1px 3px #16283d}
+.av-star-socket circle{fill:#34485f;stroke:#e2cfa5;stroke-width:1.2}.av-star-socket path{fill:none;stroke:#afbdc8;stroke-width:.7}.av-star-socket.is-lit circle{fill:#6d5860;stroke:#fff4bc}.av-star-socket.is-lit path{fill:#ffdc84;stroke:#fff2b0;stroke-width:1}
+.av-finale-landscape>span{z-index:1}.av-finale-card.is-complete .av-treasure-display{border-radius:14px;background:radial-gradient(ellipse at 20% 56%,#fff1c8,transparent 68%)}
+@media(max-width:520px){.av-character-card.is-unmet .av-character-art{min-height:176px;height:176px}.av-character-card.is-unmet .av-character-art>.av-encounter-picture{width:auto;height:166px}.av-meeting-teaser .av-encounter-picture{width:60px;height:64px}}

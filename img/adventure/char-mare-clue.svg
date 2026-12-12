@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220">
+  <title>小さな巻き貝を入れた潮の小瓶</title>
+  <defs><linearGradient id="metal" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="#f7e1a3"/><stop offset="1" stop-color="#78bbce"/></linearGradient></defs>
+  <ellipse cx="113" cy="193" rx="55" ry="6" fill="#47647a" opacity=".12"/>
+  <g stroke="#47647a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M93 70v-9c0-15 29-19 35-1l1 10" fill="none" stroke="#b18654" stroke-width="7"/>
+  <path d="m86 67 46-3-1 20-42 2Z" fill="#cc9d68"/><path d="m94 70 3 10m8-12 2 7m14-8 1 9" fill="none" stroke="#a77851" stroke-width="2"/>
+  <path d="M88 84h45l-1 13c1 10 26 19 29 44 3 27-9 44-48 45-36 1-56-9-56-35 0-28 25-41 30-50Z" fill="#dcf4ef"/>
+  <path d="M63 135c10-8 21-7 35-2 19 8 41-6 55 0 11 32-1 46-40 48-40 1-59-11-50-46Z" fill="url(#metal)" stroke="#77afbf" stroke-width="2"/>
+  <path d="M67 136q12-8 28-1t34-1q12-5 23-1" fill="none" stroke="#f4fffa"/>
+  <path d="M80 130q-6 8-7 18m10-25 3-4" fill="none" stroke="#fff" stroke-width="5"/>
+  <path d="M89 158c-1-8 9-16 13-9 3-11 14-10 15-3 7-7 16-2 14 6 8-1 11 8 3 14l-18 8-20-9Z" fill="#ffd6a2" stroke="#ba8c72" stroke-width="2"/><path d="m99 154 13 14m-2-19 5 18m8-18-5 19m11-12-9 12" fill="none" stroke="#d5987a" stroke-width="1.5"/>
+  <rect x="82" y="82" width="56" height="9" rx="4" fill="#aad7da"/>
+  <path d="m85 93 47-3 2 5-48 3Z" fill="#e1b478" stroke="#ab865c" stroke-width="1.5"/><path d="M134 94q15-1 17 10 0 6-13 4l11 12" fill="none" stroke="#9e8266" stroke-width="2.5"/>
+  <g fill="#daf9ff" stroke="#83bcc9" stroke-width="2"><circle cx="147" cy="113" r="4"/><circle cx="68" cy="92" r="4"/><circle cx="59" cy="80" r="7"/></g>
+  </g>
+</svg>

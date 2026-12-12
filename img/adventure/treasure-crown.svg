@@ -1,10 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="320" height="220" viewBox="0 0 320 220">
   <title>ことばの王冠。開いた宝箱の上で光る、旅を振り返るための空想の宝物</title>
-  <defs><radialGradient id="light"><stop stop-color="#f2df9f" stop-opacity=".8"/><stop offset="1" stop-color="#f2df9f" stop-opacity="0"/></radialGradient><linearGradient id="wood" x2="0" y2="1"><stop stop-color="#c49e70"/><stop offset="1" stop-color="#967c5c"/></linearGradient><linearGradient id="gold" x2=".7" y2="1"><stop stop-color="#f1daa0"/><stop offset=".55" stop-color="#d7b97d"/><stop offset="1" stop-color="#b49967"/></linearGradient></defs>
+  <defs>
+    <radialGradient id="light"><stop stop-color="#ffe294" stop-opacity=".9"/><stop offset="1" stop-color="#ffdc9b" stop-opacity="0"/></radialGradient>
+    <linearGradient id="wood" x2=".2" y2="1"><stop stop-color="#c89570"/><stop offset=".55" stop-color="#a97253"/><stop offset="1" stop-color="#815347"/></linearGradient>
+    <linearGradient id="gold" x2="1" y2=".6"><stop stop-color="#c18640"/><stop offset=".23" stop-color="#ffe29a"/><stop offset=".47" stop-color="#e6ab55"/><stop offset=".68" stop-color="#fff0ae"/><stop offset="1" stop-color="#c28844"/></linearGradient>
+    <linearGradient id="velvet" x2="0" y2="1"><stop stop-color="#49384f"/><stop offset="1" stop-color="#946785"/></linearGradient>
+    <path id="glint" d="M0-8Q1-1 7 0 1 1 0 8-1 1-7 0-1-1 0-8Z" fill="#fcda80"/>
+  </defs>
   <ellipse cx="159" cy="209" rx="98" ry="6" fill="#486f611a"/>
   <circle cx="159" cy="106" r="99" fill="url(#light)"/>
+  <g fill="none" stroke="#cfac78" opacity=".56" stroke-linecap="round"><path d="M65 103a100 67-22 0 1 189-38m-3 15 3-7" stroke-width="1.25" stroke-dasharray="2 6"/><path d="m48 104 18-21 22-4m153 48 16-14 16 3" stroke-width="1.2"/></g>
+  <use href="#glint" x="48" y="104"/><use href="#glint" x="89" y="53"/><use href="#glint" x="257" y="114"/>
   <path d="M82 143V119c0-25 22-43 77-43 52 0 77 18 77 43v24Z" fill="url(#wood)" stroke="#8e7859" stroke-width="3"/>
-  <path d="M94 135v-15c0-19 19-31 66-31 44 0 64 14 64 31v15Z" fill="#68897b" stroke="#b8a276" stroke-width="2"/>
+  <path d="M94 135v-15c0-19 19-31 66-31 44 0 64 14 64 31v15Z" fill="url(#velvet)" stroke="#d3ae79" stroke-width="2"/>
+  <path d="M97 127q26-21 58-26m-38 34q20-18 42-26m62 18q-26-21-55-26m36 34q-16-16-35-24" fill="none" stroke="#b3839e" stroke-width="1.5"/>
   <path d="M80 142h159l-7 60H87Z" fill="url(#wood)" stroke="#877356" stroke-width="2.5" stroke-linejoin="round"/>
   <path d="M88 153h144m-142 18h140m-138 17h136" stroke="#a68b63" stroke-width="2"/>
   <path d="M78 137h163v17H78Z" fill="#d5b67d" stroke="#987f58" stroke-width="2"/>
@@ -15,7 +24,11 @@
   <path d="m120 64 14 17 26-34 25 33 16-17" fill="none" stroke="#f2e2b3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M123 101h76v16h-76Z" fill="#d8ba7d" stroke="#ad925f" stroke-width="2"/><path d="M128 108h64" stroke="#f5e3ac" stroke-width="3"/>
   <circle cx="111" cy="54" r="5" fill="#e4cd96" stroke="#b89b68" stroke-width="1.5"/><circle cx="160" cy="36" r="6" fill="#ead39c" stroke="#b89b68" stroke-width="1.5"/><circle cx="210" cy="53" r="5" fill="#e4cd96" stroke="#b89b68" stroke-width="1.5"/>
-  <path d="m159 79 8 8-8 8-8-8Z" fill="#76a69b" stroke="#648878" stroke-width="1.5"/><circle cx="136" cy="92" r="4" fill="#bc8d69"/><circle cx="184" cy="92" r="4" fill="#9daa81"/>
+  <g stroke="#9e703e" stroke-width="1.3"><path d="m159 72 12 13-12 15-12-15Z" fill="#73b9b4"/><path d="m159 73 1 12-11 0Z" fill="#d2ece3" stroke="none"/><path d="m160 85 10 0-11 13Z" fill="#438887" stroke="none"/>
+    <circle cx="134" cy="91" r="4.3" fill="#df8d82"/><circle cx="146" cy="95" r="3" fill="#a2cde1"/><circle cx="174" cy="95" r="3" fill="#c6a9d8"/><circle cx="186" cy="91" r="4.3" fill="#e0b475"/>
+  </g>
+  <g stroke="#f4d8a2" stroke-width="1.6" fill="none" stroke-linecap="round"><path d="m116 159 14 1 6-1m45 5q12-4 23-2m-90 17q14 4 25-2m42 9q13 2 22-2"/><path d="M97 146h6m111 0h8M98 186h5m111 0h7"/></g>
+  <g fill="#f3d9a1" stroke="#a57c50"><circle cx="99" cy="158" r="2"/><circle cx="219" cy="158" r="2"/><circle cx="99" cy="192" r="2"/><circle cx="219" cy="192" r="2"/></g>
   <path d="M69 60v14m-7-7h14m165 11v15m-7-8h14M96 30v9m-4-5h9m117-9v10m-5-5h10" stroke="#d3bb82" stroke-width="2" stroke-linecap="round"/>
   <path d="m65 113 21 9m148-2 21-10m-95-87V12" stroke="#e3cd92" stroke-width="3" stroke-linecap="round"/>
 </svg>

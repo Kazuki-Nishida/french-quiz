@@ -1,8 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300">
   <title>ストラスブールのプティット・フランス、イル川に木組みの家々が映る水辺</title>
   <defs>
-    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#b5d5e5"/><stop offset="1" stop-color="#fff0d9"/></linearGradient>
-    <linearGradient id="water" x2=".2" y2="1"><stop stop-color="#88b8b7"/><stop offset=".45" stop-color="#71a7ac"/><stop offset="1" stop-color="#497e93"/></linearGradient>
+    <linearGradient id="sky" x2=".08" y2="1"><stop stop-color="#a9bbce"/><stop offset=".52" stop-color="#f5d2b9"/><stop offset="1" stop-color="#ffe8be"/></linearGradient>
+    <linearGradient id="water" x2=".2" y2="1"><stop stop-color="#b5c6b6"/><stop offset=".45" stop-color="#90b1aa"/><stop offset="1" stop-color="#537f87"/></linearGradient>
+    <g id="geraniumBox"><path d="m-14-1 28 2-2 7-24-2Z" fill="#976c57"/><path d="M-15-2q3-6 10-3 5-4 10 0 7-2 12 4l-1 4-9-2-5 4-8-4-7 2Z" fill="#6b875f"/><path d="m-12-3 5-3 4 4-5 3Zm13 1 4-4 4 2-3 4Zm9 3 4-3 3 2-3 3Z" fill="#c76659"/><path d="m-6-5 3-3 3 2-2 3Zm12 0 3-3 2 2-2 3Z" fill="#edaf8c"/></g>
+    <g id="shutters"><path d="M0 0h9v20H0m26-20h9v20h-9" fill="#89a59b"/><path d="M1 4h7M1 9h7m19-5h7m-7 5h7" fill="none" stroke="#688980" stroke-width="1.2"/></g>
     <pattern id="paper" width="39" height="27" patternUnits="userSpaceOnUse"><path d="M3 8h5m21 13h4" stroke="#fffbea" opacity=".18"/></pattern>
     <g id="window">
       <path d="M-8 0H8v18H-8Z" fill="#355b67"/><path d="M0 1v15m-7-8H7" stroke="#f4e3bf" stroke-width="1.5"/>
@@ -43,6 +45,8 @@
       <path d="M560 117h133m-133 41h133m-130-42v85m32-85v85m32-85v85m33-85v85m31-85v85" fill="none" stroke="#775849" stroke-width="4"/>
       <path d="m564 120 25 31m7-31 27 31m7-31 27 31m7-31 24 31" fill="none" stroke="#977762" stroke-width="2.5"/>
       <use href="#window" x="580" y="168"/><use href="#window" x="612" y="168"/><use href="#window" x="644" y="168"/><use href="#window" x="675" y="168"/>
+      <path d="M337 183h102v17H337Z" fill="#705949"/><path d="M336 182h103l-5 8h-94Z" fill="#c78469"/><path d="m346 182-2 8h9l2-8m18 0-1 8h9v-8m18 0 1 8h9l-2-8m18 0 2 8h6l3-8" fill="#f4d8b8"/><path d="M349 193h13v6h-13Zm26 0h13v6h-13Zm29 0h13v6h-13Z" fill="#d4b28b"/>
+      <use href="#shutters" transform="translate(563 169) scale(.93)"/><use href="#shutters" transform="translate(628 169) scale(.93)"/>
       <use href="#flowers" x="612" y="187"/><use href="#flowers" x="644" y="187"/>
       <use href="#gable" transform="translate(736 129) scale(.9)"/>
       <path d="M807 142h153v61H807Z" fill="#d7c6af"/><path d="m797 142 30-35h109l29 35Z" fill="#a97967"/>
@@ -58,13 +62,19 @@
   <path d="M115 143v-25l10-17 4-36 4 36 10 17v25Zm20-29h29l11 15v14h-41Z" fill="#b19388" opacity=".72"/>
   <use href="#quayside"/>
   <path d="M0 198q130-6 259 0l133 4 200-2 368-2v102H0Z" fill="url(#water)"/>
-  <g clip-path="url(#riverClip)" opacity=".23"><use href="#quayside" transform="translate(0 312) scale(1 -.55)"/></g>
+  <g clip-path="url(#riverClip)" opacity=".38"><use href="#quayside" transform="translate(0 312) scale(1 -.55)"/></g>
   <path d="m0 194 257 1 134 4 202-2 367-3v6l-367 3-202 2-134-4H0Z" fill="#897f71"/>
   <path d="m0 194 257 1 134 4 202-2 367-3" fill="none" stroke="#ece1c9" stroke-width="3"/>
   <g fill="none" stroke-linecap="round"><path d="M107 216h61m46 13h29m59-18h35m46 26h45m30-18h40m31 29h85m36-24h29m32 17h61m65-27h49" stroke="#bbd9d2" stroke-width="2.4"/><path d="M22 262h73m91 18h42m108-15h58m49 20h82m46-24h113m89 16h58m54-15h65" stroke="#b6d2d1" stroke-width="1.7"/></g>
   <!-- Stone arch, cast-iron rail and flower boxes close the near bank. -->
   <path d="M0 202q71-14 173 17l-2 15-24-5q-15-23-53-24-43-1-63 23L0 234Z" fill="#c0ac95"/><path d="M0 199q78-15 174 16" fill="none" stroke="#eee1c8" stroke-width="4"/>
   <g fill="none" stroke="#50656a" stroke-width="2.4"><path d="M0 184q82-14 175 15M0 192q81-14 174 15"/><path d="M8 181v16m18-19v16m19-17v17m19-17v16m19-15v17m19-14v17m19-13v17m19-13v17m19-12v17"/></g>
+  <g><use href="#geraniumBox" x="20" y="188"/><use href="#geraniumBox" x="56" y="187"/><use href="#geraniumBox" x="92" y="190"/><use href="#geraniumBox" x="126" y="195"/><use href="#geraniumBox" x="156" y="201"/></g>
   <path d="M0 278q64-26 99-21l43 5-102 38H0Z" fill="#d9c7af"/><path d="M0 273q65-25 127-15" fill="none" stroke="#f3e6cf" stroke-width="3"/>
+  <g transform="translate(201 255) rotate(-5)">
+    <path d="M-43 5q41 13 81 0l-9 10q-34 4-65-5Z" fill="#638e8f" opacity=".65"/>
+    <path d="M-51-6q42-13 94-2l8-5q-5 19-26 21-56 4-76-14Z" fill="#8f6957" stroke="#685951" stroke-width="1.5"/><path d="M-46-6q40-8 88-1-39 9-88 1Z" fill="#d4ad80"/><path d="M-35-6q31-5 62-2-23 6-62 2Z" fill="#637f7a"/><path d="M-17-9l7 6m14-8 9 6" stroke="#dabb93" stroke-width="3"/><path d="M-49-6q44 17 96-3" fill="none" stroke="#eac8a2" stroke-width="2"/>
+  </g>
+  <path d="M115 255q20 9 38-1m85 19 33-2m24-22q34-4 81-1m109 16 66-2" stroke="#cfcec0" stroke-width="2" fill="none" stroke-linecap="round"/>
   <path fill="url(#paper)" d="M0 0h960v300H0Z"/>
 </svg>

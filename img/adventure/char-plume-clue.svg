@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220">
+  <title>旅のスケッチ帳とすみれ色の羽ペン</title>
+  <defs><linearGradient id="metal" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="#e7bb72"/><stop offset="1" stop-color="#ab77a5"/></linearGradient></defs>
+  <ellipse cx="113" cy="193" rx="55" ry="6" fill="#675063" opacity=".12"/>
+  <g stroke="#675063" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="rotate(-13 101 137)"><path d="M44 97q2-6 9-6h92q6 0 6 7v75q0 8-7 8H52q-8 0-8-7Z" fill="#9d7196"/>
+  <path d="M51 104q20-8 44 1 20-9 46-1v65q-23-7-46 1-23-8-44-1Z" fill="#fff2d6" stroke="#9a7660"/><path d="M94 106v60m-36-46q12-3 25 0m-24 8q12-3 24 0m-23 8q10-2 18 0m24 13q13-3 26-1m-28 10 18-1" fill="none" stroke="#c6a889" stroke-width="2"/>
+  <path d="M57 155v-7l5-3 4 2v-7l5-6 5 6v8l4-1 4 3v5Zm5-9v8m8-13v5" fill="#d9c7af" stroke="#a98971" stroke-width="1.5"/>
+  <path d="m116 173 1 17 6-5 6 4-1-17" fill="#e4a55b"/></g>
+  <path d="M102 143c15-46 32-94 79-107 8 23-5 47-20 59l-14 3 5 4c-9 12-25 23-42 28Z" fill="url(#metal)"/>
+  <path d="M108 132q33-54 66-88m-47 60 17-5m-8-11 14-3m-1-10 15-7" fill="none" stroke="#f8d7b6" stroke-width="2.1"/>
+  <path d="m104 129 7 5-12 18-5 3 1-8Z" fill="#d9b477" stroke-width="2"/>
+  <path d="M94 158q-13-1-14 7m-4 3-3 2" fill="none" stroke="#7f637b" stroke-width="2"/>
+  </g>
+</svg>

@@ -1,7 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300">
   <title>カーン城、空堀の向こうに石造りの二つの塔が立つシャン門</title>
   <defs>
-    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#96bfd6"/><stop offset=".7" stop-color="#e4e6dc"/><stop offset="1" stop-color="#f8e6bf"/></linearGradient>
+    <linearGradient id="sky" x2=".28" y2="1"><stop stop-color="#829eb4"/><stop offset=".48" stop-color="#d2dfdf"/><stop offset="1" stop-color="#faeac2"/></linearGradient>
+    <linearGradient id="ditchBank" x2=".25" y2="1"><stop stop-color="#8f9c7e"/><stop offset=".65" stop-color="#b6bd94"/><stop offset="1" stop-color="#cecea0"/></linearGradient>
+    <g id="normanTree"><path d="M-5 0q7-29 1-41-6-10-19-19m20 23 23-26m-22 16 6-29" fill="none" stroke="#766e5c" stroke-width="5.5" stroke-linecap="round"/><path d="M-37-52q-9-11 0-22 4-13 18-11 8-14 21-7 11-12 23-1 18 2 17 17 9 10 2 20-8 9-20 6-9 10-19 2-12 10-24 0-12 1-18-4Z" fill="#758f76"/><path d="M-33-71q4-11 19-9 6-13 17-8 10-11 19-3-15 1-17 10-17-1-22 10Z" fill="#a2b493"/><path d="m-20-62 4-4 5 1-3 4Zm20-10 5-4 4 2-4 4Zm14 14 4-4 5 3-5 3Z" fill="#d2cda4"/></g>
     <linearGradient id="limestone"><stop stop-color="#c5b59f"/><stop offset=".23" stop-color="#f2dec0"/><stop offset=".58" stop-color="#f5e5c9"/><stop offset="1" stop-color="#c9bba4"/></linearGradient>
     <pattern id="stone" width="54" height="19" patternUnits="userSpaceOnUse"><path d="M1 1h16m5 0h19m-9 0v8m8 2h13M5 10h13m-8 0v6" stroke="#958e81" stroke-width="1" opacity=".34" fill="none"/></pattern>
     <pattern id="paper" width="37" height="29" patternUnits="userSpaceOnUse"><path d="M3 8h5m21 17h3" stroke="#fff9e6" opacity=".2"/></pattern>
@@ -19,6 +21,7 @@
   <path d="M0 0h960v300H0Z" fill="url(#sky)"/>
   <circle cx="744" cy="58" r="25" fill="#fff1ce" opacity=".84"/>
   <path d="M39 64q10-15 28-6 10-19 31-10 10 2 15 13 16-6 25 6H39Zm222-32q10-11 20-6 17-11 30 5l19 2h-72Zm505 59q14-14 28-7 12-17 33-5l12 10q14-4 23 5h-96Z" fill="#fffdf3" opacity=".76"/>
+  <path d="M0 39q35-18 71-9 21-11 42-5 40-28 86-9 32-6 60 8 15 7 28 8-69 11-132 5-47-5-81 4-31 6-74 5Zm635 10q30-12 66-6 21-5 38 3-23 5-50 5Z" fill="#f3f0e2" opacity=".75"/>
   <path d="M0 166q96-24 178-12t147-13q119-16 211 11t172-6q102-24 252-10v91H0Z" fill="#a2b3ad"/>
   <g opacity=".85"><use href="#house" x="5" y="152"/><use href="#house" x="42" y="146"/><use href="#house" x="78" y="153"/><use href="#house" x="111" y="147"/><use href="#house" x="770" y="143"/><use href="#house" x="809" y="150"/><use href="#house" x="847" y="144"/><use href="#house" x="883" y="136"/><use href="#house" x="919" y="142"/></g>
   <path d="M146 153v-31h9v-13l5-15 5 15v13h9v32Z" fill="#c8c0af"/><path d="m153 112 7-23 7 23Z" fill="#72828b"/>
@@ -36,13 +39,18 @@
   <path d="M453 214v-44q4-23 40-44 36 22 42 44v44Z" fill="#c6b59b"/>
   <path d="M461 214v-43q6-19 32-37 27 17 34 37v43Z" fill="#677070"/>
   <path d="M468 214v-42q7-15 25-28 19 13 27 28v42Z" fill="#404d52"/>
+  <path d="M484 210v-29q1-12 10-18 8 5 12 16v31Z" fill="#9ba998"/><path d="m484 193 8-7 7 4 7-6v15h-22Z" fill="#718a76"/><path d="M484 202h22v8h-22Zm5-21h7v10h-7Z" fill="#e1cba5"/><path d="m488 181 4-6 5 6Z" fill="#7d8988"/>
   <g stroke="#aa977c" stroke-width="2" fill="none"><path d="M467 145l8 7m9-21 4 9m15-9-4 10m21 4-9 7m-54 9 8 4m58-4-7 3"/><path d="M479 151v10m8-16v14m9-17v17m8-12v14m-25-7h25" stroke="#75807e"/></g>
   <use href="#tower" x="432" y="93"/><use href="#tower" x="553" y="93"/>
-  <path d="M0 240c130-48 226-34 310-7 44 14 92 20 123 26l-44 41H0Z" fill="#b9bb91"/>
+  <path d="M0 240c130-48 226-34 310-7 44 14 92 20 123 26l-44 41H0Z" fill="url(#ditchBank)"/>
+  <path d="m56 223 42-8 81-3 45 4 52 13 52 15-44-4-29-9-35-1-26-7-48-2-48 4Z" fill="#cfccb3"/><path d="m133 220 50-2 30 5m31 8 21 3m-80-9 18 4" fill="none" stroke="#f0ddba" stroke-width="2.2" stroke-linecap="round"/>
   <path d="M532 260q118-53 260-47 93 1 168 19v68H492Z" fill="#a3a47e"/>
   <path d="m374 300 96-91h46l52 91Z" fill="#9b826b"/><path d="m382 300 91-91h40l45 91Z" fill="#d8c2a0"/>
   <g stroke="#ba9e7f" stroke-width="1.5"><path d="M469 214h46m-55 10h61m-72 11h78m-95 17h104m-127 23h140"/></g>
   <g stroke="#665c55" stroke-linecap="round" fill="none"><path d="m374 286 96-87m46 0 50 86" stroke-width="3"/><path d="m379 293 92-86m46 0 47 86" stroke-width="1.5"/><path d="M388 285v-14m28-13v-13m20-6v-12m17-5v-10m76 21v-12m12 35v-15m15 42v-15" stroke-width="3"/></g>
   <path d="M0 280q118-25 243-7m411-28q127-24 259-6" fill="none" stroke="#d3cfac" stroke-width="4" stroke-linecap="round"/>
+  <use href="#normanTree" transform="translate(45 253) scale(1.13)"/><use href="#normanTree" transform="translate(810 216) scale(-.55 .55)"/>
+  <g fill="#ede5bb"><path d="m163 267 3-3 3 2-3 2Zm16 6 3-3 3 2-3 2Zm116-12 4-3 3 2-4 2Zm-26 8 3-3 4 2-3 2Zm414-14 4-2 3 2-4 2Z"/></g>
+  <path d="m255 204 70 13 45 4-33-10-62-11Zm329 4 41-4-17 7-31 5Z" fill="#728573" opacity=".58"/>
   <path fill="url(#paper)" d="M0 0h960v300H0Z"/>
 </svg>

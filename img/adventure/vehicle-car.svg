@@ -1,6 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="320" height="220" viewBox="0 0 320 220">
   <title>旅の車。丸い窓と荷物を載せた、鮮やかな青とクリーム色のオリジナルの車</title>
-  <defs><linearGradient id="body" x2="0" y2="1"><stop stop-color="#548bec"/><stop offset="1" stop-color="#2e57b2"/></linearGradient><linearGradient id="glass" x2=".7" y2="1"><stop stop-color="#edf8ff"/><stop offset="1" stop-color="#90c4ee"/></linearGradient></defs>
+  <defs>
+    <linearGradient id="body" x2=".08" y2="1"><stop stop-color="#76bacc"/><stop offset=".22" stop-color="#488cb3"/><stop offset=".58" stop-color="#326d9c"/><stop offset="1" stop-color="#24507e"/></linearGradient>
+    <linearGradient id="glass" x2=".7" y2="1"><stop stop-color="#effaff"/><stop offset=".5" stop-color="#c1e0e5"/><stop offset="1" stop-color="#84b2cc"/></linearGradient>
+    <linearGradient id="suitcase" x2=".15" y2="1"><stop stop-color="#e5aa66"/><stop offset="1" stop-color="#af6947"/></linearGradient>
+  </defs>
   <ellipse cx="160" cy="203" rx="129" ry="8" fill="#29395724"/>
   <path d="M63 115 88 80c10-15 27-24 48-24h39c21 0 36 11 51 32l22 28Z" fill="#ffedc6" stroke="#425c86" stroke-width="2"/>
   <path d="M134 69c-16 0-28 5-35 14l-21 30h70V69Zm29 0v44h66l-19-25c-11-14-19-19-36-19Z" fill="url(#glass)" stroke="#3f5c89" stroke-width="3" stroke-linejoin="round"/>
@@ -8,13 +12,26 @@
   <path d="M51 113c43-5 90-3 135-3l59 2c26 1 40 19 42 38v22H36v-33c0-13 5-24 15-26Z" fill="url(#body)" stroke="#293e6c" stroke-width="3"/>
   <path d="M37 139h246v20H37Z" fill="#fff0c6"/><path d="M37 142h247" stroke="#fffbed" stroke-width="2"/>
   <path d="M95 171c-1-26-11-43-28-43s-29 18-29 43m250 0c-1-24-12-43-30-43-20 0-31 18-31 43" fill="none" stroke="#244784" stroke-width="5"/>
+  <path d="M52 119q41-6 82-3m85 0q28-1 44 5" fill="none" stroke="#bce3e4" stroke-width="3" stroke-linecap="round"/>
+  <path d="M110 158h87m-85 4h69" stroke="#6b9db6" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M45 151q5-13 13-16m210 4q6 4 9 12" fill="none" stroke="#efd6a1" stroke-width="2.5" stroke-linecap="round"/>
   <path d="M102 122v41h111v-41" fill="none" stroke="#233f7a" stroke-width="1.8"/><path d="M187 126h14" stroke="#d9edff" stroke-width="4" stroke-linecap="round"/>
   <path d="M33 168h256v10H33Z" fill="#526e96" stroke="#293e6c" stroke-width="2"/><path d="M43 173h232" stroke="#e2edf8" stroke-width="2"/>
   <g><circle cx="78" cy="171" r="27" fill="#293957" stroke="#202c45" stroke-width="2"/><circle cx="78" cy="171" r="18" fill="#fff1ce"/><circle cx="78" cy="171" r="11" fill="#729ddd"/><circle cx="78" cy="171" r="5" fill="#dceaff"/><circle cx="249" cy="171" r="27" fill="#293957" stroke="#202c45" stroke-width="2"/><circle cx="249" cy="171" r="18" fill="#fff1ce"/><circle cx="249" cy="171" r="11" fill="#729ddd"/><circle cx="249" cy="171" r="5" fill="#dceaff"/></g>
   <path d="M274 128h12v17h-12Z" fill="#ffe183" stroke="#344972" stroke-width="2"/><path d="M35 130h10v12H35Z" fill="#ed7452"/>
   <path d="M239 112v-13h13c8 0 8 11 0 12Z" fill="#487cd9" stroke="#2c457a" stroke-width="2"/>
   <path d="M123 45h73m-64 1v9m55-9v9" stroke="#3e5278" stroke-width="3" stroke-linecap="round"/>
-  <path d="M137 30h44q5 0 5 5v10h-54V35q0-5 5-5Z" fill="#d78b50" stroke="#815332" stroke-width="2"/><path d="M148 31v13m23-13v13" stroke="#ffe5ae" stroke-width="3"/><path d="M153 30v-5h16v5" fill="none" stroke="#8e6339" stroke-width="2"/>
+  <path d="M137 30h44q5 0 5 5v10h-54V35q0-5 5-5Z" fill="url(#suitcase)" stroke="#815332" stroke-width="2"/><path d="M148 31v13m23-13v13" stroke="#ffe5ae" stroke-width="3"/><path d="M153 30v-5h16v5" fill="none" stroke="#8e6339" stroke-width="2"/>
+  <!-- Two tags and a rolled blanket give the roof rack a packed-for-travel silhouette. -->
+  <path d="M94 41h40v8H93Z" fill="#567578" stroke="#344f59" stroke-width="2"/>
+  <rect x="94" y="30" width="38" height="14" rx="6" fill="#8eaea1" stroke="#496961" stroke-width="2"/>
+  <path d="M99 32q8 6 0 9-5-2-2-5 3-2 4 1m11-7v14m12-14v14" fill="none" stroke="#486c66" stroke-width="2"/>
+  <path d="M111 30v14m12-14v14" stroke="#e9c78e" stroke-width="2.2"/>
+  <path d="m164 34 9 2-2 5-9-3Z" fill="#f7eac8" stroke="#986744"/><path d="m138 34 5-1 1 5-5 1Z" fill="#d96c59"/>
+  <path d="M94 48v6m34-6v8" stroke="#435672" stroke-width="2.5"/>
   <circle cx="151" cy="140" r="12" fill="#3b66be" stroke="#294785" stroke-width="1.5"/><path d="m151 130 4 7 6 3-7 3-3 7-3-7-6-3 7-3Z" fill="#ffd775"/>
+  <path d="M145 145l6-15-1 10z" fill="#f09866"/><circle cx="151" cy="140" r="2" fill="#fff1be"/>
+  <g fill="none" stroke-linecap="round"><path d="M61 159q8-11 19-9m152 9q8-11 19-9" stroke="#758699" stroke-width="2.2"/>
+    <path d="M74 163q4-3 8-1m163 1q4-3 8-1" stroke="#e9f4f4" stroke-width="2.2"/><path d="M279 131v10" stroke="#fff7d1" stroke-width="3"/></g>
   <path d="M22 101h32m-39 14h22m224-30h23" stroke="#8d9ec7" stroke-width="2" stroke-linecap="round"/>
 </svg>
