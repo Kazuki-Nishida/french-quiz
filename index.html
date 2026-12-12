@@ -292,10 +292,10 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <link rel="preload" as="image" href="img/adventure/lumo/arrival.png">
 <link rel="preload" as="image" href="img/adventure/lumo/correct.png">
 <link rel="preload" as="image" href="img/adventure/lumo/run.png">
-<link rel="stylesheet" href="adventure.css?v=73">
+<link rel="stylesheet" href="adventure.css?v=78">
 <link rel="stylesheet" href="learning-ui.css?v=61">
 <link rel="stylesheet" href="play-feedback.css?v=59">
-<link rel="stylesheet" href="hub-design.css?v=77">
+<link rel="stylesheet" href="hub-design.css?v=78">
 <link rel="stylesheet" href="postcard-workshop.css?v=73">
 <link rel="stylesheet" href="profile-lobby.css?v=76">
 <link rel="stylesheet" href="home-journey.css?v=76">
@@ -518,14 +518,16 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 
   <!-- けっか -->
   <section class="screen" id="scr-result">
-    <section id="result-xp" class="xp-summary" aria-labelledby="result-xp-title">
-      <h2 id="result-xp-title"><ruby>今回<rt>こんかい</rt></ruby>の<ruby>経験値<rt>けいけんち</rt></ruby></h2>
-      <div class="xp-earned"><span id="result-xp-earned">+0</span><span class="xp-unit">XP</span></div>
-      <div id="result-xp-breakdown" class="xp-breakdown"></div>
-      <div class="xp-summary-total"><span><ruby>累計<rt>るいけい</rt></ruby></span><span class="xp-value"><span id="result-xp-total">0</span><span class="xp-unit">XP</span></span></div>
+    <div class="round-recap">
       <div id="result-travel"></div>
-      <button type="button" class="btn mt14" id="btnagain"><ruby>次<rt>つぎ</rt></ruby>の10<ruby>問<rt>もん</rt></ruby>へ →</button>
-    </section>
+      <section id="result-xp" class="xp-summary" aria-labelledby="result-xp-title">
+        <h2 id="result-xp-title"><ruby>今回<rt>こんかい</rt></ruby>の<ruby>経験値<rt>けいけんち</rt></ruby></h2>
+        <div class="xp-earned"><span id="result-xp-earned">+0</span><span class="xp-unit">XP</span></div>
+        <div id="result-xp-breakdown" class="xp-breakdown"></div>
+        <div class="xp-summary-total"><span><ruby>累計<rt>るいけい</rt></ruby></span><span class="xp-value"><span id="result-xp-total">0</span><span class="xp-unit">XP</span></span></div>
+      </section>
+      <button type="button" class="btn" id="btnagain"><ruby>次<rt>つぎ</rt></ruby>の10<ruby>問<rt>もん</rt></ruby>へ →</button>
+    </div>
     <div id="result-next-step"></div>
     <div id="adventure-result"></div>
     <div class="card">
@@ -1024,7 +1026,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <script src="profile-store.js?v=64"></script>
 <script src="travel-discoveries.js?v=73"></script>
 <script src="postcard-workshop.js?v=73"></script>
-<script src="adventure-view.js?v=73"></script>
-<script src="app.js?v=77"></script>
+<script src="adventure-view.js?v=78"></script>
+<script src="app.js?v=78"></script>
 </body>
 </html>

@@ -147,7 +147,7 @@ test("an unfinished ordinary journey continues through the study callback", () =
   assert.equal(p.adventure.activeLeg.progressUnits, 1);
 });
 
-test('the result dial shows the destination, actual road cost and this round’s share', () => {
+test('a perfect ten-answer round marks only the actual stretch of the selected road', () => {
   const p = profile(), h = harness(), panel = h.container();
   Adventure.selectPath(p, 'trocadero--versailles', NOW);
   correct(p, 3, 'prior-road');
@@ -155,75 +155,97 @@ test('the result dial shows the destination, actual road cost and this round’s
   const saved = JSON.stringify(p);
   const options = { earned: 10, startEdgeId: 'trocadero--versailles', animate: true };
   h.view.renderRoundTravel(panel, p, options);
-  const dial = panel.querySelector('[role="progressbar"]');
-  assert.equal(dial.getAttribute('aria-valuenow'), '13');
-  assert.equal(dial.getAttribute('aria-valuemax'), '16');
-  assert.match(dial.getAttribute('aria-label'), /ヴェルサイユ/);
-  assert.match(dial.getAttribute('aria-valuetext'), /あと3問正解で到着/);
-  assert.ok(dial.matches('.is-filling'));
-  assert.equal(panel.querySelector('.av-dial-prior').getAttribute('stroke-dashoffset'), '81.25');
-  assert.match(panel.querySelector('.av-distance-detail').textContent, /今回は 10問分/);
+  assert.ok(panel.querySelector('[data-journey="travel"]'));
+  const track = panel.querySelector('[role="progressbar"]');
+  assert.equal(track.getAttribute('aria-valuenow'), '81');
+  assert.equal(track.getAttribute('aria-valuemax'), '100');
+  assert.match(track.getAttribute('aria-label'), /トロカデロからヴェルサイユ/);
+  assert.equal(track.getAttribute('aria-valuetext'), '道のりの81％');
+  assert.equal(track.textContent, '', 'the route never places numbers or names on the moving marker');
+  const strip = panel.querySelector('.av-route-strip');
+  assert.ok(strip.matches('.is-advancing'));
+  assert.equal(strip.getAttribute('style'), '--av-before:18.75%;--av-now:81.25%');
+  assert.match(panel.querySelector('.av-route-stops').textContent, /出発地トロカデロ.*行き先ヴェルサイユ/);
+  assert.equal(panel.querySelector('.av-route-key').textContent, '今回進んだ道');
+  assert.doesNotMatch(panel.textContent, /問|XP/);
   assert.equal(panel.querySelector('[data-round-map]'), null);
   assert.equal(JSON.stringify(p), saved);
   p.adventure.effectsMode = 'calm';
   h.view.renderRoundTravel(panel, p, options);
-  assert.equal(panel.querySelector('[role="progressbar"]').matches('.is-filling'), false);
+  assert.equal(panel.querySelector('.av-route-strip').matches('.is-advancing'), false);
+  h.view.renderRoundTravel(panel, p, { ...options, earned: 0 });
+  assert.equal(panel.querySelector('.av-route-key'), null, 'no new travel is claimed during a parked round');
 });
 
-test('a banked route preview never claims arrival or spends the bank, even when travel is fully funded', () => {
+test('unspent learning leaves the traveler at the actual stop and offers a route on the map', () => {
   const p = profile(), h = harness(), panel = h.container(), map = [];
   correct(p, 10, 'banked-round');
   const saved = JSON.stringify(p);
   h.view.renderRoundTravel(panel, p, { earned: 10, onMap: id => map.push(id) });
-  assert.match(panel.querySelector('.av-distance-label').textContent, /候補/);
-  assert.match(panel.querySelector('h3').textContent, /セーヌ川/);
-  assert.equal(panel.querySelector('.av-distance-status').textContent, '地図で選ぶと到着！');
-  assert.match(panel.querySelector('.av-distance-detail').textContent, /持ち越し 10問分.*今回 \+10問分/);
-  assert.equal(panel.querySelector('[role="progressbar"]').getAttribute('aria-valuenow'), '3');
+  assert.ok(panel.querySelector('[data-journey="preview"]'));
+  assert.equal(panel.querySelector('.av-distance-label').textContent, '現在地');
+  assert.match(panel.querySelector('h3').textContent, /トロカデロ/);
+  assert.match(panel.querySelector('[data-round-map]').textContent, /セーヌ川/);
+  assert.match(panel.querySelector('.av-distance-scene').getAttribute('src'), /trocadero/);
+  assert.equal(panel.querySelector('[role="progressbar"]'), null);
+  assert.doesNotMatch(panel.textContent, /到着|問|XP/);
   assert.deepEqual(map, []);
   click(panel, '[data-round-map="seine"]');
   assert.deepEqual(map, ['seine']);
   assert.equal(JSON.stringify(p), saved);
 });
 
-test('arriving before the last answer fills the chosen route and previews the next candidate', () => {
+test('arriving partway through a round fills only the chosen road and does not start the next', () => {
   const p = profile(), h = harness(), panel = h.container(), map = [];
   Adventure.selectPath(p, 'trocadero--seine', NOW);
   correct(p, 2, 'before-arrival');
   correct(p, 10, 'through-arrival');
   const saved = JSON.stringify(p);
   h.view.renderRoundTravel(panel, p, { earned: 10, arrivals: ['seine'], startEdgeId: 'trocadero--seine', onMap: id => map.push(id) });
-  assert.equal(panel.querySelector('.av-distance-status').textContent, '到着！');
-  assert.equal(panel.querySelector('[role="progressbar"]').getAttribute('aria-valuenow'), '3');
-  assert.match(panel.querySelector('.av-distance-detail').textContent, /今回は 1問分.*次の道へ 9問分/);
+  assert.ok(panel.querySelector('[data-journey="arrival"]'));
+  assert.equal(panel.querySelector('h3').textContent, '到着！');
+  const track = panel.querySelector('[role="progressbar"]');
+  assert.equal(track.getAttribute('aria-valuenow'), '100');
+  assert.match(track.getAttribute('aria-valuetext'), /セーヌ川.*に到着/);
+  const strip = panel.querySelector('.av-route-strip');
+  assert.match(strip.getAttribute('style'), /^--av-before:66\.6[0-9]+%;--av-now:100%$/);
+  assert.match(panel.querySelector('.av-route-stops').textContent, /出発地トロカデロ.*到着地セーヌ川/);
+  assert.doesNotMatch(panel.textContent, /問|XP/);
   const next = panel.querySelector('[data-round-map]');
-  assert.match(next.textContent, /次の候補：.+選ぶとすぐ到着/);
   click(panel, '[data-round-map]');
   assert.deepEqual(map, [next.dataset.roundMap]);
   assert.equal(JSON.stringify(p), saved);
 });
 
-test('treasure and memory results use their own goals without suggesting an ordinary stop', () => {
+test('treasure and memories show the scene and activity, without treating learning as a physical route', () => {
   const p = readyForFinale(), h = harness(), panel = h.container();
   Adventure.startFinale(p, NOW);
   correct(p, 7, 'castle-result');
   h.view.renderRoundTravel(panel, p, { earned: 7 });
-  assert.equal(panel.querySelector('.av-distance-status').textContent, 'あと3問正解で宝箱へ');
+  assert.ok(panel.querySelector('[data-journey="finale"]'));
+  assert.match(panel.querySelector('h3').textContent, /星あかりの城/);
+  assert.match(panel.querySelector('.av-distance-scene').getAttribute('src'), /sky-castle/);
+  assert.equal(panel.querySelector('[role="progressbar"]'), null);
   correct(p, 3, 'castle-finish');
   h.view.renderRoundTravel(panel, p, { earned: 3, finaleCompleted: true });
   assert.equal(panel.querySelector('.av-distance-status').textContent, '宝箱を開けたよ！');
   Adventure.startMemory(p, 'eiffel--dawn', NOW);
   correct(p, 4, 'memory-result');
   h.view.renderRoundTravel(panel, p, { earned: 4 });
+  assert.ok(panel.querySelector('[data-journey="memory"]'));
   assert.match(panel.querySelector('h3').textContent, /エッフェル塔の朝の思い出/);
-  assert.equal(panel.querySelector('.av-distance-status').textContent, 'あと6問正解で思い出に');
+  assert.match(panel.querySelector('.av-distance-scene').getAttribute('src'), /eiffel/);
+  assert.equal(panel.querySelector('[role="progressbar"]'), null);
   correct(p, 6, 'memory-finish');
   const saved = JSON.stringify(p);
   h.view.renderRoundTravel(panel, p, { earned: 6, memoryCompleted: ['eiffel--dawn'] });
-  assert.equal(panel.querySelector('[role="progressbar"]').getAttribute('aria-valuenow'), '10');
-  assert.equal(panel.querySelector('.av-distance-status').textContent, '思い出ができたよ！');
+  assert.equal(panel.querySelector('.av-distance-status').textContent, '図鑑に新しい思い出ができたよ！');
   assert.equal(panel.querySelector('[data-round-map]'), null);
   assert.equal(JSON.stringify(p), saved);
+  Adventure.startMemory(p, 'eiffel--dawn', NOW);
+  correct(p, 10, 'memory-revisit');
+  h.view.renderRoundTravel(panel, p, { earned: 10, memoryCompleted: ['eiffel--dawn'] });
+  assert.equal(panel.querySelector('.av-distance-status').textContent, 'またこの景色を楽しめたよ！');
   h.view.renderRoundTravel(panel, { adventure: { schemaVersion: 999 } }, { earned: 10 });
   assert.equal(panel.innerHTML, '');
 });
@@ -241,6 +263,8 @@ test('a candidate reached from another visited place opens that departure; the l
   const options = { onMap: id => map.push(id) };
   h.view.renderRoundTravel(panel, p, options);
   assert.ok(panel.querySelector('[data-round-map]').textContent.includes(originName + 'から出発'));
+  assert.match(panel.querySelector('h3').textContent, /トロカデロ/, 'free transfers from another town are only suggestions');
+  assert.equal(panel.querySelector('[role="progressbar"]'), null);
   click(panel, '[data-round-map]');
   assert.deepEqual(map, [candidate.from]);
   assert.equal(p.adventure.currentNodeId, 'trocadero');
@@ -249,6 +273,8 @@ test('a candidate reached from another visited place opens that departure; the l
   Adventure.selectPath(p, edge.id, NOW);
   correct(p, edge.cost, edge.id);
   h.view.renderRoundTravel(panel, p, options);
+  assert.ok(panel.querySelector('[data-journey="complete"]'));
+  assert.match(panel.querySelector('h3').textContent, /シャン・ド・マルス/);
   assert.match(panel.textContent, /すべての名所を訪ねたよ/);
   assert.equal(panel.querySelector('[role="progressbar"]'), null);
 });

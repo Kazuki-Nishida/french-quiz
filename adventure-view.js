@@ -907,77 +907,90 @@
     connect(container, '[data-memory-theme]', data => { if (!memoryTheme(data.memoryTheme)) return; ui.themeId = data.memoryTheme; renderJournal(container, profile, handlers); });
     memoryActions(container, handlers);
   }
-  function roundDistanceRing(done, total, before, name, status, animate) {
-    const offset = 100 * (1 - done / total);
-    const start = 100 * (1 - before / total);
-    return '<div class="av-distance-ring' + (animate && done > before ? ' is-filling' : '') + '" role="progressbar" aria-label="' + escape(name) +
-      '" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + done + '" aria-valuetext="' + escape(done + ' / ' + total + '問分。' + status) +
-      '" style="--av-ring-start:' + start + ';--av-ring-end:' + offset + '">' +
-      '<svg viewBox="0 0 84 84" aria-hidden="true" focusable="false"><circle class="av-dial-track" cx="42" cy="42" r="36"/>' +
-      '<circle class="av-dial-fill" cx="42" cy="42" r="36" pathLength="100" stroke-dasharray="100" stroke-dashoffset="' + offset + '"/>' +
-      '<circle class="av-dial-prior" cx="42" cy="42" r="36" pathLength="100" stroke-dasharray="100" stroke-dashoffset="' + start + '"/></svg>' +
-      '<span class="av-dial-reading" aria-hidden="true"><span><b>' + done + '</b> / ' + total + '</span><small>' + ja('問分') + '</small></span></div>';
+  function roundRoad(route, animate) {
+    const from = node(route.from), to = node(route.to);
+    const before = 100 * route.beforeUnits / route.requiredUnits, now = 100 * route.progressUnits / route.requiredUnits;
+    const label = from.name + 'から' + to.name + 'までの道のり';
+    const progress = Math.round(now);
+    const valueText = route.kind === 'arrival' ? to.name + 'に到着' : '道のりの' + progress + '％';
+    return '<div class="av-route-strip' + (animate && now > before ? ' is-advancing' : '') +
+      '" style="--av-before:' + before + '%;--av-now:' + now + '%">' +
+      '<div class="av-route-track" role="progressbar" aria-label="' + escape(label) +
+      '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + progress + '" aria-valuetext="' + escape(valueText) + '">' +
+      '<i class="av-route-prior" aria-hidden="true"></i><i class="av-route-gain" aria-hidden="true"></i><i class="av-route-pin" aria-hidden="true"></i></div>' +
+      '<div class="av-route-stops"><span><small>' + ja('出発地') + '</small>' + nodeLabel(from) + '</span>' +
+      '<span><small>' + ja(route.kind === 'arrival' ? '到着地' : '行き先') + '</small>' + nodeLabel(to) + '</span></div></div>';
   }
-  function roundMapLink(placeId, caption) {
-    return '<button type="button" class="av-distance-map" data-round-map="' + escape(placeId) + '" data-av-focus="round-map">' +
-      caption + '<span aria-hidden="true"> →</span></button>';
+  function roundRoadStatus(route) {
+    if (route.kind === 'arrival') return '到着！';
+    const portion = route.progressUnits / route.requiredUnits;
+    if (portion === 0) return 'ここから出発';
+    if (portion >= 0.75) return 'もうすぐ到着！';
+    if (portion > 0.5) return '道のりの半分をこえたよ';
+    if (portion === 0.5) return '道のりのちょうど半分';
+    if (portion >= 0.4) return '道のりの半分まであと少し';
+    return '行き先へ向かっているよ';
   }
-  function candidateLink(preview, currentPlace, showNext) {
+  function candidateLink(preview, currentPlace) {
     const changeTown = preview.from !== currentPlace;
-    const origin = changeTown ? nodeLabel(node(preview.from)) + ja('から出発') : '';
-    const distance = preview.remainingUnits ? 'あと' + preview.remainingUnits + '問正解' : '選ぶとすぐ到着';
-    const caption = showNext
-      ? ja('次の候補：') + nodeLabel(node(preview.to)) + '<span class="av-distance-next-count">' + origin + (origin ? ' · ' : '') + ja(distance) + '</span>'
-      : (origin ? origin + ' · ' : '') + ja('地図で見る');
-    return roundMapLink(changeTown ? preview.from : preview.to, caption);
+    const origin = changeTown ? nodeLabel(node(preview.from)) + ja('から出発') + ' · ' : '';
+    return '<button type="button" class="av-distance-map" data-round-map="' + escape(changeTown ? preview.from : preview.to) +
+      '" data-av-focus="round-map">' + origin + ja('地図で見る') + ' · ' + nodeLabel(node(preview.to)) + '<span aria-hidden="true"> →</span></button>';
   }
   function renderRoundTravel(container, profile, options = {}) {
     if (!container) return;
     if (!health(profile).ok || !window.Adventure?.getRoundTravel) return paint(container, '');
-    const route = window.Adventure.getRoundTravel(profile, options);
-    let place, caption, status, done, total, before, detail = '', link = '';
-    if (route) {
-      place = node(route.to);
-      done = route.progressUnits; total = route.requiredUnits; before = route.beforeUnits;
-      const bank = count(stateOf(profile).pendingUnits);
-      if (route.kind === 'preview') {
-        caption = '次の行き先の候補';
-        status = route.remainingUnits ? 'あと' + route.remainingUnits + '問正解で行けるよ' : '正解がそろったよ！';
-        detail = '持ち越し ' + bank + '問分（今回 +' + count(options.earned) + '問分）';
-        if (!route.remainingUnits && route.from === stateOf(profile).currentNodeId) status = '地図で選ぶと到着！';
-        link = candidateLink(route, stateOf(profile).currentNodeId, false);
-      } else {
-        const arrived = route.kind === 'arrival';
-        caption = arrived ? '今回の到着地' : '次の行き先';
-        status = arrived ? '到着！' : 'あと' + route.remainingUnits + '問正解で到着';
-        detail = '今回は ' + (done - before) + '問分 進んだよ';
-        if (arrived && bank) detail += ' · 次の道へ ' + bank + '問分';
-        if (route.nextStop) link = candidateLink(route.nextStop, route.to, true);
-      }
+    const state = stateOf(profile), route = window.Adventure.getRoundTravel(profile, options);
+    let kind, caption, heading, status = '', scene, strip = '', key = '', link = '';
+    if (route && route.kind !== 'preview') {
+      kind = route.kind;
+      caption = '今回の道のり';
+      heading = ja(roundRoadStatus(route));
+      if (route.progressUnits > route.beforeUnits) key = '<span class="av-route-key">' + ja('今回進んだ道') + '</span>';
+      strip = roundRoad(route, options.animate && modeOf(state) === 'rich');
+      if (route.nextStop) link = candidateLink(route.nextStop, route.to);
+    } else if (route) {
+      // Banked learning opens routes on the map. The traveler stays at this stop until one is chosen.
+      kind = 'preview';
+      scene = node(state.currentNodeId);
+      caption = '現在地';
+      heading = nodeLabel(scene);
+      status = '次に進む道を選ぼう。';
+      link = candidateLink(route, scene.id);
     } else {
       const memories = memoryStatus(profile);
       const memory = memories.cards.find(card => card.id === memories.activeId ||
         (card.collected && options.memoryCompleted?.includes(card.id)));
       const finale = finaleStatus(profile);
-      const completed = memory ? options.memoryCompleted?.includes(memory.id) && memory.collected : options.finaleCompleted && finale.completed;
-      if (!memory && !finale.active && !completed) {
-        const all = nodes().every(place => visited(stateOf(profile), place.id));
-        return paint(container, all ? '<section class="av-round-distance av-distance-end"><h3>' + ja('すべての名所を訪ねたよ！') +
-          '</h3><p class="av-distance-detail">' + ja(nodes().length + '地点を訪問済み · 旅の図鑑で景色を見よう。') + '</p></section>' : '');
+      if (memory) {
+        kind = 'memory';
+        scene = node(memory.placeId);
+        caption = '思い出めぐり';
+        heading = memoryLabel(memory);
+        status = 'この場所で思い出を集めているよ。';
+        if (options.memoryCompleted?.includes(memory.id) && memory.collected) {
+          status = memory.completions > 1 ? 'またこの景色を楽しめたよ！' : '図鑑に新しい思い出ができたよ！';
+        }
+      } else if (finale.active || (options.finaleCompleted && finale.completed)) {
+        kind = 'finale';
+        scene = catalog().finale;
+        caption = '最後の宝探し';
+        heading = nodeLabel(scene);
+        status = finale.completed ? '宝箱を開けたよ！' : '仲間たちと宝探しの途中だよ。';
+      } else if (nodes().every(place => visited(state, place.id))) {
+        kind = 'complete';
+        scene = node(state.currentNodeId);
+        caption = '現在地';
+        heading = nodeLabel(scene);
+        status = 'すべての名所を訪ねたよ！';
+      } else {
+        return paint(container, '');
       }
-      place = memory || catalog().finale;
-      caption = memory ? '思い出めぐり' : '最後の宝探し';
-      total = memory ? memory.requiredCorrect : finale.requiredCorrect;
-      done = completed ? total : memory ? memory.progress : finale.progress;
-      before = completed ? done : Math.max(0, done - count(options.earned));
-      status = completed ? (memory ? '思い出ができたよ！' : '宝箱を開けたよ！') : 'あと' + (total - done) + '問正解で' + (memory ? '思い出に' : '宝箱へ');
-      if (!completed) detail = '今回は ' + (done - before) + '問分 進んだよ';
     }
-    const ring = roundDistanceRing(done, total, before, place.name, status, options.animate && modeOf(stateOf(profile)) === 'rich');
-    paint(container, '<section class="av-round-distance" aria-label="今回の旅の進み">' + ring +
-      '<div class="av-distance-copy"><p class="av-distance-label">' + ja(caption) + '</p><h3>' + nodeLabel(place) +
-      '</h3><p class="av-distance-status">' + ja(status) + '</p>' + (detail ? '<p class="av-distance-detail">' + ja(detail) + '</p>' : '') +
-      '</div>' + link + '</section>');
+    const picture = scene ? '<img class="av-distance-scene" src="' + escape(art(scene)) + '" alt="" width="160" height="96">' : '';
+    paint(container, '<section class="av-round-distance" data-journey="' + kind + '" aria-label="旅の道のり">' + picture +
+      '<div class="av-distance-copy"><p class="av-distance-label">' + ja(caption) + '</p><h3>' + heading + '</h3>' +
+      (status ? '<p class="av-distance-status">' + ja(status) + '</p>' : '') + key + '</div>' + strip + link + '</section>');
     connect(container, '[data-round-map]', data => { if (options.onMap) options.onMap(data.roundMap); });
   }
   function renderResult(container, profile, options) {
