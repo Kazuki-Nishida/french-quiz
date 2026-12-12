@@ -492,8 +492,8 @@ test("browser UMD exports the catalog and every route has an equal-cost reverse 
   for (const file of ["world-data.js", "adventure.js"]) vm.runInNewContext(readFileSync(join(__dirname, "../" + file), "utf8"), browser);
   assert.equal(typeof browser.window.Adventure.ensure, "function");
   assert.equal(typeof browser.window.Adventure.summarizeLearning, "function");
-  assert.deepEqual(new Set(Adventure.nodes.map(n => n.id)), new Set(["trocadero", "seine", "eiffel", "champ-de-mars", "mont-saint-michel", "chambord", "versailles", "marseille", "arc-de-triomphe", "louvre", "notre-dame"]));
-  assert.equal(Adventure.edges.length, 108);
+  assert.deepEqual(new Set(Adventure.nodes.map(n => n.id)), new Set(["trocadero", "seine", "eiffel", "champ-de-mars", "mont-saint-michel", "chambord", "versailles", "marseille", "arc-de-triomphe", "louvre", "notre-dame", "caen", "strasbourg"]));
+  assert.equal(Adventure.edges.length, 154);
   for (const edge of Adventure.edges) {
     assert.equal(edge.id, edge.from + "--" + edge.to);
     const reverse = Adventure.edges.find(other => other.from === edge.to && other.to === edge.from);
@@ -516,18 +516,34 @@ test("all fifty-four old directed routes retain their order, IDs and costs in th
   const expected = pairs.flatMap(([from, to, cost]) => [{ id: from + "--" + to, from, to, cost }, { id: to + "--" + from, from: to, to: from, cost }]);
   assert.equal(expected.length, 54);
   assert.deepEqual(Adventure.edges.slice(0, 54), expected);
-  assert.equal(new Set(Adventure.edges.map(edge => edge.id)).size, 108);
+  assert.equal(new Set(Adventure.edges.map(edge => edge.id)).size, 154);
   for (const place of ["trocadero", "seine", "eiffel", "champ-de-mars"]) assert.equal(Adventure.edges.find(edge => edge.id === place + "--versailles").cost, 16);
   assert.equal(Adventure.edges.find(edge => edge.id === "versailles--chambord").cost, 24);
   assert.equal(Adventure.edges.find(edge => edge.id === "versailles--mont-saint-michel").cost, 48);
   for (const place of Adventure.nodes.filter(node => node.id !== "marseille")) assert.equal(Adventure.edges.find(edge => edge.id === place.id + "--marseille").cost, 48);
 });
 
+test("Caen and Strasbourg add 46 selectable legs after the existing 108, with a shorter local Normandy journey", () => {
+  const additions = new Set(["caen", "strasbourg"]);
+  const old = Adventure.edges.filter(edge => !additions.has(edge.from) && !additions.has(edge.to));
+  assert.equal(old.length, 108);
+  assert.deepEqual(old, Adventure.edges.slice(0, 108));
+  for (const to of additions) {
+    const destinations = Adventure.edges.filter(edge => edge.from === to).map(edge => edge.to);
+    assert.deepEqual(new Set(destinations), new Set(Adventure.nodes.map(node => node.id).filter(id => id !== to)));
+    const p = profile();
+    assert.equal(Adventure.selectPath(p, "trocadero--" + to, NOW).changed, true);
+    assert.equal(p.adventure.activeLeg.progressUnits, 0);
+    assert.equal(p.adventure.activeLeg.requiredUnits, to === "caen" ? 24 : 48);
+  }
+  assert.equal(Adventure.edges.find(edge => edge.id === "caen--mont-saint-michel").cost, 16);
+});
+
 test("each added Paris place has a free-to-select direct route from every other place", () => {
   const costsByDestination = {
     trocadero: 8, seine: 8, eiffel: 8, "champ-de-mars": 8,
     "mont-saint-michel": 48, chambord: 24, marseille: 48, versailles: 16,
-    "arc-de-triomphe": 8, louvre: 8, "notre-dame": 8
+    "arc-de-triomphe": 8, louvre: 8, "notre-dame": 8, caen: 24, strasbourg: 48
   };
   for (const added of ["arc-de-triomphe", "louvre", "notre-dame"]) {
     for (const [other, cost] of Object.entries(costsByDestination)) {
@@ -739,7 +755,7 @@ test("finale lists missing resources and never locks ordinary destinations", () 
   assert.equal(JSON.stringify(p), before);
   assert.equal(Adventure.selectPath(p, "trocadero--marseille", NOW).changed, true);
   assert.equal(Adventure.selectPath(p, "trocadero--versailles", NOW).changed, true);
-  assert.equal(Adventure.nodes.length, 11); assert.equal(Adventure.edges.length, 108);
+  assert.equal(Adventure.nodes.length, 13); assert.equal(Adventure.edges.length, 154);
 });
 
 test("each of the five character requirements is enforced even when all vehicles are available", () => {

@@ -27,6 +27,37 @@ body:has(:is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,
 :is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,#scr-stats) .badge{background:#fff9f0;color:#9f563f;font-size:13px;line-height:1.8}
 
 /* Home: one clear launch, a large view of the place, then the travel choices. */
+#scr-setup .phrasebook{
+  display:grid;grid-template-columns:minmax(98px,23%) minmax(0,1fr);
+  overflow:hidden;padding:0;margin:0 0 15px;border-color:#c5d6dc;background:#fffdf6
+}
+.phrasebook-cover{position:relative;isolation:isolate;overflow:hidden;min-height:110px;
+  padding:15px 12px 35px 20px;background:linear-gradient(90deg,#254a62 5px,#416c83 6px,#375e76 10px,#375e76 100%);
+  border-right:4px double #c2c6bb}
+#scr-setup .phrasebook-cover h2{position:relative;z-index:1;margin:0;color:white;font-size:clamp(14px,2.4vw,20px);line-height:1.75}
+.phrasebook-cover img{position:absolute;bottom:-12px;right:9px;width:47px;height:auto;transform:rotate(-8deg)}
+.phrasebook-page{min-width:0;align-self:center;padding:12px clamp(10px,2.5vw,24px)}
+.phrasebook-page label{display:block;color:#35546b;font-size:14px;font-weight:750;margin:0 0 5px}
+.phrasebook-page select{width:100%;border:1px solid #acbfcb;border-radius:9px;padding:8px;
+  color:#2d4d62;font:inherit;font-size:14px;background:#fff}
+.spoken-example{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:center;
+  margin-top:10px;padding-top:10px;border-top:1px dashed #bacbd1;overflow-wrap:anywhere;text-align:left}
+.spoken-example p{margin:0;color:#526876;font-size:14px;line-height:1.5}
+.spoken-example p[lang="fr"]{margin-bottom:3px;color:#213e55;font:600 18px/1.35 Georgia,serif}
+.example-audio{width:44px;height:44px;background:#edf4f9;border:1px solid #bdd0de;color:#2f5e80;border-radius:50%;font-size:18px}
+.example-audio:focus-visible{outline:3px solid #2f658c;outline-offset:3px}
+#quiz-route-chip{display:none}
+#scr-quiz #question-example:not([hidden]){margin-top:10px;padding:10px 14px;color:#496555;background:#fffdf6;border:1px solid #d5dacb;border-radius:14px;font-weight:700;font-size:13px}
+#question-example .spoken-example{margin:0;padding:4px 0 0;border:0}
+@media(max-width:899px){
+  #app:has(> #scr-quiz.on) #quiz-route-chip:not([hidden]){display:grid;align-content:center;flex:0 1 190px;min-width:0;min-height:44px;margin:0 7px;text-align:center;color:#325772}
+  #quiz-route-chip small{font-size:9px;line-height:1.55;color:#5a7180}
+  #quiz-route-chip strong{font-size:13px;line-height:1.65;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #quiz-route-chip progress{appearance:none;align-self:center;justify-self:center;width:75%;height:3px;border:0;border-radius:3px;overflow:hidden;background:#d9e3ea;color:#b66545;accent-color:#b66545}
+  #quiz-route-chip progress::-webkit-progress-bar{background:#d9e3ea}
+  #quiz-route-chip progress::-webkit-progress-value{background:#b66545}
+  #quiz-route-chip progress::-moz-progress-bar{background:#b66545}
+}
 #scr-home .hub-home-card{padding:26px;background:#fffefb;border-color:#d7e2e9;box-shadow:0 12px 36px #284c6c0c;margin:0;overflow:hidden}
 #scr-home .hub-home-header{padding:0 1px 13px;border-bottom:1px solid #e3e9ed;margin-bottom:17px}
 #scr-home .journey-eyebrow{color:#94664f;font:700 10px Georgia,serif;letter-spacing:.18em;line-height:1.8}

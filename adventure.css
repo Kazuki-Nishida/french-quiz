@@ -332,3 +332,52 @@ body{background:radial-gradient(ellipse at 15% 0,#fff9eb 0,transparent 55%),line
   object-fit: contain;
   filter: drop-shadow(0 1px 1px #fff8e6) drop-shadow(0 3px 4px #281a35a6);
 }
+
+/* Destination cards preview the scenery of roads that can actually be taken. */
+.av-departures{padding:14px;background:#fffdf9;border-block:1px solid #dfe7ed}
+#scr-home .av-departures h3{margin:0 0 8px;font-size:14px;line-height:1.75;color:#284b66}
+.av-departures>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.av-departure-choice{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;overflow:hidden;padding:0 0 8px;text-align:left;background:#fff;border:1px solid #cedce3;border-radius:10px;color:#294b64;box-shadow:0 2px 0 #e5ecf1}
+.av-departure-choice img{width:100%;height:clamp(42px,8vw,66px);object-fit:cover}
+.av-departure-name{margin:7px 10px 0;font-weight:800;font-size:14px;line-height:1.85;overflow-wrap:anywhere}
+.av-departure-choice small{display:flex;align-items:center;justify-content:space-between;margin:1px 10px 0;font-size:11px;line-height:1.75;color:#4f6979}
+.av-departure-choice small span{font-size:17px;color:#a54736}
+.av-departure-choice:focus-visible{outline:3px solid #286489;outline-offset:2px}
+@media(hover:hover){.av-departure-choice:hover{border-color:#9c5844;background:#fff9f0}}
+
+.av-itinerary{padding:10px 16px 13px;background:#fffaf0;border-block:1px solid #e8dfd0}
+.av-itinerary-stops{display:grid;grid-template-columns:1fr 1fr;gap:12px;color:#395872;font-size:11px;font-weight:750;line-height:1.8}
+.av-itinerary-stops>span:last-child{text-align:right}
+.av-itinerary-stops small{display:block;color:#657481;font-size:9px;font-weight:600;line-height:1.75}
+.av-itinerary-track{position:relative;margin:6px 5px 0;height:12px;background:repeating-linear-gradient(90deg,#aebfc6 0 4px,transparent 4px 8px) left center / 100% 2px no-repeat}
+.av-itinerary-track::before,.av-itinerary-track::after{content:"";position:absolute;top:3px;width:7px;height:7px;box-sizing:border-box;background:#fff9ef;border:2px solid #42677d;border-radius:50%}
+.av-itinerary-track::before{left:-3px}.av-itinerary-track::after{right:-3px}
+.av-itinerary-ink{position:absolute;top:5px;left:0;width:var(--av-now);height:3px;background:#31698b;border-radius:2px}
+.av-itinerary-pointer{position:absolute;z-index:1;left:var(--av-now);top:0;width:12px;height:12px;border:2px solid white;border-radius:50%;background:#c2543d;box-shadow:0 0 0 1px #99513c;transform:translateX(-50%)}
+.av-itinerary-pointer::after{content:"";position:absolute;left:3px;top:2px;width:0;height:0;border-left:3px solid white;border-block:2px solid transparent}
+.av-result-copy>.av-itinerary{margin-top:9px;border-radius:10px}
+.av-route-panorama{position:absolute;inset:0 auto 0 0;width:200%;display:flex;transform:translateX(var(--av-camera));pointer-events:none}
+.av-landmark-scene .av-route-panorama>img{position:static;width:50%;height:100%;flex:none;object-fit:cover;object-position:center}
+.av-path-traveled{fill:none;stroke:#2d6483;stroke-width:1.05;stroke-linecap:round}
+.av-region-status{position:absolute;left:50%;top:100%;transform:translate(-50%,-2px);padding:3px 6px 1px;border-radius:0 0 6px 6px;background:#254e67;color:#fff;font-size:9px;line-height:1.75}
+.av-place-seal{box-sizing:border-box;width:54px;height:54px;display:grid;align-content:center;justify-items:center;gap:1px;border:3px double #a8533e;border-radius:50%;background:#fffaf0f2;color:#96442e;line-height:1;box-shadow:0 1px 4px #303e5321;transform:rotate(-9deg)}
+.av-place-seal>b{font:700 8px/1 Georgia,serif;letter-spacing:.11em}
+.av-place-seal>svg{width:28px;height:28px}
+.av-scene-footer>.av-place-seal{justify-self:end;width:40px;height:40px}
+.av-scene-footer>.av-place-seal>b{font-size:6px}.av-scene-footer>.av-place-seal>svg{width:21px;height:21px}
+.av-result-landscape>.av-place-seal,#scr-journal .av-postcard-art>.av-place-seal{position:absolute;z-index:2;inset:auto auto 9px 11px;padding:0;border-radius:50%;background:#fffaf0f2;color:#96442e}
+#scr-journal .av-postcard-art>.av-place-seal{inset:9px 11px auto auto}
+@media(prefers-reduced-motion:no-preference){
+  .av-mode-rich .av-itinerary.is-advancing .av-itinerary-pointer{animation:av-follow-route .46s ease-out both}
+  .av-mode-rich .av-itinerary.is-advancing .av-itinerary-ink{animation:av-trace-route .46s ease-out both}
+  .av-mode-rich .av-route-panorama.is-advancing{animation:av-pass-landmarks .46s ease-out both}
+  .av-mode-rich.av-reaction-arrival:not(.av-static-render) .av-place-seal{animation:av-postmark .4s ease-out both}
+}
+@keyframes av-follow-route{from{left:var(--av-before)}to{left:var(--av-now)}}
+@keyframes av-trace-route{from{width:var(--av-before)}to{width:var(--av-now)}}
+@keyframes av-pass-landmarks{from{transform:translateX(var(--av-camera-before))}to{transform:translateX(var(--av-camera))}}
+@keyframes av-postmark{from{opacity:0;transform:translateY(-5px) scale(1.18) rotate(-16deg)}to{opacity:1;transform:rotate(-9deg)}}
+.av-region-places{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.av-region-places button{display:inline-flex;align-items:center;gap:7px;min-height:44px;background:white;border:1px solid #b5c4d2;color:#253d54;border-radius:12px;padding:5px 12px;font:inherit;font-weight:700}
+.av-region-places button svg{width:24px;height:24px}
+.av-region-places button[aria-pressed=true]{background:#244865;color:white;border-color:#244865}

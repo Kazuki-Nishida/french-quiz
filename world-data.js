@@ -32,27 +32,43 @@
     versaillesCoordinates: "https://www.versailles-tourisme.com/chateau-de-versailles.html",
     arc: "https://www.paris-arc-de-triomphe.fr/decouvrir/histoire-de-l-arc-de-triomphe",
     louvre: "https://www.louvre.fr/en/explore/the-palace/a-pyramid-for-a-symbol",
-    notreDame: "https://parisjetaime.com/article/balade-decouverte-autour-de-la-cathedrale-notre-dame-de-paris-a1798"
+    notreDame: "https://parisjetaime.com/article/balade-decouverte-autour-de-la-cathedrale-notre-dame-de-paris-a1798",
+    caen: "https://www.caenlamer-tourisme.fr/patrimoine-culturel/le-chateau-de-caen/",
+    caenCoordinates: "https://www.musees-normandie.fr/musees-normandie/musee-de-normandie-chateau-de-caen",
+    strasbourg: "https://www.strasbourg.eu/lieu/-/entity/sig/961_CUL_112",
+    strasbourgCoordinates: "https://www.visit.alsace/sit/223007616-la-petite-france/"
   };
 
   // Regions are visitor-facing groupings, not claims about administrative boundaries.
   const regions = freeze([
     { id: "paris", name: "パリ", reading: "パリ", markerName: "パリ", markerReading: "パリ", lat: 48.8584, lon: 2.2945, status: "ready",
       description: "セーヌ川のそばから、パリを歩こう。", descriptionReading: "セーヌがわのそばから、パリをあるこう。", source: sources.eiffel },
-    { id: "normandy", name: "ノルマンディー", reading: "ノルマンディー", markerName: "モン・サン・ミシェル", markerReading: "モン・サン・ミシェル", lat: 48.6361, lon: -1.5115, status: "ready",
-      description: "岩山の上の修道院へ。", descriptionReading: "いわやまのうえのしゅうどういんへ。", source: sources.mont },
+    { id: "normandy", name: "ノルマンディー", reading: "ノルマンディー", markerName: "カーン／モン・サン・ミシェル", markerReading: "カーン／モン・サン・ミシェル", lat: 48.6361, lon: -1.5115, status: "ready",
+      description: "岩山の修道院と、カーンの町を見守る古城へ。", descriptionReading: "いわやまのしゅうどういんと、カーンのまちをみまもるこじょうへ。", source: sources.mont },
     { id: "loire", name: "ロワール地方", reading: "ロワールちほう", markerName: "シャンボール城", markerReading: "シャンボールじょう", lat: 47.6161, lon: 1.5163, status: "ready",
       description: "ロワール地方の城を訪ねよう。", descriptionReading: "ロワールちほうのしろをたずねよう。", source: sources.chambord },
     { id: "provence", name: "プロヴァンス", reading: "プロヴァンス", markerName: "マルセイユ", markerReading: "マルセイユ", lat: 43.2965, lon: 5.3698, status: "ready",
       description: "船の並ぶマルセイユの旧港へ。", descriptionReading: "ふねのならぶマルセイユのきゅうこうへ。", source: sources.marseille },
     { id: "versailles", name: "ヴェルサイユ", reading: "ヴェルサイユ", markerName: "ヴェルサイユ宮殿", markerReading: "ヴェルサイユきゅうでん", lat: 48.804328, lon: 2.120936, status: "ready",
-      description: "庭園と鏡の回廊のある宮殿へ。", descriptionReading: "ていえんとかがみのかいろうのあるきゅうでんへ。", source: sources.versailles, coordinateSource: sources.versaillesCoordinates }
+      description: "庭園と鏡の回廊のある宮殿へ。", descriptionReading: "ていえんとかがみのかいろうのあるきゅうでんへ。", source: sources.versailles, coordinateSource: sources.versaillesCoordinates },
+    { id: "alsace", name: "アルザス", reading: "アルザス", markerName: "ストラスブール", markerReading: "ストラスブール", lat: 48.581349, lon: 7.740855, status: "ready",
+      description: "フランス北東のアルザスで、水辺の町を歩こう。", descriptionReading: "フランスほくとうのアルザスで、みずべのまちをあるこう。", source: sources.strasbourg, coordinateSource: sources.strasbourgCoordinates }
   ]);
 
   function recommendation(placeId, slug, label, reading, lv, cat) {
-    // lv and cat match the existing words.js data exactly; no new questions or level gates.
+    // Both place suggestions and the phrasebook use exact curriculum categories.
     return { id: placeId + "-" + slug, label: label, labelReading: reading, lv: lv, cat: cat };
   }
+
+  const phrasebook = freeze([
+    recommendation("carnet", "when", "いつ・どれくらい", "いつ・どれくらい", "A1", "いつ・どのくらい"),
+    recommendation("carnet", "where", "場所と方向", "ばしょとほうこう", "A1", "ばしょとほうこう"),
+    recommendation("carnet", "bag", "毎日の持ち物", "まいにちのもちもの", "A1", "まいにちのもちもの"),
+    recommendation("carnet", "how", "程度と様子", "ていどとようす", "A2", "ていどとようす"),
+    recommendation("carnet", "town", "街で使う言葉", "まちでつかうことば", "A2", "まちでつかうことば"),
+    recommendation("carnet", "repeat", "聞き返す", "ききかえす", "はなし", "ききかえし"),
+    recommendation("carnet", "meet", "待ち合わせる", "まちあわせる", "はなし", "まちあわせ")
+  ]);
 
   const nodes = freeze([
     {
@@ -176,6 +192,28 @@
         recommendation("notre-dame", "colors", "色の言葉", "いろのことば", "A1", "いろ"),
         recommendation("notre-dame", "town", "街の言葉", "まちのことば", "A2", "まち"),
         recommendation("notre-dame", "comparison", "比べて話す文法", "くらべてはなすぶんぽう", "ぶんぽう2", "ひかく")
+      ]
+    },
+    {
+      id: "caen", name: "カーン城", reading: "カーンじょう", french: "Le château de Caen", regionId: "normandy",
+      lat: 49.186497, lon: -0.362672, x: 50, y: 50, scene: "city", illustration: "img/adventure/caen.svg",
+      description: "ノルマンディー公ギヨームが1060年ごろに築いた城。今も長い城壁が町を見下ろしています。",
+      descriptionReading: "ノルマンディーこうギヨームが1060ねんごろにきずいたしろ。いまもながいじょうへきがまちをみおろしています。", source: sources.caen, coordinateSource: sources.caenCoordinates,
+      recommendations: [
+        recommendation("caen", "directions", "場所と方向の言葉", "ばしょとほうこうのことば", "A1", "ばしょとほうこう"),
+        recommendation("caen", "meet", "待ち合わせの会話", "まちあわせのかいわ", "はなし", "まちあわせ"),
+        recommendation("caen", "past", "過去のことを話す文法", "かこのことをはなすぶんぽう", "ぶんぽう2", "ふくごうかこ")
+      ]
+    },
+    {
+      id: "strasbourg", name: "ストラスブールの水辺", reading: "ストラスブールのみずべ", french: "La Petite France à Strasbourg", regionId: "alsace",
+      lat: 48.581349, lon: 7.740855, x: 50, y: 50, scene: "riverside", illustration: "img/adventure/strasbourg.svg",
+      description: "プティット・フランス地区では、イル川がいくつもの流れに分かれます。水辺に並ぶ家には、壁に木の柱や梁が見えます。",
+      descriptionReading: "プティット・フランスちくでは、イルがわがいくつものながれにわかれます。みずべにならぶいえには、かべにきのはしらやはりがみえます。", source: sources.strasbourg, coordinateSource: sources.strasbourgCoordinates,
+      recommendations: [
+        recommendation("strasbourg", "town", "街で使う言葉", "まちでつかうことば", "A2", "まちでつかうことば"),
+        recommendation("strasbourg", "repeat", "聞き返す会話", "ききかえすかいわ", "はなし", "ききかえし"),
+        recommendation("strasbourg", "requests", "お願いの文法", "おねがいのぶんぽう", "ぶんぽう1", "できること")
       ]
     }
   ]);
@@ -306,7 +344,19 @@
     memory("notre-dame", "sunset", "丸い窓を思い出し、色のかけらで輪を描いた。仲間の色と自分の色が、ひとつの模様になった。",
       "まるいまどをおもいだし、いろのかけらでわをえがいた。なかまのいろとじぶんのいろが、ひとつのもようになった。"),
     memory("notre-dame", "starlight", "ふたつの塔を描いた便りに、星をひとつずつ添えた。離れていても、この旅の話でまた笑えるね。",
-      "ふたつのとうをえがいたたよりに、ほしをひとつずつそえた。はなれていても、このたびのはなしでまたわらえるね。")
+      "ふたつのとうをえがいたたよりに、ほしをひとつずつそえた。はなれていても、このたびのはなしでまたわらえるね。"),
+    memory("caen", "dawn", "朝の城門の前で待ち合わせ。「ここだよ！」と手を振ると、仲間が駆けてきた。",
+      "あさのじょうもんのまえでまちあわせ。「ここだよ！」とてをふると、なかまがかけてきた。"),
+    memory("caen", "sunset", "城壁の影が長く伸びた。手帳を横にして、ぎざぎざの影を端から端まで描いた。",
+      "じょうへきのかげがながくのびた。てちょうをよこにして、ぎざぎざのかげをはしからはしまでえがいた。"),
+    memory("caen", "starlight", "星をつないで、空にもうひとつのカーン城を描いた。いちばん明るい星を、門の明かりにしよう。",
+      "ほしをつないで、そらにもうひとつのカーンじょうをえがいた。いちばんあかるいほしを、もんのあかりにしよう。"),
+    memory("strasbourg", "dawn", "橋の上からのぞくと、水にも家が並んでいた。魚がはねて、逆さの屋根がゆらりと揺れた。",
+      "はしのうえからのぞくと、みずにもいえがならんでいた。さかながはねて、さかさのやねがゆらりとゆれた。"),
+    memory("strasbourg", "sunset", "水辺の家で、壁の木が作る三角を探した。向こう岸の仲間も同じ形を指さした。",
+      "みずべのいえで、かべのきがつくるさんかくをさがした。むこうぎしのなかまもおなじかたちをゆびさした。"),
+    memory("strasbourg", "starlight", "橋から見つけた星を、川と空にひとつずつ描いた。おそろいの光が浮かぶ絵はがきの完成！",
+      "はしからみつけたほしを、かわとそらにひとつずつえがいた。おそろいのひかりがうかぶえはがきのかんせい！")
   ]);
 
   function getNode(id) { return nodes.find(function (node) { return node.id === id; }) || null; }
@@ -322,10 +372,10 @@
       const match = node.recommendations.find(function (item) { return item.id === id; });
       if (match) return match;
     }
-    return null;
+    return phrasebook.find(function (item) { return item.id === id; }) || null;
   }
 
   return freeze({ nodes: nodes, regions: regions, characters: characters, vehicles: vehicles, finale: finale, mapBounds: mapBounds,
-    memoryThemes: memoryThemes, memories: memories,
+    memoryThemes: memoryThemes, memories: memories, phrasebook: phrasebook,
     getNode: getNode, getCharacter: getCharacter, getVehicle: getVehicle, getMemory: getMemory, recommendationsFor: recommendationsFor, getRecommendation: getRecommendation });
 });

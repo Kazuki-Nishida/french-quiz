@@ -1,7 +1,10 @@
 "use strict";
-const APP_VER = "v62 · Écoute et réessaie";
+const APP_VER = "v64 · Carnet de voyage";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
+// The v63 entries form a fixed prefix within each expanded level. Keep this
+// boundary frozen so old backups can recover the badges shown before v64.
+const V63_LEVEL_SIZES = Object.freeze({ A1:350, A2:268, "はなし":101, "ぶんぽう1":100 });
 const AVATARS = ["🦊","🐰","🐻","🐼","🐸","🦁","🐱","🐶","🦄","🐧","🐹","🐨"];
 let storageProblem = null, storageLocked = false, unreadableBackup = null;
 let storageBaseline = null;
@@ -14,7 +17,7 @@ function loadDB(){
     storageBaseline = raw;
     if(raw === null) return ProfileStore.empty();
     unreadableBackup = raw;
-    const data = ProfileStore.prepare(JSON.parse(raw), Adventure);
+    const data = ProfileStore.prepare(JSON.parse(raw), Adventure, { migrateBadges:prepareBadgeFloor });
     unreadableBackup = null;
     return data;
   }catch(e){
@@ -369,14 +372,16 @@ document.getElementById("whochip").addEventListener("click", () => {
 
 /* ================= プロフィール ================= */
 function newProfile(name, avatar){
-  const p = { id: Date.now(), name, avatar, xp:0, daily:{}, words:{}, stock:[], studyGuide:{schemaVersion:1,lastGrammarUnitId:null} };
+  const p = { id: Date.now(), name, avatar, xp:0, daily:{}, words:{}, stock:[], badgeFloorV63:{}, studyGuide:{schemaVersion:1,lastGrammarUnitId:null} };
   Adventure.ensure(p); return p;
 }
 function activeLevels(){ return LEVELS.filter(lv => WORDS.some(w => w.lv === lv)); }
 function lvName(lv){ return /^[ABC][12]$/.test(lv) ? "たんご" + lv : lv; } // A1→たんごA1 (ひょうじ用)
 /* おぼえた = 1かい せいかい。ぜんぶ おぼえたら 2しゅうめ(101%〜200%)にすすむ */
 function lvlStats(p, lv){
-  const words = WORDS.filter(w => w.lv === lv);
+  return statsForWords(p, WORDS.filter(w => w.lv === lv));
+}
+function statsForWords(p, words){
   const total = words.length;
   if(!total) return { pct:0, lap:1, cur:0, total:0, fill:0 };
   const cs = words.map(w => (p.words[wkey(w)] || {c:0}).c || 0);
@@ -537,7 +542,8 @@ function renderHome(){
   AdventureView.renderHomePreview(document.getElementById('home-journey-visual'), p, {
     onFinaleDetails:showFinaleDetails,
     onJournal:tab=>showJournal(tab),
-    onMap:id=>showMap(id)
+    onMap:id=>showMap(id),
+    onChoose:edgeId=>chooseTravelPath(edgeId, renderHome)
   });
   document.getElementById('home-journey-status').innerHTML = a ? journeyText(p) : '旅の記録はそのまま保管中です。教材は引き続き使えます。';
   const places=a ? WorldData.nodes.filter(n=>a.visited[n.id]).length : 0;
@@ -552,12 +558,13 @@ function renderHome(){
   wrap.innerHTML = "";
   activeLevels().forEach(lv => {
     const s = lvlStats(p, lv);
+    const badgeSteps = earnedBadgeSteps(p, lv, s.pct);
     const row = document.createElement("div");
     row.className = "hlrow";
     row.innerHTML = '<span class="hll">' + UIJa.level(lv) + '</span>' +
       '<div class="lvlbar"><div style="width:' + s.fill + '%"></div></div>' +
       '<span class="hlp">' + s.pct + '%</span>' +
-      (s.pct >= 100 ? '<span class="hbadge">' + BADGE[lv] + (s.pct >= 200 ? "✨" : "") + '</span>' : '') +
+      (badgeSteps >= 10 ? '<span class="hbadge">' + BADGE[lv] + (badgeSteps >= 20 ? "✨" : "") + '</span>' : '') +
       (s.lap >= 2 ? '<span class="lapchip">' + s.lap + 'しゅうめ</span>' : '');
     wrap.appendChild(row);
   });
@@ -598,15 +605,38 @@ document.getElementById("btngrammar").addEventListener("click", () => go("scr-gr
 const BADGE = { "はなし":"💬", "はなし2":"🍼", "はなし3":"🧳", A1:"🥐", A2:"🗼", B1:"🏰", B2:"⛰️", C1:"🎨", C2:"👑", "ぶんぽう1":"✏️", "ぶんぽう2":"🖋️", "ぶんぽう3":"📜" };
 
 /* ================= 10%ごとの バッジ ================= */
+function prepareBadgeFloor(p, forImport){
+  if(Object.hasOwn(p, 'badgeFloorV63')){
+    const floor = p.badgeFloorV63;
+    if(forImport && (!floor || typeof floor !== 'object' || Array.isArray(floor) ||
+      Object.entries(floor).some(([level, steps]) =>
+        !Object.hasOwn(V63_LEVEL_SIZES, level) || !Number.isInteger(steps) || steps < 0 || steps > 90))){
+      throw new Error('対応していないバッジの記録です。');
+    }
+    return;
+  }
+  const floor = {};
+  for(const [lv, count] of Object.entries(V63_LEVEL_SIZES)){
+    const original = WORDS.filter(w => w.lv === lv).slice(0, count);
+    const steps = Math.floor(statsForWords(p, original).pct / 10);
+    if(steps > 0) floor[lv] = steps;
+  }
+  p.badgeFloorV63 = floor;
+}
+function earnedBadgeSteps(p, lv, pct = lvlProgress(p, lv)){
+  const previous = p.badgeFloorV63?.[lv];
+  const floor = Object.hasOwn(V63_LEVEL_SIZES, lv) && Number.isInteger(previous) && previous > 0 && previous <= 90 ? previous : 0;
+  return Math.max(floor, Math.floor(pct / 10));
+}
 function milestoneSnapshot(){
   const p = prof(); if(!p) return {};
   const snap = {};
-  activeLevels().forEach(lv => snap[lv] = Math.floor(lvlStats(p, lv).pct / 10));
+  activeLevels().forEach(lv => snap[lv] = earnedBadgeSteps(p, lv));
   return snap;
 }
 function badgeCount(p){
   let n = 0;
-  activeLevels().forEach(lv => n += Math.floor(lvlStats(p, lv).pct / 10));
+  activeLevels().forEach(lv => n += earnedBadgeSteps(p, lv));
   return n;
 }
 let badgeQueue = [];
@@ -788,6 +818,9 @@ function renderQ(){
   const detail = document.getElementById('answer-detail');
   detail.hidden = true;
   detail.innerHTML = '';
+  const example = document.getElementById('question-example');
+  example.hidden = true;
+  example.innerHTML = '';
   renderQuizContext();
   renderJourneyScene('idle', quiz.intro ? 'まずは3問。ゆっくり考えよう。' : '自分のペースで進もう。');
   window.scrollTo(0,0); // つぎの もんだいは いつも いちばん うえから
@@ -1000,6 +1033,12 @@ function answer(idx){
   detail.innerHTML = '<div class="qlv"><span class="lvchip ' + q.w.lv + '">' + lvName(q.w.lv) + " (" + LEVEL_LABEL[q.w.lv] + ") の ことば</span></div>" +
     (q.dir === 'gram' ? '<div class="gramfull">✅ ' + esc(q.w.full) +
       (DB.settings.kana ? '<div class="qkana">' + esc(q.w.kana) + '</div>' : '') + '</div>' : '');
+  if(q.w.example){
+    const example = document.getElementById('question-example');
+    example.innerHTML = UIJa.ruby('使','つか')+'ってみよう';
+    appendSpokenExample(example, q.w.example);
+    example.hidden = false;
+  }
   detail.hidden = false;
   // おとな向けかいせつ (かいわ文など note があるとき)
   if(q.w.note){
@@ -1106,10 +1145,18 @@ function showResult(){
   const lvReal = (!quiz.review && quiz.settings.lv !== "all" && quiz.settings.lv !== "abc") ? quiz.settings.lv : null;
   if(lvReal){
     const s = lvlStats(prof(), lvReal);
-    const nextPct = (Math.floor(s.pct / 10) + 1) * 10;
-    const need = Math.max(1, Math.ceil(s.total * (nextPct - s.pct) / 100));
-    hint.style.display = "block";
-    hint.textContent = "🏅 つぎの バッジ (" + lvName(lvReal) + " " + nextPct + "%) まで あと " + need + "もん!";
+    const nextPct = (earnedBadgeSteps(prof(), lvReal, s.pct) + 1) * 10;
+    hint.style.display = nextPct <= 900 ? "block" : "none";
+    if(nextPct <= 900){
+      // Some old words may already satisfy later laps while new ones are on
+      // lap one. Count their actual deficits for the next unearned badge.
+      const completedLaps = Math.floor(nextPct / 100);
+      const counts = WORDS.filter(w => w.lv === lvReal).map(w => prof().words[wkey(w)]?.c || 0);
+      const lapDeficit = counts.reduce((sum,c) => sum + Math.max(0,completedLaps-c), 0);
+      const nextLapNeeded = Math.ceil(s.total * (nextPct % 100) / 100);
+      const need = lapDeficit + Math.max(0, nextLapNeeded - counts.filter(c => c > completedLaps).length);
+      hint.textContent = "🏅 つぎの バッジ (" + lvName(lvReal) + " " + nextPct + "%) まで あと " + need + "もん!";
+    }
   } else hint.style.display = "none";
   // バッジ到達チェック → 演出キュー (ミックスで2レベル同時でも順番に出る)
   const post = milestoneSnapshot();
@@ -1198,11 +1245,12 @@ function renderStats(){
   LEVELS.forEach(lv => {
     const active = activeLevels().includes(lv);
     const s = active ? lvlStats(p, lv) : null;
+    const badgeSteps = active ? earnedBadgeSteps(p, lv, s.pct) : 0;
     const div = document.createElement("div");
     div.className = "statrow" + (active ? "" : " locked");
     div.innerHTML = '<div class="lab"><span>' + lvName(lv) + " (" + LEVEL_LABEL[lv] + ")" +
       (active ? "" : " 🔒") + '</span><span class="pct">' +
-      (active ? s.cur + "/" + s.total + "こ おぼえた (" + s.pct + "%)" + (s.pct >= 100 ? " " + BADGE[lv] + (s.pct >= 200 ? "✨" : "") : "") + (s.lap >= 2 ? " ⭐" + s.lap + "しゅうめ" : "") : "じゅんびちゅう") +
+      (active ? s.cur + "/" + s.total + "こ おぼえた (" + s.pct + "%)" + (badgeSteps >= 10 ? " " + BADGE[lv] + (badgeSteps >= 20 ? "✨" : "") : "") + (s.lap >= 2 ? " ⭐" + s.lap + "しゅうめ" : "") : "じゅんびちゅう") +
       '</span></div><div class="statbar"><div style="width:' + (active ? s.fill : 0) + '%"></div></div>';
     bars.appendChild(div);
   });
@@ -1211,8 +1259,7 @@ function renderStats(){
   col.innerHTML = "";
   let totalB = 0;
   activeLevels().forEach(lv => {
-    const s = lvlStats(p, lv);
-    const m = Math.floor(s.pct / 10);
+    const m = earnedBadgeSteps(p, lv);
     totalB += m;
     let slots = "";
     for(let i = 1; i <= 10; i++){
@@ -1277,7 +1324,7 @@ document.getElementById("importfile").addEventListener("change", ev => {
   const r = new FileReader();
   r.onload = () => {
     try{
-      const candidate = ProfileStore.importData(r.result, localStorage, LS_KEY, Adventure);
+      const candidate = ProfileStore.importData(r.result, localStorage, LS_KEY, Adventure, prepareBadgeFloor);
       clearTransientEffects(); quiz = null;
       DB = candidate; storageLocked = false; storageProblem = null; unreadableBackup = null;
       storageBaseline = JSON.stringify(candidate);
@@ -1345,16 +1392,22 @@ function showFinaleDetails(){
   go('scr-map');
   renderMap(true);
 }
+function chooseTravelPath(edgeId, repaint){
+  const p = prof();
+  if(!p) return;
+  const move = Adventure.selectPath(p, edgeId);
+  if(!move.changed) return;
+  save();
+  repaint();
+  if(move.arrived) toast(WorldData.getNode(move.arrived).name+'に到着！ 図鑑に記録したよ。');
+}
 function renderMap(focusFinale=false){
   const p = prof(); if(!p) return;
   AdventureView.renderMap(document.getElementById('adventure-map'), p, {
     focusPlaceId:mapFocusPlaceId,
     focusFinale,
     onFinaleDetails:showFinaleDetails,
-    onChoose(edgeId){
-      const move=Adventure.selectPath(p,edgeId); save(); renderMap();
-      if(move.arrived) toast(WorldData.getNode(move.arrived).name+'に到着！ 図鑑に記録したよ。');
-    },
+    onChoose:edgeId=>chooseTravelPath(edgeId, renderMap),
     onReturn(nodeId){ Adventure.returnTo(p,nodeId); save(); renderMap(); },
     onStudy(){ go('scr-setup'); },
     onJournal(tab){ showJournal(tab); },
@@ -1425,7 +1478,7 @@ function renderRecommendations(p){
     b.innerHTML='<span>'+UIJa.ruby(item.label,item.labelReading)+'</span><small>'+UIJa.level(item.lv)+'</small>';
     b.addEventListener('click',()=>selectRecommendation(item.id)); panel.appendChild(b);
   }
-  const chosen=WorldData.getRecommendation(setup.recommendationId);
+  const chosen=WorldData.recommendationsFor(place.id).find(item=>item.id===setup.recommendationId);
   if(chosen){
     const note=document.createElement('p'); note.className='recommendation-active';
     note.innerHTML=UIJa.ruby('選択中','せんたくちゅう')+'：'+UIJa.ruby(chosen.label,chosen.labelReading)+'（'+UIJa.level(chosen.lv)+'）'; panel.appendChild(note);
@@ -1464,6 +1517,57 @@ function selectUnit(unit){
   if(ProfileStore.guideAvailable(p)){ p.studyGuide.lastGrammarUnitId = unit.id; save(); }
   renderSetup();
 }
+
+function appendSpokenExample(container, example){
+  const entry = document.createElement('div');
+  entry.className = 'spoken-example';
+  entry.innerHTML = '<div><p lang="fr">'+esc(example.fr)+'</p><p>'+esc(example.ja)+'</p></div>';
+  const listen = document.createElement('button');
+  listen.type = 'button';
+  listen.className = 'example-audio';
+  listen.textContent = '🔊';
+  listen.setAttribute('aria-label', example.fr+' の発音を聞く');
+  listen.addEventListener('click', () => speak(example.fr));
+  entry.appendChild(listen);
+  container.appendChild(entry);
+}
+
+const phrasebookSelect = document.getElementById('phrasebook-topic');
+const phrasebookGroups = [
+  ['単語（たんご）', WorldData.phrasebook.filter(item => item.lv === 'A1' || item.lv === 'A2')],
+  ['会話（かいわ）', WorldData.phrasebook.filter(item => item.lv === 'はなし')],
+  ['文法（ぶんぽう）', [StudyGuide.getUnit('grammar-1-adverbs'), StudyGuide.getUnit('grammar-1-requests')]]
+];
+phrasebookSelect.innerHTML = '<option value="">テーマをえらぶ</option>' +
+  phrasebookGroups.map(([group, lessons]) => '<optgroup label="'+esc(group)+'">'+
+    lessons.map(item => {
+      const label = item.label || item.title, reading = item.labelReading || item.reading;
+      return '<option value="'+esc(item.id)+'">'+esc(label === reading ? label : label+'（'+reading+'）')+'</option>';
+    }).join('')+
+    '</optgroup>').join('');
+
+phrasebookSelect.addEventListener('change', () => {
+  const unit = StudyGuide.getUnit(phrasebookSelect.value);
+  if(unit){ selectUnit(unit); return; }
+  const topic = WorldData.getRecommendation(phrasebookSelect.value);
+  if(topic) setup.lv = topic.lv;
+  setup.recommendationId = topic?.id || null;
+  setup.unitId = null;
+  renderSetup();
+});
+
+function renderPhrasebook(){
+  const id = setup.unitId || setup.recommendationId;
+  const chosen = phrasebookGroups.flatMap(([,lessons])=>lessons).find(item=>item.id===id);
+  phrasebookSelect.value = chosen?.id || '';
+  const sample = document.getElementById('phrasebook-sample');
+  sample.innerHTML = '';
+  sample.hidden = !chosen;
+  if(!chosen) return;
+  const word = WORDS.find(w => w.lv === chosen.lv && w.cat === chosen.cat);
+  if(word) appendSpokenExample(sample, word.example || {fr:frDisplay(word), ja:word.ja});
+}
+
 function renderSetup(){
   const p = prof(); if(!p) return;
   const a = Adventure.ensure(p);
@@ -1471,6 +1575,7 @@ function renderSetup(){
   document.querySelectorAll('#dirchoices .choice').forEach(b => b.classList.toggle('sel',b.dataset.dir === setup.dir));
   document.getElementById('setup-journey').innerHTML = journeyText(p);
   renderRecommendations(p);
+  renderPhrasebook();
   const unitLabel = StudyGuide.getUnit(setup.unitId);
   const recLabel = WorldData.getRecommendation(setup.recommendationId);
   document.getElementById('setup-selection').innerHTML = UIJa.level(setup.lv)+(unitLabel?' · '+UIJa.ruby(unitLabel.title,unitLabel.reading):recLabel?' · '+UIJa.ruby(recLabel.label,recLabel.labelReading):'');
@@ -1521,6 +1626,19 @@ function renderQuizContext(){
   document.getElementById('quiz-effects').value=Adventure.status(prof()).ok ? (prof().adventure?.effectsMode || 'rich') : 'calm';
   document.getElementById('scr-quiz').dataset.effects=richEffects() ? 'rich' : 'calm';
   document.getElementById('quiz-effects').disabled=!Adventure.status(prof()).ok;
+  renderPocketRoute(prof());
+}
+function renderPocketRoute(p){
+  const chip = document.getElementById('quiz-route-chip');
+  const state = p.adventure;
+  chip.hidden = state?.schemaVersion !== 2 || !Adventure.status(p).ok;
+  if(chip.hidden) return;
+  const leg = state.activeLeg;
+  const memory = WorldData.getMemory(state.postgame?.activeId);
+  const place = state.finale?.active ? WorldData.finale : WorldData.getNode(memory?.placeId || leg?.to || state.currentNodeId);
+  const label = leg ? UIJa.ruby('行','い')+'き'+UIJa.ruby('先','さき') : state.finale?.active ? UIJa.ruby('宝探し','たからさがし') : UIJa.ruby('現在地','げんざいち');
+  chip.innerHTML = '<small>'+label+'</small><strong>'+UIJa.ruby(place.name.split('（')[0],place.reading?.split('（')[0])+'</strong>' +
+    (leg ? '<progress aria-label="道の進み" value="'+leg.progressUnits+'" max="'+leg.requiredUnits+'"></progress>' : '');
 }
 function renderJourneyScene(reaction,message,animate=true){
   if(!quiz) return;

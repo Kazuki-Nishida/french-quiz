@@ -3,6 +3,7 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const { readFileSync } = require("node:fs");
+const { createHash } = require("node:crypto");
 const { join } = require("node:path");
 const vm = require("node:vm");
 const Adventure = require("../adventure.js");
@@ -240,6 +241,61 @@ function harness(initial, options = {}) {
 function frenchVoice(name, lang = 'fr-FR', extras = {}) {
   return { name, lang, voiceURI: name, localService: true, ...extras };
 }
+
+test('the v63 badge migration uses exactly the original level keys, including completed laps', () => {
+  const baseline = [
+    ['A1',350,'13ae10a3fdb86ed2da2055703c24159624c05b462c2e6cfeeedba983a5aa380e'],
+    ['A2',268,'bbbee100a69df22fa3520e9d7f929de43447c2a0f7a5678aa4196c2990585e0a'],
+    ['はなし',101,'388b4c07e6082fe8856dd66821b7f85ec0d89db172f94e23760ba6eccf249f52'],
+    ['ぶんぽう1',100,'46ff7a944eeb732117702993ab5fad753f55011202a30e2332bf5ec8b4f7ddb7']
+  ];
+  const p = legacyProfile();
+  for (const [lv, count, digest] of baseline) {
+    const keys = curriculum.WORDS.filter(w => w.lv === lv).slice(0, count).map(w => w.fr+'::'+w.ja);
+    assert.equal(createHash('sha256').update(JSON.stringify(keys)).digest('hex'), digest, lv+' v63 word identities');
+    for (const key of keys) p.words[key] = {c:lv === 'A2' ? 2 : 1, w:0};
+  }
+  const raw = JSON.stringify({profiles:[p,legacyProfile(2)], active:1});
+  const h = harness(raw);
+  assert.deepEqual(h.inspect('prof().badgeFloorV63'), {A1:10,A2:20,'はなし':10,'ぶんぽう1':10});
+  assert.deepEqual(h.inspect('DB.profiles[1].badgeFloorV63'), {});
+  assert.equal(h.inspect('lvlStats(prof(),"A1").lap'), 1);
+  assert.equal(h.inspect('lvlStats(prof(),"A1").pct'), Math.floor(35000 / curriculum.WORDS.filter(w=>w.lv==='A1').length));
+  assert.equal(h.inspect('badgeCount(prof())'),50);
+  assert.equal(h.storage.raw,raw);
+  assert.deepEqual(h.inspect('prof().words'),p.words);
+  const receiver = harness();
+  receiver.importText(raw);
+  assert.deepEqual(receiver.alerts,[]);
+  assert.equal(harness(receiver.storage.raw).inspect('badgeCount(prof())'),50);
+  assert.deepEqual(receiver.inspect('newProfile("新規","🦊").badgeFloorV63'),{});
+});
+
+test('new learners use the expanded denominator and an old 100% badge is not awarded again', () => {
+  const h = harness();
+  const old = legacyProfile();
+  const words = curriculum.WORDS.filter(w=>w.lv==='A1');
+  for(const w of words.slice(0,350)) old.words[w.fr+'::'+w.ja] = {c:1,w:0};
+  h.importText(JSON.stringify({profiles:[old],active:1}));
+  const fresh = h.run('newProfile("新規","🦊")');
+  fresh.words = structuredClone(old.words);
+  h.context.freshLearner = fresh;
+  assert.equal(h.inspect('badgeCount(freshLearner)'), Math.floor(3500 / words.length));
+  for(const w of words.slice(350,-1)) h.run('prof().words['+JSON.stringify(w.fr+'::'+w.ja)+']={c:1,w:0}');
+  h.run('setup.lv="A1"; startQuiz(false)');
+  assert.equal(h.inspect('quiz.preM.A1'),10);
+  h.finish();
+  assert.equal(h.inspect('current'),'scr-result');
+  assert.equal(h.inspect('badgeCount(prof())'),10);
+  assert.equal(h.document.getElementById('rbadges').style.display,'none');
+  assert.match(h.document.getElementById('rnext').textContent,/110%/);
+  const saved = h.storage.raw;
+  const malformed = JSON.parse(saved);
+  malformed.profiles[0].badgeFloorV63.A1 = 9999;
+  h.importText(JSON.stringify(malformed));
+  assert.equal(h.storage.raw,saved);
+  assert.equal(h.inspect('badgeCount(prof())'),10);
+});
 
 function assertSpokenWith(h, voice, text) {
   const utterance = h.utterances.at(-1);
@@ -1520,6 +1576,44 @@ test('the primary result action starts the next ten directly with the finished s
     assert.equal(h.inspect('quiz.roundId'), newId, 'a repeated tap must not start a second round');
     assert.equal(h.storage.raw, saved);
   }
+});
+
+test('the nine phrasebook choices start full rounds in the advertised curriculum category', () => {
+  const h = harness();
+  h.run('prof().adventure.introCompleted=true');
+  const topics = h.inspect('phrasebookGroups.flatMap(([,lessons])=>lessons.map(item=>({id:item.id,lv:item.lv,cat:item.cat})))');
+  assert.equal(topics.length, 9);
+  const select = h.document.getElementById('phrasebook-topic');
+  for (const topic of topics) {
+    select.value = topic.id;
+    select.listeners.change[0]();
+    assert.equal(h.document.getElementById('phrasebook-sample').hidden, false);
+    h.run('startQuiz(false)');
+    const questions = h.inspect('quiz.qs');
+    assert.equal(questions.length, 10);
+    assert.equal(new Set(questions.map(q => q.w.fr + '::' + q.w.ja)).size, 10);
+    assert.ok(questions.every(q => q.w.lv === topic.lv && q.w.cat === topic.cat && q.opts.length === 4), topic.id);
+  }
+});
+
+test('a spoken example is revealed after a successful retry and is cleared for the next word', () => {
+  const h = harness();
+  h.run("prof().adventure.introCompleted=true; selectRecommendation('carnet-where'); startQuiz(false)");
+  const example = h.document.getElementById('question-example');
+  const text = h.inspect('quiz.qs[0].w.example.fr');
+  assert.ok(example.hidden);
+  h.answer(false);
+  assert.ok(example.hidden);
+  h.answer(true);
+  assert.equal(example.hidden, false);
+  const speakers = example.querySelectorAll('.example-audio');
+  assert.equal(speakers.length, 1);
+  speakers[0].click();
+  assert.equal(h.speech.at(-1), text);
+  assert.equal(h.inspect('quiz.xpEarned'), 1);
+  h.run('nextQ()');
+  assert.ok(example.hidden);
+  assert.equal(example.querySelectorAll('.example-audio').length, 0);
 });
 
 test('review continues with the remaining count, then offers the selected study set once the box is empty', () => {

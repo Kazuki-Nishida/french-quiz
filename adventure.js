@@ -33,6 +33,14 @@
     }
     connectedPlaces.push(to);
   }
+  // Keep the 108 existing routes in place. The two Normandy stops form a short leg of their own.
+  for (const from of connectedPlaces) {
+    let cost = 24;
+    if (from === "mont-saint-michel") cost = 16;
+    if (from === "marseille") cost = 48;
+    pairs.push([from, "caen", cost]);
+  }
+  for (const from of [...connectedPlaces, "caen"]) pairs.push([from, "strasbourg", 48]);
   const edges = Object.freeze(pairs.flatMap(([from, to, cost]) => [
     Object.freeze({ id: from + "--" + to, from, to, cost }),
     Object.freeze({ id: to + "--" + from, from: to, to: from, cost })

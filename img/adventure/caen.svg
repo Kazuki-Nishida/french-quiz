@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300">
+  <title>カーン城、空堀の向こうに石造りの二つの塔が立つシャン門</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#96bfd6"/><stop offset=".7" stop-color="#e4e6dc"/><stop offset="1" stop-color="#f8e6bf"/></linearGradient>
+    <linearGradient id="limestone"><stop stop-color="#c5b59f"/><stop offset=".23" stop-color="#f2dec0"/><stop offset=".58" stop-color="#f5e5c9"/><stop offset="1" stop-color="#c9bba4"/></linearGradient>
+    <pattern id="stone" width="54" height="19" patternUnits="userSpaceOnUse"><path d="M1 1h16m5 0h19m-9 0v8m8 2h13M5 10h13m-8 0v6" stroke="#958e81" stroke-width="1" opacity=".34" fill="none"/></pattern>
+    <pattern id="paper" width="37" height="29" patternUnits="userSpaceOnUse"><path d="M3 8h5m21 17h3" stroke="#fff9e6" opacity=".2"/></pattern>
+    <g id="tower">
+      <path d="M-32 0q32-8 64 0v105l4 15q-35 7-72 0l4-16Z" fill="url(#limestone)"/>
+      <path d="M-32 2q32 5 64 0v102l4 16q-35 7-72 0l4-16Z" fill="url(#stone)"/>
+      <path d="M-35-9v-16l8-2v9l8-1v-10l11-1v10h11v-10l11 1v10l10 1v-9l10 3v15q-32 8-69 0Z" fill="#ecdbc1"/>
+      <path d="M-35-10q31 7 69 0l-2 7q-33 8-65 0Z" fill="#bcad96"/>
+      <path d="M-33-2q31 6 65 0m-65 57q30 6 64 0m-64 50q29 5 65-1" fill="none" stroke="#baaa93" stroke-width="2.1"/>
+      <g fill="#4a5360"><path d="M-16 20h3v18h-3Zm27 40h3v18h-3Z"/><path d="M-18 29h7v2h-7ZM9 69h7v2H9Z"/></g>
+      <path d="M-24 10v37m-1 16v30" stroke="#fff2d6" stroke-width="2" opacity=".6"/>
+    </g>
+    <g id="house"><path d="M0 0h38v25H0Z" fill="#e8d4b8"/><path d="m-4 0 9-13h28L42 0Z" fill="#697b8b"/><path d="M5 7h4v8H5m9-8h4v8h-4m9-8h4v8h-4" fill="#7e8d94"/></g>
+  </defs>
+  <path d="M0 0h960v300H0Z" fill="url(#sky)"/>
+  <circle cx="744" cy="58" r="25" fill="#fff1ce" opacity=".84"/>
+  <path d="M39 64q10-15 28-6 10-19 31-10 10 2 15 13 16-6 25 6H39Zm222-32q10-11 20-6 17-11 30 5l19 2h-72Zm505 59q14-14 28-7 12-17 33-5l12 10q14-4 23 5h-96Z" fill="#fffdf3" opacity=".76"/>
+  <path d="M0 166q96-24 178-12t147-13q119-16 211 11t172-6q102-24 252-10v91H0Z" fill="#a2b3ad"/>
+  <g opacity=".85"><use href="#house" x="5" y="152"/><use href="#house" x="42" y="146"/><use href="#house" x="78" y="153"/><use href="#house" x="111" y="147"/><use href="#house" x="770" y="143"/><use href="#house" x="809" y="150"/><use href="#house" x="847" y="144"/><use href="#house" x="883" y="136"/><use href="#house" x="919" y="142"/></g>
+  <path d="M146 153v-31h9v-13l5-15 5 15v13h9v32Z" fill="#c8c0af"/><path d="m153 112 7-23 7 23Z" fill="#72828b"/>
+  <path d="M0 206q151-37 303-29t264 2q219-36 393-3v124H0Z" fill="#a8ad8a"/>
+  <!-- The curtain walls taper away from the dry ditch and the twin-tower gate. -->
+  <path d="M0 163 186 134l208-19 39 15v84l-247-14L0 210Zm565-39 235 15 160 19v51l-164-5-232 10Z" fill="#d8c8a9"/>
+  <path d="m0 163 186-29 208-19 39 15v84l-247-14L0 210Zm565-39 235 15 160 19v51l-164-5-232 10Z" fill="url(#stone)"/>
+  <g fill="none" stroke="#a99b84" stroke-width="3"><path d="m0 171 186-29 211-19m171 8 229 15 163 20"/><path d="m0 199 186-19 161-4m287-9 166 10 160 12" opacity=".55"/></g>
+  <g fill="#e5d7ba"><path d="m35 157 12-2v-7l10-2v9l18-3v-8l10-2v9l17-3v-8l11-1v8l18-3v-8l11-2v12l-107 17ZM214 134l8-1v-9l11-1v8l16-1v-8l12-1v8l16-2v-8l12-1v10l-75 9Zm424-5 12 1v-9l11 1v9l18 1v-9l11 1v9l20 1v-8l12 1v12l-84-5Z"/></g>
+  <path d="M0 223q181-45 341-21l107 13 85-2q166-42 427-9v96H0Z" fill="#828e77"/>
+  <path d="M342 202q78 9 141 24 76-5 133-21c-47 20-88 30-119 36-79-9-112-21-155-39Z" fill="#68796c"/>
+  <!-- Recessed pointed arch and raised portcullis, in the linked gatehouse. -->
+  <path d="M429 92h132v119H429Z" fill="#edddc0"/><path d="M429 92h132v119H429Z" fill="url(#stone)"/>
+  <path d="m426 98 18-21h96l23 21Z" fill="#5b6b7b"/><path d="M431 99h129m-129 25h130" stroke="#b6a48b" stroke-width="3"/>
+  <path d="M453 214v-44q4-23 40-44 36 22 42 44v44Z" fill="#c6b59b"/>
+  <path d="M461 214v-43q6-19 32-37 27 17 34 37v43Z" fill="#677070"/>
+  <path d="M468 214v-42q7-15 25-28 19 13 27 28v42Z" fill="#404d52"/>
+  <g stroke="#aa977c" stroke-width="2" fill="none"><path d="M467 145l8 7m9-21 4 9m15-9-4 10m21 4-9 7m-54 9 8 4m58-4-7 3"/><path d="M479 151v10m8-16v14m9-17v17m8-12v14m-25-7h25" stroke="#75807e"/></g>
+  <use href="#tower" x="432" y="93"/><use href="#tower" x="553" y="93"/>
+  <path d="M0 240c130-48 226-34 310-7 44 14 92 20 123 26l-44 41H0Z" fill="#b9bb91"/>
+  <path d="M532 260q118-53 260-47 93 1 168 19v68H492Z" fill="#a3a47e"/>
+  <path d="m374 300 96-91h46l52 91Z" fill="#9b826b"/><path d="m382 300 91-91h40l45 91Z" fill="#d8c2a0"/>
+  <g stroke="#ba9e7f" stroke-width="1.5"><path d="M469 214h46m-55 10h61m-72 11h78m-95 17h104m-127 23h140"/></g>
+  <g stroke="#665c55" stroke-linecap="round" fill="none"><path d="m374 286 96-87m46 0 50 86" stroke-width="3"/><path d="m379 293 92-86m46 0 47 86" stroke-width="1.5"/><path d="M388 285v-14m28-13v-13m20-6v-12m17-5v-10m76 21v-12m12 35v-15m15 42v-15" stroke-width="3"/></g>
+  <path d="M0 280q118-25 243-7m411-28q127-24 259-6" fill="none" stroke="#d3cfac" stroke-width="4" stroke-linecap="round"/>
+  <path fill="url(#paper)" d="M0 0h960v300H0Z"/>
+</svg>

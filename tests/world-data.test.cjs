@@ -9,10 +9,10 @@ const World = require("../world-data.js");
 const UIJa = require("../ui-ja.js");
 const { WORDS } = require("../words.js");
 
-const expectedPlaces = ["trocadero", "seine", "eiffel", "champ-de-mars", "mont-saint-michel", "chambord", "marseille", "versailles", "arc-de-triomphe", "louvre", "notre-dame"];
-const hosts = new Set(["www.paris.fr", "www.toureiffel.paris", "www.abbaye-mont-saint-michel.fr", "www.chambord.org", "www.marseille-tourisme.com", "www.chateauversailles.fr", "www.versailles-tourisme.com", "www.paris-arc-de-triomphe.fr", "www.louvre.fr", "parisjetaime.com"]);
+const expectedPlaces = ["trocadero", "seine", "eiffel", "champ-de-mars", "mont-saint-michel", "chambord", "marseille", "versailles", "arc-de-triomphe", "louvre", "notre-dame", "caen", "strasbourg"];
+const hosts = new Set(["www.paris.fr", "www.toureiffel.paris", "www.abbaye-mont-saint-michel.fr", "www.chambord.org", "www.marseille-tourisme.com", "www.chateauversailles.fr", "www.versailles-tourisme.com", "www.paris-arc-de-triomphe.fr", "www.louvre.fr", "parisjetaime.com", "www.caenlamer-tourisme.fr", "www.musees-normandie.fr", "www.strasbourg.eu", "www.visit.alsace"]);
 
-test("eleven real places retain the original eight identities in order and complete display metadata", () => {
+test("thirteen real places retain the original eleven identities in order and complete display metadata", () => {
   assert.deepEqual(World.nodes.map(node => node.id), expectedPlaces);
   assert.equal(new Set(World.nodes.map(node => node.id)).size, World.nodes.length);
   for (const node of World.nodes) {
@@ -48,7 +48,7 @@ test("recommendations refer to real curriculum themes with at least ten question
       assert.equal(Object.hasOwn(item, "requiredScore"), false);
     }
   }
-  assert.equal(ids.size, 33);
+  assert.equal(ids.size, 39);
   assert.equal(JSON.stringify(WORDS), original, "recommendation lookup must leave curriculum text and keys unchanged");
 });
 
@@ -89,13 +89,20 @@ test("real-place descriptions have official references and every region has a vi
     if (entry.coordinateSource) assert.ok(hosts.has(new URL(entry.coordinateSource).hostname));
   }
   assert.equal(new Set(World.regions.map(region => region.id)).size, World.regions.length);
-  assert.equal(World.regions.length, 5);
+  assert.equal(World.regions.length, 6);
   for (const region of World.regions) {
     assert.equal(region.status, "ready");
     assert.ok(World.nodes.some(node => node.regionId === region.id));
   }
   assert.equal(World.getNode("marseille").regionId, "provence");
   assert.equal(World.getNode("versailles").regionId, "versailles");
+  assert.deepEqual(World.nodes.filter(node => node.regionId === "normandy").map(node => node.id), ["mont-saint-michel", "caen"]);
+  assert.equal(World.getNode("strasbourg").regionId, "alsace");
+  const caen = World.getNode("caen"), strasbourg = World.getNode("strasbourg");
+  assert.deepEqual([caen.lat, caen.lon], [49.186497, -0.362672]);
+  assert.deepEqual([strasbourg.lat, strasbourg.lon], [48.581349, 7.740855]);
+  assert.equal(caen.name, "カーン城");
+  assert.ok(caen.lon < World.getNode("eiffel").lon && World.getNode("eiffel").lon < strasbourg.lon);
 });
 
 test("five fictional characters are tied to existing places and unique assets", () => {
@@ -150,14 +157,14 @@ test("plain browser script exposes the same catalog without a module loader", ()
   const browser = {};
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", "world-data.js"), "utf8"), browser, { filename: "world-data.js" });
   assert.ok(browser.WorldData);
-  assert.equal(browser.WorldData.nodes.length, 11);
+  assert.equal(browser.WorldData.nodes.length, 13);
   assert.equal(browser.WorldData.getCharacter("lumie").placeId, "eiffel");
   assert.equal(browser.WorldData.getRecommendation("trocadero-aller").cat, "アレ");
   assert.equal(browser.WorldData.getVehicle("dragon").requiredUnits, 120);
   assert.equal(browser.WorldData.finale.requiredCorrect, 10);
   assert.equal(browser.WorldData.getNode(browser.WorldData.finale.id), null);
   assert.equal(browser.WorldData.memoryThemes.length, 3);
-  assert.equal(browser.WorldData.memories.length, 33);
+  assert.equal(browser.WorldData.memories.length, 39);
   assert.equal(browser.WorldData.getMemory("notre-dame--starlight").placeId, "notre-dame");
   assert.equal(JSON.stringify(browser.WorldData.memories), JSON.stringify(World.memories));
 });
@@ -177,10 +184,10 @@ test("three memory themes provide readable storybook captions without time or we
 
 test("each real place has three distinct ten-correct memory cards with stable lookup identities", () => {
   const before = JSON.stringify(World);
-  assert.equal(World.memories.length, 33);
-  assert.equal(new Set(World.memories.map(card => card.id)).size, 33);
-  assert.equal(new Set(World.memories.map(card => card.name)).size, 33);
-  assert.equal(new Set(World.memories.map(card => card.message)).size, 33, "each visit should tell its own short scene");
+  assert.equal(World.memories.length, 39);
+  assert.equal(new Set(World.memories.map(card => card.id)).size, 39);
+  assert.equal(new Set(World.memories.map(card => card.name)).size, 39);
+  assert.equal(new Set(World.memories.map(card => card.message)).size, 39, "each visit should tell its own short scene");
   for (const place of World.nodes) {
     const cards = World.memories.filter(card => card.placeId === place.id);
     assert.deepEqual(cards.map(card => card.themeId), World.memoryThemes.map(theme => theme.id), place.id + " has an incomplete theme set");

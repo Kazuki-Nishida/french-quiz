@@ -51,7 +51,7 @@ test("old cleared profiles expose visited memory choices without rewriting or ba
     const view = Adventure.getMemoryStatus(p);
     assert.equal(view.unlocked, completed);
     assert.equal(view.activeId, null); assert.equal(view.displayId, null);
-    assert.equal(view.collectedCount, 0); assert.equal(view.completedTrips, 0); assert.equal(view.total, 33);
+    assert.equal(view.collectedCount, 0); assert.equal(view.completedTrips, 0); assert.equal(view.total, 39);
     assert.equal(view.cards.length, WorldData.memories.length);
     for (const card of view.cards) {
       assert.equal(card.available, completed && Object.hasOwn(p.adventure.visited, card.placeId));

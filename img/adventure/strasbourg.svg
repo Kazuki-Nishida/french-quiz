@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300">
+  <title>ストラスブールのプティット・フランス、イル川に木組みの家々が映る水辺</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#b5d5e5"/><stop offset="1" stop-color="#fff0d9"/></linearGradient>
+    <linearGradient id="water" x2=".2" y2="1"><stop stop-color="#88b8b7"/><stop offset=".45" stop-color="#71a7ac"/><stop offset="1" stop-color="#497e93"/></linearGradient>
+    <pattern id="paper" width="39" height="27" patternUnits="userSpaceOnUse"><path d="M3 8h5m21 13h4" stroke="#fffbea" opacity=".18"/></pattern>
+    <g id="window">
+      <path d="M-8 0H8v18H-8Z" fill="#355b67"/><path d="M0 1v15m-7-8H7" stroke="#f4e3bf" stroke-width="1.5"/>
+      <path d="M-14 1h4v16h-4Zm24 0h4v16h-4Z" fill="#70968b"/><path d="M-9 19H9" stroke="#7b6556" stroke-width="2.5"/>
+    </g>
+    <g id="flowers"><path d="M-9 0H9l-2 5H-7Z" fill="#a16b52"/><path d="M-8-1q6-6 10-1l6-3" stroke="#5d7b64" fill="none" stroke-width="2.5"/><g fill="#cc5e51"><circle cx="-6" cy="-3" r="2"/><circle cx="0" cy="-3" r="2.2"/><circle cx="6" cy="-4" r="2.2"/></g></g>
+    <!-- A street-facing gable: plaster panels, projecting sill and carved braces. -->
+    <g id="gable">
+      <path d="M-45 0 0-48 45 0v81h-90Z" fill="#f3e5ce"/>
+      <path d="m0-47 32-6L76-8 45 1Z" fill="#aa624e"/><path d="m45 0 31-9v81l-31 9Z" fill="#debe9f"/>
+      <path d="M-51 1 0-54l50 53-5 5L0-44-44 5Z" fill="#6f5149"/>
+      <path d="m0-52 33-6 49 48-6 4-45-44-28 4Z" fill="#c98161"/>
+      <g fill="none" stroke="#705346" stroke-width="3.3" stroke-linejoin="round"><path d="M-44 1h88m-66-23h45M0-45v42m-30-10L-17 0m47-13L17 0M-43 2v78m86-78v78M0 2v79m-43-44h86m-86 40h86"/>
+        <path d="m-41 4 14 29m24-29-12 29M3 4l12 29m26-29L30 33m-72 8 16 32m23-32-12 31m17-31 13 31m25-31L29 73" stroke-width="2.7"/>
+        <path d="m46 2 28-8m-28 43 29-8m-30 47 30-7M59-1v78" stroke="#96715a"/></g>
+      <path d="m-45 35 90 0v5h-90Z" fill="#856250"/><path d="M-2-36h4v8h-4Z" fill="#627980"/>
+      <use href="#window" x="-22" y="10"/><use href="#window" x="22" y="10"/>
+      <use href="#window" x="-22" y="49"/><use href="#window" x="22" y="49"/>
+      <use href="#flowers" x="-22" y="29"/><use href="#flowers" x="22" y="68"/>
+    </g>
+    <g id="dormer"><path d="M-8 0v-8l9-10 9 10V0Z" fill="#eed9bd"/><path d="m-11-8 12-14 12 13" fill="none" stroke="#7a574c" stroke-width="3"/><path d="M-3-7h8v7h-8Z" fill="#516b72"/></g>
+    <g id="quayside">
+      <!-- Low plaster houses lead the eye to the higher drying galleries. -->
+      <path d="M39 149h86v50H39m49-66h85v69H88m73-75h78v78h-78m66-81h71v81h-71" fill="#e4d6bd"/>
+      <g fill="#ab7462"><path d="m33 150 17-22h64l16 22Zm49-18 17-23h56l23 24Zm73-5 19-25h49l22 25Zm67-3 17-26h49l18 26Z"/></g>
+      <g fill="#65777b"><path d="M54 160h6v12h-6m13-12h6v12h-6m23-20h7v13h-7m14-13h6v13h-6m20-13h6v13h-6m31-19h7v14h-7m17-14h7v14h-7m38-18h7v14h-7"/></g>
+      <use href="#gable" transform="translate(287 143) scale(.73)"/>
+      <path d="m331 113 31-49h99l-20 49Z" fill="#b77258"/><path d="m441 113 20-49 32 48v91h-52Z" fill="#d8b89f"/>
+      <path d="M333 112h110v91H333Z" fill="#f4dfbf"/>
+      <g stroke="#725645" stroke-width="3" fill="none"><path d="M334 116h105m-105 32h105m-105 32h105m-103-66v89m30-89v89m40-89v89m30-89v89m-96-85 21 25m13-25 23 25m13-25 21 25"/></g>
+      <use href="#window" x="351" y="155"/><use href="#window" x="386" y="155"/><use href="#window" x="422" y="155"/>
+      <use href="#dormer" x="365" y="101"/><use href="#dormer" x="410" y="101"/>
+      <use href="#gable" transform="translate(492 113) scale(1.11)"/>
+      <!-- A covered, open-sided loft recalls the old tanners' drying attics. -->
+      <path d="M560 112h135v90H560Z" fill="#f6e8d1"/><path d="m553 113 25-35h111l15 35Z" fill="#b47557"/>
+      <path d="m573 83 19-24h83l18 24Z" fill="#af694e"/><path d="M577 84h110v11H577Z" fill="#685a53"/>
+      <path d="M580 83v13m19-13v13m19-13v13m19-13v13m19-13v13m19-13v13" stroke="#e6c6a9" stroke-width="3"/>
+      <path d="M560 117h133m-133 41h133m-130-42v85m32-85v85m32-85v85m33-85v85m31-85v85" fill="none" stroke="#775849" stroke-width="4"/>
+      <path d="m564 120 25 31m7-31 27 31m7-31 27 31m7-31 24 31" fill="none" stroke="#977762" stroke-width="2.5"/>
+      <use href="#window" x="580" y="168"/><use href="#window" x="612" y="168"/><use href="#window" x="644" y="168"/><use href="#window" x="675" y="168"/>
+      <use href="#flowers" x="612" y="187"/><use href="#flowers" x="644" y="187"/>
+      <use href="#gable" transform="translate(736 129) scale(.9)"/>
+      <path d="M807 142h153v61H807Z" fill="#d7c6af"/><path d="m797 142 30-35h109l29 35Z" fill="#a97967"/>
+      <path d="M821 149v46m27-46v46m31-46v46m31-46v46m31-46v46m-132-24h151" stroke="#937665" stroke-width="3"/>
+      <use href="#window" transform="translate(837 152) scale(.7)"/><use href="#window" transform="translate(898 152) scale(.7)"/>
+    </g>
+    <clipPath id="riverClip"><path d="M0 205h960v95H0Z"/></clipPath>
+  </defs>
+  <path d="M0 0h960v300H0Z" fill="url(#sky)"/>
+  <circle cx="194" cy="67" r="29" fill="#fff3cd" opacity=".9"/>
+  <path d="M22 58q15-9 26-4 9-21 32-15 17 2 23 19 14-9 29 6H21Zm297-13q12-19 31-9 11-11 24 3 12-3 23 8h-80Zm431 4q16-10 26-4 10-20 30-13 9 2 15 13 19-6 35 9H750Z" fill="#fffaf1" opacity=".68"/>
+  <path d="M0 159q104-22 202-17t188 1q153-21 287-5t283-5v70H0Z" fill="#bcc5ba"/>
+  <path d="M115 143v-25l10-17 4-36 4 36 10 17v25Zm20-29h29l11 15v14h-41Z" fill="#b19388" opacity=".72"/>
+  <use href="#quayside"/>
+  <path d="M0 198q130-6 259 0l133 4 200-2 368-2v102H0Z" fill="url(#water)"/>
+  <g clip-path="url(#riverClip)" opacity=".23"><use href="#quayside" transform="translate(0 312) scale(1 -.55)"/></g>
+  <path d="m0 194 257 1 134 4 202-2 367-3v6l-367 3-202 2-134-4H0Z" fill="#897f71"/>
+  <path d="m0 194 257 1 134 4 202-2 367-3" fill="none" stroke="#ece1c9" stroke-width="3"/>
+  <g fill="none" stroke-linecap="round"><path d="M107 216h61m46 13h29m59-18h35m46 26h45m30-18h40m31 29h85m36-24h29m32 17h61m65-27h49" stroke="#bbd9d2" stroke-width="2.4"/><path d="M22 262h73m91 18h42m108-15h58m49 20h82m46-24h113m89 16h58m54-15h65" stroke="#b6d2d1" stroke-width="1.7"/></g>
+  <!-- Stone arch, cast-iron rail and flower boxes close the near bank. -->
+  <path d="M0 202q71-14 173 17l-2 15-24-5q-15-23-53-24-43-1-63 23L0 234Z" fill="#c0ac95"/><path d="M0 199q78-15 174 16" fill="none" stroke="#eee1c8" stroke-width="4"/>
+  <g fill="none" stroke="#50656a" stroke-width="2.4"><path d="M0 184q82-14 175 15M0 192q81-14 174 15"/><path d="M8 181v16m18-19v16m19-17v17m19-17v16m19-15v17m19-14v17m19-13v17m19-13v17m19-12v17"/></g>
+  <path d="M0 278q64-26 99-21l43 5-102 38H0Z" fill="#d9c7af"/><path d="M0 273q65-25 127-15" fill="none" stroke="#f3e6cf" stroke-width="3"/>
+  <path fill="url(#paper)" d="M0 0h960v300H0Z"/>
+</svg>

@@ -36,6 +36,7 @@
       }
       if (!Object.prototype.hasOwnProperty.call(p, 'studyGuide')) p.studyGuide = { schemaVersion: 1, lastGrammarUnitId: null };
       if (!guideAvailable(p) && options.forImport) throw new Error('対応していない文法案内の記録です。');
+      if (options.migrateBadges) options.migrateBadges(p, Boolean(options.forImport));
     });
     if (!ids.has(data.active)) data.active = null;
     return data;
@@ -45,8 +46,8 @@
     return object(g) && g.schemaVersion === 1 && (g.lastGrammarUnitId === null || typeof g.lastGrammarUnitId === 'string');
   }
   // Commit the candidate first. A failed write never replaces the caller's live DB.
-  function importData(text, storage, key, adventure) {
-    const candidate = prepare(JSON.parse(text), adventure, { forImport: true });
+  function importData(text, storage, key, adventure, migrateBadges) {
+    const candidate = prepare(JSON.parse(text), adventure, { forImport: true, migrateBadges });
     storage.setItem(key, JSON.stringify(candidate));
     return candidate;
   }

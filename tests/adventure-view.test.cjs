@@ -391,6 +391,34 @@ test('each added Paris landmark is selectable before earning progress and expose
   assert.equal(JSON.stringify(p), before);
 });
 
+test('the national map opens both Normandy stops and Alsace and plots travel within Normandy', () => {
+  const h = harness(), map = h.container(), p = profile();
+  const handlers = { onChoose: id => Adventure.selectPath(p, id, NOW) };
+  h.view.renderMap(map, p, handlers);
+  click(map, '[data-scope="france"]');
+  click(map, '[data-region="normandy"]');
+  for (const id of ['mont-saint-michel', 'caen']) {
+    click(map, '[data-place="' + id + '"]');
+    assert.ok(map.querySelector('[data-national-dot="' + id + '"]'));
+    assert.equal(map.querySelector('.av-place-detail').querySelector('h3').textContent, WorldData.getNode(id).name);
+    assert.equal(map.querySelector('[data-place="' + id + '"]').getAttribute('aria-pressed'), 'true');
+  }
+  click(map, '[data-action="choose"]');
+  assert.equal(p.adventure.activeLeg.to, 'caen');
+  correct(p, p.adventure.activeLeg.requiredUnits, 'to-caen');
+  h.view.renderMap(map, p, handlers);
+  click(map, '[data-place="mont-saint-michel"]');
+  click(map, '[data-action="choose"]');
+  correct(p, 1, 'normandy-road');
+  h.view.renderMap(map, p, handlers);
+  assert.ok(map.querySelector('.av-path-traveled'));
+  assert.match(map.querySelector('.av-traveler').getAttribute('aria-label'), /カーン城.*モン・サン・ミシェル/);
+  click(map, '[data-region="alsace"]');
+  assert.ok(map.querySelector('[data-national-dot="strasbourg"]'));
+  assert.equal(map.querySelector('.av-place-detail').querySelector('h3').textContent, WorldData.getNode('strasbourg').name);
+  assert.equal(map.querySelectorAll('[data-recommendation]').length, 3);
+});
+
 test('unvisited journal cards include every catalog place and repeatedly open the requested Paris detail', () => {
   const p = profile(), h = harness(), journal = h.container(), map = h.container(), calls = [];
   const before = JSON.stringify(p);
@@ -427,7 +455,8 @@ test('travel to each new landmark previews its own scene and awards its postcard
     assert.equal(scene.querySelector('.av-scene-art').getAttribute('src').split('?')[0], start.illustration, 'answer feedback keeps the existing scenery until the next idle question');
     h.view.renderScene(scene, p, { reaction: 'idle' });
     assert.equal(scene.querySelector('.av-scene-art').getAttribute('src').split('?')[0], place.illustration);
-    assert.match(scene.querySelector('.av-scene-location').textContent, /この先の景色/);
+    assert.match(scene.querySelector('.av-scene-location').textContent, /出発地/);
+    assert.equal(scene.querySelector('.av-route-panorama').querySelector('img').getAttribute('src').split('?')[0], start.illustration);
     h.view.renderScene(scene, p, { reaction: 'wrong' });
     assert.equal(scene.querySelector('.av-scene-art').getAttribute('src').split('?')[0], place.illustration);
     h.view.renderJournal(journal, p, { tab: 'places' });
@@ -631,7 +660,7 @@ test('memory scene keeps its theme through retries and completion without leakin
   assert.equal(scene.querySelector('.av-theme-starlight'), null);
 });
 
-test('all thirty-three memories celebrate completion while every collected card remains revisitable', () => {
+test('all thirty-nine memories celebrate completion while every collected card remains revisitable', () => {
   const p = readyForMemories(), h = harness(), container = h.container(), calls = [];
   for (const place of WorldData.nodes) {
     if (p.adventure.visited[place.id]) continue;
@@ -647,10 +676,71 @@ test('all thirty-three memories celebrate completion while every collected card 
   correct(p, 10, 'full-collection-revisit');
   const before = JSON.stringify(p);
   h.view.renderJournal(container, p, { tab: 'memories', onMemory: id => calls.push(id) });
-  assert.match(container.querySelector('.av-memory-complete').textContent, /33枚そろった！/);
+  assert.match(container.querySelector('.av-memory-complete').textContent, /39枚そろった！/);
   assert.match(container.querySelector('.av-memory-complete').textContent, /再訪 1 回/);
   assert.equal(container.querySelectorAll('[data-memory-start]').length, WorldData.nodes.length);
   click(container, '[data-memory-start="trocadero--dawn"]');
   assert.deepEqual(calls, ['trocadero--dawn']);
+  assert.equal(JSON.stringify(p), before);
+});
+
+test('home departures quote real routes and carryover, and require an explicit choice', () => {
+  const h = harness(), home = h.container(), p = profile(), choices = [];
+  correct(p, 3, 'carried');
+  const before = JSON.stringify(p), options = { onChoose: id => choices.push(id) };
+  h.view.renderHomePreview(home, p, options);
+  const offered = home.querySelectorAll('[data-depart]');
+  assert.equal(offered.length, 2);
+  assert.deepEqual(choices, []);
+  assert.match(offered[0].textContent, /すぐ到着/);
+  assert.match(offered[1].textContent, /あと13問正解/);
+  click(home, '[data-depart="trocadero--versailles"]');
+  assert.deepEqual(choices, ['trocadero--versailles']);
+  assert.equal(JSON.stringify(p), before, 'a route preview never deducts earned progress');
+  Adventure.selectPath(p, choices[0], NOW);
+  h.view.renderHomePreview(home, p, options);
+  assert.equal(home.querySelector('[data-depart]'), null);
+  assert.equal(home.querySelector('[role="progressbar"]').getAttribute('aria-valuenow'), '3');
+  assert.match(home.querySelector('.av-itinerary-stops').textContent, /トロカデロ.*ヴェルサイユ/);
+  const finale = readyForFinale();
+  Adventure.startFinale(finale, NOW);
+  h.view.renderHomePreview(home, finale, options);
+  assert.equal(home.querySelector('.av-departures'), null);
+  assert.equal(home.querySelector('.av-itinerary'), null);
+});
+
+test('route scenery and mapped distance follow answers, and arrival earns the pictured postmark', () => {
+  const h = harness(), quiz = h.container(), map = h.container(), journal = h.container(), p = profile();
+  Adventure.selectPath(p, 'trocadero--versailles', NOW);
+  h.view.renderScene(quiz, p, { reaction: 'idle' });
+  correct(p, 8, 'first-half');
+  h.view.renderScene(quiz, p, { reaction: 'correct' });
+  assert.match(quiz.querySelector('.av-route-panorama').getAttribute('style'), /--av-camera:-25%;--av-camera-before:0%/);
+  assert.ok(quiz.querySelector('.av-itinerary').matches('.is-advancing'));
+  assert.match(quiz.querySelector('.av-scene-location').textContent, /この先の景色.*ヴェルサイユ/);
+  for (const reaction of ['wrong', 'correct', 'idle']) {
+    h.view.renderScene(quiz, p, { reaction });
+    assert.equal(quiz.querySelector('.av-itinerary').matches('.is-advancing'), false);
+    assert.equal(quiz.querySelector('[role="progressbar"]').getAttribute('aria-valuenow'), '8');
+  }
+  h.view.renderMap(map, p);
+  assert.equal(map.querySelector('.av-path-traveled').getAttribute('stroke-dasharray'), '50 100');
+  assert.match(map.querySelector('[data-region="paris"]').textContent, /出発地/);
+  assert.match(map.querySelector('[data-region="versailles"]').textContent, /行き先/);
+  p.adventure.effectsMode = 'calm';
+  correct(p, 1, 'quiet');
+  h.view.renderScene(quiz, p, { reaction: 'correct' });
+  assert.equal(quiz.querySelector('.av-route-panorama').matches('.is-advancing'), false);
+  h.view.renderJournal(journal, p);
+  assert.equal(postcard(journal, 'versailles').querySelector('.av-place-seal'), null);
+  correct(p, 7, 'finish');
+  const before = JSON.stringify(p);
+  h.view.renderScene(quiz, p, { reaction: 'arrival' });
+  assert.equal(quiz.querySelector('[role="progressbar"]').getAttribute('aria-valuenow'), '16');
+  assert.match(quiz.querySelector('.av-place-seal').textContent, /ARRIVÉE/);
+  h.view.renderJournal(journal, p);
+  assert.match(postcard(journal, 'versailles').querySelector('.av-place-seal').textContent, /ARRIVÉE/);
+  h.view.renderScene(quiz, p, { reaction: 'idle' });
+  assert.equal(quiz.querySelector('.av-itinerary'), null, 'the completed route ends before the next question');
   assert.equal(JSON.stringify(p), before);
 });

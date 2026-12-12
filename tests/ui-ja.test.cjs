@@ -79,7 +79,9 @@ test("current recommendation readings are verified per kanji span, not just by t
     "食べ物の言葉": ["た", "もの", "ことば"], "遊びの会話": ["あそ", "かいわ"], "天気の会話": ["てんき", "かいわ"],
     "これからのことを話す文法": ["はな", "ぶんぽう"], "物語の言葉": ["ものがたり", "ことば"],
     "過去のことを話す文法": ["かこ", "はな", "ぶんぽう"], "レストランの会話": ["かいわ"],
-    "色の言葉": ["いろ", "ことば"], "家や部屋の言葉": ["いえ", "へや", "ことば"], "比べて話す文法": ["くら", "はな", "ぶんぽう"]
+    "色の言葉": ["いろ", "ことば"], "家や部屋の言葉": ["いえ", "へや", "ことば"], "比べて話す文法": ["くら", "はな", "ぶんぽう"],
+    "場所と方向の言葉": ["ばしょ", "ほうこう", "ことば"], "待ち合わせの会話": ["ま", "あ", "かいわ"],
+    "街で使う言葉": ["まち", "つか", "ことば"], "聞き返す会話": ["き", "かえ", "かいわ"], "お願いの文法": ["ねが", "ぶんぽう"]
   };
   for (const node of World.nodes) for (const rec of node.recommendations) {
     assert.ok(Object.hasOwn(expected, rec.label), "review the reading of a new recommendation: " + rec.label);
@@ -87,10 +89,11 @@ test("current recommendation readings are verified per kanji span, not just by t
   }
 });
 
-test("all thirty grammar titles retain their reviewed readings including kana-delimited compounds", () => {
+test("all grammar titles retain their reviewed readings including kana-delimited compounds", () => {
   const expected = [
     ["エートル"], ["アヴォワール"], ["ふていかんし"], ["ていかんし"], ["アレ", "い", "さき"], ["エーアール", "どうし"],
     ["ひていぶん"], ["ぎもんし"], ["しょゆうけいようし"], ["けいようし", "せい", "すう"],
+    ["ひんど", "じかん", "ふくし"], ["ねが"],
     ["ふくごうかこ", "アヴォワール"], ["ふくごうかこ", "エートル"], ["はんかこ"], ["ぶぶんかんし"], ["だいめいどうし"],
     ["もくてきごだいめいし"], ["たんじゅんみらい"], ["ひかくきゅう", "さいじょうきゅう"], ["イ", "アン"], ["ふきそくどうし"],
     ["じょうけんほう"], ["せつぞくほう"], ["かんけいだいめいし"], ["じゅどうたい"], ["ぶんし"], ["だいかこ"],
