@@ -2503,6 +2503,11 @@ test('either one-way choice applies to every question in the current and next se
   }
 });
 
+test('the result shows one continue button between the trip and the XP summary', () => {
+  const sections = [...page.matchAll(/\bid="(result-travel|btnagain|result-xp)"/g)];
+  assert.deepEqual(sections.map(match => match[1]), ['result-travel', 'btnagain', 'result-xp']);
+});
+
 test('the primary result action starts the next ten with the finished settings and saves only the new departure', () => {
   const h = harness();
   h.run("setup.dir='fj'; selectRecommendation('eiffel-numbers'); startQuiz(false)");
