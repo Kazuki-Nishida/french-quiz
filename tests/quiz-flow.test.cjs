@@ -11,6 +11,8 @@ const WorldData = require("../world-data.js");
 const ProfileStore = require("../profile-store.js");
 const StudyGuide = require("../study-guide.js");
 const VerbPractice = require("../verb-practice.js");
+const NumberPractice = require("../number-practice.js");
+const PostcardWorkshop = require("../postcard-workshop.js");
 const curriculum = require("../words.js");
 const page = readFileSync(join(__dirname, "../index.html"), "utf8");
 const directionButtons = page.match(/<button\b[^>]*\bdata-dir="[^"]+"[^>]*>/g);
@@ -210,7 +212,7 @@ function harness(initial, options = {}) {
   let availableVoices = options.voices || [{ name: "Audrey", lang: "fr-FR", voiceURI: "Audrey", localService: true }];
   const id = ++nextHarness; let round = 0;
   const context = vm.createContext({
-    ...curriculum, Adventure, WorldData, ProfileStore, StudyGuide, VerbPractice, document, localStorage,
+    ...curriculum, Adventure, WorldData, ProfileStore, StudyGuide, VerbPractice, NumberPractice, PostcardWorkshop, document, localStorage,
     UIJa: { apply() {}, ruby: (base, reading) => `<ruby>${base}<rt>${reading}</rt></ruby>`, level: value => value },
     AdventureView: { renderMap() {}, renderScene() {}, renderResult() {}, renderRoundTravel() {}, renderJournal() {}, renderHomePreview() {}, renderNextStep() {}, reactLumo() {} },
     crypto: { randomUUID: () => `harness-${id}-round-${++round}` },
@@ -1303,12 +1305,74 @@ test('talking saves only the current profile’s place-specific conversation and
 });
 
 function openStampWorkshop(h) {
-  h.context.PostcardWorkshop = require('../postcard-workshop.js');
   let onStamp;
   h.context.AdventureView.renderJournal = (_container, _profile, actions) => { onStamp = actions.onStamp; };
   h.run("showJournal('places')");
   return onStamp;
 }
+
+test('arrival postcards share journal stamps and speech without replaying a round or delaying the next ten', () => {
+  const h = harness(JSON.stringify({profiles:[legacyProfile(), legacyProfile(2)], active:1}));
+  const results = [];
+  h.context.AdventureView.renderResult = (_container, profile, actions) => {
+    results.push({ stamp:profile.postcardStamps?.seine, ...actions });
+  };
+  assert.equal(openStampWorkshop(h)('seine', 'sun'), true);
+  h.run('prof().adventure.introCompleted=true; startQuiz(false)');
+  h.finish();
+  const first = results[0];
+  assert.equal(first.stamp, 'sun');
+  assert.deepEqual(json(first.arrivals), ['seine']);
+  const before = h.inspect('DB.profiles'), round = h.inspect('quiz');
+  first.onSpeak('Bonjour, la Seine !');
+  assert.equal(h.speech.at(-1), 'Bonjour, la Seine !');
+  assert.equal(first.onStamp('sky-castle', 'star'), false);
+  assert.equal(first.onStamp('seine', 'unknown'), false);
+  assert.equal(first.onStamp('seine', 'heart'), true);
+  const expected = [{...before[0], postcardStamps:{seine:'heart'}}, before[1]];
+  assert.deepEqual(JSON.parse(h.storage.raw).profiles, expected);
+  assert.deepEqual(h.inspect('quiz'), round);
+  assert.equal(h.inspect('current'), 'scr-result');
+
+  h.document.getElementById('btnagain').click();
+  assert.deepEqual(h.inspect('[current, quiz.qs.length, quiz.i, quiz.startEdgeId, prof().xp, prof().adventure.earnedUnits]'),
+    ['scr-quiz', 10, 0, 'seine--eiffel', 20, 10]);
+  assert.equal(first.onStamp('seine', 'star'), false);
+  h.finish();
+  assert.equal(first.onStamp('seine', 'star'), false, 'a previous round must stay inactive on a later result screen');
+  assert.deepEqual(h.inspect('[prof().xp, prof().adventure.earnedUnits, prof().postcardStamps]'),
+    [40, 20, {seine:'heart'}]);
+  assert.equal(results[1].onStamp('eiffel', 'star'), true);
+  const journal = openStampWorkshop(h);
+  assert.equal(results[1].onStamp('eiffel', 'sun'), false);
+  assert.equal(journal('seine', 'sun'), true);
+  assert.deepEqual(h.inspect('prof().postcardStamps'), {seine:'sun', eiffel:'star'});
+});
+
+test('retrying a preview stamp after a failed result save never marks the destination visited', () => {
+  const h = harness();
+  let stamp;
+  h.context.AdventureView.renderResult = (_container, _profile, actions) => { stamp = actions.onStamp; };
+  h.run("prof().adventure.introCompleted=true; Adventure.selectPath(prof(),'trocadero--caen'); startQuiz(false)");
+  h.finish();
+  const before = h.inspect('prof()'), round = h.inspect('quiz');
+  assert.deepEqual(round.arrivals, []);
+  assert.equal(before.adventure.activeLeg.progressUnits, 10);
+  assert.equal(before.adventure.visited.caen, undefined);
+  const raw = h.storage.raw, writes = h.storage.writes;
+  h.storage.fail = true;
+  assert.equal(stamp('caen', 'heart'), false);
+  assert.equal(h.storage.raw, raw);
+  assert.deepEqual(h.inspect('prof()'), before);
+  assert.ok(h.inspect('storageProblem'));
+  h.storage.fail = false;
+  assert.equal(stamp('caen', 'heart'), true);
+  assert.equal(stamp('caen', 'heart'), true);
+  assert.equal(h.storage.writes, writes + 1);
+  assert.equal(h.inspect('storageProblem'), null);
+  assert.deepEqual(h.inspect('quiz'), round);
+  assert.deepEqual(harness(h.storage.raw).inspect('prof()'), {...before, postcardStamps:{caen:'heart'}});
+});
 
 test('postcard stamps stay with the right traveler through switching, backup, import and reload', async () => {
   const h = harness(JSON.stringify({profiles:[legacyProfile(), legacyProfile(2)], active:1}));
@@ -2160,7 +2224,7 @@ test('illustrated tools switch between real courses, remember the level and keep
       if (selected) assert.equal(panel.querySelector('.sel').dataset.lv, level);
     }
   }
-  assert.equal(tools.length, 4);
+  assert.equal(tools.length, 5);
   assert.match(page, /<button[^>]*\bdata-dir="mix"[^>]*aria-label="ミックス（両方の向きで遊ぶ）"[^>]*>[\s\S]*?<\/span>ミックス<\/button>/);
   assert.match(page, /id="tool-mixed"[^>]+>[\s\S]*?<span><ruby>教材<rt>きょうざい<\/rt><\/ruby>ミックス<\/span><\/button>/);
   active('vocabulary', 'A1');
@@ -2169,6 +2233,7 @@ test('illustrated tools switch between real courses, remember the level and keep
   directions.find(option => option.dataset.dir === 'jf').click();
   choose('conversation'); active('conversation', 'はなし');
   choose('grammar'); active('grammar', 'ぶんぽう1');
+  choose('numbers'); active('numbers', 'numbers');
   choose('mixed'); active('mixed', 'abc');
   assert.equal(h.inspect('setup.dir'), 'jf');
   directions.find(option => option.dataset.dir === 'mix').click();
@@ -2182,8 +2247,9 @@ test('illustrated tools switch between real courses, remember the level and keep
   assert.deepEqual(h.state().db, saved);
 });
 
+const countingCourses = ['numbers','numerals','quantities'];
 function startPractice(h, course) {
-  const tool = course === 'vocab-mix' ? 'vocabulary' : 'grammar';
+  const tool = countingCourses.includes(course) ? 'numbers' : course === 'vocab-mix' ? 'vocabulary' : 'grammar';
   h.run("go('scr-setup')");
   h.document.getElementById('tool-' + tool).click();
   const panel = h.document.getElementById('courses-' + tool);
@@ -2204,7 +2270,7 @@ function assertBalanced(values, expected) {
 }
 
 const practiceTenses = ['現在形', '複合過去', '半過去', '単純未来', '条件法現在'];
-for (const course of ['verbs', 'grammar-mix', 'vocab-mix']) {
+for (const course of ['verbs', 'grammar-mix', 'vocab-mix', ...countingCourses]) {
   test(course + ' starts with ten balanced questions and continues on the next road without repeats', () => {
     const h = harness(null);
     h.document.getElementById('btnpcreate').click();
@@ -2230,6 +2296,18 @@ for (const course of ['verbs', 'grammar-mix', 'vocab-mix']) {
         assertBalanced(questions.map(q => q.w.tense), practiceTenses);
         assertBalanced(questions.map(q => q.w.person), [0, 1, 2, 3, 4, 5]);
         assert.equal(new Set(questions.map(q => q.w.verb)).size, 10);
+      } else if (countingCourses.includes(course)) {
+        const digits = questions.filter(q => q.w.numberKind === 'numeral').map(q => Number(q.w.ja));
+        assert.equal(digits.length, course === 'numbers' ? 5 : course === 'numerals' ? 10 : 0);
+        if (digits.length) {
+          assert.ok(digits.some(n => n < 20));
+          assert.ok(digits.some(n => n >=20 && n < 70));
+          assert.ok(digits.some(n => n >=70 && n < 100));
+          assert.ok(digits.some(n => n >=100));
+        }
+        const nouns = questions.filter(q => q.w.numberKind !== 'numeral');
+        assert.equal(new Set(nouns.map(q => q.w.key.split(':')[2])).size, nouns.length);
+        if (nouns.length) assertBalanced(nouns.map(q => q.w.numberKind), ['direct','unit']);
       } else {
         assertBalanced(questions.map(q => q.w.lv), course === 'grammar-mix'
           ? ['ぶんぽう1', 'ぶんぽう2', 'ぶんぽう3'] : ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']);
@@ -2248,6 +2326,46 @@ for (const course of ['verbs', 'grammar-mix', 'vocab-mix']) {
     }
   });
 }
+
+test('counting teaches the selected meaning, scores retries once and restores the original question after a backup', async () => {
+  const h = harness();
+  startPractice(h, 'numbers');
+  const {w,opts,ansIdx} = h.inspect('quiz.qs[0]');
+  const wrong = opts[(ansIdx+1)%4].fr;
+  const area = h.document.getElementById('qarea');
+  assert.equal(area.dataset.kind, 'number');
+  assert.ok(visibleMarkup(area.innerHTML).includes(w.ja));
+  assert.equal(h.document.querySelectorAll('#opts .opt').length, 4);
+  h.answer(false);
+  h.flushTimers();
+  const feedback = visibleMarkup(h.document.getElementById('retry-feedback').innerHTML);
+  assert.ok(feedback.includes(NumberPractice.questions.find(q => q.fr === wrong).ja));
+  assert.ok(feedback.includes(w.retryHint));
+  assert.equal(h.speech.at(-1), wrong);
+  assert.deepEqual(h.inspect('[quiz.i, quiz.answered, prof().xp, prof().stock]'), [0,false,0,[w.key]]);
+  h.answer();
+  h.flushTimers();
+  assert.equal(h.speech.at(-1), w.fr);
+  assert.equal(area.querySelector('.count-prompt').textContent, w.cue);
+  assert.match(h.document.getElementById('expl-heading').textContent, /かぞえかた/);
+  assert.equal(h.document.getElementById('expltext').textContent, w.note);
+  h.run('nextQ()');
+  for(let i=1;i<10;i++) { h.answer(); h.run('nextQ()'); }
+  assert.deepEqual(h.inspect('[quiz.xpEarned, quiz.earned, prof().stock, lvlProgress(prof(),"A1")]'), [19,10,[w.key],0]);
+  const recap = visibleMarkup(h.document.getElementById('result-guide').innerHTML);
+  assert.match(recap, /numerals [45] \/ 5.*もの・人.*入れ物・単位/);
+  const reload = harness(h.storage.raw);
+  reload.document.getElementById('btnexport').click();
+  const restored = harness(null);
+  restored.importText(await reload.downloads[0].text());
+  restored.document.getElementById('pgrid').children[0].click();
+  restored.document.getElementById('btnstock').click();
+  assert.ok(visibleMarkup(restored.document.getElementById('stocklist').children[0].innerHTML).includes(w.ja));
+  restored.document.getElementById('btnreview').click();
+  assert.deepEqual(restored.inspect('quiz.qs[0].w'), w);
+  restored.finish();
+  assert.deepEqual(restored.inspect('prof().stock'), []);
+});
 
 function assertVerbTranslation(h, w) {
   const html = h.document.getElementById('qarea').innerHTML;

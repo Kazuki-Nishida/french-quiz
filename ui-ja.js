@@ -74,6 +74,9 @@
     const conversation = { "はなし": "Koto と Kai", "はなし2": "Yo と ママ", "はなし3": "おでかけ" };
     if (Object.prototype.hasOwnProperty.call(conversation, lv)) return ruby("会話", "かいわ") + " " + conversation[lv];
     if (lv === "verbs") return ruby("動詞", "どうし") + "の" + ruby("活用", "かつよう");
+    if (lv === "numerals") return ruby("数字の読み", "すうじのよみ");
+    if (lv === "quantities") return "ものの" + ruby("数え方", "かぞえかた");
+    if (lv === "numbers") return ruby("数字と数え方", "すうじとかぞえかた") + " ミックス";
     if (lv === "grammar-mix") return ruby("文法", "ぶんぽう") + "ミックス";
     if (lv === "vocab-mix") return ruby("単語", "たんご") + " A1〜C2 ミックス";
     if (lv === "abc") return ruby("単語", "たんご") + " A1〜B1 ミックス";

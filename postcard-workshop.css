@@ -94,3 +94,58 @@
 }
 @keyframes pw-press{0%{opacity:.35;transform:scale(1.3) rotate(-8deg)}60%{opacity:1;transform:scale(.94)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:no-preference){.pw-just-pressed{animation:pw-press .27s ease-out}}
+
+/* Open the landscape without leaving the round or moving the next-round button. */
+#scr-result .av-result-open{z-index:5;align-items:flex-start}
+#scr-result .av-result-open>span{
+  padding:5px 12px;color:#fff9e8;background:#284958f5;border:1px solid #fff7df;
+  font-size:13px;box-shadow:0 2px 6px #173a5155
+}
+#scr-result .av-result-open:hover>span{background:#a34124}
+html:has(.av-trip-dialog[open]){overflow:hidden}
+#scr-result .av-trip-dialog{text-align:left;margin-block-start:5vh;margin-block-start:5dvh}
+.av-trip-dialog>header{position:sticky;top:0;z-index:6;background:#fffcf4;box-shadow:0 -16px 0 8px #fffcf4}
+#scr-result .av-trip-dialog h2{
+  font-size:clamp(18px,3vw,26px);color:#28485e;margin:2px 0 0;line-height:1.55;text-wrap:balance
+}
+.av-trip-stage{position:relative;overflow:hidden;border-radius:10px;isolation:isolate}
+.av-trip-stage .av-postcard-panorama{
+  position:static;display:block;width:100%;height:auto;min-height:clamp(185px,31dvh,240px);
+  max-height:none;object-fit:cover
+}
+.av-trip-stage.is-wide .av-postcard-panorama{min-height:0}
+.av-trip-sky.av-theme-dawn .pw-picture img{filter:sepia(.16) saturate(.92) brightness(1.04)}
+.av-trip-sky.av-theme-sunset .pw-picture img{filter:sepia(.35) saturate(1.08) brightness(.91)}
+.av-trip-sky.av-theme-starlight .pw-picture img{filter:sepia(.13) saturate(.68) brightness(.58)}
+.av-trip-stage [data-trip-play]{
+  position:absolute;z-index:2;inset:0;width:100%;height:100%;border:0;padding:0;background:transparent;
+  cursor:pointer;--trip-edge:clamp(32px,6vw,65px)
+}
+.av-trip-stage [data-trip-play]>span{
+  position:absolute;bottom:2%;height:43%;width:calc(2 * var(--trip-edge));transform:translateX(-50%);
+  left:clamp(var(--trip-edge),var(--trip-x,21%),100% - var(--trip-end,var(--trip-edge)));
+  pointer-events:none
+}
+.av-trip-stage[data-site="caen"] [data-trip-play]{--trip-end:calc(var(--trip-edge) + clamp(53px,11vw,110px))}
+.av-trip-stage [data-trip-play] .av-companion{width:100%;height:100%}
+.av-trip-stage.is-animated [data-trip-play]>span{transition:left .44s cubic-bezier(.27,.75,.32,1)}
+.av-trip-stage[data-site="eiffel"] [data-trip-play]>span{left:clamp(var(--trip-edge),var(--trip-x,78%),100% - var(--trip-edge))}
+.av-trip-dialog [data-trip-zoom]{
+  flex:none;min-height:44px;padding:4px 9px;
+  border:1px solid #bad0da;background:#fff;color:#28485e;border-radius:8px;
+  font-size:12px;font-weight:700
+}
+.av-trip-dialog figure button:focus-visible{outline:3px solid #a93d12;outline-offset:-4px}
+.av-trip-dialog figcaption{text-align:center;text-wrap:balance;min-height:64px}
+.av-trip-dialog [data-trip-speech]{flex:1}
+.av-trip-dialog figcaption span{font-size:14px}
+.av-trip-dialog .pw-workbench{margin-top:12px}
+#scr-result .av-trip-dialog h3{margin:0 0 6px;font-size:16px;line-height:1.75;color:#384b51}
+.av-trip-dialog .pw-stamp{flex:1;min-height:46px}
+@media(min-width:840px){.av-trip-dialog [data-trip-zoom]{display:none}}
+@media(max-width:380px){
+  #scr-result .av-result-tag{font-size:8px;letter-spacing:.07em;padding:4px;left:7px;top:9px}
+  .av-trip-dialog figcaption span{font-size:13px}
+  .av-trip-dialog .pw-stamp{flex-direction:column;line-height:1.4}
+  .av-trip-dialog .pw-workbench{padding:10px}
+}

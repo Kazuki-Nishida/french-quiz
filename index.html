@@ -295,11 +295,11 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <link rel="stylesheet" href="adventure.css?v=83">
 <link rel="stylesheet" href="learning-ui.css?v=61">
 <link rel="stylesheet" href="play-feedback.css?v=59">
-<link rel="stylesheet" href="hub-design.css?v=86">
-<link rel="stylesheet" href="postcard-workshop.css?v=79">
+<link rel="stylesheet" href="hub-design.css?v=87">
+<link rel="stylesheet" href="postcard-workshop.css?v=87">
 <link rel="stylesheet" href="profile-lobby.css?v=80">
 <link rel="stylesheet" href="home-journey.css?v=83">
-<link rel="stylesheet" href="setup-atelier.css?v=85">
+<link rel="stylesheet" href="setup-atelier.css?v=87">
 <link rel="stylesheet" href="route-track.css?v=83">
 </head>
 <body>
@@ -455,6 +455,48 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
           <button type="button" id="tool-conversation" class="study-tool" aria-controls="courses-conversation" aria-pressed="false"><img src="img/adventure/study-conversation.webp" width="300" height="200" alt="" draggable="false"><span><ruby>会話<rt>かいわ</rt></ruby></span></button>
           <button type="button" id="tool-grammar" class="study-tool" aria-controls="courses-grammar" aria-pressed="false"><img src="img/adventure/study-grammar.webp" width="300" height="200" alt="" draggable="false"><span><ruby>文法<rt>ぶんぽう</rt></ruby></span></button>
           <button type="button" id="tool-mixed" class="study-tool" aria-controls="courses-mixed" aria-pressed="false"><img src="img/adventure/study-mixed.webp" width="300" height="200" alt="" draggable="false"><span><ruby>教材<rt>きょうざい</rt></ruby>ミックス</span></button>
+          <button type="button" id="tool-numbers" class="study-tool" aria-controls="courses-numbers" aria-pressed="false">
+            <svg viewBox="0 0 300 200" width="300" height="200" aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id="num-paper" x2=".35" y2="1">
+                  <stop stop-color="#ffe8b7"/><stop offset=".45" stop-color="#fff5d6"/><stop offset="1" stop-color="#edc58e"/>
+                </linearGradient>
+                <linearGradient id="num-pencil" x2="0" y2="1">
+                  <stop stop-color="#a6511d"/><stop offset=".3" stop-color="#ffe69a"/><stop offset=".5" stop-color="#eaa134"/><stop offset="1" stop-color="#a74e1d"/>
+                </linearGradient>
+                <g id="num-card">
+                  <rect x="-47" y="-68" width="94" height="136" rx="8" fill="#b46f3e" stroke="#98502a" stroke-width="2"/>
+                  <rect x="-47" y="-71" width="94" height="136" rx="8" fill="url(#num-paper)" stroke="#d49756" stroke-width="2"/>
+                  <rect x="-42" y="-66" width="84" height="126" rx="5" fill="none" stroke="currentColor" stroke-width="2"/>
+                  <path d="M-39-45q18 0 18-18h42q0 18 18 18v84q-18 0-18 18h-42q0-18-18-18Z" fill="none" stroke="currentColor"/>
+                  <path d="M-30 26h60" stroke="currentColor" opacity=".6"/>
+                  <circle cx="-32" cy="-56" r="3" fill="currentColor"/><circle cx="32" cy="-56" r="3" fill="currentColor"/>
+                </g>
+                <path id="num-star" d="M0-8 2-2.5 8-2 3.5 2 5 8 0 5-5 8-3.5 2-8-2-2-2.5Z" fill="currentColor"/>
+              </defs>
+              <g font-family="Georgia, serif" font-size="90" font-weight="bold" text-anchor="middle" fill="currentColor">
+                <g transform="translate(62 99) rotate(-12)" color="#1e6867">
+                  <use href="#num-card"/><text y="17">1</text>
+                  <use href="#num-star" y="41"/>
+                </g>
+                <g transform="translate(238 97) rotate(12)" color="#355776">
+                  <use href="#num-card"/><text y="17">3</text>
+                  <use href="#num-star" x="-19" y="41"/><use href="#num-star" y="41"/><use href="#num-star" x="19" y="41"/>
+                </g>
+                <g transform="translate(148 78) rotate(-2)" color="#b34830">
+                  <use href="#num-card"/><text y="17">2</text>
+                  <use href="#num-star" x="-10" y="41"/><use href="#num-star" x="10" y="41"/>
+                </g>
+              </g>
+              <g transform="translate(56 183) rotate(-6)" stroke="#945126" stroke-width="1.5" stroke-linejoin="round">
+                <path d="M0 0 29-8h151V8H29Z" fill="#ffe3a0"/><path d="M0 0 11-3v6Z" fill="#254454" stroke="#254454"/>
+                <rect x="177" y="-8" width="23" height="16" rx="6" fill="#e57252"/>
+                <path d="M29-8h149V8H29q-6-4 0-8-6-4 0-8Z" fill="url(#num-pencil)"/>
+                <path d="M166-8V8m4-16V8m4-16V8" stroke="#6b4c39" stroke-width="2"/>
+              </g>
+            </svg>
+            <span><ruby>数字<rt>すうじ</rt></ruby>と<ruby>数<rt>かぞ</rt></ruby>え<ruby>方<rt>かた</rt></ruby></span>
+          </button>
         </div>
         <div class="study-courses" id="courses-vocabulary" role="group" aria-labelledby="tool-vocabulary">
             <button type="button" class="choice sel" data-lv="A1"><b>A1</b><span class="sub">はじめて</span></button>
@@ -494,6 +536,11 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
         <div class="study-courses" id="courses-mixed" role="group" aria-labelledby="tool-mixed" hidden>
             <button type="button" class="choice" data-lv="abc"><b><ruby>単語<rt>たんご</rt></ruby>ミックス</b><span class="sub">A1〜B1</span></button>
             <button type="button" class="choice" data-lv="all"><b>すべての<ruby>教材<rt>きょうざい</rt></ruby></b><span class="sub"><ruby>単語<rt>たんご</rt></ruby>・<ruby>会話<rt>かいわ</rt></ruby>・<ruby>文法<rt>ぶんぽう</rt></ruby></span></button>
+        </div>
+        <div class="study-courses" id="courses-numbers" role="group" aria-labelledby="tool-numbers" hidden>
+            <button type="button" class="choice" data-lv="numbers"><b>ミックス</b><span class="sub"><ruby>数字<rt>すうじ</rt></ruby>と<ruby>数<rt>かぞ</rt></ruby>え<ruby>方<rt>かた</rt></ruby></span></button>
+            <button type="button" class="choice" data-lv="numerals"><b><ruby>数字<rt>すうじ</rt></ruby>の<ruby>読<rt>よ</rt></ruby>み</b><span class="sub">0〜1000</span></button>
+            <button type="button" class="choice" data-lv="quantities"><b>ものの<ruby>数<rt>かぞ</rt></ruby>え<ruby>方<rt>かた</rt></ruby></b><span class="sub">りんご3<ruby>個<rt>こ</rt></ruby>など</span></button>
         </div>
       </div>
     </section>
@@ -544,7 +591,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
         <div class="gnote" id="gnote">🔵 <b>le</b> = おとこのことば / 🔴 <b>la</b> = おんなのことば</div>
         <div id="answer-detail" data-no-next hidden></div>
         <div class="expl" id="expl" style="display:none">
-          <div class="expl-h">📖 かいせつ (おとなの ひと むけ)</div>
+          <div class="expl-h" id="expl-heading">📖 かいせつ (おとなの ひと むけ)</div>
           <div id="expltext"></div>
           <div id="expltbl"></div>
         </div>
@@ -1058,12 +1105,13 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <script src="world-data.js?v=81"></script>
 <script src="adventure.js?v=85"></script>
 <script src="verb-practice.js?v=86"></script>
+<script src="number-practice.js?v=87"></script>
 <script src="study-guide.js?v=64"></script>
-<script src="ui-ja.js?v=85"></script>
+<script src="ui-ja.js?v=87"></script>
 <script src="profile-store.js?v=64"></script>
 <script src="travel-discoveries.js?v=73"></script>
-<script src="postcard-workshop.js?v=73"></script>
-<script src="adventure-view.js?v=85"></script>
-<script src="app.js?v=86"></script>
+<script src="postcard-workshop.js?v=87"></script>
+<script src="adventure-view.js?v=87"></script>
+<script src="app.js?v=87"></script>
 </body>
 </html>

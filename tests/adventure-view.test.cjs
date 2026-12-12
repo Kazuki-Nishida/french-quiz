@@ -26,6 +26,18 @@ class Element {
   }
   getAttribute(name) { return Object.hasOwn(this.attributes, name) ? this.attributes[name] : null; }
   setAttribute(name, value) { this.attributes[name] = String(value); }
+  get src() { return this.getAttribute('src'); }
+  set src(value) { this.setAttribute('src', value); }
+  get classList() {
+    return { toggle: (name, enabled) => {
+      const classes = new Set((this.getAttribute('class') || '').split(/\s+/));
+      if (enabled) classes.add(name); else classes.delete(name);
+      this.setAttribute('class', [...classes].join(' '));
+    } };
+  }
+  get style() {
+    return this.properties ||= { setProperty(name, value) { this[name] = value; } };
+  }
   set innerHTML(html) {
     this.html = String(html);
     this.children = [];
@@ -72,10 +84,10 @@ class Element {
   addEventListener(type, callback) { (this.listeners[type] ||= []).push(callback); }
   focus(options) { this.ownerDocument.activeElement = this; this.ownerDocument.focusCalls.push({ target: this, options }); }
   scrollIntoView(options) { this.ownerDocument.scrollCalls.push({ target: this, options }); }
-  click() {
+  click(details = {}) {
     if (this.getAttribute("disabled") !== null) return;
     this.focus();
-    for (const listener of this.listeners.click || []) listener({ target: this, stopPropagation() {}, preventDefault() {} });
+    for (const listener of this.listeners.click || []) listener({ target: this, stopPropagation() {}, preventDefault() {}, ...details });
   }
 }
 
@@ -1546,6 +1558,129 @@ test('collected panoramas open on demand and a native close returns focus to the
     assert.equal(dialog.open, false);
   }
   assert.equal(JSON.stringify(p), saved);
+});
+
+function openResultPicture(h, panel, place) {
+  const selector = '[data-result-picture="' + place.id + '"]';
+  const opener = panel.querySelector(selector), dialog = panel.querySelector('dialog');
+  assert.ok(opener && opener.matches('.av-postcard-open') && opener.matches('.av-result-open'));
+  assert.equal(opener.getAttribute('aria-haspopup'), 'dialog');
+  assert.ok(dialog.matches('.av-postcard-dialog') && dialog.matches('.av-trip-dialog'));
+  assert.equal(dialog.getAttribute('aria-labelledby'), 'av-trip-title');
+  assert.equal(dialog.querySelector('img'), null, 'the large picture only loads after opening');
+  dialog.showModal = () => { dialog.open = true; dialog.querySelector('[autofocus]').focus(); };
+  dialog.close = () => { dialog.open = false; dialog.listeners.close.forEach(listener => listener()); };
+  click(panel, selector);
+  assert.ok(dialog.open);
+  assert.equal(dialog.querySelector('#av-trip-title').textContent, place.name);
+  assert.equal(dialog.querySelector('.av-postcard-panorama').src.split('?')[0], place.postcard || place.illustration);
+  assert.equal(h.document.activeElement, dialog.querySelector('.av-postcard-close'));
+  return { opener, dialog };
+}
+
+test('the result panorama follows the tap, cycles local bilingual lines, zooms and restores the stamped card', () => {
+  const p = profile(), place = WorldData.getNode('eiffel'), mounts = [], spoken = [], saves = [];
+  const h = harness({ PostcardWorkshop: { mount: (target, options) => mounts.push({ target, options }) } });
+  const panel = h.container(), road = Adventure.edges.find(edge => edge.id === 'trocadero--eiffel');
+  Adventure.selectPath(p, road.id, NOW);
+  correct(p, road.cost, 'trip');
+  p.postcardStamps = { eiffel: 'heart', trocadero: 'sun' };
+  const before = JSON.stringify(p.adventure);
+  const onSpeak = line => spoken.push(line);
+  h.view.renderResult(panel, p, {
+    earned: road.cost, arrivals: [place.id], onSpeak,
+    onStamp(id, stamp) {
+      saves.push([id, stamp]);
+      if (saves.length === 1) return false;
+      p.postcardStamps[id] = stamp;
+      return true;
+    }
+  });
+  assert.equal(mounts.length, 0);
+  const { opener, dialog } = openResultPicture(h, panel, place);
+  assert.deepEqual(spoken, []);
+  assert.deepEqual(saves, []);
+  assert.equal(mounts.length, 1);
+  const { target, options } = mounts[0];
+  assert.ok(target && target === dialog.querySelector('[data-postcard-workshop]'));
+  assert.equal(options.art, dialog.querySelector('.av-postcard-panorama'));
+  assert.equal(options.place.id, place.id);
+  assert.equal(options.savedStamp, 'heart');
+  assert.equal(options.onSpeak, onSpeak);
+  assert.equal(options.animated, true);
+  assert.equal(options.quickStamp, true);
+  const stage = dialog.querySelector('.av-trip-stage'), zoom = dialog.querySelector('[data-trip-zoom]');
+  assert.equal(zoom.getAttribute('aria-pressed'), 'false');
+  for (const wide of [true, false]) {
+    click(dialog, '[data-trip-zoom]');
+    assert.equal(zoom.getAttribute('aria-pressed'), String(wide));
+    assert.equal(stage.matches('.is-wide'), wide);
+  }
+  assert.deepEqual(spoken, [], 'changing the view does not speak or advance');
+  const play = dialog.querySelector('[data-trip-play]'), sprite = play.querySelector('.av-companion');
+  play.getBoundingClientRect = () => ({ left: 80, width: 400 });
+  const lines = WorldData.sceneryLines[place.id];
+  for (const [fr, ja] of [...lines, lines[0]]) {
+    const previous = sprite.src, count = spoken.length;
+    if (!count) {
+      play.click({ detail: 1, clientX: 180 });
+      assert.equal(play.style['--trip-x'], '25%');
+    } else click(dialog, '[data-trip-play]');
+    assert.notEqual(sprite.src, previous);
+    const speech = dialog.querySelector('[data-trip-speech]');
+    assert.equal(speech.querySelector('[lang="fr"]').textContent, fr);
+    assert.ok(speech.textContent.includes(ja));
+    assert.deepEqual(spoken.slice(count), [fr]);
+  }
+  options.onPrint('star');
+  assert.match(sprite.src, /\/correct\.png$/);
+  assert.deepEqual(saves, [], 'the pose alone does not save the stamp');
+  assert.equal(options.onSave('star'), false, 'a failed save is reported to the workshop');
+  assert.equal(options.onSave('star'), true);
+  assert.deepEqual(saves, [['eiffel', 'star'], ['eiffel', 'star']]);
+  click(dialog, '.av-postcard-close');
+  assert.equal(dialog.open, false);
+  assert.equal(h.document.activeElement, opener);
+  dialog.scrollTop = 320;
+  click(panel, '.av-result-open');
+  assert.equal(dialog.scrollTop, 0);
+  assert.equal(mounts.length, 2);
+  assert.equal(mounts[1].options.savedStamp, 'star');
+  assert.equal(saves.length, 2);
+  assert.equal(spoken.length, lines.length + 1);
+  dialog.close(); // Escape
+  assert.equal(h.document.activeElement, opener);
+  assert.equal(JSON.stringify(p.adventure), before);
+});
+
+test('calm and reduced-motion result pictures keep speech and poses without animating Lumo or stamps', () => {
+  for (const mode of ['calm', 'reduce']) {
+    const p = profile(), spoken = [];
+    p.adventure.effectsMode = mode === 'calm' ? 'calm' : 'rich';
+    const h = harness({ matchMedia: () => ({ matches: mode === 'reduce' }),
+      PostcardWorkshop: { mount: (_, options) => assert.equal(options.animated, false) } });
+    const panel = h.container(), place = WorldData.getNode(p.adventure.currentNodeId);
+    h.view.renderResult(panel, p, { onSpeak: line => spoken.push(line) });
+    const { dialog } = openResultPicture(h, panel, place);
+    assert.ok(!dialog.querySelector('.av-trip-stage').matches('.is-animated'));
+    const sprite = dialog.querySelector('.av-companion'), start = sprite.src;
+    sprite.animate = () => assert.fail('Lumo should not move');
+    click(dialog, '[data-trip-play]');
+    assert.notEqual(sprite.src, start);
+    assert.deepEqual(spoken, [WorldData.sceneryLines[place.id][0][0]]);
+  }
+});
+
+test('the sky castle result remains playable without offering a real-world stamp', () => {
+  const p = readyForFinale(), spoken = [], place = WorldData.finale;
+  Adventure.startFinale(p, NOW);
+  correct(p, place.requiredCorrect, 'trip-castle');
+  const h = harness({ PostcardWorkshop: { mount: assert.fail } }), panel = h.container();
+  h.view.renderResult(panel, p, { finaleCompleted: true, onStamp: assert.fail, onSpeak: line => spoken.push(line) });
+  const { dialog } = openResultPicture(h, panel, place);
+  assert.equal(dialog.querySelector('[data-postcard-workshop]'), null);
+  click(dialog, '[data-trip-play]');
+  assert.deepEqual(spoken, [WorldData.sceneryLines[place.id][0][0]]);
 });
 
 test('unmet companions reveal five different illustrated clues and only a real encounter reveals a portrait and name', () => {

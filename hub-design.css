@@ -973,3 +973,14 @@ html:has(#scr-quiz.on){scrollbar-gutter:stable}
   #scr-quiz .verb-target .tense{padding:5px 8px 3px;border-radius:9px}
   #scr-quiz #qarea[data-kind="verb"]~.opts .opt>.ofr{font-size:clamp(16px,4.45vw,19px);line-height:1.25}
 }
+#scr-quiz .count-target{
+  display:flex;align-items:center;justify-content:center;gap:.45em;color:#28485e;
+  line-height:1.35;font-size:clamp(21px,5.7vw,32px);font-variant-numeric:tabular-nums
+}
+#scr-quiz .count-target>b:only-child{font-size:1.35em;letter-spacing:.04em}
+#scr-quiz #qarea[data-kind="number"] .qhint{margin-top:3px}
+#scr-quiz[data-answered="true"] .count-prompt{color:#2c6259;font-weight:750}
+#scr-quiz #qarea[data-kind="number"]+#retry-feedback{text-align:center;text-wrap:pretty;overflow-wrap:anywhere}
+#scr-quiz #qarea[data-kind="number"]~.opts .opt>.ofr{
+  font-size:clamp(16px,4.3vw,23px);line-height:1.28;text-wrap:balance;overflow-wrap:anywhere
+}

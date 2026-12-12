@@ -7,9 +7,12 @@ const Guide = require("../study-guide.js");
 const bases = html => [...html.matchAll(/<ruby>(.*?)<rp>/g)].map(match => match[1]);
 const readings = html => [...html.matchAll(/<rt>(.*?)<\/rt>/g)].map(match => match[1]);
 
-test("verb drills and mixed courses have distinct names and only annotate kanji", () => {
+test("verb drills, number practice and mixed courses have distinct names and only annotate kanji", () => {
   for (const [id, label, furigana] of [
     ["verbs", "動詞の活用", ["どうし", "かつよう"]],
+    ["numbers", "数字と数え方 ミックス", ["すうじ", "かぞ", "かた"]],
+    ["numerals", "数字の読み", ["すうじ", "よ"]],
+    ["quantities", "ものの数え方", ["かぞ", "かた"]],
     ["grammar-mix", "文法ミックス", ["ぶんぽう"]],
     ["vocab-mix", "単語 A1〜C2 ミックス", ["たんご"]],
     ["abc", "単語 A1〜B1 ミックス", ["たんご"]]

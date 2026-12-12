@@ -92,7 +92,7 @@
     return '<span class="pw-motif pw-' + id + '" aria-hidden="true"><i></i></span>';
   }
 
-  function mount(container, { place, art, savedStamp, onSave, onSpeak, animated }) {
+  function mount(container, { place, art, savedStamp, onSave, onSpeak, animated, quickStamp = false, onPrint }) {
     if (!container || !art || !place || !Object.hasOwn(messages, place.id)) return;
     const ruby = UIJa.ruby;
     const doc = container.ownerDocument;
@@ -109,13 +109,15 @@
     picture.appendChild(imprint);
 
     let saved = isStamp(savedStamp) ? savedStamp : null;
-    let choice = saved || 'sun';
+    let choice = saved || (quickStamp ? null : 'sun');
     let printed = saved;
-    container.innerHTML = '<section class="pw-workbench" aria-label="わたしの絵はがき"><h3>' + ruby('わたしの絵はがき','わたしのえはがき') + '</h3>' +
+    const heading = quickStamp ? 'スタンプを' + ruby('押そう','おそう') : ruby('わたしの絵はがき','わたしのえはがき');
+    const printButton = quickStamp ? '' : '<button type="button" data-postcard-print>スタンプを' + ruby('押す','おす') + '</button>';
+    container.innerHTML = '<section class="pw-workbench"' + (quickStamp ? ' data-quick-stamp' : '') + ' aria-label="わたしの絵はがき"><h3>' + heading + '</h3>' +
       '<div class="pw-tools"><div class="pw-stamps" role="group" aria-label="スタンプの絵柄">' + stamps.map(stamp =>
         '<button type="button" class="pw-stamp" data-stamp-choice="' + stamp.id + '" aria-pressed="' + (choice === stamp.id) + '">' +
         motif(stamp.id) + '<span>' + ruby(stamp.name, stamp.reading) + '</span></button>').join('') + '</div>' +
-      '<button type="button" data-postcard-print>スタンプを' + ruby('押す','おす') + '</button></div>' +
+      printButton + '</div>' +
       '<div class="pw-note"><div class="pw-message" role="status" aria-live="polite" aria-atomic="true"></div>' +
       '<button type="button" data-postcard-listen hidden aria-label="絵はがきのフランス語を聞く">♪ ' + ruby('聞く','きく') + '</button></div>' +
       '<p class="pw-save-error" role="status" hidden></p></section>';
@@ -137,18 +139,22 @@
       message.firstElementChild.textContent = line.fr;
     }
 
+    function printChoice() {
+      printed = choice;
+      showPrint(printed, animated);
+      onPrint?.(printed);
+      if (printed !== saved && onSave && onSave(printed) !== false) saved = printed;
+      error.hidden = saved === printed || !onSave;
+      if (!error.hidden) error.innerHTML = ruby('保存できなかったよ。もう一度スタンプを押してみてね。','ほぞんできなかったよ。もういちどスタンプをおしてみてね。');
+    }
+
     if (saved) showPrint(saved, false);
     choices.forEach(button => button.addEventListener('click', () => {
       choice = button.dataset.stampChoice;
       choices.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+      if (quickStamp) printChoice();
     }));
-    container.querySelector('[data-postcard-print]').addEventListener('click', () => {
-      printed = choice;
-      showPrint(printed, animated);
-      if (printed !== saved && onSave && onSave(printed) !== false) saved = printed;
-      error.hidden = saved === printed || !onSave;
-      if (!error.hidden) error.innerHTML = ruby('保存できなかったよ。もう一度スタンプを押してみてね。','ほぞんできなかったよ。もういちどスタンプをおしてみてね。');
-    });
+    if (!quickStamp) container.querySelector('[data-postcard-print]').addEventListener('click', printChoice);
     listen.addEventListener('click', () => {
       if (printed && onSpeak) onSpeak(getMessage(place.id, printed).fr);
     });

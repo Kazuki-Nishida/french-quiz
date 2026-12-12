@@ -1,4 +1,4 @@
-/* The four illustrated tools select real courses. All other screens keep their
+/* The illustrated tools select real courses. All other screens keep their
    own layout, including the live quiz. */
 #scr-setup {
   --atelier-ink: #263f49;
@@ -79,7 +79,7 @@
 #scr-setup .atelier-section-heading .hub-section-title, #scr-setup .atelier-section-heading .study-freedom { margin: 0 }
 #scr-setup .hub-section-title { color: var(--atelier-ink) }
 #scr-setup #lvchoices { display: block }
-#scr-setup .study-tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(6px, 1.2vw, 14px) }
+#scr-setup .study-tools { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(6px, 1.2vw, 14px) }
 #scr-setup .study-tool {
   --tool-ink: #755120;
   --tool-wash: #d2a44736;
@@ -93,7 +93,9 @@
 #scr-setup #tool-conversation { --tool-ink: #315a60; --tool-wash: #70aaa32e }
 #scr-setup #tool-grammar { --tool-ink: #584f72; --tool-wash: #9c8bb72e }
 #scr-setup #tool-mixed { --tool-ink: #854e36; --tool-wash: #d28d6432 }
-#scr-setup .study-tool img { display: block; width: min(100%, 220px); height: clamp(82px, 10.5vw, 132px); object-fit: contain; pointer-events: none }
+#scr-setup #tool-numbers { --tool-ink: #355776; --tool-wash: #6288a22e }
+#scr-setup .study-tool > :is(img,svg) { display: block; width: min(100%, 220px); height: clamp(82px, 10.5vw, 132px); object-fit: contain; pointer-events: none }
+#scr-setup #tool-numbers svg g[transform] { filter: drop-shadow(1px 3px 2px #703c1959) }
 #scr-setup .study-tool > span {
   display: inline-block; padding: 1px 9px 3px; border-radius: 14px;
 }
@@ -141,8 +143,8 @@
   font: italic 600 clamp(14px, 1.7vw, 18px)/1.4 Georgia, serif;
   box-shadow: 1px 2px 3px #553c2730; transform: rotate(-3deg);
 }
-/* Grammar always uses French fill-in-the-blank questions. */
-#scr-setup:has(#courses-grammar .sel) .hub-direction-card { display: none }
+/* Grammar and number drills have a fixed question direction. */
+#scr-setup:has(#courses-grammar .sel, #courses-numbers .sel) .hub-direction-card { display: none }
 #scr-setup .hub-direction-card .hub-section-title { margin: 0 0 6px }
 #scr-setup #dirchoices { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px }
 #scr-setup #dirchoices .choice { font-size: 13px; min-height: 54px }
@@ -194,13 +196,20 @@
 }
 @media (max-width: 700px) {
   #scr-setup [data-lv="verbs"] i { display: none }
-}
-@media (max-width: 600px) {
   #scr-setup .study-tools { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-  #scr-setup #courses-vocabulary { grid-template-columns: repeat(3, minmax(0, 1fr)) }
   #scr-setup .study-tool img { height: clamp(65px, 17vw, 94px) }
   #scr-setup .study-tool { padding-bottom: 5px }
-  #scr-setup #tool-mixed > span { padding-inline: 3px; word-break: keep-all }
+  #scr-setup #tool-numbers {
+    grid-column: 1 / -1; grid-template: auto / auto auto;
+    justify-content: center; gap: 12px; padding-block: 0;
+  }
+  #scr-setup #tool-numbers svg { width: auto; height: clamp(52px, 14vw, 72px) }
+}
+@media (max-width: 900px) {
+  #scr-setup :is(#tool-mixed,#tool-numbers) > span { padding-inline: 3px; word-break: keep-all }
+}
+@media (max-width: 600px) {
+  #scr-setup #courses-vocabulary { grid-template-columns: repeat(3, minmax(0, 1fr)) }
   #scr-setup .phrasebook { grid-template-columns: minmax(98px, 23%) minmax(0, 1fr) }
   #scr-setup .setup-launch { margin-bottom: 12px; padding: 8px 9px; gap: 8px }
   #scr-setup .setup-launch-copy { padding-left: 7px }
@@ -217,6 +226,10 @@
   }
 }
 @media (max-width: 440px) {
+  #scr-setup #courses-numbers { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  #scr-setup #lvchoices [data-lv="numbers"] {
+    grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 12px;
+  }
   #scr-setup #setup-selection { word-break: keep-all; overflow-wrap: anywhere }
   #scr-setup #dirchoices { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr) }
   #scr-setup #dirchoices .choice { padding-inline: 3px }
