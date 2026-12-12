@@ -254,22 +254,52 @@ body:has(:is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,
 #scr-journal .av-memory-complete{background:linear-gradient(120deg,#fff1d9,#fffaf0);border-color:#e8cfaa;color:#97683d}
 
 /* Profiles, review, and records use the same paper and control vocabulary. */
-#scr-profile{max-width:850px;margin-inline:auto}
-#scr-profile .hub-profile-art{position:relative;aspect-ratio:3.6;overflow:hidden;border:1px solid #d2e2ec;border-radius:22px;background:#dfeef8;margin-bottom:24px;box-shadow:0 9px 25px #2956750d}
-#scr-profile .hub-profile-view{display:block;width:100%;height:100%;object-fit:cover}
-#scr-profile .hub-profile-lumo{position:absolute;right:10%;bottom:4%;width:auto;height:54%;max-height:110px;filter:drop-shadow(0 1px 1px #fff9e6) drop-shadow(0 3px 2px #5743543b)}
-#scr-profile .pslot{background:#fffefb;border:1px solid #d3e0e9;border-radius:17px;box-shadow:0 5px 15px #30577608;padding:23px 40px 52px;min-width:0}
-#scr-profile .pslot .pav{font-size:42px;line-height:1.3}#scr-profile .pslot .pname{color:#355d7b;font-size:18px;line-height:1.9;overflow-wrap:anywhere}
-#scr-profile .pslot .plvl{font-size:11px;line-height:1.9;color:#5f7383;overflow-wrap:anywhere}
-#scr-profile .pslot.empty{background:#f4f8fb;border:1px dashed #a8c1d3;color:#56748a;padding:28px 14px;line-height:2}
-#scr-profile .pslot :is(.pdel,.pedit,.pmove){min-width:44px;min-height:44px;line-height:1.5;border-radius:9px;padding:7px;color:#5d7385;background:transparent}
-#scr-profile .pslot .pedit{background:#f2f6fa;top:6px;left:6px}#scr-profile .pslot .pdel{right:5px;color:#946558}
-#scr-profile .pslot .pmove{bottom:5px;background:#f3f7fa;color:#597487}
+/* Opening spread: the illustration and the profile controls share a baseline. */
+body:has(#scr-profile.on){background:linear-gradient(145deg,#fffaf2,#f4f3ec 55%,#e8f0f3)}
+#app:has(> #scr-profile.on)>#topbar{display:none}
+#scr-profile.on{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:clamp(20px,3vw,38px);align-items:start;margin:clamp(8px,3.8vw,48px) auto 0}
+.profile-cover{margin:0;min-width:0;overflow:hidden;border:1px solid #d5c6ad;border-radius:18px;background:#fffcf4;box-shadow:0 10px 24px #4e443915}
+.profile-paris{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;object-position:50% 50%}
+.profile-cover figcaption{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:5px 16px;padding:15px clamp(14px,2vw,25px) 17px;border-top:1px solid #e0cfb6}
+#scr-profile .profile-cover h1{margin:0;color:#2c414b;font:800 clamp(21px,2.25vw,30px)/1.45 "Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:.025em}
+.profile-cover figcaption p{margin:0;color:#6b5744;font-size:12px;line-height:1.75;white-space:nowrap}
+.profile-picker{min-width:0}
+.profile-picker-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid #d9cdb9;margin-bottom:14px}
+#scr-profile .profile-picker-heading h2{color:#283f4d;margin:0;font-size:clamp(21px,2.5vw,29px);line-height:1.65}
+.profile-picker-heading p{color:#625e52;margin:0;font-size:13px;font-weight:650;white-space:nowrap}
+#scr-profile .pgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+#scr-profile .pslot{background:#fffdf8;border:1px solid #d9cfbf;border-radius:14px;box-shadow:0 3px 8px #4b3b240a;min-width:0;padding:0 0 45px}
+#scr-profile .pslot.dragover{background:#e8f2f5;border-color:#487e91}
+#scr-profile .profile-play{display:grid;justify-items:center;align-content:center;gap:4px;width:100%;padding:12px 5px 2px;color:#294a5c}
+#scr-profile .profile-play:focus-visible{outline-offset:-3px;border-radius:13px}
+#scr-profile .pslot .pav{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#faf0db;font-size:30px;line-height:1}
+#scr-profile .pslot .pname{display:block;max-width:100%;margin:1px 0;color:#284c5f;font-size:17px;font-weight:800;line-height:1.6;overflow-wrap:anywhere}
+#scr-profile .pslot .plvl{display:block;margin:0;color:#506572;font-size:11px;line-height:1.65;overflow-wrap:anywhere}
+#scr-profile .pslot.empty{display:grid;align-content:center;justify-items:center;gap:6px;min-height:84px;padding:12px;background:#fff9ed;border:1px dashed #b49b75;cursor:pointer}
+#scr-profile .pslot.empty:only-child{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:12px}
+#scr-profile .profile-plus{display:grid;place-items:center;background:#f3e5cc;color:#705b37;border-radius:50%;width:34px;height:34px;font:500 24px/1 system-ui}
+#scr-profile .pslot :is(.pdel,.pedit,.pmove){display:grid;place-items:center;width:44px;min-height:44px;line-height:1;border-radius:9px;padding:3px;color:#516c7a;background:transparent}
+#scr-profile .pslot .pedit{top:0;left:0;font:20px/1 system-ui}#scr-profile .pslot .pdel{top:0;right:0;font:21px/1 system-ui;color:#855e50}
+#scr-profile .pslot .pmove{bottom:0}#scr-profile .pslot .ml{left:1px}#scr-profile .pslot .mr{right:1px}
+#scr-profile .pslot :is(.pdel,.pedit,.pmove):hover{background:#f1ece2}
+#scr-profile .profile-picker #newpform{margin-top:13px}
 #scr-profile .avpick button{background:#f1f6fa;border:2px solid transparent;min-width:48px;min-height:48px}
 #scr-profile .avpick button.sel{border-color:#4d84ac;background:#e9f3fb}
 #scr-profile #nameinput{background:#fff;border:1px solid #c8dbe8;color:#315d7c;border-radius:11px;font-size:18px}
 #scr-profile #nameinput:focus{border-color:#4d84ac;outline:2px solid #4d84ac;outline-offset:2px}
-#scr-profile #verinfo{color:#62737f!important}
+#scr-profile #verinfo{margin:12px 0 0;color:#5e6f77;text-align:right;font-size:11px;line-height:1.5}
+@media(max-width:799px){
+  #scr-profile.on{max-width:600px;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:3px}
+  .profile-paris{aspect-ratio:1.75;object-position:50% 30%}
+  .profile-cover figcaption{padding:8px 14px 10px}
+  .profile-picker-heading{margin-bottom:10px;padding-bottom:5px}
+}
+@media(max-width:379px){
+  #scr-profile.on{gap:12px}
+  .profile-cover figcaption{padding:5px 10px 7px;gap:2px 6px}
+  #scr-profile .profile-cover h1{font-size:19px}
+  .profile-cover figcaption p{font-size:11px}
+}
 #scr-stock #btnreview{max-width:460px;background:#c45f4a;color:#fff;border-color:#b4513e;box-shadow:0 3px 0 #9e4c39}
 #scr-stock #stocklist{display:grid;grid-template-columns:1fr;gap:12px}
 #scr-stock .srow{display:grid;grid-template-columns:36px minmax(0,1fr) 44px;align-items:center;gap:9px 12px;min-width:0;margin:0;background:#fffefb;border:1px solid #d9e5ec;box-shadow:0 4px 13px #31577407;padding:16px;border-radius:14px}
@@ -374,9 +404,6 @@ body:has(:is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,
   #scr-journal :is(.av-journal-cards,.av-memory-content){padding:0 13px 20px}
   #scr-journal :is(.av-journal-cards,.av-memory-grid){grid-template-columns:1fr;gap:16px}
   #scr-journal .av-memory-filters>button{font-size:11px}
-  #scr-profile .hub-profile-art{aspect-ratio:2.8;margin-bottom:19px;border-radius:16px}
-  #scr-profile .pgrid{gap:11px}#scr-profile .pslot{padding:25px 16px 52px}#scr-profile .pslot .pav{font-size:35px;margin-top:19px}
-  #scr-profile .pslot .pname{font-size:16px}#scr-profile .pslot .plvl{font-size:10px}
   #scr-stock .srow{padding:13px;gap:8px 10px;grid-template-columns:29px minmax(0,1fr) 44px}
   #scr-stock .srow .se{font-size:25px}#scr-stock .srow .st .fr{font-size:15px}
   #scr-stats .card{padding:19px 15px}#scr-stats .statrow .lab{font-size:12px}#scr-stats .statrow .lab .pct{font-size:10px}

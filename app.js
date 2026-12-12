@@ -1,5 +1,5 @@
 "use strict";
-const APP_VER = "v66 · Carnet de voyage";
+const APP_VER = "v67 · Bonjour, Paris";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
 // The v63 entries form a fixed prefix within each expanded level. Keep this
@@ -417,12 +417,13 @@ function renderProfiles(){
     const cur = currentLevelText(p);
     const el = document.createElement("div");
     el.className = "pslot";
-    el.innerHTML = '<div class="pav">' + p.avatar + '</div><div class="pname">' + esc(p.name) + '</div>' +
-      '<div class="plvl">レベル: ' + lvName(cur.lv) + " " + cur.pct + "%<br>こたえたかず: " + totalAnswered(p) + '</div>' +
-      '<button class="pedit" title="なまえと アイコンを かえる">✏️</button>' +
-      '<button class="pdel" title="けす">❌</button>' +
-      (idx > 0 ? '<button class="pmove ml" title="まえへ">◀</button>' : '') +
-      (idx < DB.profiles.length - 1 ? '<button class="pmove mr" title="うしろへ">▶</button>' : '');
+    el.innerHTML = '<button type="button" class="profile-play" aria-label="' + esc(p.name + 'で遊ぶ') + '">' +
+      '<span class="pav" aria-hidden="true">' + esc(p.avatar) + '</span><span class="pname">' + esc(p.name) + '</span>' +
+      '<span class="plvl">レベル: ' + lvName(cur.lv) + " " + cur.pct + "%<br>こたえたかず: " + totalAnswered(p) + '</span></button>' +
+      '<button class="pedit" title="なまえと アイコンを かえる" aria-label="' + esc(p.name + 'の名前とアイコンを変える') + '">✎</button>' +
+      '<button class="pdel" title="けす" aria-label="' + esc(p.name + 'のプロフィールを消す') + '">×</button>' +
+      (idx > 0 ? '<button class="pmove ml" title="まえへ" aria-label="' + esc(p.name + 'を前へ移す') + '">◀</button>' : '') +
+      (idx < DB.profiles.length - 1 ? '<button class="pmove mr" title="うしろへ" aria-label="' + esc(p.name + 'を後ろへ移す') + '">▶</button>' : '');
     // ならびかえ: ◀▶ボタン
     const swap = (i, j) => {
       [DB.profiles[i], DB.profiles[j]] = [DB.profiles[j], DB.profiles[i]];
@@ -478,9 +479,10 @@ function renderProfiles(){
     g.appendChild(el);
   });
   if(DB.profiles.length < 4){
-    const add = document.createElement("div");
+    const add = document.createElement("button");
+    add.type = "button";
     add.className = "pslot empty";
-    add.innerHTML = '<div class="pav">➕</div><div class="pname">あたらしく つくる</div>';
+    add.innerHTML = '<span class="profile-plus" aria-hidden="true">＋</span><span class="pname">あたらしく つくる</span>';
     add.addEventListener("click", () => {
       editingId = null;
       document.getElementById("pformtitle").textContent = "あたらしい おともだち";
@@ -492,6 +494,7 @@ function renderProfiles(){
     });
     g.appendChild(add);
   }
+  UIJa.apply(g);
 }
 let selAv = AVATARS[0];
 let editingId = null; // へんしゅうちゅうの プロフィールID (null = しんき)

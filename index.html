@@ -295,7 +295,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <link rel="stylesheet" href="adventure.css?v=66">
 <link rel="stylesheet" href="learning-ui.css?v=61">
 <link rel="stylesheet" href="play-feedback.css?v=59">
-<link rel="stylesheet" href="hub-design.css?v=66">
+<link rel="stylesheet" href="hub-design.css?v=67">
 </head>
 <body>
 <div id="app">
@@ -308,23 +308,33 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 
   <!-- だれがあそぶ? -->
   <section class="screen" id="scr-profile">
-    <div class="hub-profile-art" aria-hidden="true">
-      <img class="hub-profile-view" src="img/adventure/eiffel.svg?v=66" width="960" height="300" alt="">
-      <img class="hub-profile-lumo" src="img/adventure/lumo/arrival.png" width="128" height="172" alt="">
-    </div>
-    <div class="journey-eyebrow">BONJOUR, L’AVENTURE</div>
-    <div class="title">🇫🇷 フランスごクイズ 🥐</div>
-    <div class="subtitle">だれが あそぶ? (4にんまで とうろくできるよ)</div>
-    <div class="pgrid" id="pgrid"></div>
-    <div class="center" style="font-size:11px;color:#C9C4D8;margin:14px 0;font-weight:700" id="verinfo"></div>
-    <div class="card" id="newpform" style="display:none">
-      <div class="center" style="font-weight:800;font-size:18px;" id="pformtitle">あたらしい おともだち</div>
-      <div class="avpick" id="avpick"></div>
-      <input id="nameinput" maxlength="8" placeholder="なまえを いれてね">
-      <div class="row mt14">
-        <button class="btn ghost" id="btnpcancel">やめる</button>
-        <button class="btn teal" id="btnpcreate">とうろく!</button>
+    <figure class="profile-cover">
+      <img class="profile-paris" src="img/adventure/paris-welcome.webp"
+           srcset="img/adventure/paris-welcome-small.webp 640w, img/adventure/paris-welcome.webp 1280w"
+           sizes="(min-width: 1080px) 520px, (min-width: 800px) 51vw, (min-width: 640px) 600px, 100vw"
+           width="1280" height="854" fetchpriority="high"
+           alt="エッフェル塔が見えるセーヌ川のほとりで、地図を持ったルモが手を振っている">
+      <figcaption>
+        <h1>ルモとフランスめぐり</h1>
+        <p>パリ・セーヌ<ruby>川<rt>がわ</rt></ruby></p>
+      </figcaption>
+    </figure>
+    <div class="profile-picker">
+      <header class="profile-picker-heading">
+        <h2>だれが<ruby>遊<rt>あそ</rt></ruby>ぶ？</h2>
+        <p>4<ruby>人<rt>にん</rt></ruby>まで</p>
+      </header>
+      <div class="pgrid" id="pgrid"></div>
+      <div class="card" id="newpform" style="display:none">
+        <div class="center" style="font-weight:800;font-size:18px;" id="pformtitle">あたらしい おともだち</div>
+        <div class="avpick" id="avpick"></div>
+        <input id="nameinput" maxlength="8" aria-label="なまえ" placeholder="なまえを いれてね">
+        <div class="row mt14">
+          <button class="btn ghost" id="btnpcancel">やめる</button>
+          <button class="btn teal" id="btnpcreate">とうろく!</button>
+        </div>
       </div>
+      <div id="verinfo"></div>
     </div>
   </section>
 
@@ -983,6 +993,6 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <script src="ui-ja.js?v=60"></script>
 <script src="profile-store.js?v=64"></script>
 <script src="adventure-view.js?v=66"></script>
-<script src="app.js?v=66"></script>
+<script src="app.js?v=67"></script>
 </body>
 </html>
