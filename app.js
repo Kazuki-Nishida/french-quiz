@@ -1,7 +1,8 @@
 "use strict";
-const APP_VER = "v79 · Carnet de voyage";
+const APP_VER = "v80 · Carnet de voyage";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
+const MAX_PROFILES = 6;
 // The v63 entries form a fixed prefix within each expanded level. Keep this
 // boundary frozen so old backups can recover the badges shown before v64.
 const V63_LEVEL_SIZES = Object.freeze({ A1:350, A2:268, "はなし":101, "ぶんぽう1":100 });
@@ -487,7 +488,7 @@ function renderProfiles(){
     });
     g.appendChild(el);
   });
-  if(DB.profiles.length < 4){
+  if(DB.profiles.length < MAX_PROFILES){
     const add = document.createElement("button");
     add.type = "button";
     add.className = "pslot empty";
@@ -525,13 +526,17 @@ document.getElementById("btnpcancel").addEventListener("click", () => {
 });
 document.getElementById("btnpcreate").addEventListener("click", () => {
   const name = document.getElementById("nameinput").value.trim() || "なまえなし";
-  if(editingId){ // へんしゅう: なまえとアイコンだけ かえる (きろくは そのまま)
+  if(editingId !== null){ // へんしゅう: なまえとアイコンだけ かえる (きろくは そのまま)
     const p = DB.profiles.find(x => x.id === editingId);
     if(p){ p.name = name; p.avatar = selAv; }
     editingId = null;
     save();
     document.getElementById("newpform").style.display = "none";
     renderProfiles();
+    return;
+  }
+  if(DB.profiles.length >= MAX_PROFILES){
+    document.getElementById("newpform").style.display = "none";
     return;
   }
   const p = newProfile(name, selAv);

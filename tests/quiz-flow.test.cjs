@@ -1354,6 +1354,50 @@ test('retrying a postcard stamp after a storage failure saves it exactly once', 
   assert.deepEqual(harness(h.storage.raw).inspect('prof()'), {...before, postcardStamps:{trocadero:'heart'}});
 });
 
+test('four existing travellers can add a fifth and sixth, edit at capacity, and restore all six from backup', async () => {
+  const profiles = [1, 2, 3, 4].map(id => ({ ...legacyProfile(id), xp: id * 10 }));
+  const h = harness(JSON.stringify({profiles, active: 2, settings: {sound: false}}));
+  const original = h.inspect('DB.profiles');
+  const grid = h.document.getElementById('pgrid');
+  const input = h.document.getElementById('nameinput');
+  const register = h.document.getElementById('btnpcreate');
+  for (const name of ['旅人五', '旅人六']) {
+    h.run('renderProfiles()');
+    const [add] = grid.querySelectorAll('.empty');
+    assert.ok(add, 'a place is available for ' + name);
+    add.click();
+    input.value = name;
+    h.advanceTime(1000);
+    register.click();
+    assert.equal(h.inspect('prof().name'), name);
+  }
+  h.run('renderProfiles()');
+  assert.equal(grid.querySelectorAll('.profile-ticket').length, 6);
+  assert.equal(grid.querySelectorAll('.empty').length, 0);
+  const full = h.storage.raw;
+  register.click();
+  assert.equal(h.storage.raw, full, 'a repeated submit at capacity preserves the saved profiles');
+  assert.equal(h.inspect('DB.profiles.length'), 6);
+  grid.children[5].querySelector('.pedit').click();
+  input.value = '六人目';
+  register.click();
+  assert.deepEqual(h.inspect('DB.profiles.slice(0,4)'), original);
+  assert.deepEqual(h.inspect('DB.profiles.slice(4).map(p=>p.name)'), ['旅人五', '六人目']);
+
+  h.document.getElementById('btnexport').click();
+  const receiver = harness(null);
+  receiver.importText(await h.downloads[0].text());
+  assert.deepEqual(receiver.alerts, []);
+  const restored = harness(receiver.storage.raw);
+  assert.deepEqual(restored.inspect('DB'), harness(h.storage.raw).inspect('DB'));
+  restored.run('renderProfiles()');
+  const tickets = restored.document.getElementById('pgrid').querySelectorAll('.profile-ticket');
+  tickets[4].click();
+  assert.equal(restored.inspect('prof().name'), '旅人五');
+  tickets[5].click();
+  assert.equal(restored.inspect('prof().name'), '六人目');
+});
+
 test('the real export and import controls preserve XP with every profile and the existing records', async () => {
   const data = { profiles: [legacyProfile(1), { ...legacyProfile(2), xp: 1234 }], active: 1, settings: { voiceName: 'Thomas', sound: false } };
   const h = harness(JSON.stringify(data));

@@ -105,6 +105,12 @@
   #scr-profile .pslot.empty:hover{background:#f6ead1}
   #scr-profile .profile-tools summary:hover span{background:#e9e9dc}
 }
+@media(min-width:800px) and (max-width:1079px){
+  /* Keep two full-width tickets per row for a larger group. */
+  #scr-profile.on:has(.pgrid>.pslot:nth-child(5)){
+    grid-template-columns:minmax(0,1fr) minmax(480px,1.1fr);
+  }
+}
 @media(max-width:799px){
   #scr-profile .profile-cover figcaption{padding:7px 3px 1px}
   #scr-profile .profile-picker{padding:8px 4px}
