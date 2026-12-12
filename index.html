@@ -295,11 +295,11 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <link rel="stylesheet" href="adventure.css?v=83">
 <link rel="stylesheet" href="learning-ui.css?v=61">
 <link rel="stylesheet" href="play-feedback.css?v=59">
-<link rel="stylesheet" href="hub-design.css?v=83">
+<link rel="stylesheet" href="hub-design.css?v=85">
 <link rel="stylesheet" href="postcard-workshop.css?v=79">
 <link rel="stylesheet" href="profile-lobby.css?v=80">
 <link rel="stylesheet" href="home-journey.css?v=83">
-<link rel="stylesheet" href="setup-atelier.css?v=82">
+<link rel="stylesheet" href="setup-atelier.css?v=85">
 <link rel="stylesheet" href="route-track.css?v=83">
 </head>
 <body>
@@ -463,6 +463,10 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
             <button type="button" class="choice" data-lv="B2"><b>B2</b><span class="sub">すごい</span></button>
             <button type="button" class="choice" data-lv="C1"><b>C1</b><span class="sub">たつじん</span></button>
             <button type="button" class="choice" data-lv="C2"><b>C2</b><span class="sub">マスター</span></button>
+            <button type="button" class="choice" data-lv="vocab-mix">
+              <b>A1〜C2 ミックス</b>
+              <span class="sub">6つのレベルから<ruby>出題<rt>しゅつだい</rt></ruby></span>
+            </button>
         </div>
         <div class="study-courses" id="courses-conversation" role="group" aria-labelledby="tool-conversation" hidden>
             <button type="button" class="choice" data-lv="はなし"><b>Koto と Kai</b><span class="sub">ふたりのおしゃべり</span></button>
@@ -471,8 +475,21 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
         </div>
         <div class="study-courses" id="courses-grammar" role="group" aria-labelledby="tool-grammar" hidden>
             <button type="button" class="choice" data-lv="ぶんぽう1"><b><ruby>初級<rt>しょきゅう</rt></ruby></b><span class="sub"><ruby>日常<rt>にちじょう</rt></ruby>の<ruby>言<rt>い</rt></ruby>い<ruby>方<rt>かた</rt></ruby></span></button>
-            <button type="button" class="choice" data-lv="ぶんぽう2"><b><ruby>中級<rt>ちゅうきゅう</rt></ruby></b><span class="sub"><ruby>過去形<rt>かこけい</rt></ruby>・<ruby>未来形<rt>みらいけい</rt></ruby>など</span></button>
-            <button type="button" class="choice" data-lv="ぶんぽう3"><b><ruby>上級<rt>じょうきゅう</rt></ruby></b><span class="sub"><ruby>接続法<rt>せつぞくほう</rt></ruby>・<ruby>条件法<rt>じょうけんほう</rt></ruby>など</span></button>
+            <button type="button" class="choice" data-lv="ぶんぽう2"><b><ruby>中級<rt>ちゅうきゅう</rt></ruby></b><span class="sub"><ruby>過去形<rt>かこけい</rt></ruby>・<ruby>未来形<rt>みらいけい</rt></ruby></span></button>
+            <button type="button" class="choice" data-lv="ぶんぽう3"><b><ruby>上級<rt>じょうきゅう</rt></ruby></b><span class="sub"><ruby>接続法<rt>せつぞくほう</rt></ruby>・<ruby>条件法<rt>じょうけんほう</rt></ruby></span></button>
+            <button type="button" class="choice" data-lv="verbs">
+              <img src="img/adventure/lumo/review.png" width="128" height="172" alt="" draggable="false">
+              <span>
+                <b><ruby>動詞<rt>どうし</rt></ruby>の<ruby>活用<rt>かつよう</rt></ruby></b>
+                <span class="verb-count">4<ruby>択<rt>たく</rt></ruby>・10<ruby>問<rt>もん</rt></ruby></span>
+                <span class="sub"><ruby>現在<rt>げんざい</rt></ruby>・<ruby>過去<rt>かこ</rt></ruby>・<ruby>未来<rt>みらい</rt></ruby>などをミックス</span>
+              </span>
+              <i lang="fr" aria-hidden="true">je vais → j’irai</i>
+            </button>
+            <button type="button" class="choice" data-lv="grammar-mix">
+              <b><ruby>文法<rt>ぶんぽう</rt></ruby>ミックス</b>
+              <span class="sub"><ruby>初級<rt>しょきゅう</rt></ruby>〜<ruby>上級<rt>じょうきゅう</rt></ruby></span>
+            </button>
         </div>
         <div class="study-courses" id="courses-mixed" role="group" aria-labelledby="tool-mixed" hidden>
             <button type="button" class="choice" data-lv="abc"><b><ruby>単語<rt>たんご</rt></ruby>ミックス</b><span class="sub">A1〜B1</span></button>
@@ -1039,13 +1056,14 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 
 <script src="words.js?v=64"></script>
 <script src="world-data.js?v=81"></script>
-<script src="adventure.js?v=82"></script>
+<script src="adventure.js?v=85"></script>
+<script src="verb-practice.js?v=85"></script>
 <script src="study-guide.js?v=64"></script>
-<script src="ui-ja.js?v=80"></script>
+<script src="ui-ja.js?v=85"></script>
 <script src="profile-store.js?v=64"></script>
 <script src="travel-discoveries.js?v=73"></script>
 <script src="postcard-workshop.js?v=73"></script>
-<script src="adventure-view.js?v=84"></script>
-<script src="app.js?v=84"></script>
+<script src="adventure-view.js?v=85"></script>
+<script src="app.js?v=85"></script>
 </body>
 </html>

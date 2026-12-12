@@ -450,7 +450,7 @@
     };
   }
 
-  function nextRoad(state, guided) {
+  function nextRoad(state, guided, fullRound = false) {
     const priority = edge => guided ? guidedOrder.get(edge.to) ?? Infinity : edge.cost;
     let direct = null, viaVisited = null;
     for (const edge of edges) {
@@ -466,7 +466,7 @@
       const next = (guidedOrder.get(state.currentNodeId) + 1) % guidedStops.length;
       road = edgeById.get(state.currentNodeId + "--" + guidedStops[next]);
     }
-    return road && Object.freeze({ ...road, cost: state.introCompleted ? guidedCost(road) : 3 });
+    return road && Object.freeze({ ...road, cost: state.introCompleted || fullRound ? guidedCost(road) : 3 });
   }
 
   function activeRoad(leg) {
@@ -475,16 +475,16 @@
   }
 
   // Merely opening the guide never starts a route or spends saved answers.
-  function getGuidedRoad(profile) {
+  function getGuidedRoad(profile, fullRound = false) {
     const state = readableState(profile);
     if (!state || state.finale?.active || state.postgame?.activeId) return null;
-    return state.activeLeg ? activeRoad(state.activeLeg) : nextRoad(state, true);
+    return state.activeLeg ? activeRoad(state.activeLeg) : nextRoad(state, true, fullRound);
   }
 
-  function startGuidedRoad(profile, now = Date.now()) {
+  function startGuidedRoad(profile, now = Date.now(), fullRound = false) {
     const state = ensure(profile, now);
     if (!state || state.activeLeg || state.finale?.active || state.postgame?.activeId) return { changed: false };
-    const road = nextRoad(state, true);
+    const road = nextRoad(state, true, fullRound);
     if (!road) return { changed: false };
     state.currentNodeId = road.from;
     state.activeLeg = { edgeId: road.id, from: road.from, to: road.to, guided: true,

@@ -564,8 +564,23 @@
     const summary = window.Adventure.summarizeLearning(learning);
     if (!summary || !summary.total) return '';
     const labels = { 'ぶんぽう1': '文法 初級', 'ぶんぽう2': '文法 中級', 'ぶんぽう3': '文法 上級', 'はなし': '会話 KotoとKai', 'はなし2': '会話 Yoとママ', 'はなし3': '会話 おでかけ', unknown: '以前の記録・区分不明' };
-    const rows = Object.entries(summary.countsByLevel || {}).filter(([, value]) => value > 0).map(([level, value]) => '<span>' + ja(labels[level] || '単語 ' + level) + ' <b>' + count(value) + '</b></span>').join('');
-    const samples = (summary.sampleKeys || []).slice(0, 3).map(key => typeof wordLabel === 'function' ? wordLabel(key) : String(key).split('::')[0]).filter(Boolean).map(label => '<span>' + escape(label) + '</span>').join('');
+    const keys = summary.sampleKeys || [];
+    // Keep saved grammar counts compatible with old journeys. The drill
+    // spans all three levels, so show one grammar count for these stops.
+    const totals = { ...summary.countsByLevel };
+    if (keys.some(key => key.startsWith('verb:'))) {
+      labels.grammar = '文法';
+      totals.grammar = 0;
+      for (const level of ['ぶんぽう1', 'ぶんぽう2', 'ぶんぽう3']) {
+        totals.grammar += totals[level] || 0;
+        delete totals[level];
+      }
+    }
+    const rows = Object.entries(totals).filter(([, value]) => value > 0).map(([level, value]) => '<span>' + ja(labels[level] || '単語 ' + level) + ' <b>' + count(value) + '</b></span>').join('');
+    const samples = keys.slice(0, 3).map(key => {
+      if (key.startsWith('verb:')) return window.VerbPractice?.get(key)?.full;
+      return typeof wordLabel === 'function' ? wordLabel(key) : key.split('::')[0];
+    }).filter(Boolean).map(label => '<span>' + escape(label) + '</span>').join('');
     return '<div class="av-learning-trail"><h4>' + ja('この場所につながった学習') + '</h4><div class="av-learning-chips">' + rows + '</div>' + (summary.reviewCount ? '<p>' + ja('うち復習 ' + summary.reviewCount + ' 正解') + '</p>' : '') + (samples ? '<div class="av-word-samples">' + samples + '</div>' : '') + '</div>';
   }
   function paint(container, html) {

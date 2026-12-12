@@ -7,6 +7,19 @@ const Guide = require("../study-guide.js");
 const bases = html => [...html.matchAll(/<ruby>(.*?)<rp>/g)].map(match => match[1]);
 const readings = html => [...html.matchAll(/<rt>(.*?)<\/rt>/g)].map(match => match[1]);
 
+test("verb drills and mixed courses have distinct names and only annotate kanji", () => {
+  for (const [id, label, furigana] of [
+    ["verbs", "動詞の活用", ["どうし", "かつよう"]],
+    ["grammar-mix", "文法ミックス", ["ぶんぽう"]],
+    ["vocab-mix", "単語 A1〜C2 ミックス", ["たんご"]],
+    ["abc", "単語 A1〜B1 ミックス", ["たんご"]]
+  ]) {
+    const html = UIJa.level(id);
+    assert.equal(html.replace(/<rp>.*?<\/rp>|<rt>.*?<\/rt>|<\/?ruby>/g, ""), label);
+    assert.deepEqual(readings(html), furigana);
+  }
+});
+
 test("Japanese kana names remain plain, including all-katakana character names", () => {
   for (const text of ["トロカデロ", "パリ", "モン・サン・ミシェル", "ルミエ", "マレ", "プリュム", "ソル", "ミロ", "あいさつ"]) {
     assert.equal(UIJa.ruby(text, text), text);

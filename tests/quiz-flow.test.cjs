@@ -10,6 +10,7 @@ const Adventure = require("../adventure.js");
 const WorldData = require("../world-data.js");
 const ProfileStore = require("../profile-store.js");
 const StudyGuide = require("../study-guide.js");
+const VerbPractice = require("../verb-practice.js");
 const curriculum = require("../words.js");
 const page = readFileSync(join(__dirname, "../index.html"), "utf8");
 const directionButtons = page.match(/<button\b[^>]*\bdata-dir="[^"]+"[^>]*>/g);
@@ -209,7 +210,7 @@ function harness(initial, options = {}) {
   let availableVoices = options.voices || [{ name: "Audrey", lang: "fr-FR", voiceURI: "Audrey", localService: true }];
   const id = ++nextHarness; let round = 0;
   const context = vm.createContext({
-    ...curriculum, Adventure, WorldData, ProfileStore, StudyGuide, document, localStorage,
+    ...curriculum, Adventure, WorldData, ProfileStore, StudyGuide, VerbPractice, document, localStorage,
     UIJa: { apply() {}, ruby: (base, reading) => `<ruby>${base}<rt>${reading}</rt></ruby>`, level: value => value },
     AdventureView: { renderMap() {}, renderScene() {}, renderResult() {}, renderRoundTravel() {}, renderJournal() {}, renderHomePreview() {}, renderNextStep() {}, reactLumo() {} },
     crypto: { randomUUID: () => `harness-${id}-round-${++round}` },
@@ -2179,6 +2180,159 @@ test('illustrated tools switch between real courses, remember the level and keep
   active('vocabulary', 'A1');
   choose('grammar'); choose('vocabulary'); active('vocabulary', 'A1');
   assert.deepEqual(h.state().db, saved);
+});
+
+function startPractice(h, course) {
+  const tool = course === 'vocab-mix' ? 'vocabulary' : 'grammar';
+  h.run("go('scr-setup')");
+  h.document.getElementById('tool-' + tool).click();
+  const panel = h.document.getElementById('courses-' + tool);
+  assert.equal(panel.hidden, false);
+  const choice = panel.querySelectorAll('.choice').find(button => button.dataset.lv === course);
+  choice.click();
+  assert.equal(choice.getAttribute('aria-pressed'), 'true');
+  const limit = visibleMarkup(h.document.getElementById('question-limit-note').innerHTML);
+  assert.match(limit, /10問/);
+  assert.doesNotMatch(limit, /3問/);
+  h.document.getElementById('btnstart').click();
+}
+
+function assertBalanced(values, expected) {
+  assert.deepEqual(new Set(values), new Set(expected));
+  const counts = expected.map(value => values.filter(v => v === value).length);
+  assert.ok(Math.max(...counts) - Math.min(...counts) <= 1, JSON.stringify(counts));
+}
+
+const practiceTenses = ['現在形', '複合過去', '半過去', '単純未来', '条件法現在'];
+for (const course of ['verbs', 'grammar-mix', 'vocab-mix']) {
+  test(course + ' starts with ten balanced questions and continues on the next road without repeats', () => {
+    const h = harness(null);
+    h.document.getElementById('btnpcreate').click();
+    assert.equal(h.inspect('prof().adventure.introCompleted'), false);
+    // Repeat the exact draws so the second set must actively exclude the first.
+    h.run("DB.settings.quizMode='random'; Math.random = () => 0");
+    startPractice(h, course);
+    const seen = new Set();
+    for (let round = 1; round <= 2; round++) {
+      assert.deepEqual(h.inspect('[current, quiz.settings.lv, quiz.intro, quiz.qs.length, quiz.i]'),
+        ['scr-quiz', course, false, 10, 0]);
+      const questions = h.inspect('quiz.qs');
+      for (const q of questions) {
+        assert.equal(q.opts.length, 4);
+        assert.equal(q.dir === 'gram', course !== 'vocab-mix');
+        assert.equal(Boolean(q.w.verb), course === 'verbs');
+      }
+      for (const key of h.inspect('quiz.qs.map(q => wkey(q.w))')) {
+        assert.ok(!seen.has(key), 'repeated question: ' + key);
+        seen.add(key);
+      }
+      if (course === 'verbs') {
+        assertBalanced(questions.map(q => q.w.tense), practiceTenses);
+        assertBalanced(questions.map(q => q.w.person), [0, 1, 2, 3, 4, 5]);
+        assert.equal(new Set(questions.map(q => q.w.verb)).size, 10);
+      } else {
+        assertBalanced(questions.map(q => q.w.lv), course === 'grammar-mix'
+          ? ['ぶんぽう1', 'ぶんぽう2', 'ぶんぽう3'] : ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']);
+      }
+      h.finish();
+      assert.equal(h.inspect('current'), 'scr-result');
+      const saved = JSON.parse(h.storage.raw).profiles[0];
+      assert.equal(saved.xp, 20 * round);
+      assert.equal(saved.adventure.earnedUnits, 10 * round);
+      assert.equal(saved.adventure.introCompleted, true);
+      assert.equal(saved.adventure.currentNodeId, round === 1 ? 'seine' : 'eiffel');
+      assert.equal(saved.adventure.pendingUnits, 0);
+      const again = h.document.getElementById('btnagain');
+      assert.match(visibleMarkup(again.innerHTML), /次の10問へ/);
+      if (round === 1) again.click();
+    }
+  });
+}
+
+function assertVerbPrompt(h, w) {
+  const area = h.document.getElementById('qarea');
+  assert.equal(area.dataset.kind, 'verb');
+  assert.match(area.innerHTML, new RegExp('<ruby>' + w.tense + '<rt>[ぁ-ん]+</rt>'));
+  const text = visibleMarkup(area.innerHTML).replaceAll('&#39;', "'");
+  for (const part of [w.verb, w.ja, w.q]) assert.ok(text.includes(part), part);
+  assert.equal(h.document.querySelectorAll('#opts .opt').length, 4);
+}
+
+test('all verb distractors teach a matching subject or the contrasting tense without giving away the solution', () => {
+  const h = harness();
+  const explain = h.run('verbRetryHTML');
+  for (const w of VerbPractice.questions) {
+    for (const form of w.d) {
+      const feedback = visibleMarkup(explain(w, form)).replaceAll('&#39;', "'");
+      assert.ok(feedback.startsWith(form + ' は '), w.key);
+      const subjects = w.tbl.r.filter(row => row[1] === form).map(row => row[0]);
+      if (subjects.length) assert.ok(feedback.includes(subjects.join(' / ')), w.key);
+      else {
+        const other = VerbPractice.questions.filter(q => q.verb === w.verb && q.person === w.person && q.fr === form);
+        assert.equal(other.length, 1, w.key);
+        assert.ok(feedback.includes(other[0].tense), w.key);
+      }
+      assert.ok(!feedback.includes(w.full));
+    }
+  }
+});
+
+test('verb retries speak the chosen form and keep the exact verb, tense and person in saved review', async () => {
+  const h = harness();
+  startPractice(h, 'verbs');
+  const { w, opts, ansIdx } = h.inspect('quiz.qs[0]');
+  assert.match(w.key, /^verb:/);
+  assertVerbPrompt(h, w);
+  const wrong = (ansIdx + 1) % 4;
+  const choices = h.document.querySelectorAll('#opts .opt');
+  const filled = h.document.getElementById('qarea').querySelector('.verb-filled');
+  choices[wrong].click();
+  h.flushTimers();
+  assert.equal(filled.innerHTML, '');
+  assert.ok(h.document.getElementById('retry-feedback').innerHTML.includes(opts[wrong].fr));
+  assert.deepEqual(h.speech, [opts[wrong].fr]);
+  assert.deepEqual(h.inspect('[quiz.i, quiz.answered, prof().xp, prof().adventure.earnedUnits]'), [0, false, 0, 0]);
+  assert.deepEqual(JSON.parse(h.storage.raw).profiles[0].stock, [w.key]);
+  choices[ansIdx].click();
+  h.flushTimers();
+  assert.equal(visibleMarkup(filled.innerHTML).replaceAll('&#39;', "'"), w.full);
+  assert.equal(h.speech.at(-1), w.full);
+  h.document.getElementById('answer-detail').querySelector('.speakbtn').click();
+  assert.deepEqual(h.speech.slice(-2), [w.full, w.full]);
+  assert.equal(h.document.getElementById('expltext').textContent, w.note);
+  assert.match(h.document.getElementById('expltbl').innerHTML, /class="hirow"/);
+  h.run('nextQ()');
+  for (let i = 1; i < 10; i++) {
+    assertVerbPrompt(h, h.inspect('quiz.qs[quiz.i].w'));
+    h.answer();
+    h.run('nextQ()');
+  }
+  assert.deepEqual(h.inspect('[quiz.xpEarned, quiz.earned, prof().stock]'), [19, 10, [w.key]]);
+  const recap = visibleMarkup(h.document.getElementById('result-guide').innerHTML);
+  for (const tense of practiceTenses) {
+    assert.ok(recap.includes(tense + (tense === w.tense ? ' 1 / 2' : ' 2 / 2')), recap);
+  }
+  assert.deepEqual(h.inspect("['ぶんぽう1','ぶんぽう2','ぶんぽう3'].map(lv => lvlProgress(prof(), lv))"), [0, 0, 0]);
+  const reloaded = harness(h.storage.raw);
+  assert.deepEqual(reloaded.inspect('prof().words')[w.key], { c: 0, w: 1 });
+  reloaded.document.getElementById('btnexport').click();
+  const restored = harness(null);
+  restored.importText(await reloaded.downloads[0].text());
+  restored.document.getElementById('pgrid').children[0].click();
+  restored.document.getElementById('btnstock').click();
+  const rows = restored.document.getElementById('stocklist').children;
+  assert.equal(rows.length, 1);
+  const caption = visibleMarkup(rows[0].innerHTML);
+  for (const part of [w.verb, w.ja, w.tense]) assert.ok(caption.includes(part), part);
+  restored.document.getElementById('btnreview').click();
+  assert.deepEqual(restored.inspect('[quiz.review, quiz.qs.length, quiz.qs[0].w]'), [true, 1, w]);
+  assertVerbPrompt(restored, w);
+  restored.finish();
+  const saved = JSON.parse(restored.storage.raw).profiles[0];
+  assert.deepEqual(saved.stock, []);
+  assert.deepEqual(saved.words[w.key], { c: 1, w: 1 });
+  assert.equal(saved.xp, 21);
+  assert.equal(saved.adventure.earnedUnits, 11);
 });
 
 test('external topics and units select their illustrated group and survive a detour to another tool', () => {

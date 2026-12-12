@@ -333,6 +333,38 @@ test('guided previews, map steps, quiz and recap use the ten-space road without 
   assert.equal(JSON.stringify(p), saved);
 });
 
+test('verb journeys show the completed sentences on arrival, encounter, map and journal cards', () => {
+  const VerbPractice = require('../verb-practice.js');
+  const p = profile(), h = harness({ VerbPractice }), panel = h.container();
+  const road = Adventure.edges.find(edge => edge.from === p.adventure.currentNodeId && edge.to === 'eiffel');
+  assert.ok(Adventure.selectPath(p, road.id, NOW).changed);
+  const keys = ['verb:savoir:perfect:4', 'verb:parler:present:1', 'verb:avoir:conditional:4'];
+  for (let i = 0; i < road.cost; ++i) {
+    const w = VerbPractice.get(keys[i % keys.length]);
+    Adventure.addCorrect(p, 'verbs-' + i, NOW + i, {level:w.lv, wordKey:w.key, review:false});
+  }
+  const saved = JSON.stringify(p);
+  const check = () => {
+    assert.doesNotMatch(panel.textContent, /verb:/);
+    const trails = panel.querySelectorAll('.av-learning-trail');
+    assert.ok(trails.length);
+    for (const trail of trails) {
+      assert.equal(trail.querySelector('.av-learning-chips').textContent, '文法 ' + road.cost);
+      assert.ok(trail.textContent.includes('Vous avez su la réponse.'));
+    }
+  };
+  h.view.renderResult(panel, p, {earned:road.cost, arrivals:['eiffel']});
+  assert.ok(panel.querySelector('.av-result-encounters'));
+  check();
+  h.view.renderMap(panel, p, {});
+  check();
+  for (const tab of ['places', 'characters']) {
+    h.view.renderJournal(panel, p, {tab});
+    check();
+  }
+  assert.equal(JSON.stringify(p), saved);
+});
+
 test('guided revisits welcome Lumo back without issuing the original stamp, encounter or learning record', () => {
   const p = profile(), h = harness(), panel = h.container();
   p.adventure.introCompleted = true;

@@ -1,5 +1,5 @@
 "use strict";
-const APP_VER = "v84 · Carnet de voyage";
+const APP_VER = "v85 · Carnet de voyage";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
 const MAX_PROFILES = 6;
@@ -164,8 +164,8 @@ function todayKey(){
   const d = new Date();
   return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 }
-function wkey(w){ return w.fr + "::" + w.ja; }
-function findWord(key){ return WORDS.find(w => wkey(w) === key); }
+function wkey(w){ return w.verb ? w.key : w.fr + "::" + w.ja; }
+function findWord(key){ return key.startsWith('verb:') ? VerbPractice.get(key) : WORDS.find(w => wkey(w) === key); }
 
 /* ================= ことばのヘルパー ================= */
 function frDisplay(w){ // 名詞は冠詞つき、文法問題は完成した文
@@ -568,6 +568,16 @@ function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&l
 function frenchHTML(text){
   return esc(String(text).replace(/ +([?!;:»])/g, '\u202f$1').replace(/« +/g, '«\u202f'));
 }
+const tenseReadings = {
+  現在形:'げんざいけい', 複合過去:'ふくごうかこ', 半過去:'はんかこ',
+  単純未来:'たんじゅんみらい', 条件法現在:'じょうけんほうげんざい'
+};
+function tenseLabel(tense){
+  return UIJa.ruby(tense, tenseReadings[tense]);
+}
+function verbLabel(w){
+  return '<b lang="fr">'+frenchHTML(w.verb)+'</b>（'+esc(w.ja)+'）';
+}
 // かいせつ用の表 (w.tbl: {t,h,r,f,hi}) を HTML に (おとな向けなので漢字OK)
 function tblHTML(tb){
   let s = "";
@@ -586,7 +596,7 @@ function renderHome(){
   const p = prof(); if(!p) return;
   document.getElementById('home-xp-total').textContent = p.xp.toLocaleString('ja-JP');
   const a = Adventure.ensure(p);
-  const road = Adventure.getGuidedRoad(p);
+  const road = Adventure.getGuidedRoad(p, fullPractice(p, setup.lv));
   const homePlace = a && WorldData.getNode(a.currentNodeId);
   const ticketPicture = document.getElementById('home-ticket-picture');
   const equipped = a && WorldData.getVehicle(a.vehicleId);
@@ -728,6 +738,13 @@ document.getElementById("btnstats").addEventListener("click", () => { renderStat
 
 /* ================= クイズせってい ================= */
 const defaultSetup = { dir:"mix", lv:"A1", unitId:null, recommendationId:null };
+const mixLevels = {
+  'vocab-mix': ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'],
+  'grammar-mix': ['ぶんぽう1', 'ぶんぽう2', 'ぶんぽう3']
+};
+function fullPractice(p, lv){
+  return tourState(p).mode === 'free' && (lv === 'verbs' || Object.hasOwn(mixLevels, lv));
+}
 let setup = { ...defaultSetup };
 const recentToolCourses = new Map();
 // The mode controls the lesson only. Every ordinary quiz follows a road,
@@ -838,6 +855,48 @@ function pickQuestions(pool, n){
   if(words.length < n) words = words.concat(shuffle(rest).slice(0, n - words.length));
   return words;
 }
+// Deal a full pass before repeating any level, tense or person. Splitting
+// each pass also keeps the same tense from appearing twice in a row.
+function balancedOrder(values, n){
+  if(!values.length) return [];
+  const order = [];
+  while(order.length < n){
+    const pass = shuffle(values);
+    if(pass[0] === order.at(-1)) pass.push(pass.shift());
+    order.push(...pass);
+  }
+  return order.slice(0, n);
+}
+function practiceQuestions(lv, pool, n){
+  const p = prof();
+  const previous = new Set(quiz?.finished && quiz.profileId === p.id && quiz.settings.lv === lv
+    ? quiz.qs.map(q => wkey(q.w)) : []);
+  if(lv !== 'verbs'){
+    const order = balancedOrder(mixLevels[lv], n);
+    const groups = new Map(mixLevels[lv].map(level => {
+      const candidates = pool.filter(w => w.lv === level && !previous.has(wkey(w)));
+      return [level, pickQuestions(candidates, order.filter(item => item === level).length)];
+    }));
+    return order.map(level => groups.get(level).pop());
+  }
+  const tenses = balancedOrder([...new Set(pool.map(w => w.tense))], n);
+  const persons = balancedOrder([0,1,2,3,4,5], n);
+  const used = new Set();
+  return tenses.map((tense, i) => {
+    const options = pool.filter(w => w.tense === tense && w.person === persons[i] &&
+      !used.has(w.verb) && !previous.has(w.key));
+    // The drill has its own learning history, separate from the grammar badge totals.
+    const score = w => p.words[w.key]?.c || 0;
+    let choices = options;
+    if(DB.settings.quizMode !== 'random'){
+      const min = Math.min(...options.map(score));
+      choices = options.filter(w => score(w) === min);
+    }
+    const question = choices[Math.floor(Math.random() * choices.length)];
+    used.add(question.verb);
+    return question;
+  });
+}
 /* かいわ文の なまえ (Kai/Koto/Yo) が こたえの ヒントに ならないようにする */
 const CONV_JA = { Kai:"カイ", Koto:"コト", Yo:"ようくん" };
 const CONV_KANA = { Kai:"カイ", Koto:"コト", Yo:"ヨ" };
@@ -895,10 +954,11 @@ function startQuiz(review, settings = setup){
   const p = prof(); if(!p) return;
   clearTransientEffects();
   const adventure = Adventure.ensure(p);
-  const road = review ? null : Adventure.getGuidedRoad(p);
+  const practice = !review && fullPractice(p, settings.lv);
+  const road = review ? null : Adventure.getGuidedRoad(p, practice);
   const plan = tourPlan(p, road);
   if(plan) settings = {...settings, lv:plan.lv, unitId:null, recommendationId:null};
-  const intro = !review && !!adventure && !adventure.introCompleted && !Adventure.getFinaleStatus(p).active;
+  const intro = !review && !practice && !!adventure && !adventure.introCompleted && !Adventure.getFinaleStatus(p).active;
   const unit = !review && StudyGuide.getUnit(settings.unitId);
   const recommendation = !review && WorldData.getRecommendation(settings.recommendationId);
   let pool;
@@ -906,7 +966,9 @@ function startQuiz(review, settings = setup){
     pool = p.stock.map(findWord).filter(Boolean);
     if(pool.length === 0){ alert("ふくしゅうボックスは からっぽだよ! すごい!"); return; }
   }else{
-    pool = settings.lv === "all" ? WORDS.slice()
+    pool = settings.lv === "verbs" ? VerbPractice.questions
+      : mixLevels[settings.lv] ? WORDS.filter(w => mixLevels[settings.lv].includes(w.lv))
+      : settings.lv === "all" ? WORDS.slice()
       : settings.lv === "abc" ? WORDS.filter(w => ["A1","A2","B1"].includes(w.lv))
       : WORDS.filter(w => w.lv === settings.lv);
     if(unit && unit.lv === settings.lv) pool = pool.filter(w => w.cat === unit.cat);
@@ -915,7 +977,8 @@ function startQuiz(review, settings = setup){
   if(!pool.length){ toast('この教材には問題がありません。別の教材を選んでください。'); return; }
   const questionLimit = intro ? 3 : 10;
   const n = Math.min(questionLimit, pool.length);
-  const words = review ? shuffle(pool).slice(0, n) : pickQuestions(pool, plan?.challenge ? 7 : n);
+  const words = review ? shuffle(pool).slice(0, n) : practice ? practiceQuestions(settings.lv, pool, n)
+    : pickQuestions(pool, plan?.challenge ? 7 : n);
   const extraPools = new Map();
   if(plan?.challenge){
     for(const level of ['A2','B1']){
@@ -926,7 +989,7 @@ function startQuiz(review, settings = setup){
   }
   // Commit only after finding a playable lesson. Resume a selected or saved
   // road as-is, and keep the free map's banked answers for manual departures.
-  if(road && !adventure.activeLeg && Adventure.startGuidedRoad(p).changed) save();
+  if(road && !adventure.activeLeg && Adventure.startGuidedRoad(p, Date.now(), practice).changed) save();
   const leg = adventure?.activeLeg;
   const dirOf = () => {
     const d = review ? "mix" : settings.dir;
@@ -996,13 +1059,20 @@ function renderQ(){
   // もんだい
   const qa = document.getElementById("qarea");
   qa.dataset.direction = q.dir;
-  qa.dataset.kind = q.w.pos;
-  const prompt = q.dir === 'gram' ? '___ に はいるのは どれかな?' :
+  qa.dataset.kind = q.w.verb ? 'verb' : q.w.pos;
+  const prompt = q.w.verb ? (q.w.subjectHint ? UIJa.ruby('主語','しゅご')+'は'+esc(q.w.subjectHint) :
+    UIJa.ruby('主語','しゅご')+'にあう'+UIJa.ruby('形','かたち')+'を'+UIJa.ruby('選','えら')+'ぼう') :
+    q.dir === 'gram' ? '___ に はいるのは どれかな?' :
     q.dir === 'jf' ? 'フランスごは どれかな?' : 'どういう いみかな?';
   // Both lines share a grid cell so that the ruby on a retry cannot move the answers.
   const hint = '<div class="qhint"><span>'+prompt+'</span><span class="quiz-retry-prompt">あと'+
     '<span class="retry-remaining">'+(q.opts.length - 1)+'</span>つから'+UIJa.ruby('選','えら')+'ぼう</span></div>';
-  if(q.dir === "gram"){
+  if(q.w.verb){
+    qa.innerHTML = '<div class="verb-target"><span class="tense">'+tenseLabel(q.w.tense)+'</span>'+
+      '<span>'+verbLabel(q.w)+'</span></div><div class="verb-line"><div class="verb-prompt">'+
+      '<div class="qfr" lang="fr">'+frenchHTML(q.w.q).replace('___','<span class="verb-blank">___</span>')+
+      '</div>'+hint+'</div><div class="verb-filled" lang="fr"></div></div>';
+  } else if(q.dir === "gram"){
     qa.innerHTML = '<div class="qfr small" lang="fr">' + frenchHTML(q.w.q) + '</div>' +
       '<div class="qja" style="font-size:19px;color:var(--sub)">' + esc(q.w.ja) + '</div>' +
       hint;
@@ -1103,6 +1173,14 @@ function retryFeedbackHTML(remaining, word){
   return meaning+'もう'+UIJa.ruby('一度','いちど')+'、'+UIJa.ruby('残','のこ')+'りから'+UIJa.ruby('選','えら')+'んでみよう。'+
     '<span class="retry-count">あと'+remaining+'つから'+UIJa.ruby('選','えら')+'べるよ。</span>';
 }
+function verbRetryHTML(w, form){
+  // A spelling may be shared by several subjects (je parle, elle parle).
+  const subjects = w.tbl.r.filter(row=>row[1] === form).map(row=>row[0]);
+  const other = subjects.length ? '<b lang="fr">'+subjects.map(frenchHTML).join(' / ')+'</b>'
+    : tenseLabel(VerbPractice.questions.find(item =>
+      item.verb === w.verb && item.person === w.person && item.fr === form).tense);
+  return '<b lang="fr">'+frenchHTML(form)+'</b> は '+other+' の'+UIJa.ruby('形','かたち')+'だよ。';
+}
 
 let answeredAt = 0;
 function answer(idx){
@@ -1139,7 +1217,8 @@ function answer(idx){
     hint.dataset.retry = '';
     hint.querySelector('.retry-remaining').textContent = remaining;
     const retry = document.getElementById('retry-feedback');
-    retry.innerHTML = retryFeedbackHTML(remaining, q.dir === 'gram' ? null : q.opts[idx]);
+    retry.innerHTML = q.w.verb ? verbRetryHTML(q.w, q.opts[idx].fr)
+      : retryFeedbackHTML(remaining, q.dir === 'gram' ? null : q.opts[idx]);
     retry.hidden = false;
     renderJourneyScene('wrong', '大丈夫。残りから、もう一度選んでみよう。');
     renderQuizContext();
@@ -1188,7 +1267,7 @@ function answer(idx){
     q.memoryCompletedId = move.memoryCompleted;
   }
   Adventure.getVehicles(p).filter(v=>v.unlocked&&!vehiclesBefore.has(v.id)).forEach(v=>quiz.vehicleUnlocks.push(v.id));
-  if(quiz.intro && quiz.results.length === quiz.qs.length){
+  if(!quiz.review && last && (quiz.intro || fullPractice(p, quiz.settings.lv))){
     const a = Adventure.ensure(p); if(a) a.introCompleted = true;
   }
   save();
@@ -1208,9 +1287,19 @@ function answer(idx){
   // Put newly available learning below the choices. Inserting it into the
   // prompt pushes the selected answer away just when the child has found it.
   const detail = document.getElementById('answer-detail');
-  detail.innerHTML = '<div class="qlv"><span class="lvchip ' + q.w.lv + '">' + lvName(q.w.lv) + " (" + LEVEL_LABEL[q.w.lv] + ") の ことば</span></div>" +
-    (q.dir === 'gram' ? '<div class="gramfull">✅ ' + frenchHTML(q.w.full) +
-      (DB.settings.kana ? '<div class="qkana">' + esc(q.w.kana) + '</div>' : '') + '</div>' : '');
+  if(q.w.verb){
+    const solved = document.getElementById('qarea').querySelector('.verb-filled');
+    solved.innerHTML = frenchHTML(q.w.q).replace('___','<strong>'+frenchHTML(q.w.fr)+'</strong>');
+    const listen = document.createElement('button');
+    listen.className = 'speakbtn';
+    listen.innerHTML = '🔊 もう'+UIJa.ruby('一度','いちど')+UIJa.ruby('聞','き')+'く';
+    listen.addEventListener('click',()=>speak(q.w));
+    detail.appendChild(listen);
+  }else{
+    detail.innerHTML = '<div class="qlv"><span class="lvchip ' + q.w.lv + '">' + lvName(q.w.lv) + " (" + LEVEL_LABEL[q.w.lv] + ") の ことば</span></div>" +
+      (q.dir === 'gram' ? '<div class="gramfull">✅ ' + frenchHTML(q.w.full) +
+        (DB.settings.kana ? '<div class="qkana">' + esc(q.w.kana) + '</div>' : '') + '</div>' : '');
+  }
   if(q.w.example){
     const example = document.getElementById('question-example');
     example.innerHTML = UIJa.ruby('使','つか')+'ってみよう';
@@ -1288,6 +1377,8 @@ function showResult(){
     ? (quiz.review ? UIJa.ruby('復習','ふくしゅう')+'の' : '') + UIJa.ruby('次','つぎ')+'の'+nextCount+UIJa.ruby('問','もん')+'へ'
     : UIJa.ruby('通常','つうじょう')+'クイズへ') + ' <span aria-hidden="true">→</span>';
   if(nextPlan) continueButton.innerHTML += '<small class="tour-next">'+nextPlan.title+'</small>';
+  else if(!quiz.review && fullPractice(prof(), quiz.settings.lv))
+    continueButton.innerHTML += '<small class="tour-next">'+UIJa.level(quiz.settings.lv)+'</small>';
   document.getElementById('result-xp-breakdown').innerHTML =
     '<span>'+UIJa.ruby('一発正解','いっぱつせいかい')+' '+firstCorrect+UIJa.ruby('問','もん')+' × 2 XP</span>'+
     '<span>'+UIJa.ruby('選','えら')+'び'+UIJa.ruby('直','なお')+'して'+UIJa.ruby('正解','せいかい')+' '+nRetried+UIJa.ruby('問','もん')+' × 1 XP</span>'+
@@ -1314,9 +1405,8 @@ function showResult(){
     row.className = "rrow";
     row.innerHTML = '<span class="re">' + r.w.e + '</span>' +
       '<div class="rt"><div class="fr"><span lang="fr">' + frenchHTML(frDisplay(r.w)) + '</span>' +
-      ' <span class="lvchip ' + r.w.lv + '" style="font-size:10.5px;padding:2px 8px">' + r.w.lv + '</span>' +
-      (DB.settings.kana ? '<span class="word-reading">' + esc(r.w.kana) + '</span>' : '') +
-      '</div><div class="ja">' + esc(r.w.ja) + '</div></div>' +
+      (r.w.verb ? '' : ' <span class="lvchip ' + r.w.lv + '" style="font-size:10.5px;padding:2px 8px">' + r.w.lv + '</span>') +
+      reviewCaption(r.w) +
       '<button class="rspeak">🔊</button>' +
       '<span class="rmark ' + (r.retried ? 'retry' : 'ok') + '" role="img" aria-label="' + (r.retried ? '選び直して正解' : 'はじめに正解') + '">' + (r.retried ? '↻' : '⭕') + '</span>';
     row.querySelector(".rspeak").addEventListener("click", () => speak(r.w));
@@ -1324,7 +1414,7 @@ function showResult(){
   });
   // つぎのバッジまでのヒント (レベルをしぼった通常クイズのとき)
   const hint = document.getElementById("rnext");
-  const lvReal = (!quiz.review && quiz.settings.lv !== "all" && quiz.settings.lv !== "abc") ? quiz.settings.lv : null;
+  const lvReal = !quiz.review && LEVELS.includes(quiz.settings.lv) ? quiz.settings.lv : null;
   if(lvReal){
     const s = lvlStats(prof(), lvReal);
     const nextPct = (earnedBadgeSteps(prof(), lvReal, s.pct) + 1) * 10;
@@ -1409,6 +1499,11 @@ document.getElementById("btnagain").addEventListener("click", () => {
   startQuiz(quiz.review && prof().stock.some(findWord), quiz.settings);
 });
 /* ================= ふくしゅうボックス ================= */
+function reviewCaption(w){
+  const kana = DB.settings.kana && w.kana ? '<span class="word-reading">'+esc(w.kana)+'</span>' : '';
+  const meaning = w.verb ? verbLabel(w)+' · '+tenseLabel(w.tense) : esc(w.ja);
+  return kana+'</div><div class="ja">'+meaning+'</div></div>';
+}
 function renderStock(){
   const p = prof();
   const list = document.getElementById("stocklist");
@@ -1426,8 +1521,7 @@ function renderStock(){
     row.className = "srow";
     row.innerHTML = '<span class="se">' + w.e + '</span>' +
       '<div class="st"><div class="fr">' + (w.pos === "n" ? gdot(w) + " " : "") + '<span lang="fr">' + frenchHTML(frDisplay(w)) + '</span>' +
-      (DB.settings.kana ? '<span class="word-reading">' + esc(w.kana) + '</span>' : "") +
-      '</div><div class="ja">' + esc(w.ja) + '</div></div>' +
+      reviewCaption(w) +
       '<button class="sspeak">🔊</button><button class="sbtn">おぼえた!<br>はこから だす</button>';
     row.querySelector(".sspeak").addEventListener("click", () => speak(w));
     row.querySelector(".sbtn").addEventListener("click", () => {
@@ -1643,7 +1737,7 @@ function renderSetupRoads(state, plan){
 function renderMap(focusFinale=false){
   const p = prof(); if(!p) return;
   AdventureView.renderMap(document.getElementById('adventure-map'), p, {
-    guidedRoad:Adventure.getGuidedRoad(p),
+    guidedRoad:Adventure.getGuidedRoad(p, fullPractice(p, setup.lv)),
     focusPlaceId:mapFocusPlaceId,
     focusFinale,
     onFinaleDetails:showFinaleDetails,
@@ -1847,7 +1941,8 @@ function renderPhrasebook(){
 function renderSetup(){
   const p = prof(); if(!p) return;
   const a = Adventure.ensure(p);
-  const road = Adventure.getGuidedRoad(p);
+  const practice = fullPractice(p, setup.lv);
+  const road = Adventure.getGuidedRoad(p, practice);
   const plan = tourPlan(p, road);
   if(plan) Object.assign(setup, {lv:plan.lv, unitId:null, recommendationId:null});
   renderTour(p,plan,road);
@@ -1868,7 +1963,7 @@ function renderSetup(){
   const unitLabel = StudyGuide.getUnit(setup.unitId);
   const recLabel = WorldData.getRecommendation(setup.recommendationId);
   document.getElementById('setup-selection').innerHTML = plan ? plan.title : UIJa.level(setup.lv)+(unitLabel?' · '+UIJa.ruby(unitLabel.title,unitLabel.reading):recLabel?' · '+UIJa.ruby(recLabel.label,recLabel.labelReading):'');
-  document.getElementById('question-limit-note').innerHTML = a && !a.introCompleted && !Adventure.getFinaleStatus(p).active
+  document.getElementById('question-limit-note').innerHTML = a && !practice && !a.introCompleted && !Adventure.getFinaleStatus(p).active
     ? 'はじめの'+UIJa.ruby('旅','たび')+'は <b>3'+UIJa.ruby('問','もん')+'</b>。'+UIJa.ruby('次','つぎ')+'からは10'+UIJa.ruby('問','もん')+'です。'
     : UIJa.ruby('今回','こんかい')+'は <b>10'+UIJa.ruby('問','もん')+'</b>。'+UIJa.ruby('時間制限','じかんせいげん')+'はありません。';
   const panel = document.getElementById('grammar-guide');
@@ -1911,7 +2006,8 @@ function renderQuizContext(){
   document.getElementById('quiz-xp').innerHTML = gain+'<span>'+UIJa.ruby('今回','こんかい')+' <b>'+quiz.xpEarned+' XP</b></span>';
   const unit=!quiz.review && StudyGuide.getUnit(quiz.settings.unitId);
   const recommendation=!quiz.review && WorldData.getRecommendation(quiz.settings.recommendationId);
-  document.getElementById('quiz-subject').innerHTML=(Adventure.getFinaleStatus(prof()).active ? '👑 '+UIJa.ruby('宝探し','たからさがし')+' · ' : '')+(quiz.review?UIJa.ruby('復習','ふくしゅう')+' · ':'')+UIJa.level(q.w.lv)+(unit?' · '+UIJa.ruby(unit.title,unit.reading):'')+(recommendation?' · '+UIJa.ruby(recommendation.label,recommendation.labelReading):'')+' <span>'+(quiz.i+1)+' / '+quiz.qs.length+'</span>';
+  const subject = UIJa.level(q.w.verb ? 'verbs' : q.w.lv);
+  document.getElementById('quiz-subject').innerHTML=(Adventure.getFinaleStatus(prof()).active ? '👑 '+UIJa.ruby('宝探し','たからさがし')+' · ' : '')+(quiz.review?UIJa.ruby('復習','ふくしゅう')+' · ':'')+subject+(unit?' · '+UIJa.ruby(unit.title,unit.reading):'')+(recommendation?' · '+UIJa.ruby(recommendation.label,recommendation.labelReading):'')+' <span>'+(quiz.i+1)+' / '+quiz.qs.length+'</span>';
   if(quiz.challenge && q.w.lv === 'B1') document.getElementById('quiz-subject').innerHTML += ' <b class="tour-star">★ +'+tourBonus+' XP</b>';
   document.getElementById('quiz-effects').value=Adventure.status(prof()).ok ? (prof().adventure?.effectsMode || 'rich') : 'calm';
   const screen = document.getElementById('scr-quiz');
@@ -1931,6 +2027,16 @@ function renderJourneyScene(reaction,message,animate=true){
 }
 function renderResultGuide(){
   const panel=document.getElementById('result-guide'); panel.innerHTML='';
+  if(quiz.results.every(r=>r.w.verb)){
+    const scores = Object.keys(tenseReadings).map(tense=>{
+      const attempts = quiz.results.filter(r=>r.w.tense === tense);
+      if(!attempts.length) return '';
+      return '<span>'+tenseLabel(tense)+' <b>'+attempts.filter(r=>!r.retried).length+' / '+attempts.length+'</b></span>';
+    });
+    panel.innerHTML = '<section class="verb-recap"><h3>'+UIJa.ruby('時制','じせい')+'ごとの'+
+      UIJa.ruby('一発正解','いっぱつせいかい')+'</h3><div>'+scores.join('')+'</div></section>';
+    return;
+  }
   if(!quiz.results.some(r=>r.w.pos==='gram')) return;
   const next=StudyGuide.recommended(prof(),WORDS); if(!next) return;
   const b=document.createElement('button'); b.className='btn ghost';

@@ -119,6 +119,30 @@
 #scr-setup #lvchoices .choice b { font-size: clamp(14px, 1.7vw, 18px) }
 #scr-setup #lvchoices .sub { display: block; color: #546469; font-size: 12px; line-height: 1.55; margin: 1px 0 0 }
 #scr-setup #lvchoices .choice.sel .sub { color: #fcf4e3 }
+#scr-setup #lvchoices [data-lv="vocab-mix"] {
+  grid-column: 1 / -1;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1px 14px;
+}
+#scr-setup #lvchoices [data-lv="verbs"] {
+  --atelier-wash: linear-gradient(110deg, #d6c6d18c, #e0c89940);
+  --atelier-selected: #57496b;
+  grid-column: span 2;
+  display: flex; align-items: center; gap: clamp(8px, 1.5vw, 18px); text-align: left;
+  padding: 7px clamp(10px, 2vw, 22px); box-shadow: inset 3px 0 #95739c;
+}
+#scr-setup #lvchoices [data-lv="verbs"].sel { box-shadow: inset 3px 0 #ffbb7a }
+#scr-setup [data-lv="verbs"] img { width: auto; height: clamp(43px, 6vw, 57px) }
+#scr-setup [data-lv="verbs"] .verb-count {
+  margin-left: 5px; font-size: 12px; font-weight: 700; white-space: nowrap;
+}
+#scr-setup [data-lv="verbs"] i {
+  margin-left: auto; padding: 5px 10px; white-space: nowrap;
+  background: #fff6db; color: #60476a; border-radius: 3px;
+  font: italic 600 clamp(14px, 1.7vw, 18px)/1.4 Georgia, serif;
+  box-shadow: 1px 2px 3px #553c2730; transform: rotate(-3deg);
+}
+/* Grammar always uses French fill-in-the-blank questions. */
+#scr-setup:has(#courses-grammar .sel) .hub-direction-card { display: none }
 #scr-setup .hub-direction-card .hub-section-title { margin: 0 0 6px }
 #scr-setup #dirchoices { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px }
 #scr-setup #dirchoices .choice { font-size: 13px; min-height: 54px }
@@ -168,6 +192,9 @@
   #scr-setup .atelier-bookshelf { grid-template-columns: .95fr 1.05fr }
   #scr-setup .phrasebook { grid-template-columns: minmax(10rem, 30%) minmax(0, 1fr) }
 }
+@media (max-width: 700px) {
+  #scr-setup [data-lv="verbs"] i { display: none }
+}
 @media (max-width: 600px) {
   #scr-setup .study-tools { grid-template-columns: repeat(2, minmax(0, 1fr)) }
   #scr-setup #courses-vocabulary { grid-template-columns: repeat(3, minmax(0, 1fr)) }
@@ -179,15 +206,30 @@
   #scr-setup .setup-launch-copy { padding-left: 7px }
   #scr-setup .hub-setup-heading { margin-bottom: 9px }
   #scr-setup .study-courses { margin-top: 8px; padding-top: 8px }
+  #scr-setup #lvchoices #courses-grammar .choice:not([data-lv="verbs"]) { padding-inline: 2px }
+  #scr-setup #lvchoices #courses-grammar .sub { font-size: clamp(11px, 3vw, 12px) }
+}
+@media (max-width: 480px) {
+  #scr-setup #lvchoices [data-lv="verbs"],
+  #scr-setup #lvchoices [data-lv="grammar-mix"] { grid-column: 1 / -1 }
+  #scr-setup #lvchoices [data-lv="grammar-mix"] {
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1px 14px;
+  }
 }
 @media (max-width: 440px) {
-  #scr-setup #dirchoices { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, .84fr) }
+  #scr-setup #setup-selection { word-break: keep-all; overflow-wrap: anywhere }
+  #scr-setup #dirchoices { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr) }
   #scr-setup #dirchoices .choice { padding-inline: 3px }
-  #scr-setup :is(#courses-conversation, #courses-grammar) { grid-template-columns: minmax(0, 1fr) }
-  #scr-setup #lvchoices :is(#courses-conversation, #courses-grammar) .choice {
+  #scr-setup .direction-sample { font-size: clamp(11px, 3.4vw, 14px) }
+  #scr-setup .direction-sample i { font-size: clamp(13px, 4vw, 17px) }
+  #scr-setup #courses-conversation { grid-template-columns: minmax(0, 1fr) }
+  #scr-setup #lvchoices #courses-conversation .choice {
     display: grid; grid-template-columns: minmax(6em, .85fr) minmax(0, 1.15fr);
     align-items: center; gap: 8px; padding-inline: 12px; text-align: left;
   }
+}
+@media (max-width:360px) {
+  #scr-setup #dirchoices .choice, #scr-setup #setup-selection { font-size: 12px }
 }
 @media (hover: hover) {
   #scr-setup .setup-launch #btnstart:hover { background: #ffb789 }
