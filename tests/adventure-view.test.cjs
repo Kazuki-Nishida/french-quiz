@@ -7,6 +7,7 @@ const { join } = require("node:path");
 const vm = require("node:vm");
 const Adventure = require("../adventure.js");
 const WorldData = require("../world-data.js");
+const TravelParty = require("../travel-party.js");
 const NOW = Date.UTC(2026, 9, 6);
 
 // A non-rendering DOM boundary: only the selectors, HTML-created controls,
@@ -1711,6 +1712,207 @@ test('the sky castle result remains playable without offering a real-world stamp
   assert.equal(dialog.querySelector('[data-postcard-workshop]'), null);
   click(dialog, '[data-trip-play]');
   assert.deepEqual(spoken, [WorldData.sceneryLines[place.id][0][0]]);
+});
+
+function openParty(panel) {
+  const dialog = panel.querySelector('.party-dialog');
+  assert.equal(panel.querySelector('[data-party-open]').getAttribute('aria-haspopup'), 'dialog');
+  dialog.showModal = () => { dialog.open = true; dialog.querySelector('[autofocus]').focus(); };
+  dialog.close = () => { dialog.open = false; dialog.listeners.close.forEach(listener => listener()); };
+  click(panel, '[data-party-open]');
+  assert.ok(dialog.open);
+  return dialog;
+}
+
+test('the home wardrobe and journal share saved choices, keep locked items disabled and allow a failed change to be retried', () => {
+  const h = harness({ TravelParty }), home = h.container(), book = h.container(), p = profile();
+  const saves = [];
+  let canSave = false;
+  const handlers = { onParty(choice) {
+    assert.ok(TravelParty.canSelect(p, choice));
+    saves.push({...choice});
+    if (canSave) p.travelParty = {...choice};
+    return canSave;
+  } };
+  h.view.renderHomePreview(home, p, handlers);
+  assert.match(home.querySelector('.party-entry').textContent, /Lv\.1.*あと3問正解で旅のベレー帽/);
+  assert.equal(home.querySelector('[data-friend-hello]'), null);
+  let dialog = openParty(home);
+  assert.equal(dialog.querySelectorAll('.party-tile').length, 12);
+  assert.equal(dialog.querySelectorAll('[disabled]').length, 11);
+  assert.match(dialog.querySelector('[data-pick="picoli"]').textContent, /？？？.*セーヌ川/);
+  click(dialog, '[data-pick="picoli"]');
+  click(dialog, '[data-pick="beret"]');
+  click(dialog, '[data-party-close]');
+  assert.deepEqual(saves, []);
+
+  Adventure.selectPath(p, 'trocadero--seine', NOW);
+  correct(p, 3);
+  const journey = JSON.stringify(p.adventure);
+  h.view.renderHomePreview(home, p, handlers);
+  assert.match(home.querySelector('.party-entry').textContent, /Lv\.2.*ピコリ.*あと27問正解で森のランタン/);
+  dialog = openParty(home);
+  click(dialog, '[data-pick="classic"]');
+  assert.match(dialog.querySelector('.party-caption').textContent, /保存できません/);
+  assert.equal(dialog.querySelector('.party-hero').src, 'img/adventure/party-beret.webp');
+  assert.equal(p.travelParty, undefined);
+  canSave = true;
+  dialog.scrollTop = 90;
+  click(dialog, '[data-pick="classic"]');
+  assert.equal(dialog.scrollTop, 90);
+  assert.equal(h.document.activeElement, dialog.querySelector('[data-pick="classic"]'));
+  assert.equal(dialog.querySelector('.party-hero').src, 'img/adventure/lumo/idle.png');
+  click(dialog, '[data-pick="solo"]');
+  assert.equal(dialog.querySelector('.party-friend'), null);
+  click(dialog, '[data-party-close]');
+  assert.equal(home.querySelector('[data-friend-hello]'), null);
+  assert.equal(home.querySelector('.av-home-hello').querySelector('.av-companion').src, 'img/adventure/lumo/idle.png');
+
+  h.view.renderJournal(book, p, { tab:'characters', ...handlers });
+  dialog = openParty(book);
+  for (const id of ['classic', 'solo']) assert.equal(dialog.querySelector('[data-pick="' + id + '"]').getAttribute('aria-pressed'), 'true');
+  click(dialog, '[data-pick="beret"]');
+  click(dialog, '[data-pick="picoli"]');
+  assert.equal(dialog.querySelector('.party-friend').src, 'img/adventure/party-picoli.webp');
+  dialog.close();
+  assert.match(book.querySelector('.party-entry').textContent, /ピコリ/);
+  assert.deepEqual(saves.at(-1), {outfitId:'beret', friendId:'picoli'});
+  h.view.renderHomePreview(home, p, handlers);
+  assert.equal(home.querySelector('[data-outfit]').dataset.outfit, 'beret');
+  assert.equal(home.querySelector('[data-friend-hello]').getAttribute('aria-label'), 'ピコリと話す');
+  assert.equal(JSON.stringify(p.adventure), journey);
+});
+
+test('all eight friends cycle through their own spoken lines independently of Lumo and preserve the walking outfit', () => {
+  const h = harness({ TravelParty }), home = h.container();
+  for (const friend of TravelParty.status(profile()).friends) {
+    const p = profile(), spoken = [], talk = [];
+    Adventure.selectPath(p, 'trocadero--' + friend.placeId, NOW);
+    correct(p, p.adventure.activeLeg.requiredUnits);
+    const before = JSON.stringify(p);
+    h.view.renderHomePreview(home, p, {
+      onSpeak: text => spoken.push(text),
+      onTalk: (place, index) => talk.push([place, index])
+    });
+    const actor = home.querySelector('[data-friend-hello]');
+    assert.equal(actor.querySelector('img').src, friend.asset);
+    const outfit = home.querySelector('[data-outfit]').src;
+    for (const [fr, ja] of [...friend.lines, friend.lines[0]]) {
+      click(home, '[data-friend-hello]');
+      const quote = home.querySelector('.av-quote-text');
+      assert.equal(quote.querySelector('strong').textContent, fr);
+      assert.equal(quote.querySelector('small').textContent, ja);
+      assert.ok(home.querySelector('[data-lumo-speak]').getAttribute('aria-label').includes(friend.name));
+      click(home, '[data-lumo-speak]');
+      assert.deepEqual(spoken.splice(0), [fr, fr]);
+    }
+    assert.deepEqual(talk, []);
+    click(home, '[data-lumo-hello]');
+    assert.deepEqual(talk, [[friend.placeId, 0]]);
+    assert.deepEqual(spoken, [WorldData.sceneryLines[friend.placeId][0][0]]);
+    assert.match(home.querySelector('[data-lumo-speak]').getAttribute('aria-label'), /ルモ/);
+    assert.equal(home.querySelector('[data-outfit]').src, outfit);
+    assert.equal(JSON.stringify(p), before);
+  }
+});
+
+test('new visit companions appear on the map, in the journal and on first arrival without lighting a castle key', () => {
+  const h = harness({ TravelParty }), book = h.container(), map = h.container(), result = h.container();
+  for (const [id, placeId, name] of [['picoli', 'seine', 'ピコリ'], ['lilane', 'louvre', 'リラネ'], ['cielo', 'strasbourg', 'シエロ']]) {
+    const p = profile(), opened = [], tab = [];
+    const journal = {tab:'characters', onMap: place => opened.push(place)};
+    h.view.renderJournal(book, p, journal);
+    assert.equal(book.querySelector('#av-tab-characters').querySelector('.av-tab-count').textContent, '0 / 8');
+    const hidden = book.querySelector('.av-hue-' + id);
+    assert.ok(hidden.matches('.is-unmet'));
+    assert.ok(!hidden.textContent.includes(name));
+    assert.ok(hidden.querySelector('.party-mystery'));
+    click(hidden, '[data-open-place]');
+    assert.deepEqual(opened, [placeId]);
+    h.view.renderMap(map, p, { focusPlaceId: placeId });
+    const preview = map.querySelector('.av-meeting-teaser');
+    assert.equal(preview.querySelector('strong').textContent, hidden.querySelector('h3').textContent);
+    assert.ok(preview.querySelector('.party-mystery'));
+    assert.equal(p.adventure.visited[placeId], undefined);
+
+    Adventure.selectPath(p, 'trocadero--' + placeId, NOW);
+    correct(p, p.adventure.activeLeg.requiredUnits);
+    const saved = JSON.stringify(p);
+    h.view.renderJournal(book, p, journal);
+    const met = book.querySelector('.av-hue-' + id);
+    assert.ok(met.matches('.is-met'));
+    assert.equal(met.querySelector('h3').textContent, name);
+    assert.equal(book.querySelector('#av-tab-characters').querySelector('.av-tab-count').textContent, '1 / 8');
+    h.view.renderMap(map, p, { focusPlaceId: placeId });
+    const teaser = map.querySelector('.av-meeting-teaser');
+    assert.equal(teaser.querySelector('strong').textContent, name);
+    assert.equal(teaser.querySelector('.party-mystery'), null);
+    assert.equal(teaser.querySelector('img').src, met.querySelector('img').src);
+    assert.equal(map.querySelector('.av-traveler').querySelector('[data-outfit]').src, TravelParty.status(p).outfit.asset);
+    assert.equal(map.querySelector('.av-castle-chart').querySelectorAll('.is-lit').length, 0);
+
+    const arrival = {arrivals:[placeId], newVisits:[placeId], onJournal: key => tab.push(key)};
+    h.view.renderResult(result, p, arrival);
+    assert.equal(result.querySelectorAll('.av-character-card').length, 1);
+    assert.equal(result.querySelector('.av-character-card').querySelector('h3').textContent, name);
+    assert.equal(result.querySelector('.av-result-landscape').querySelector('.party-friend').getAttribute('alt'), name);
+    click(result, '[data-result-party]');
+    assert.deepEqual(tab, ['characters']);
+    h.view.renderResult(result, p, {...arrival, revisit:true, newVisits:[]});
+    assert.equal(result.querySelector('.av-result-encounters'), null);
+    assert.equal(result.querySelector('[data-result-party]'), null);
+    assert.equal(JSON.stringify(p), saved);
+  }
+});
+
+test('the first arrival celebrates both discoveries; boarding a bicycle keeps the friend and walking outfit', () => {
+  const h = harness({ TravelParty }), p = profile(), panel = h.container();
+  Adventure.selectPath(p, 'trocadero--seine', NOW);
+  correct(p, 3);
+  const options = { startEdgeId:'trocadero--seine', startUnits:0, earned:3,
+    arrivals:['seine'], newVisits:['seine'], onJournal() {} };
+  h.view.renderResult(panel, p, options);
+  assert.equal(panel.querySelectorAll('.party-unlock').length, 1);
+  assert.equal(panel.querySelector('.av-character-card').querySelector('h3').textContent, 'ピコリ');
+  assert.equal(panel.querySelectorAll('[data-result-party]').length, 1);
+  Adventure.setVehicle(p, 'bicycle');
+  h.view.renderRoundTravel(panel, p, options);
+  const actor = panel.querySelector('.av-follow-actor');
+  assertMountedPicture(actor.querySelector('.av-mounted'), 'bicycle');
+  assert.equal(actor.querySelector('.party-friend').getAttribute('alt'), 'ピコリ');
+  h.view.renderHomePreview(panel, p, { onParty() { assert.fail('previewing must not change equipment'); } });
+  assertMountedPicture(panel.querySelector('.av-home-hello').querySelector('.av-mounted'), 'bicycle');
+  const dialog = openParty(panel);
+  assert.match(dialog.textContent, /乗り物を降りると/);
+  assert.equal(dialog.querySelector('.party-hero').src, 'img/adventure/party-beret.webp');
+  dialog.close();
+  Adventure.setVehicle(p, 'walk');
+  h.view.renderHomePreview(panel, p);
+  assert.equal(panel.querySelector('[data-outfit]').dataset.outfit, 'beret');
+  assert.equal(panel.querySelector('.party-friend').getAttribute('alt'), 'ピコリ');
+});
+
+test('only newly crossed outfit thresholds celebrate growth, even if an earlier outfit is pinned', () => {
+  const h = harness({ TravelParty }), result = h.container();
+  for (const [end, level, id] of [[3, 2, 'beret'], [30, 3, 'lantern'], [90, 4, 'starlight']]) {
+    const p = profile(), opened = [];
+    p.travelParty = {outfitId:'classic', friendId:'solo'};
+    correct(p, end);
+    const saved = JSON.stringify(p);
+    const options = {startUnits:end - 1, earned:1, newVisits:[], onJournal: tab => opened.push(tab)};
+    h.view.renderResult(result, p, options);
+    const rewards = result.querySelectorAll('.party-unlock');
+    assert.equal(rewards.length, 1);
+    assert.equal(rewards[0].querySelector('img').src, 'img/adventure/party-' + id + '.webp');
+    assert.equal(rewards[0].querySelector('small').textContent, 'ルモ Lv.' + level);
+    assert.equal(result.querySelector('.av-result-landscape').querySelector('[data-outfit]'), null);
+    click(result, '[data-result-party]');
+    assert.deepEqual(opened, ['characters']);
+    h.view.renderResult(result, p, {...options, startUnits:end, earned:0});
+    assert.equal(result.querySelector('.party-unlock'), null);
+    assert.equal(result.querySelector('[data-result-party]'), null);
+    assert.equal(JSON.stringify(p), saved);
+  }
 });
 
 test('unmet companions reveal five different illustrated clues and only a real encounter reveals a portrait and name', () => {

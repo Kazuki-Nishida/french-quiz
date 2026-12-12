@@ -13,6 +13,7 @@ const StudyGuide = require("../study-guide.js");
 const VerbPractice = require("../verb-practice.js");
 const NumberPractice = require("../number-practice.js");
 const PostcardWorkshop = require("../postcard-workshop.js");
+const TravelParty = require("../travel-party.js");
 const curriculum = require("../words.js");
 const page = readFileSync(join(__dirname, "../index.html"), "utf8");
 const directionButtons = page.match(/<button\b[^>]*\bdata-dir="[^"]+"[^>]*>/g);
@@ -212,7 +213,7 @@ function harness(initial, options = {}) {
   let availableVoices = options.voices || [{ name: "Audrey", lang: "fr-FR", voiceURI: "Audrey", localService: true }];
   const id = ++nextHarness; let round = 0;
   const context = vm.createContext({
-    ...curriculum, Adventure, WorldData, ProfileStore, StudyGuide, VerbPractice, NumberPractice, PostcardWorkshop, document, localStorage,
+    ...curriculum, Adventure, WorldData, ProfileStore, StudyGuide, VerbPractice, NumberPractice, PostcardWorkshop, TravelParty, document, localStorage,
     UIJa: { apply() {}, ruby: (base, reading) => `<ruby>${base}<rt>${reading}</rt></ruby>`, level: value => value },
     AdventureView: { renderMap() {}, renderScene() {}, renderResult() {}, renderRoundTravel() {}, renderJournal() {}, renderHomePreview() {}, renderNextStep() {}, reactLumo() {} },
     crypto: { randomUUID: () => `harness-${id}-round-${++round}` },
@@ -1304,6 +1305,119 @@ test('talking saves only the current profile’s place-specific conversation and
   assert.equal(restored.run("newProfile('別の旅人','🐰').lumoTalk"), undefined);
 });
 
+test('only the current traveler and screen can equip earned companions and outfits, including after backup', async () => {
+  const h = harness(JSON.stringify({profiles:[legacyProfile(), legacyProfile(2)], active:1}));
+  const homes = [], journals = [];
+  h.context.AdventureView.renderHomePreview = (_, p, handlers) => homes.push(handlers.onParty);
+  h.context.AdventureView.renderJournal = (_, p, handlers) => journals.push(handlers.onParty);
+  h.run('startQuiz(false)');
+  h.finish();
+  h.run("renderHome(); go('scr-home')");
+  const before = h.inspect('DB.profiles'), raw = h.storage.raw;
+  assert.match(h.document.getElementById('journal-count').innerHTML, /キャラ 1\/8/);
+  for (const invalid of [null, {}, {outfitId:'beret', friendId:'cielo'}, {outfitId:'lantern', friendId:'picoli'},
+    {outfitId:'unknown', friendId:'solo'}, {outfitId:'classic', friendId:'unknown'}]) {
+    assert.equal(homes[0](invalid), false);
+  }
+  assert.deepEqual(h.inspect('DB.profiles'), before);
+  assert.equal(h.storage.raw, raw);
+  const choice = {outfitId:'beret', friendId:'picoli'};
+  assert.equal(homes[0](choice), true);
+  choice.friendId = 'solo';
+  assert.deepEqual(h.inspect('prof().travelParty'), {outfitId:'beret', friendId:'picoli'});
+  assert.equal(homes.length, 1, 'saving the choice does not redraw the rest of the home screen');
+  h.run("showJournal('characters')");
+  assert.equal(homes[0](choice), false);
+  const first = {outfitId:'auto', friendId:'picoli'};
+  assert.equal(journals[0](first), true);
+  assert.equal(journals.length, 1);
+  assert.deepEqual(h.inspect('DB.profiles'), [{...before[0], travelParty:first}, before[1]]);
+
+  h.run("go('scr-profile'); renderProfiles()");
+  h.document.getElementById('pgrid').children[1].click();
+  assert.match(h.document.getElementById('journal-count').innerHTML, /キャラ 0\/8/);
+  const second = {outfitId:'classic', friendId:'solo'};
+  assert.equal(homes[0](second), false, 'a previous traveler cannot change the active selection');
+  assert.equal(homes[1](first), false, 'the second traveler has not met Picoli');
+  assert.equal(homes[1](second), true);
+  h.run("showJournal('characters')");
+  assert.equal(journals[0]({outfitId:'auto', friendId:'auto'}), false);
+  const expected = [{...before[0], travelParty:first}, {...before[1], travelParty:second}];
+  assert.deepEqual(JSON.parse(h.storage.raw).profiles, expected);
+  h.document.getElementById('btnexport').click();
+  const imported = harness(null);
+  imported.importText(await h.downloads[0].text());
+  assert.deepEqual(imported.alerts, []);
+  const restored = harness(imported.storage.raw);
+  assert.deepEqual(restored.inspect('DB.profiles'), expected);
+  assert.equal(restored.run('TravelParty.status(prof()).friend'), null);
+  assert.equal(restored.run('TravelParty.status(DB.profiles[0]).friend.id'), 'picoli');
+});
+
+test('failed travel party writes restore both unset and existing choices before retry', () => {
+  const h = harness();
+  let select;
+  h.context.AdventureView.renderHomePreview = (_, p, handlers) => { select = handlers.onParty; };
+  h.run("renderHome(); go('scr-home')");
+  const initial = h.inspect('prof()'), first = {outfitId:'classic', friendId:'solo'};
+  h.storage.fail = true;
+  assert.equal(select(first), false);
+  assert.equal(h.run("Object.hasOwn(prof(), 'travelParty')"), false);
+  assert.deepEqual(h.inspect('prof()'), initial);
+  h.storage.fail = false;
+  assert.equal(select(first), true);
+  const previous = h.run('prof().travelParty'), raw = h.storage.raw;
+  const next = {outfitId:'auto', friendId:'auto'};
+  h.storage.fail = true;
+  assert.equal(select(next), false);
+  assert.equal(h.storage.raw, raw);
+  assert.strictEqual(h.run('prof().travelParty'), previous);
+  assert.ok(h.inspect('storageProblem'));
+  h.storage.fail = false;
+  assert.equal(select(next), true);
+  assert.equal(h.inspect('storageProblem'), null);
+  assert.deepEqual(harness(h.storage.raw).inspect('prof()'), {...initial, travelParty:next});
+});
+
+test('result rewards use correct answers before the first question and newly reached places, independent of XP', () => {
+  const h = harness(), results = [];
+  h.context.AdventureView.renderResult = (_, p, actions) => {
+    const party = TravelParty.status(p);
+    results.push([actions.startUnits, json(actions.newVisits), party.units, party.level]);
+  };
+  h.run('startQuiz(false)');
+  assert.deepEqual(h.inspect('[quiz.startUnits, quiz.newVisits]'), [0, []]);
+  h.finish(i => i !== 0);
+  assert.deepEqual(results[0], [0, ['seine'], 3, 2]);
+  assert.deepEqual(h.inspect('[prof().xp, quiz.earned, quiz.newVisits]'), [5, 3, ['seine']]);
+  const raw = h.storage.raw;
+  h.run('showResult()');
+  assert.deepEqual(results[1], results[0]);
+  assert.equal(h.storage.raw, raw);
+  h.document.getElementById('btnagain').click();
+  assert.deepEqual(h.inspect('[quiz.startUnits, quiz.newVisits]'), [3, []]);
+  h.finish();
+  assert.deepEqual(results[2], [3, ['eiffel'], 13, 2]);
+  assert.equal(h.run("Object.hasOwn(prof(), 'travelParty')"), false, 'earning a choice does not save a preference');
+});
+
+test('a short review can reach the next Lumo outfit without inventing a first visit', () => {
+  for (const [threshold, outfitId] of [[30,'lantern'], [90,'starlight']]) {
+    const p = legacyProfile();
+    for (let i=1; i<threshold; i++) Adventure.addCorrect(p, 'earlier-' + i);
+    const h = harness(JSON.stringify({profiles:[p], active:1}));
+    let reward;
+    h.context.AdventureView.renderResult = (_, profile, actions) => {
+      reward = [actions.startUnits, json(actions.newVisits), TravelParty.status(profile).outfit.id];
+    };
+    h.run("prof().stock=[wkey(WORDS[0])]; startQuiz(true)");
+    h.finish();
+    assert.deepEqual(reward, [threshold-1, [], outfitId]);
+    assert.deepEqual(h.inspect('[prof().adventure.earnedUnits, quiz.earned, prof().xp]'), [threshold, 1, 2]);
+    assert.equal(harness(h.storage.raw).run('TravelParty.status(prof()).outfit.id'), outfitId);
+  }
+});
+
 function openStampWorkshop(h) {
   let onStamp;
   h.context.AdventureView.renderJournal = (_container, _profile, actions) => { onStamp = actions.onStamp; };
@@ -1824,6 +1938,39 @@ test('ordinary reactions rotate around the existing 3, 6 and 9 correct milestone
   }
 });
 
+test('a chosen friend joins only star and balloon celebrations without replacing any Lumo pose', () => {
+  const h = harness();
+  let select;
+  h.context.AdventureView.renderHomePreview = (_, p, handlers) => { select = handlers.onParty; };
+  h.run('startQuiz(false)');
+  h.finish();
+  h.run("renderHome(); go('scr-home')");
+  assert.equal(select({outfitId:'beret', friendId:'picoli'}), true);
+  const friend = h.inspect('TravelParty.status(prof()).friend');
+  assert.equal(friend.id, 'picoli');
+  h.run('startQuiz(false)');
+  const panel = h.document.getElementById('correct-celebration');
+  const poses = ['look-left', 'arrival', 'run', 'correct', 'look-left', 'arrival', 'arrival', 'correct', 'run', 'look-left'];
+  for (let n = 1; n <= 10; n++) {
+    h.answer();
+    assert.ok(panel.innerHTML.includes('class="correct-buddy" src="img/adventure/lumo/' + poses[n-1] + '.png"'));
+    const friends = [...panel.innerHTML.matchAll(/class="party-cheer-friend" src="([^"]+)"/g)];
+    assert.deepEqual(friends.map(match => match[1]), n % 3 === 0 ? [friend.asset] : []);
+    h.run('nextQ()');
+    assert.equal(panel.innerHTML, '');
+  }
+  assert.deepEqual(h.inspect('[prof().xp, prof().adventure.earnedUnits, quiz.newVisits]'), [26, 13, ['eiffel']]);
+  h.run("renderHome(); go('scr-home')");
+  assert.equal(select({outfitId:'auto', friendId:'solo'}), true);
+  h.run('startQuiz(false)');
+  for (let i=0; i<3; i++) {
+    if (i) h.run('nextQ()');
+    h.answer();
+  }
+  assert.match(panel.innerHTML, /correct-special-stars/);
+  assert.doesNotMatch(panel.innerHTML, /party-cheer-friend/);
+});
+
 test('incorrect answers neither trigger a milestone nor reset the accumulated correct total', () => {
   const h = harness();
   h.run('prof().adventure.introCompleted=true; startQuiz(false)');
@@ -2044,12 +2191,14 @@ test('a traveler with every stop visited can loop back to Paris with a chosen co
   const h = harness(JSON.stringify({profiles:[p], active:1}));
   h.run("renderHome(); go('scr-setup')");
   assert.match(visibleMarkup(h.document.getElementById('setup-journey').innerHTML), /マルセイユ.*トロカデロ.*30.*マス/);
+  assert.match(h.document.getElementById('journal-count').innerHTML, /キャラ 8\/8/);
   assert.equal(h.document.getElementById('setup-departure').hidden, true);
   h.run("setup.lv='はなし'; startQuiz(false)");
   for (const progress of [0,10,20]) {
     assert.deepEqual(h.inspect('[quiz.startEdgeId,quiz.revisit,quiz.startProgress,quiz.settings.lv]'),
       ['marseille--trocadero',true,progress,'はなし']);
     h.finish();
+    assert.deepEqual(h.inspect('[quiz.startUnits, quiz.newVisits]'), [p.adventure.earnedUnits + progress, []]);
     h.document.getElementById('btnagain').click();
   }
   assert.deepEqual(h.inspect('[quiz.startEdgeId,prof().adventure.repeatUnits,prof().tour.stage]'),
@@ -2695,6 +2844,7 @@ test('treasure completion takes priority over each ordinary reaction and both mi
     assert.match(panel.innerHTML, /TRÉSOR/);
     assert.match(panel.innerHTML, /data-variant="treasure"/);
     assert.match(panel.innerHTML, /src="img\/adventure\/lumo\/correct\.png"/);
+    assert.doesNotMatch(panel.innerHTML, /party-cheer-friend/);
     assert.doesNotMatch(panel.innerHTML, /correct-special-(stars|balloons)/);
     assert.ok(h.pendingTimerDelays().includes(1100));
     const saved = h.storage.raw;

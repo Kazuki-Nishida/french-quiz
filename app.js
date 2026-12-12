@@ -1,5 +1,5 @@
 "use strict";
-const APP_VER = "v88 · Carnet de voyage";
+const APP_VER = "v89 · Carnet de voyage";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
 const MAX_PROFILES = 6;
@@ -138,13 +138,15 @@ function celebrateCorrect(treasure=false, memory=false){
   };
   const buddy = '<img class="correct-buddy" src="img/adventure/lumo/'+poses[variant]+'.png" width="128" height="172" alt="" draggable="false">';
   if(special){
+    const friend = TravelParty.status(prof()).friend;
+    const cheering = friend ? '<img class="party-cheer-friend" src="'+esc(friend.asset)+'" width="80" height="90" alt="" draggable="false">' : '';
     const tones = ['#eaa33e','#66b6ab','#db8075','#a597cc','#e8c968'];
     const art = variant === 'stars'
       ? Array.from({length:7},(_,i)=>'<i class="correct-comet" style="--slot:'+i+'"></i>').join('')
       : tones.map((tone,i)=>'<i class="correct-balloon" style="--slot:'+i+';--tone:'+tone+'"><b></b><span></span></i>').join('');
     const label = memory ? 'SOUVENIR !' : variant === 'stars' ? 'MAGNIFIQUE !' : 'EN AVANT !';
     const message = memory ? UIJa.ruby('思い出','おもいで')+'ができた！' : variant === 'stars' ? 'すごい！' : 'いい'+UIJa.ruby('調子','ちょうし')+'！';
-    panel.innerHTML='<div class="correct-cheer correct-special correct-special-'+variant+' correct-cheer-'+variant+'" data-variant="'+variant+'"><div class="correct-special-art" aria-hidden="true">'+art+'</div><div class="correct-cheer-character">'+buddy+'</div><div class="correct-cheer-copy"><strong>'+label+'</strong><small>'+message+'</small></div></div>';
+    panel.innerHTML='<div class="correct-cheer correct-special correct-special-'+variant+' correct-cheer-'+variant+'" data-variant="'+variant+'"><div class="correct-special-art" aria-hidden="true">'+art+'</div><div class="correct-cheer-character">'+buddy+cheering+'</div><div class="correct-cheer-copy"><strong>'+label+'</strong><small>'+message+'</small></div></div>';
   }else if(variant === 'treasure'){
     const sparks = Array.from({length:16},(_,i)=>'<i style="--angle:'+(i*22.5)+'deg;--reach:'+(i%2 ? 134 : 104)+'px;--tone:'+(i%3 ? '#ffcc5f' : '#73c9ba')+'">'+(i%2 ? '✦' : '●')+'</i>').join('');
     panel.innerHTML='<div class="correct-burst correct-cheer-treasure" data-variant="treasure"><span class="correct-ring"></span><span class="correct-ring second"></span>'+sparks+'<div class="correct-word">'+buddy+'<span class="correct-crown">👑</span><strong>TRÉSOR !</strong><small>'+UIJa.ruby('宝','たから')+'を'+UIJa.ruby('発見','はっけん')+'！</small></div></div>';
@@ -603,6 +605,15 @@ function tblHTML(tb){
 }
 
 /* ================= ホーム ================= */
+function saveTravelParty(p, screen, selection){
+  if(!p || prof() !== p || current !== screen || !TravelParty.canSelect(p, selection)) return false;
+  const hadParty = Object.hasOwn(p, 'travelParty'), previous = p.travelParty;
+  p.travelParty = {outfitId:selection.outfitId, friendId:selection.friendId};
+  if(save()) return true;
+  if(hadParty) p.travelParty = previous;
+  else delete p.travelParty;
+  return false;
+}
 function renderHome(){
   const p = prof(); if(!p) return;
   document.getElementById('home-xp-total').textContent = p.xp.toLocaleString('ja-JP');
@@ -623,6 +634,7 @@ function renderHome(){
     onMap:id=>showMap(id),
     onSpeak:speak,
     onPostcard:openPlacePostcard,
+    onParty:selection=>saveTravelParty(p, 'scr-home', selection),
     onTalk(placeId, index) {
       p.lumoTalk = { ...p.lumoTalk, [placeId]: index };
       save();
@@ -631,8 +643,8 @@ function renderHome(){
   });
   document.getElementById('home-journey-status').innerHTML = a ? journeyText(p,road) : '旅の記録はそのまま保管中です。教材は引き続き使えます。';
   const places=a ? WorldData.nodes.filter(n=>a.visited[n.id]).length : 0;
-  const characters=a ? WorldData.characters.filter(c=>a.characters?.[c.id]).length : 0;
-  document.getElementById('journal-count').innerHTML=UIJa.ruby('名所','めいしょ')+' '+places+'/'+WorldData.nodes.length+' · キャラ '+characters+'/'+WorldData.characters.length+' · '+UIJa.ruby('乗り物','のりもの')+' '+Adventure.getVehicles(p).filter(v=>v.unlocked).length+'/'+WorldData.vehicles.length;
+  const friends = TravelParty.status(p).friends;
+  document.getElementById('journal-count').innerHTML=UIJa.ruby('名所','めいしょ')+' '+places+'/'+WorldData.nodes.length+' · キャラ '+friends.filter(f=>f.unlocked).length+'/'+friends.length+' · '+UIJa.ruby('乗り物','のりもの')+' '+Adventure.getVehicles(p).filter(v=>v.unlocked).length+'/'+WorldData.vehicles.length;
   document.getElementById('journey-migration').hidden=!(a?.legacyJourney && !a.migrationAcknowledged);
   if(a?.legacyJourney && !a.migrationAcknowledged){
     const r=UIJa.ruby;
@@ -1037,6 +1049,7 @@ function startQuiz(review, settings = setup){
     review, intro, questionLimit, nextStudyCount:Math.min(10, pool.length), profileId:p.id,
     startEdgeId:leg?.edgeId || null, startGuided:!!leg?.guided,
     startProgress:leg?.progressUnits, startRequiredUnits:leg?.requiredUnits,
+    startUnits:adventure?.earnedUnits ?? 0, newVisits:[],
     revisit:!!(leg && adventure.visited[leg.to]),
     guided:!!plan, challenge:!!plan?.challenge, bonusXP:0,
     roundId:typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Date.now()+'-'+Math.random(),
@@ -1314,7 +1327,10 @@ function answer(idx){
   const vehiclesBefore = new Set(Adventure.getVehicles(p).filter(v=>v.unlocked).map(v=>v.id));
   const move = Adventure.addCorrect(p, quiz.roundId+':'+quiz.i, Date.now(), {level:q.w.lv,wordKey:key,review:quiz.review});
   if(move.added) quiz.earned++;
-  if(move.arrived) quiz.arrivals.push(move.arrived);
+  if(move.arrived){
+    quiz.arrivals.push(move.arrived);
+    if(!quiz.revisit) quiz.newVisits.push(move.arrived);
+  }
   if(move.finaleCompleted) quiz.finaleCompleted = true;
   if(move.memoryCompleted){
     quiz.memoryCompleted.push(move.memoryCompleted);
@@ -1524,7 +1540,8 @@ function showResult(){
     onStep(step){ if(stillHere()) sndStep(step); }
   });
   AdventureView.renderResult(document.getElementById('adventure-result'), resultProfile, {
-    ...travel, vehicleUnlocks:quiz.vehicleUnlocks, onJournal:tab=>showJournal(tab || 'characters'),
+    ...travel, startUnits:quiz.startUnits, newVisits:quiz.newVisits,
+    vehicleUnlocks:quiz.vehicleUnlocks, onJournal:tab=>showJournal(tab || 'characters'),
     onSpeak:speak,
     onStamp(placeId, selection){
       return stillHere() && savePostcardStamp(resultProfile, placeId, selection);
@@ -1862,6 +1879,7 @@ function renderJournal(){
     onTab(tab){ journalTab=tab; renderJournal(); },
     onMap(placeId){ showMap(placeId); },
     onSpeak:speak,
+    onParty:selection=>saveTravelParty(p, 'scr-journal', selection),
     onStamp:(placeId, selection)=>savePostcardStamp(p, placeId, selection),
     onVehicle(id){ Adventure.setVehicle(p,id); save(); renderJournal(); },
     onMemory:startMemory,

@@ -61,7 +61,8 @@
     '再開': 'さいかい', '始': 'はじ', '開け': 'あけ', '空': 'そら', '集め': 'あつめ', '選択中': 'せんたくちゅう',
     '積み上げ': 'つみあげ', '残': 'のこ', '楽': 'たの', '一緒': 'いっしょ',
     '確認中': 'かくにんちゅう', '自由': 'じゆう', '同じ': 'おなじ', '別': 'べつ', '紹介': 'しょうかい',
-    '宝物': 'たからもの', '条件': 'じょうけん', '行き': 'いき',
+    '宝物': 'たからもの', '条件': 'じょうけん', '行き': 'いき', '服': 'ふく',
+    '星空': 'ほしぞら', '森': 'もり', '帽': 'ぼう',
     '凱旋門': 'がいせんもん', '美術館': 'びじゅつかん', '大聖堂': 'だいせいどう',
     '点': 'てん', '位置': 'いち', '線': 'せん', '中庭': 'なかにわ',
     '門': 'もん', '年': 'ねん', '完成': 'かんせい', '伝': 'つた',
@@ -151,6 +152,95 @@
   function companion(reaction, extraClass) {
     return '<img class="av-companion ' + (extraClass || '') + '" src="' + companionImage(reaction) + '" alt="" width="128" height="172" draggable="false">';
   }
+  function partyOf(profile) { return window.TravelParty?.status(profile); }
+  function walkingLumo(profile, reaction, extraClass) {
+    const outfit = partyOf(profile)?.outfit;
+    if (!outfit || outfit.id === 'classic' || reaction === 'wrong') return companion(reaction, extraClass);
+    return '<img class="av-companion ' + (extraClass || '') + '" src="' + escape(outfit.asset) + '" data-outfit="' + escape(outfit.id) + '" alt="" width="128" height="172" draggable="false">';
+  }
+  function friendSprite(friend) {
+    return friend ? '<img class="party-friend" src="' + escape(friend.asset) + '" alt="' + escape(friend.name) + '" draggable="false">' : '';
+  }
+  function progressLabel(party) {
+    const next = party.next;
+    if (!next) return ruby('衣装が全部そろったよ！', 'いしょうがぜんぶそろったよ！');
+    return ja('あと' + (next.required - party.units) + '問正解で') + ruby(next.name, next.reading);
+  }
+  function partyEntry(party, handlers) {
+    if (!party || !handlers.onParty) return '';
+    const last = party.outfits[party.level - 1].required;
+    const percent = party.next ? (party.units - last) * 100 / (party.next.required - last) : 100;
+    return '<button type="button" class="party-entry" data-party-open data-av-focus="party" aria-haspopup="dialog">' +
+      '<img src="' + escape(party.outfit.asset) + '" alt=""><span class="party-growth"><b>ルモ <em>Lv.' + party.level + '</em>' +
+      (party.friend ? ' ＋ ' + escape(party.friend.name) : '') + '</b><span class="party-meter"><i style="width:' + percent + '%"></i></span>' +
+      '<small>' + progressLabel(party) + '</small></span><strong>' + ruby('着替え・仲間', 'きがえ・なかま') + ' ›</strong></button>' +
+      '<dialog class="party-dialog" aria-label="ルモの着替えと旅の仲間"></dialog>';
+  }
+  function partyMenu(party, place, mounted) {
+    const { level, outfit, friend, outfitId, friendId } = party;
+    function choice(kind, id, label, item, hint) {
+      const current = (kind === 'outfit' ? outfitId : friendId) === id;
+      const locked = item && !item.unlocked;
+      return '<button type="button" class="' + (item ? 'party-tile' : 'party-option') + '" data-party-choice="' + kind +
+        '" data-pick="' + escape(id) + '" data-av-focus="party-' + kind + '-' + escape(id) + '" aria-pressed="' + current + '"' +
+        (locked ? ' disabled' : '') + '>' + (item ? '<img src="' + escape(item.asset) + '" alt="">' : '') + label +
+        (hint ? '<small>' + hint + '</small>' : '') + '</button>';
+    }
+    const shortNames = { classic: 'いつもの', beret: '旅の', lantern: '森の', starlight: '星空の' };
+    const outfits = party.outfits.map(item => {
+      const prefix = shortNames[item.id];
+      const label = '<span class="party-title">' + ja(prefix) + '</span>' + ja(item.name.slice(prefix.length));
+      return choice('outfit', item.id, label, item,
+        item.unlocked ? '' : ja('あと' + (item.required - party.units) + '問正解'));
+    }).join('');
+    const friends = party.friends.map(item => choice('friend', item.id, item.unlocked ? escape(item.name) : '？？？', item,
+      item.unlocked ? '' : nodeLabel(node(item.placeId)))).join('');
+    return '<div class="party-head"><strong>ルモ <em>Lv.' + level + '</em></strong>' +
+      '<span class="party-pin" aria-hidden="true"><img src="' + escape(outfit.asset) + '" alt="">' +
+      (friend ? '<img src="' + escape(friend.asset) + '" alt="">' : '') + '</span>' +
+      '<button type="button" autofocus data-party-close>とじる ×</button></div><div class="party-content"><div class="party-stage">' +
+      '<img class="party-backdrop" src="' + escape(art(place)) + '" alt=""><img class="party-hero" src="' + escape(outfit.asset) + '" alt="ルモ">' +
+      friendSprite(friend) + '</div><div class="party-caption" role="status">' + ruby(outfit.name, outfit.reading) +
+      (friend ? ' · ' + escape(friend.name) + 'といっしょ' : ' · ' + ja('ひとり旅')) + '</div>' +
+      '<div class="party-row"><h3>' + ruby('ルモの着替え', 'ルモのきがえ') + '</h3>' + choice('outfit', 'auto', ja('新しい服をおまかせ')) + '</div>' +
+      '<div class="party-grid">' + outfits + '</div><p>' + ja('旅で' + party.units + '問正解') + ' · ' + progressLabel(party) + '</p>' +
+      (mounted ? '<p>' + ruby('乗り物を降りると、選んだ服になるよ。','のりものをおりると、えらんだふくになるよ。') + '</p>' : '') +
+      '<div class="party-row"><h3>' + ja('旅の仲間') + '</h3>' + choice('friend', 'auto', ja('新しい仲間と')) +
+      choice('friend', 'solo', ja('ひとり旅')) + '</div><div class="party-grid">' + friends + '</div>' +
+      '<p>' + ruby('ホームの景色で、仲間をタップして話そう！','ホームのけしきで、なかまをタップしてはなそう！') + '</p></div>';
+  }
+  function bindParty(container, profile, handlers, place, refresh) {
+    const dialog = container.querySelector('.party-dialog');
+    if (!dialog) return;
+    let dirty = false;
+    function showChoices() {
+      const party = partyOf(profile);
+      paint(dialog, partyMenu(party, place, selectedVehicle(profile)));
+      connect(dialog, '[data-party-close]', () => dialog.close());
+      connect(dialog, '[data-party-choice]', data => {
+        const key = data.partyChoice === 'outfit' ? 'outfitId' : 'friendId';
+        if (party[key] === data.pick) return;
+        if (!handlers.onParty({ outfitId: party.outfitId, friendId: party.friendId, [key]: data.pick })) {
+          dialog.querySelector('.party-caption').innerHTML = ruby('保存できませんでした。', 'ほぞんできませんでした。');
+          return;
+        }
+        dirty = true;
+        const scroll = dialog.scrollTop;
+        showChoices();
+        dialog.scrollTop = scroll;
+        const animated = modeOf(stateOf(profile)) === 'rich' && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        moveLumo(dialog.querySelector(key === 'friendId' ? '.party-friend' : '.party-hero') || dialog.querySelector('.party-hero'), 'hop', animated);
+      });
+    }
+    connect(container, '[data-party-open]', () => {
+      showChoices();
+      dialog.showModal();
+      dialog.scrollTop = 0;
+    });
+    dialog.addEventListener('close', () => {
+      if (dirty && container.contains(dialog)) refresh();
+    });
+  }
   const lumoSteps = {
     wave: ['rotate(-5deg)', 'rotate(6deg)', 'rotate(-3deg)'],
     look: ['translateY(1px)', 'translateY(-3px) rotate(-5deg)'],
@@ -158,7 +248,7 @@
   };
   function reactLumo(image, pose, gesture, animated) {
     if (!image) return;
-    image.src = ASSETS + 'lumo/' + pose + '.png';
+    if (!image.dataset?.outfit) image.src = ASSETS + 'lumo/' + pose + '.png';
     moveLumo(image, gesture, animated);
   }
   function moveLumo(image, gesture, animated) {
@@ -170,7 +260,7 @@
   }
   function ride(profile, reaction, extraClass) {
     const vehicle = selectedVehicle(profile);
-    if (!vehicle) return companion(reaction, extraClass);
+    if (!vehicle) return walkingLumo(profile, reaction, extraClass);
     return '<span class="av-mounted av-vehicle-' + escape(vehicle.id) + ' ' + (extraClass || '') + '" role="img" aria-label="' + escape(mountedDescription(vehicle)) + '"><img class="av-vehicle-art" src="' + escape(vehicleArt(vehicle, true)) + '" alt="" width="320" height="220" draggable="false"></span>';
   }
   function remainingText(state) {
@@ -286,7 +376,7 @@
     const foundCharacters = Math.max(0, totalCharacters - (status.missingCharacters || []).length), foundVehicles = Math.max(0, totalVehicles - (status.missingVehicles || []).length);
     const title = status.completed ? 'ことばの王冠を発見！' : status.active ? '宝箱まであと' + Math.max(0, status.requiredCorrect - status.progress) + '問正解' : status.unlocked ? '城への準備がそろった！' : '城への準備';
     const action = status.completed ? '宝物を見る' : status.active ? '宝探しの続きを見る' : status.unlocked ? '宝探しの紹介を見る' : '宝探しの条件を見る';
-    return '<div class="av-goal-compact"><div><span class="av-eyebrow">' + ja('最後の宝探し') + '</span><strong>' + ja(title) + '</strong><p><span>キャラ ' + foundCharacters + ' / ' + totalCharacters + '</span><span>' + ja('乗り物') + ' ' + foundVehicles + ' / ' + totalVehicles + '</span></p></div><button type="button" class="av-inline-button" data-finale-details data-av-focus="finale-details-link">' + ja(action) + ' →</button></div>';
+    return '<div class="av-goal-compact"><div><span class="av-eyebrow">' + ja('最後の宝探し') + '</span><strong>' + ja(title) + '</strong><p><span>' + ja('宝探しの') + 'キャラ ' + foundCharacters + ' / ' + totalCharacters + '</span><span>' + ja('乗り物') + ' ' + foundVehicles + ' / ' + totalVehicles + '</span></p></div><button type="button" class="av-inline-button" data-finale-details data-av-focus="finale-details-link">' + ja(action) + ' →</button></div>';
   }
   function focusFinaleDetails(container) {
     const card = container && container.querySelector('#av-finale-details');
@@ -356,6 +446,9 @@
     }
     const lines = catalog().sceneryLines?.[place.id] || [];
     const actor = lines.length ? '<button type="button" class="av-home-hello" aria-label="ルモと話す" data-av-focus="lumo-hello" data-lumo-hello>' + ride(profile, 'idle') + '<span class="av-hello-label">' + ja('ルモと話す') + '</span></button>' : ride(profile, 'idle');
+    const party = partyOf(profile), friend = party?.friend;
+    const visitor = friend && lines.length ? '<button type="button" class="party-hello" aria-label="' + escape(friend.name) + 'と話す" data-friend-hello>' +
+      '<span>' + escape(friend.name) + '</span>' + friendSprite(friend) + '</button>' : '';
     const savedIndex = profile.lumoTalk?.[place.id];
     let lineIndex = Number.isInteger(savedIndex) && savedIndex >= 0 && savedIndex < lines.length ? savedIndex : -1;
     let line = lines[lineIndex] || ['Bonjour !', 'こんにちは！'];
@@ -366,16 +459,28 @@
     const preview = '<div class="av-home-preview av-mode-' + modeOf(state) + '">';
     const scene = '<div class="av-home-landscape' + memoryClass(active) + '"><img class="av-scene-art" src="' + escape(art(place)) +
       '" alt="' + escape(place.name + 'のイラスト') + '" width="960" height="300">' + memorySky(active) +
-      '<span class="av-home-location">' + ja(placeCaption) + nodeLabel(place) + '</span>' + actor +
+      '<span class="av-home-location">' + ja(placeCaption) + nodeLabel(place) + '</span>' + actor + visitor +
       '<span class="av-home-transport">' + (transport ? ruby(transport.name, transport.reading) : ja('徒歩の旅')) + '</span></div>';
-    paint(container, preview + scene + itinerary + saying + (handlers.extras ? '' : more) + '</div>');
+    paint(container, preview + scene + itinerary + saying + partyEntry(party, handlers) + (handlers.extras ? '' : more) + '</div>');
+    bindParty(container, profile, handlers, place, () => renderHomePreview(container, profile, handlers));
     if (handlers.extras) paint(extras, preview + more + '</div>');
     bindDetour(extras, place, handlers);
+    let turns = 0;
+    const say = speaker => {
+      container.querySelector('.av-quote-text').innerHTML = quoteText();
+      container.querySelector('[data-lumo-speak]')?.setAttribute('aria-label', speaker + 'のひとことをフランス語で聞く');
+      handlers.onSpeak?.(line[0]);
+    };
+    connect(container, '[data-friend-hello]', () => {
+      line = friend.lines[turns++ % friend.lines.length];
+      say(friend.name);
+      const animated = modeOf(state) === 'rich' && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      moveLumo(container.querySelector('.party-friend'), turns % 2 ? 'hop' : 'wave', animated);
+    });
     connect(container, '[data-lumo-hello]', () => {
       lineIndex = (lineIndex + 1) % lines.length;
       line = lines[lineIndex];
-      container.querySelector('.av-quote-text').innerHTML = quoteText();
-      handlers.onSpeak?.(line[0]);
+      say('ルモ');
       handlers.onTalk?.(place.id, lineIndex);
       const motion = modeOf(state) === 'rich' && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       const poses = [['look-up', 'look'], ['arrival', 'wave'], ['look-left', 'look'], ['correct', 'hop']];
@@ -689,7 +794,8 @@
     const equipped = displayed.id === current.id;
     const sceneClass = 'av-transport-scene av-boarding-' + escape(displayed.id) +
       (equipped && ui.boarding === current.id && modeOf(state) === 'rich' ? ' is-boarding' : '');
-    const image = displayed.id === 'walk' ? companionImage('idle') : vehicleArt(displayed);
+    const onFoot = partyOf(profile)?.outfit.asset || companionImage('idle');
+    const image = displayed.id === 'walk' ? onFoot : vehicleArt(displayed);
     const stage = equipped ? '<div class="' + sceneClass + '"><img class="av-scene-art" src="' + escape(art(place)) +
       '" alt="" width="960" height="300"><span class="av-home-location">' + ja(state.activeLeg ? '出発地 · ' : '現在地 · ') + nodeLabel(place) +
       '</span><span class="av-transport-passenger">' + ride(profile, 'idle') + '</span></div>' :
@@ -708,7 +814,7 @@
       '<p>' + ja(description) + '</p>' + action + '</figcaption></figure>';
     const buttons = choices.map(item => {
       const ownedLabel = item.id === current.id ? '使用中' : item.unlocked ? '使える' : 'あと' + count(item.remainingUnits) + '問';
-      const illustration = item.id === 'walk' ? companionImage('idle') : vehicleArt(item);
+      const illustration = item.id === 'walk' ? onFoot : vehicleArt(item);
       return '<button type="button" class="av-transport-option" data-inspect-vehicle="' + escape(item.id) + '" data-av-focus="inspect-' + escape(item.id) +
         '" aria-controls="av-transport-detail" aria-pressed="' + (item.id === displayed.id) + '"><img src="' + escape(illustration) +
         '" alt="" width="96" height="66"><strong>' + ruby(item.name, item.reading) + '</strong><small>' + ja(ownedLabel) + '</small></button>';
@@ -720,10 +826,30 @@
     mare: ['潮の小瓶', 'しおのこびん', '小さな貝がころん。波打ち際に、青いケープが見えたよ。', 'ちいさなかいがころん。なみうちぎわに、あおいケープがみえたよ。'],
     plume: ['羽ペンと手帳', 'はねペンとてちょう', '開いたページにお城の絵。さっきまで、ここで誰かが描いていたみたい。', 'ひらいたページにおしろのえ。さっきまで、ここでだれかがえがいていたみたい。'],
     sol: ['小さな帆の帽子', 'ちいさなほのぼうし', '港の風を受けて、小さな帆が揺れた。あれは誰の帽子かな？', 'みなとのかぜをうけて、ちいさなほがゆれた。あれはだれのぼうしかな？'],
-    miro: ['花飾りの手鏡', 'はなかざりのてかがみ', '宮殿の窓から届いた光が、小さな鏡で跳ね返ったよ。', 'きゅうでんのまどからとどいたひかりが、ちいさなかがみではねかえったよ。']
+    miro: ['花飾りの手鏡', 'はなかざりのてかがみ', '宮殿の窓から届いた光が、小さな鏡で跳ね返ったよ。', 'きゅうでんのまどからとどいたひかりが、ちいさなかがみではねかえったよ。'],
+    picoli: ['青い羽と手紙', 'あおいはねとてがみ', '橋の上に、きみあての手紙が一通。だれが届けてくれたのかな？', 'はしのうえに、きみあてのてがみがいっつう。だれがとどけてくれたのかな？'],
+    lilane: ['虹色の足あと', 'にじいろのあしあと', '絵の具の足あとが、中庭まで続いているよ。', 'えのぐのあしあとが、なかにわまでつづいているよ。'],
+    cielo: ['金の望遠鏡', 'きんのぼうえんきょう', '星をのぞく長い耳が、屋根の上でぴょこん！', 'ほしをのぞくながいみみが、やねのうえでぴょこん！']
   };
+  // These encounters come from visits, independently of the five castle keys.
+  function journalCharacters(party) {
+    const stories = {
+      picoli: ['セーヌ川を飛ぶ配達屋さん。絵はがきを届けるのが大すき。','セーヌがわをとぶはいたつやさん。えはがきをとどけるのがだいすき。'],
+      lilane: ['絵筆をにぎる小さな画家。絵をかくと、ひげも七色に！','えふでをにぎるちいさながか。えをかくと、ひげもなないろに！'],
+      cielo: ['望遠鏡で夜空を旅するよ。星をつないで、うさぎを探しているんだ。','ぼうえんきょうでよぞらをたびするよ。ほしをつないで、うさぎをさがしているんだ。']
+    };
+    return (party?.friends || characters()).map(person => {
+      const story = stories[person.id];
+      return story ? { ...person, description: story[0], descriptionReading: story[1], byVisit: true } :
+        characters().find(original => original.id === person.id);
+    });
+  }
+  function metCharacter(person, state) {
+    return person.byVisit ? person.unlocked : !!state?.characters?.[person.id];
+  }
   function characterPicture(person, met) {
     const clue = characterClues[person.id];
+    if (person.byVisit) return '<img class="av-encounter-picture' + (met ? '' : ' party-mystery') + '" src="' + escape(person.asset) + '" alt="' + escape(met ? person.name : clue[0]) + '" width="230" height="270">';
     const src = met ? person.asset : ASSETS + 'char-' + person.id + '-clue.svg';
     return '<img class="av-encounter-picture" src="' + escape(src + '?v=66') + '" alt="' + escape(met ? person.name : clue[0]) + '" width="230" height="' + (met ? '270' : '230') + '">';
   }
@@ -769,8 +895,8 @@
     const state = stateOf(profile), status = health(profile), isVisited = visited(state, place.id), here = state && state.currentNodeId === place.id;
     const active = state && state.activeLeg && state.activeLeg.to === place.id;
     const edge = edges().find(item => item.from === (state && state.currentNodeId) && item.to === place.id);
-    const person = characters().find(item => item.placeId === place.id);
-    const met = person && state && state.characters && state.characters[person.id];
+    const person = journalCharacters(partyOf(profile)).find(item => item.placeId === place.id);
+    const met = person && metCharacter(person, state);
     let action = '';
     if (guidedRoad?.to === place.id) action = '<button type="button" class="av-detail-primary" data-action="study">' + ja('ルモとすごろく') + '<span>' + count(guidedRoad.cost) + ' マス</span></button>';
     else if (here && !state.activeLeg || active) action = '<button type="button" class="av-detail-primary" data-action="study">' + ja('この旅で学習する') + ' <span aria-hidden="true">→</span></button>';
@@ -981,11 +1107,11 @@
     pocketRoute(options.pocket, profile, leg, fromUnits, memory, inStory, nextRoad);
     const destination = nextRoad ? ja('次の行き先') + ' · ' + nodeLabel(node(nextRoad.to)) : ja(footer);
     paint(container, '<div class="av-scene-panel av-mode-' + mode + ' av-reaction-' + reaction + (options.animate === false ? ' av-static-render' : '') + '">' + (options.showHeading ? '<div class="av-study-heading"><span class="av-subject">' + ja(options.subject || 'フランス語') + '</span><span class="av-question-count"><b>' + count(options.questionIndex) + '</b> / ' + count(options.questionCount) + '</span></div>' : '') +
-      '<div class="av-scene av-landmark-scene' + memoryClass(memory) + (selectedVehicle(profile) ? ' av-mounted-scene' : '') + (changed ? ' av-scenery-change' : '') + '">' + scenery + memorySky(memory) + '<span class="av-scene-location">' + (memory ? memoryLabel(memory) : ja(label)) + '</span><div class="av-speech" role="status" aria-live="polite">' + ja(message) + '</div>' + ride(profile, reaction) + '<span class="av-spark av-spark-one" aria-hidden="true">✦</span><span class="av-spark av-spark-two" aria-hidden="true">✧</span></div>' +
+      '<div class="av-scene av-landmark-scene' + memoryClass(memory) + (selectedVehicle(profile) ? ' av-mounted-scene' : '') + (changed ? ' av-scenery-change' : '') + '">' + scenery + memorySky(memory) + '<span class="av-scene-location">' + (memory ? memoryLabel(memory) : ja(label)) + '</span><div class="av-speech" role="status" aria-live="polite">' + ja(message) + '</div>' + ride(profile, reaction) + friendSprite(partyOf(profile)?.friend) + '<span class="av-spark av-spark-one" aria-hidden="true">✦</span><span class="av-spark av-spark-two" aria-hidden="true">✧</span></div>' +
       route + '<div class="av-scene-footer"><span>' + destination + '</span>' + (stamp || progress) + '</div></div>');
   }
   function characterCard(person, state, result, wordLabel) {
-    const registration = state && state.characters && state.characters[person.id], met = !!registration, place = node(person.placeId);
+    const met = metCharacter(person, state), place = node(person.placeId);
     const clue = characterClues[person.id];
     const title = met ? escape(person.name) : ruby(clue[0], clue[1]);
     const description = met ? ruby(person.description, person.descriptionReading) : ruby(clue[2], clue[3]);
@@ -1091,7 +1217,7 @@
       const image = '<img class="' + picture.imageClass + '" src="' + escape(picture.image) + '" alt="' + escape(picture.alt) + '">';
       const stage = trip ? '<div class="av-trip-stage' + (animated ? ' is-animated' : '') + '" data-site="' + escape(trip.place.id) + '">' +
         '<div class="av-trip-sky' + memoryClass(trip.memory) + '">' + image + picture.sky + '</div>' +
-        '<button type="button" data-trip-play aria-label="景色をタップしてルモを呼ぶ"><span>' + companion('idle') + '</span></button></div>' : image;
+        '<button type="button" data-trip-play aria-label="景色をタップしてルモを呼ぶ"><span>' + walkingLumo(profile, 'idle') + '</span></button></div>' : image;
       const canStamp = picture.place && !picture.place.fictional;
       dialog.innerHTML = '<header><div><small lang="fr">' + escape(picture.french) + '</small><h2 id="' + (trip ? 'av-trip-title' : 'av-postcard-title') + '">' + picture.name +
         '</h2></div><button type="button" class="av-postcard-close" autofocus>' + ruby('閉じる', 'とじる') + ' ×</button></header>' +
@@ -1137,10 +1263,11 @@
       journalMemory.set(container, ui);
     }
     const placeCount = nodes().filter(item => visited(state, item.id)).length;
-    const charCount = characters().filter(item => state && state.characters && state.characters[item.id]).length;
-    const tabDefinitions = [{ id: 'places', name: '名所', count: placeCount, total: nodes().length }, { id: 'characters', name: 'キャラ', count: charCount, total: characters().length }, { id: 'vehicles', name: '乗り物', count: vehicles.filter(item => item.unlocked).length, total: vehicles.length }, { id: 'memories', name: '思い出', count: memories.collectedCount, total: memories.total }];
+    const party = partyOf(profile), roster = journalCharacters(party);
+    const charCount = roster.filter(person => metCharacter(person, state)).length;
+    const tabDefinitions = [{ id: 'places', name: '名所', count: placeCount, total: nodes().length }, { id: 'characters', name: 'キャラ', count: charCount, total: roster.length }, { id: 'vehicles', name: '乗り物', count: vehicles.filter(item => item.unlocked).length, total: vehicles.length }, { id: 'memories', name: '思い出', count: memories.collectedCount, total: memories.total }];
     const tabs = '<div class="av-journal-tabs" role="tablist" aria-label="図鑑の種類">' + tabDefinitions.map(item => '<button type="button" role="tab" id="av-tab-' + item.id + '" aria-controls="av-journal-content" aria-selected="' + (tab === item.id) + '" tabindex="' + (tab === item.id ? 0 : -1) + '" data-tab="' + item.id + '" data-av-focus="tab-' + item.id + '">' + '<span class="av-tab-label">' + ja(item.name) + '</span><span class="av-tab-count">' + item.count + ' / ' + item.total + '</span></button>').join('') + '</div>';
-    const cards = tab === 'memories' ? memoryJournal(profile, ui, handlers) : tab === 'vehicles' ? transportJournal(profile, vehicles, ui) : tab === 'characters' ? characters().map(person => characterCard(person, state, false, handlers.wordLabel)).join('') : nodes().map(place => {
+    const cards = tab === 'memories' ? memoryJournal(profile, ui, handlers) : tab === 'vehicles' ? transportJournal(profile, vehicles, ui) : tab === 'characters' ? partyEntry(party, handlers) + roster.map(person => characterCard(person, state, false, handlers.wordLabel)).join('') : nodes().map(place => {
       const found = visited(state, place.id), record = found && state.visited[place.id];
       const zoomLabel = found ? '絵はがきを広げる' : '景色を下見する';
       const action = found ? 'data-postcard' : 'data-preview-place';
@@ -1155,6 +1282,7 @@
         (found ? learningCard(record.learning, handlers.wordLabel) + placeSources(place) : '') + '<button type="button" class="av-inline-button" data-open-place="' + escape(place.id) + '">' + ja('地図で場所を見る') + ' →</button></div></article>';
     }).join('');
     paint(container, '<section class="av-journal av-mode-' + modeOf(state) + '"><header><p class="av-eyebrow">CARNET DE VOYAGE</p><h2>' + ja(tab === 'memories' ? '仲間との思い出めぐり' : 'わたしの旅の図鑑') + '</h2><p>' + (tab === 'places' ? ruby('気になる景色を開いて、自分のスタンプで絵はがきを作ろう。', 'きになるけしきをひらいて、じぶんのスタンプでえはがきをつくろう。') : ja(tab === 'memories' ? '同じ街にも、新しい眺めが待っている。' : tab === 'vehicles' ? '絵を選んで乗り物を見よう。手に入れたら、ここで乗りかえられるよ。' : '各地で出会ったキャラが、この図鑑に集まります。')) + '</p></header>' + tabs + '<div class="' + (tab === 'memories' ? 'av-memory-content' : 'av-journal-cards') + '" id="av-journal-content" role="tabpanel" aria-labelledby="av-tab-' + tab + '">' + cards + '</div>' + (tab === 'places' || tab === 'vehicles' ? '<dialog class="av-postcard-dialog" aria-labelledby="av-postcard-title"></dialog>' : '') + '</section>');
+    if (tab === 'characters') bindParty(container, profile, handlers, safePlace(state), () => renderJournal(container, profile, handlers));
     if (tab === 'places' || tab === 'vehicles') bindPictureViewer(container, profile, handlers);
     const changeTab = next => { if (handlers.onTab) handlers.onTab(next); else renderJournal(container, profile, Object.assign({}, handlers, { tab: next })); };
     connect(container, '[data-tab]', data => changeTab(data.tab));
@@ -1220,7 +1348,7 @@
         nodeLabel(place) + 'へ</span></span><h3 aria-label="到着まで あと ' + route.remainingUnits + ' マス">' +
         ja('到着まで あと') + ' <b>' + hopDigits(left - route.remainingUnits, left, -1) + '</b> マス</h3></div>';
     return '<div class="av-arrival-banner"><img class="av-arrival-view" src="' + escape(art(place)) + '" alt="">' +
-      message + '<div class="av-follow-actor" aria-hidden="true">' + ride(profile, arrived ? 'arrival' : 'idle') + '</div>' +
+      message + '<div class="av-follow-actor" aria-hidden="true">' + ride(profile, arrived ? 'arrival' : 'idle') + friendSprite(partyOf(profile)?.friend) + '</div>' +
       '<div class="av-follow-road" aria-hidden="true"><div class="av-follow-camera"><div class="av-follow-track">' + stones +
       '</div></div></div></div>';
   }
@@ -1331,7 +1459,14 @@
     const memory = memoryRewards.at(-1) || activeMemory(profile);
     const arrived = arrivals.length > 0, place = memory ? node(memory.placeId) : (finaleCompleted || finale.active) && definition ? definition : arrived ? node(arrivals[arrivals.length - 1]) : safePlace(state);
     const revisit = arrived && options.revisit, firstVisit = arrived && !revisit;
-    const encounters = characters().filter(person => firstVisit && arrivals.includes(person.placeId) && state && state.characters && state.characters[person.id]);
+    const party = partyOf(profile);
+    const firstStops = Array.isArray(options.newVisits) ? options.newVisits : firstVisit ? arrivals : [];
+    const encounters = journalCharacters(party).filter(person => firstStops.includes(person.placeId) && metCharacter(person, state));
+    const earnedOutfits = party?.outfits.filter(item => item.unlocked && item.required > options.startUnits) || [];
+    const growth = earnedOutfits.map(item => '<div class="party-unlock av-mode-' + mode + '"><img src="' + escape(item.asset) + '" alt="">' +
+      '<div><small>ルモ Lv.' + (party.outfits.indexOf(item) + 1) + '</small><strong>' + ruby(item.name, item.reading) + ja('を手に入れた！') + '</strong></div></div>').join('');
+    const invitation = (growth || encounters.length) && options.onJournal ? '<button type="button" class="av-detail-primary" data-result-party>' +
+      ruby('着替え・仲間', 'きがえ・なかま') + ' →</button>' : '';
     const newVehicles = vehicleList(profile).filter(vehicle => vehicle.unlocked && Array.isArray(options.vehicleUnlocks) && options.vehicleUnlocks.includes(vehicle.id));
     const heading = memoryRewards.length ? '仲間との思い出ができた！' : memory ? memory.name : finaleCompleted ? '宝箱を開けた！' : arrived ? nodeName(place.id) + (revisit ? 'を再訪！' : 'に到着！') : finale.active ? '空の城へ、一歩ずつ' : state?.activeLeg ? nodeName(state.activeLeg.to) + 'へ移動中' : '次の旅への準備';
     const treasure = finaleCompleted ? '<div class="av-treasure-display av-result-treasure"><img src="' + escape((definition.treasureAsset || ASSETS + 'treasure-crown.svg') + '?v=66') + '" alt="' + escape(definition.treasureName || 'ことばの王冠') + '" width="320" height="220"><div><p class="av-eyebrow">' + ja('最後の宝探しを達成') + '</p><h3>' + ruby(definition.treasureName || 'ことばの王冠', definition.treasureReading) + '</h3><p>' + ja('出会った仲間、乗り物、集めた言葉。全部がこの宝箱につながったよ。') + '</p></div></div>' : '';
@@ -1342,8 +1477,9 @@
       '" aria-haspopup="dialog" aria-label="' + escape(place.name) + 'の景色を大きくしてルモと遊ぶ"><span><b aria-hidden="true">⤢</b> ' +
       ruby('景色で遊ぶ','けしきであそぶ') + '</span></button>';
     const resultDialog = '<dialog class="av-postcard-dialog av-trip-dialog" aria-labelledby="av-trip-title"></dialog>';
-    paint(container, '<section class="av-result av-mode-' + mode + (arrived || finaleCompleted || memoryRewards.length ? ' av-reaction-arrival' : '') + '" aria-label="旅の記録"><div class="av-result-landscape' + memoryClass(memory) + '"><img class="av-scene-art" src="' + escape(art(place)) + '" alt="' + escape(place.name) + '" width="960" height="300">' + memorySky(memory) + ride(profile, arrived || finaleCompleted || memoryRewards.length ? 'arrival' : 'idle') + (firstVisit && !memory && !finale.active && !finaleCompleted && visited(state, place.id) ? placeSeal(place) : '') + '<span class="av-result-tag">' + (memory ? 'SOUVENIRS DE VOYAGE' : finaleCompleted ? 'TRÉSOR DÉCOUVERT' : finale.active ? 'LE DERNIER TRÉSOR' : revisit ? 'BON RETOUR' : arrived ? 'NOUVELLE ESCALE' : 'EN CHEMIN') + '</span>' + resultOpener + '</div><div class="av-result-copy"><p class="av-eyebrow">' + ja(memory ? '仲間との思い出めぐり' : finaleCompleted ? '空想の物語' : '今回の旅') + '</p><h3>' + ja(heading) + '</h3><p>' + ja(summary) + '</p>' + treasure + (firstVisit && !finaleCompleted && state && state.visited[place.id] ? learningCard(state.visited[place.id].learning) : '') + '</div></section>' + rewards + (encounters.length ? '<section class="av-result-encounters"><h3>' + ja('旅先で、新しい出会い') + '</h3>' + encounters.map(person => characterCard(person, state, true)).join('') + '</section>' : '') + vehicleRewards + resultDialog);
+    paint(container, '<section class="av-result av-mode-' + mode + (arrived || finaleCompleted || memoryRewards.length ? ' av-reaction-arrival' : '') + '" aria-label="旅の記録"><div class="av-result-landscape' + memoryClass(memory) + '"><img class="av-scene-art" src="' + escape(art(place)) + '" alt="' + escape(place.name) + '" width="960" height="300">' + memorySky(memory) + friendSprite(party?.friend) + ride(profile, arrived || finaleCompleted || memoryRewards.length ? 'arrival' : 'idle') + (firstVisit && !memory && !finale.active && !finaleCompleted && visited(state, place.id) ? placeSeal(place) : '') + '<span class="av-result-tag">' + (memory ? 'SOUVENIRS DE VOYAGE' : finaleCompleted ? 'TRÉSOR DÉCOUVERT' : finale.active ? 'LE DERNIER TRÉSOR' : revisit ? 'BON RETOUR' : arrived ? 'NOUVELLE ESCALE' : 'EN CHEMIN') + '</span>' + resultOpener + '</div><div class="av-result-copy"><p class="av-eyebrow">' + ja(memory ? '仲間との思い出めぐり' : finaleCompleted ? '空想の物語' : '今回の旅') + '</p><h3>' + ja(heading) + '</h3><p>' + ja(summary) + '</p>' + treasure + (firstVisit && !finaleCompleted && state && state.visited[place.id] ? learningCard(state.visited[place.id].learning) : '') + '</div></section>' + growth + rewards + (encounters.length ? '<section class="av-result-encounters"><h3>' + ja('旅先で、新しい出会い') + '</h3>' + encounters.map(person => characterCard(person, state, true)).join('') + '</section>' : '') + invitation + vehicleRewards + resultDialog);
     bindPictureViewer(container, profile, options, { place, memory });
+    connect(container, '[data-result-party]', () => options.onJournal('characters'));
     connect(container, '[data-open-place]', data => { if (options.onMap) options.onMap(data.openPlace); });
     connect(container, '[data-result-vehicles]', () => { if (options.onJournal) options.onJournal('vehicles'); });
     connect(container, '[data-result-memories]', () => { if (options.onJournal) options.onJournal('memories'); });
