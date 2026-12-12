@@ -1,5 +1,5 @@
 "use strict";
-const APP_VER = "v87 · Carnet de voyage";
+const APP_VER = "v88 · Carnet de voyage";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
 const MAX_PROFILES = 6;
@@ -1526,8 +1526,8 @@ function showResult(){
   AdventureView.renderResult(document.getElementById('adventure-result'), resultProfile, {
     ...travel, vehicleUnlocks:quiz.vehicleUnlocks, onJournal:tab=>showJournal(tab || 'characters'),
     onSpeak:speak,
-    onStamp(placeId, stampId){
-      return stillHere() && savePostcardStamp(resultProfile, placeId, stampId);
+    onStamp(placeId, selection){
+      return stillHere() && savePostcardStamp(resultProfile, placeId, selection);
     },
     onDisplayMemory:displayMemory, wordLabel:memoryWordLabel
   });
@@ -1835,12 +1835,21 @@ function openPlacePostcard(placeId){
     opener.click();
   }
 }
-function savePostcardStamp(p, placeId, stampId){
-  if(prof() !== p || !WorldData.getNode(placeId) || !PostcardWorkshop.isStamp(stampId)) return false;
+function savePostcardStamp(p, placeId, selection){
+  if(!p || prof() !== p || !WorldData.getNode(placeId) || !PostcardWorkshop.isSelection(selection)) return false;
   const previous = p.postcardStamps;
   if(previous != null && (typeof previous !== 'object' || Array.isArray(previous))) return false;
   const hadStamps = Object.hasOwn(p, 'postcardStamps');
-  p.postcardStamps = {...previous, [placeId]:stampId};
+  const next = {...previous};
+  if(Array.isArray(selection) && selection.length === 0){
+    if(!Object.hasOwn(next, placeId)) return true;
+    delete next[placeId];
+  }else{
+    // Keep single stamps compatible with older backups and own the ordered list.
+    next[placeId] = Array.isArray(selection) ? [...selection] : selection;
+  }
+  if(Object.keys(next).length) p.postcardStamps = next;
+  else delete p.postcardStamps;
   if(save()) return true;
   if(hadStamps) p.postcardStamps = previous;
   else delete p.postcardStamps;
@@ -1853,7 +1862,7 @@ function renderJournal(){
     onTab(tab){ journalTab=tab; renderJournal(); },
     onMap(placeId){ showMap(placeId); },
     onSpeak:speak,
-    onStamp:(placeId, stampId)=>savePostcardStamp(p, placeId, stampId),
+    onStamp:(placeId, selection)=>savePostcardStamp(p, placeId, selection),
     onVehicle(id){ Adventure.setVehicle(p,id); save(); renderJournal(); },
     onMemory:startMemory,
     onPauseMemory(){ Adventure.pauseMemory(p); save(); renderJournal(); },

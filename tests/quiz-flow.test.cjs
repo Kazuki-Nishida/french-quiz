@@ -1333,15 +1333,19 @@ test('arrival postcards share journal stamps and speech without replaying a roun
   assert.deepEqual(JSON.parse(h.storage.raw).profiles, expected);
   assert.deepEqual(h.inspect('quiz'), round);
   assert.equal(h.inspect('current'), 'scr-result');
+  const trio = ['paw', 'balloon', 'croissant'];
+  assert.equal(first.onStamp('seine', trio), true);
+  assert.deepEqual(h.inspect('prof().postcardStamps'), {seine:trio});
+  assert.deepEqual(h.inspect('quiz'), round);
 
   h.document.getElementById('btnagain').click();
   assert.deepEqual(h.inspect('[current, quiz.qs.length, quiz.i, quiz.startEdgeId, prof().xp, prof().adventure.earnedUnits]'),
     ['scr-quiz', 10, 0, 'seine--eiffel', 20, 10]);
   assert.equal(first.onStamp('seine', 'star'), false);
   h.finish();
-  assert.equal(first.onStamp('seine', 'star'), false, 'a previous round must stay inactive on a later result screen');
+  assert.equal(first.onStamp('seine', []), false, 'a previous round must stay inactive on a later result screen');
   assert.deepEqual(h.inspect('[prof().xp, prof().adventure.earnedUnits, prof().postcardStamps]'),
-    [40, 20, {seine:'heart'}]);
+    [40, 20, {seine:trio}]);
   assert.equal(results[1].onStamp('eiffel', 'star'), true);
   const journal = openStampWorkshop(h);
   assert.equal(results[1].onStamp('eiffel', 'sun'), false);
@@ -1387,7 +1391,9 @@ test('postcard stamps stay with the right traveler through switching, backup, im
   assert.equal(first('seine', 'sun'), true);
   assert.equal(first('eiffel', 'heart'), true);
   assert.equal(first('seine', 'star'), true);
-  const expectedFirst = {...before[0], postcardStamps:{seine:'star', eiffel:'heart'}};
+  const trio = ['sun', 'paw', 'croissant'];
+  assert.equal(first('caen', trio), true);
+  const expectedFirst = {...before[0], postcardStamps:{seine:'star', eiffel:'heart', caen:trio}};
   assert.deepEqual(h.inspect('DB.profiles'), [expectedFirst, before[1]]);
 
   h.run("go('scr-profile'); renderProfiles()");
@@ -1395,9 +1401,13 @@ test('postcard stamps stay with the right traveler through switching, backup, im
   const second = openStampWorkshop(h);
   const raw = h.storage.raw;
   assert.equal(first('seine', 'heart'), false);
+  assert.equal(first('caen', []), false);
+  assert.equal(first('caen', ['heart', 'balloon']), false);
   assert.equal(h.storage.raw, raw);
   assert.equal(second('seine', 'sun'), true);
-  const expected = [expectedFirst, {...before[1], postcardStamps:{seine:'sun'}}];
+  const pair = ['balloon', 'star'];
+  assert.equal(second('caen', pair), true);
+  const expected = [expectedFirst, {...before[1], postcardStamps:{seine:'sun', caen:pair}}];
   assert.deepEqual(h.inspect('DB.profiles'), expected);
   h.document.getElementById('btnexport').click();
   const backup = await h.downloads[0].text();
@@ -1408,6 +1418,65 @@ test('postcard stamps stay with the right traveler through switching, backup, im
   const reloaded = harness(receiver.storage.raw);
   assert.deepEqual(reloaded.inspect('DB.profiles'), expected);
   assert.equal(reloaded.inspect('prof().id'), 2);
+});
+
+test('only canonical postcard selections are saved and the workshop cannot mutate them later', () => {
+  const legacy = {...legacyProfile(), postcardStamps:{eiffel:'sun'}};
+  const h = harness(JSON.stringify({profiles:[legacy], active:1}));
+  const stamp = openStampWorkshop(h);
+  const before = h.inspect('prof()'), raw = h.storage.raw, writes = h.storage.writes;
+  assert.deepEqual(before.postcardStamps, {eiffel:'sun'});
+  for (const invalid of [null, undefined, false, 1, '', 'unknown', {0:'sun', length:2},
+    ['sun'], ['heart', 'heart'], ['sun', 'star', 'sun'], ['star', 'unknown'],
+    ['paw', ['heart']], ['sun', 'star', 'paw', 'croissant'], ['sun', , 'paw'], new Array(2)]) {
+    assert.equal(stamp('eiffel', invalid), false, JSON.stringify(invalid));
+  }
+  assert.equal(stamp('sky-castle', ['sun', 'star']), false);
+  assert.equal(stamp('__proto__', []), false);
+  assert.equal(stamp('caen', []), true, 'clearing a blank card is a no-op');
+  assert.deepEqual(h.inspect('prof()'), before);
+  assert.equal(h.storage.raw, raw);
+  assert.equal(h.storage.writes, writes);
+
+  const selection = ['paw', 'star'];
+  assert.equal(stamp('eiffel', selection), true);
+  selection.reverse();
+  assert.deepEqual(h.inspect('prof().postcardStamps.eiffel'), ['paw', 'star']);
+  assert.equal(stamp('eiffel', selection), true);
+  selection.push('balloon');
+  assert.deepEqual(h.inspect('prof().postcardStamps.eiffel'), ['star', 'paw']);
+  assert.equal(stamp('eiffel', selection), true);
+  selection.length = 0;
+  assert.deepEqual(h.inspect('prof().postcardStamps.eiffel'), ['star', 'paw', 'balloon']);
+  assert.deepEqual(harness(h.storage.raw).inspect('prof()'), h.inspect('prof()'));
+  assert.equal(stamp('eiffel', 'croissant'), true);
+  assert.deepEqual(JSON.parse(h.storage.raw).profiles[0].postcardStamps, {eiffel:'croissant'});
+});
+
+test('postcard deletion only clears one place and failed replacements and deletions roll back intact', () => {
+  const h = harness(), stamp = openStampWorkshop(h);
+  const before = h.inspect('prof()'), original = ['sun', 'heart', 'balloon'];
+  assert.equal(stamp('caen', original), true);
+  assert.equal(stamp('seine', 'paw'), true);
+  const saved = h.run('prof().postcardStamps'), raw = h.storage.raw;
+  h.storage.fail = true;
+  for (const selection of [['star', 'croissant'], []]) {
+    assert.equal(stamp('caen', selection), false);
+    assert.strictEqual(h.run('prof().postcardStamps'), saved);
+    assert.deepEqual(h.inspect('prof().postcardStamps'), {caen:original, seine:'paw'});
+    assert.equal(h.storage.raw, raw);
+    assert.ok(h.inspect('storageProblem'));
+  }
+  h.storage.fail = false;
+  assert.equal(stamp('caen', []), true);
+  assert.equal(h.inspect('storageProblem'), null);
+  assert.deepEqual(harness(h.storage.raw).inspect('prof()'), {...before, postcardStamps:{seine:'paw'}});
+  h.storage.fail = true;
+  assert.equal(stamp('seine', []), false);
+  assert.deepEqual(h.inspect('prof().postcardStamps'), {seine:'paw'});
+  h.storage.fail = false;
+  assert.equal(stamp('seine', []), true);
+  assert.deepEqual(harness(h.storage.raw).inspect('prof()'), before);
 });
 
 test('retrying a postcard stamp after a storage failure saves it exactly once', () => {

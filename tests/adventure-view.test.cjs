@@ -63,6 +63,7 @@ class Element {
   }
   get innerHTML() { return this.html || ""; }
   get textContent() { return this.children.map(child => typeof child === "string" ? child : child.textContent).join(""); }
+  set textContent(value) { this.children = [String(value)]; }
   contains(target) { return target === this || this.children.some(child => typeof child !== "string" && child.contains(target)); }
   matches(selector) {
     if (selector.startsWith("#")) return this.getAttribute("id") === selector.slice(1);
@@ -1525,6 +1526,35 @@ test('all unvisited scenery can be inspected without collecting a postcard or ch
     assert.equal(map.querySelector('.av-detail-picture').querySelector('img').getAttribute('src').split('?')[0], imagePath);
   }
   assert.equal(JSON.stringify(p), saved);
+});
+
+test('journal counts the saved stamps and only refreshes its marker on a successful save', () => {
+  const workshop = require('../postcard-workshop.js');
+  let mounted;
+  const h = harness({ PostcardWorkshop: { ...workshop, mount(_, options) { mounted = options; } } });
+  const journal = h.container(), p = profile();
+  p.postcardStamps = {trocadero: 'sun', caen: ['croissant', 'heart']};
+  let writable = false;
+  h.view.renderJournal(journal, p, {tab:'places', onStamp: () => writable});
+  const card = postcard(journal, 'caen'), marker = card.querySelector('.av-my-stamp');
+  const other = postcard(journal, 'trocadero').querySelector('.av-my-stamp');
+  assert.equal(marker.textContent, 'マイスタンプ 2/3');
+  assert.equal(other.textContent, 'マイスタンプ 1/3');
+  const dialog = journal.querySelector('dialog');
+  dialog.showModal = () => { dialog.open = true; };
+  click(card, '[data-preview-place]');
+  assert.deepEqual(mounted.savedStamp, p.postcardStamps.caen);
+  assert.equal(mounted.onSave([]), false);
+  assert.equal(marker.textContent, 'マイスタンプ 2/3');
+  writable = true;
+  assert.equal(mounted.onSave(['croissant','heart','balloon']), true);
+  assert.equal(marker.textContent, 'マイスタンプ 3/3');
+  assert.equal(mounted.onSave([]), true);
+  assert.equal(marker.hidden, true);
+  assert.equal(mounted.onSave('paw'), true);
+  assert.equal(marker.hidden, false);
+  assert.equal(marker.textContent, 'マイスタンプ 1/3');
+  assert.equal(other.textContent, 'マイスタンプ 1/3');
 });
 
 test('collected panoramas open on demand and a native close returns focus to the postcard that was opened', () => {

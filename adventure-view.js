@@ -1102,10 +1102,18 @@
         window.PostcardWorkshop.mount(dialog.querySelector('[data-postcard-workshop]'), {
           place: picture.place, art: dialog.querySelector('.av-postcard-panorama'),
           savedStamp: profile.postcardStamps?.[id],
-          onSave(stampId) {
-            if (!handlers.onStamp?.(id, stampId)) return false;
+          onSave(selection) {
+            if (!handlers.onStamp?.(id, selection)) return false;
+            // A tap on the bottom row can scroll the new imprint behind the header.
+            const tools = dialog.querySelector('.pw-tools');
+            if (tools && dialog.scrollTop && tools.getBoundingClientRect().bottom + dialog.scrollTop <=
+                dialog.getBoundingClientRect().bottom) dialog.scrollTop = 0;
             const marker = container.querySelector('[data-stamped-note="' + id + '"]');
-            if (marker) marker.hidden = false;
+            if (marker) {
+              const total = window.PostcardWorkshop.selectedIds(selection).length;
+              marker.hidden = !total;
+              marker.textContent = 'マイスタンプ ' + total + '/3';
+            }
             return true;
           },
           onSpeak: handlers.onSpeak, animated, quickStamp: !!trip, onPrint
@@ -1139,8 +1147,8 @@
       const expand = '<button type="button" class="av-postcard-open" ' + action + '="' + escape(place.id) + '" aria-haspopup="dialog" aria-label="' + escape(place.name + 'の' + zoomLabel) + '"><span><b aria-hidden="true">⤢</b> ' + ruby(zoomLabel, found ? 'えはがきをひろげる' : 'けしきをしたみする') + '</span></button>';
       const picture = '<img loading="lazy" decoding="async" src="' + escape(art(place)) + '" width="960" height="300" alt="">';
       const location = region(place.regionId);
-      const stamped = window.PostcardWorkshop?.isStamp(profile.postcardStamps?.[place.id]);
-      const marker = '<span class="av-my-stamp" data-stamped-note="' + escape(place.id) + '"' + (stamped ? '' : ' hidden') + '>マイスタンプ</span>';
+      const stamped = window.PostcardWorkshop?.selectedIds(profile.postcardStamps?.[place.id]).length || 0;
+      const marker = '<span class="av-my-stamp" data-stamped-note="' + escape(place.id) + '"' + (stamped ? '' : ' hidden') + '>マイスタンプ ' + stamped + '/3</span>';
       const label = '<p class="av-field-location"><span>' + nodeLabel(location) + '</span><i aria-hidden="true"> · </i><span lang="fr">' + escape(place.french || '') + '</span>' + marker + '</p>';
       return '<article class="av-postcard' + (found ? ' is-found' : ' is-unfound') + '"><div class="av-postcard-art" data-landmark="' + escape(place.id) + '">' + picture + (found ? placeSeal(place) : '') +
         '<span class="av-field-status">' + ja(found ? '訪問済み' : '未訪問') + '</span>' + expand + '</div><div class="av-postcard-copy">' + label + '<h3>' + nodeLabel(place) + '</h3><p>' + ruby(place.description || '', place.descriptionReading) + '</p>' +
