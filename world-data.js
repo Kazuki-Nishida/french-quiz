@@ -45,7 +45,7 @@
     { id: "paris", name: "パリ", reading: "パリ", markerName: "パリ", markerReading: "パリ", lat: 48.8584, lon: 2.2945, status: "ready",
       description: "セーヌ川のそばから、パリを歩こう。", descriptionReading: "セーヌがわのそばから、パリをあるこう。", source: sources.eiffel },
     { id: "normandy", name: "ノルマンディー", reading: "ノルマンディー", markerName: "カーン／モン・サン・ミシェル", markerReading: "カーン／モン・サン・ミシェル", lat: 48.6361, lon: -1.5115, status: "ready",
-      description: "岩山の修道院へ。カーンでは古城と大学病院の白い塔を探そう。", descriptionReading: "いわやまのしゅうどういんへ。カーンではこじょうとだいがくびょういんのしろいとうをさがそう。", source: sources.mont },
+      description: "湾に浮かぶモン・サン・ミシェル。その北東の街、カーンには古城と大学病院の白い塔があります。", descriptionReading: "わんにうかぶモン・サン・ミシェル。そのほくとうのまち、カーンにはこじょうとだいがくびょういんのしろいとうがあります。", source: sources.mont },
     { id: "loire", name: "ロワール地方", reading: "ロワールちほう", markerName: "シャンボール城", markerReading: "シャンボールじょう", lat: 47.6161, lon: 1.5163, status: "ready",
       description: "ロワール地方の城を訪ねよう。", descriptionReading: "ロワールちほうのしろをたずねよう。", source: sources.chambord },
     { id: "provence", name: "プロヴァンス", reading: "プロヴァンス", markerName: "マルセイユ", markerReading: "マルセイユ", lat: 43.2965, lon: 5.3698, status: "ready",
@@ -119,8 +119,8 @@
     {
       id: "mont-saint-michel", name: "モン・サン・ミシェル", reading: "モン・サン・ミシェル", french: "Le Mont-Saint-Michel", regionId: "normandy",
       lat: 48.6361, lon: -1.5115, x: 50, y: 50, scene: "riverside", illustration: "img/adventure/mont-saint-michel.svg", postcard: "img/adventure/view-mont-saint-michel.webp",
-      description: "岩山の村の頂上に、修道院がそびえています。",
-      descriptionReading: "いわやまのむらのちょうじょうに、しゅうどういんがそびえています。", source: sources.mont,
+      description: "海に開いた湾の奥に、小さな岩の島があります。潮が満ちると、修道院の足元まで海が広がります。",
+      descriptionReading: "うみにひらいたわんのおくに、ちいさないわのしまがあります。しおがみちると、しゅうどういんのあしもとまでうみがひろがります。", source: sources.mont,
       recommendations: [
         recommendation("mont-saint-michel", "nature", "自然の言葉", "しぜんのことば", "A1", "しぜん"),
         recommendation("mont-saint-michel", "weather", "天気の会話", "てんきのかいわ", "はなし", "てんき"),

@@ -615,3 +615,80 @@ body{background:radial-gradient(ellipse at 15% 0,#fff9eb 0,transparent 55%),line
 .av-star-socket circle{fill:#34485f;stroke:#e2cfa5;stroke-width:1.2}.av-star-socket path{fill:none;stroke:#afbdc8;stroke-width:.7}.av-star-socket.is-lit circle{fill:#6d5860;stroke:#fff4bc}.av-star-socket.is-lit path{fill:#ffdc84;stroke:#fff2b0;stroke-width:1}
 .av-finale-landscape>span{z-index:1}.av-finale-card.is-complete .av-treasure-display{border-radius:14px;background:radial-gradient(ellipse at 20% 56%,#fff1c8,transparent 68%)}
 @media(max-width:520px){.av-character-card.is-unmet .av-character-art{min-height:176px;height:176px}.av-character-card.is-unmet .av-character-art>.av-encounter-picture{width:auto;height:166px}.av-meeting-teaser .av-encounter-picture{width:60px;height:64px}}
+
+/* Illustrated game board. Light rail lines show alternatives; the broader
+   ochre road and green stones identify the journey that has actually begun. */
+#scr-map .av-map-canvas.av-board-map {
+  aspect-ratio: 800 / 650; min-height: 300px; max-height: 610px;
+  background: #e4d7b6; border: 2px solid #aa8d61; border-radius: 12px;
+  box-shadow: 0 2px 0 #ad9474, 0 6px 16px #77573620;
+}
+.av-board-map::after {
+  content: ''; position: absolute; z-index: 4; inset: 3px; border: 1px solid #fff3cb99;
+  border-radius: 8px; pointer-events: none;
+}
+.av-board-map .av-map-art { z-index: -2 }
+.av-board-map .av-path-shadow { stroke: #fff2cc; stroke-width: 1.15 }
+.av-board-map .av-board-road .av-path { stroke: #8c7565; stroke-width: .52; stroke-dasharray: .7 1.4 }
+.av-board-map .av-board-road.is-suggested .av-path { stroke: #8b7055; stroke-width: .72; stroke-dasharray: none }
+.av-board-map .av-board-road.is-preview .av-path { stroke: #9c5731; stroke-width: .95; stroke-dasharray: 1.1 .7 }
+.av-board-map .av-board-road.is-selected .av-path-shadow { stroke: #ffefd0; stroke-width: 2.2 }
+.av-board-map .av-board-road.is-selected .av-path { stroke: #a76b3e; stroke-width: 1.18; stroke-dasharray: none }
+.av-board-map .av-board-road .av-path-traveled { stroke: #256b60; stroke-width: 1.28 }
+.av-board-space { fill: #fff2ce; stroke: #95663d; stroke-width: .34 }
+.av-board-space.is-passed { fill: #438577; stroke: #fff7db }
+.av-board-road.is-suggested .av-board-space { fill: #fae7bc; stroke: #887354; stroke-width: .27 }
+.av-board-north {
+  position: absolute; top: 4%; right: 3%; display: grid; place-items: center;
+  gap: 2px; color: #493c32; font: bold 10px/1 Georgia,serif;
+  text-shadow: 0 1px 2px #fff3cd; pointer-events: none;
+}
+.av-board-north::after {
+  content: ''; width: 10px; height: 20px; clip-path: polygon(50% 0,100% 100%,50% 74%,0 100%);
+  background: linear-gradient(90deg,#40585a 50%,#d19b61 50%);
+}
+#scr-map .av-board-map .av-place-marker {
+  justify-content: center; border: 0; border-radius: 5px; background: transparent;
+  box-shadow: none; overflow: visible;
+}
+#scr-map .av-board-map .av-place-marker .av-place-name,
+#scr-map .av-board-map .av-region-marker {
+  color: #3e423a; background: #fff2d6; border: 1px solid #a68c68;
+  box-shadow: 0 2px 0 #70553980, 0 3px 6px #48392121;
+}
+#scr-map .av-board-map .av-place-name { border-radius: 4px; padding: 3px 7px; line-height: 1.65 }
+#scr-map .av-board-map .av-region-marker {
+  justify-content: center; min-height: 44px; padding-block: 4px; gap: 1px; border-radius: 5px;
+}
+#scr-map .av-board-map .av-region-marker small { color: #65573e }
+#scr-map .av-board-map .av-normandy-stop { min-width: 44px; min-height: 44px }
+.av-board-map [data-board-pin] { pointer-events: all; cursor: pointer }
+#scr-map .av-board-map .is-selected.av-region-marker,
+#scr-map .av-board-map .av-place-marker.is-selected .av-place-name {
+  color: #fff5d8; background: #345e5c; border-color: #244b4b;
+}
+#scr-map .av-board-map .av-region-marker.is-selected small { color: #fff2cf }
+#scr-map .av-board-map .av-place-marker small,#scr-map .av-board-map .av-region-status {
+  color: #fff8df; background: #67513a; border-radius: 0 0 4px 4px;
+  padding: 0 5px 1px; font-size: 9px;
+}
+#scr-map .av-board-map .av-place-marker.is-current small { background: #345e5c }
+#scr-map .av-board-map .av-place-marker.is-traveling small { background: #8b4a31 }
+.av-board-map .av-traveler-label { display: none }
+.av-board-map .av-traveler-dot {
+  border-radius: 50%; background: #bd633d; border: 2px solid #fff4d8;
+  box-shadow: 0 0 0 2px #825939, 0 3px 4px #57382150;
+}
+.av-board-map .av-traveler > img { bottom: 8px; height: clamp(32px,5vw,47px); width: auto }
+.av-map-ticket > .av-ticket-board {
+  grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0,1fr) auto;
+  align-items: end; justify-items: stretch; gap: 15px; padding: 2px 4px 3px;
+  border-top: 1px dashed #cdbd9a;
+}
+.av-map-ticket > .av-ticket-board > span { padding-bottom: 4px; white-space: nowrap; color: #674a37; font-weight: 750 }
+@media(max-width:520px) {
+  #scr-map .av-map-canvas.av-board-map { min-height: 302px }
+  #scr-map .av-board-map .av-place-name { padding-inline: 5px }
+  #scr-map .av-board-map [data-board-place="mont-saint-michel"] { max-width: 46%; font-size: 10.5px }
+  .av-map-ticket > .av-ticket-board { column-gap: 8px }
+}

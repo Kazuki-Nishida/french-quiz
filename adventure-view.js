@@ -2,7 +2,13 @@
   'use strict';
 
   const ASSETS = 'img/adventure/';
-  const REGION_LABEL_POSITIONS = { paris: [70, 14], normandy: [20, 18], versailles: [65, 34], alsace: [80, 53], loire: [23, 53], provence: [70, 80] };
+  const REGION_LABEL_POSITIONS = { paris: [70, 14], versailles: [65, 34], alsace: [80, 53], loire: [23, 62], provence: [70, 80] };
+  // Two names, two real pins. Leave the bay itself clear and place the
+  // island's longer label offshore, south-west of its landing.
+  const NORMANDY_LABELS = {
+    'mont-saint-michel': { name: 'モン・サン・ミシェル', at: [23, 42] },
+    caen: { name: 'カーン', at: [34, 10] }
+  };
   // Labels have room to breathe on phones; dots and journey paths keep their
   // geographic positions. Leader lines connect each label to its real place.
   const PARIS_LABEL_POSITIONS = {
@@ -202,15 +208,46 @@
     }).join('');
     return '<section class="av-departures"><h3>' + ja('ここから出発') + '</h3><div>' + choices + '</div></section>';
   }
+  // Show consecutive, one-answer spaces even on the longest cross-country
+  // roads. The numbered window slides; it never rescales a space to five answers.
+  function stepBoard(leg, before) {
+    const total = leg.requiredUnits, done = leg.progressUnits;
+    const span = Math.min(6, total);
+    const start = Math.max(0, Math.min(done - 3, total - span));
+    const position = value => (Math.max(0, value - start) / span * 100) + '%';
+    const style = '--stone-now:' + position(done) + ';--stone-before:' + position(before);
+    const label = nodeName(leg.from) + 'から' + nodeName(leg.to) + 'への道のり';
+    let stones = '';
+    for (let step = start; step <= start + span; step++) {
+      const state = step < done ? 'is-past' : step === done ? 'is-here' : 'is-ahead';
+      stones += '<i class="av-step-stone ' + state + '" data-step="' + step + '" style="left:' + position(step) + '" aria-hidden="true">' + step + '</i>';
+    }
+    return '<div class="av-step-board' + (before < done ? ' is-advancing' : '') + (done === total ? ' is-arrived' : '') +
+      '" style="' + style + '" role="progressbar" aria-label="' + escape(label) + '" aria-valuemin="0" aria-valuemax="' + total +
+      '" aria-valuenow="' + done + '" aria-valuetext="' + done + ' / ' + total + ' マス"><div class="av-step-road">' + stones +
+      '<i class="av-step-lumo" aria-hidden="true"></i></div></div>';
+  }
   function routeStrip(leg, priorUnits = leg.progressUnits) {
-    const total = Math.max(1, count(leg.requiredUnits)), done = Math.min(total, count(leg.progressUnits));
-    const before = Math.min(done, count(priorUnits));
-    const style = '--av-now:' + (100 * done / total) + '%;--av-before:' + (100 * before / total) + '%';
-    const label = nodeName(leg.from) + 'から' + nodeName(leg.to) + 'へ';
-    return '<div class="av-itinerary' + (before < done ? ' is-advancing' : '') + '" style="' + style + '">' +
+    return '<div class="av-itinerary' + (priorUnits < leg.progressUnits ? ' is-advancing' : '') + '">' +
       '<div class="av-itinerary-stops"><span><small>' + ja('出発地') + '</small>' + nodeLabel(node(leg.from)) + '</span><span><small>' + ja('行き先') + '</small>' + nodeLabel(node(leg.to)) + '</span></div>' +
-      '<div class="av-itinerary-track" role="progressbar" aria-label="' + escape(label) + '" aria-valuemin="0" aria-valuenow="' + done + '" aria-valuemax="' + total + '" aria-valuetext="' + done + ' / ' + total + ' 問正解">' +
-      '<i class="av-itinerary-ink"></i><i class="av-itinerary-pointer"></i></div></div>';
+      stepBoard(leg, priorUnits) + '<div class="av-step-caption"><span>' + ja('1問正解で1マス') + '</span><b>' + leg.progressUnits + ' / ' + leg.requiredUnits + ' マス</b></div></div>';
+  }
+  function pocketRoute(chip, profile, leg, before, memory, inStory) {
+    if (!chip) return;
+    const state = stateOf(profile);
+    chip.hidden = state?.schemaVersion !== 2 || !health(profile).ok;
+    if (chip.hidden) return;
+    const place = inStory ? catalog().finale : node(memory?.placeId || leg?.to || state.currentNodeId);
+    const name = ruby(place.name.split('（')[0], place.reading?.split('（')[0]);
+    if (leg) {
+      chip.innerHTML = '<strong>' + name + (leg.progressUnits === leg.requiredUnits ? ja('に到着') : 'へ') + '</strong>' +
+        '<div class="av-pocket-path">' + stepBoard(leg, before) + '<span>' + leg.progressUnits + '/' + leg.requiredUnits + 'マス</span></div>';
+      return;
+    }
+    const complete = nodes().every(stop => visited(state, stop.id));
+    const detail = inStory ? ja('宝探し') : memory ? ja('思い出めぐり') : complete ? ja('すべての名所を訪問') :
+      ja('次の道へ') + ' ' + count(state.pendingUnits) + 'マス';
+    chip.innerHTML = '<strong>' + name + '</strong><small class="av-pocket-saved">' + detail + '</small>';
   }
   function placeSeal(place) {
     return '<span class="av-place-seal" aria-hidden="true"><b lang="fr">' + (place.id === 'trocadero' ? 'DÉPART' : 'ARRIVÉE') + '</b>' + glyph(place.id) + '</span>';
@@ -381,14 +418,59 @@
     const from = node(edge.from), to = node(edge.to);
     const a = scope === 'france' ? project(from) : [count(from.x), count(from.y)];
     const b = scope === 'france' ? project(to) : [count(to.x), count(to.y)];
-    const lift = scope === 'france' ? -6 : 0;
-    return [a, [a[0] + (b[0] - a[0]) * .32, a[1] + (b[1] - a[1]) * .32 + lift], [a[0] + (b[0] - a[0]) * .68, a[1] + (b[1] - a[1]) * .68 + lift], b];
+    const dx = b[0] - a[0], dy = b[1] - a[1], distance = Math.hypot(dx, dy);
+    // Paris and Versailles almost coincide at the national scale. Draw a
+    // distinct loop between the two real pins so their journey stays visible.
+    if (scope === 'france' && distance < 3) {
+      const outward = a[0] > b[0];
+      return [a, [a[0] + (outward ? 4 : -14), a[1] - 15], [b[0] + (outward ? -14 : 4), b[1] - 15], b];
+    }
+    const bend = (dx > 0 || (dx === 0 && dy > 0) ? 1 : -1) * (distance < 18 ? 6 : -Math.min(distance * .18, 7));
+    const cx = -dy / (distance || 1) * bend, cy = dx / (distance || 1) * bend;
+    return [a, [a[0] + dx * .28 + cx, a[1] + dy * .28 + cy], [a[0] + dx * .72 + cx, a[1] + dy * .72 + cy], b];
   }
   function routeMatches(edge, scope) {
     const withinParis = node(edge.from).regionId === 'paris' && node(edge.to).regionId === 'paris';
     return scope === 'paris' ? withinParis : !withinParis;
   }
   function pathData(points) { return 'M' + points[0].join(' ') + ' C' + points[1].join(' ') + ' ' + points[2].join(' ') + ' ' + points[3].join(' '); }
+  function boardPath(edge, scope) {
+    const points = pointsFor(edge, scope);
+    function at(t) {
+      const s = 1 - t;
+      return [0, 1].map(i => s ** 3 * points[0][i] + 3 * s * s * t * points[1][i] + 3 * s * t * t * points[2][i] + t ** 3 * points[3][i]);
+    }
+    // Match SVG's pathLength: both the pawn and the stepping stones use
+    // distance along the curve, including around the tight Versailles bend.
+    const lengths = [0];
+    let previous = points[0];
+    for (let i = 1; i <= 32; i++) {
+      const p = at(i / 32);
+      lengths.push(lengths[i - 1] + Math.hypot(p[0] - previous[0], p[1] - previous[1]));
+      previous = p;
+    }
+    const length = lengths[32];
+    function position(fraction) {
+      if (fraction <= 0 || !length) return points[0];
+      if (fraction >= 1) return points[3];
+      const distance = length * fraction, stop = lengths.findIndex(value => value >= distance);
+      const partial = (distance - lengths[stop - 1]) / (lengths[stop] - lengths[stop - 1]);
+      return at((stop - 1 + partial) / 32);
+    }
+    return { d: pathData(points), length, position };
+  }
+  function boardSpaces(path, cost, progress) {
+    // Long routes show milestone spaces so individual marks stay distinct
+    // even on a small map. A numbered progress readout gives the exact step.
+    const slots = Math.max(3, Math.floor(path.length / 3.8));
+    const stride = Math.max(1, Math.ceil(cost / slots));
+    let marks = '';
+    for (let step = stride; step < cost; step += stride) {
+      const [x, y] = path.position(step / cost);
+      marks += '<circle class="av-board-space ' + (step <= progress ? 'is-passed' : 'is-ahead') + '" data-board-step="' + step + '" cx="' + x.toFixed(3) + '" cy="' + y.toFixed(3) + '" r=".83"/>';
+    }
+    return marks;
+  }
   function routeLines(state, scope, previewId) {
     const unique = new Map();
     const priority = edge => state?.activeLeg?.edgeId === edge.id ? 3 : edge.id === previewId ? 2 : 1;
@@ -397,12 +479,17 @@
       const key = pair.sort().join('::'), previous = unique.get(key);
       if (!previous || priority(edge) > priority(previous)) unique.set(key, edge);
     });
-    return Array.from(unique.values()).sort((a, b) => priority(a) - priority(b)).map(edge => {
+    const paths = Array.from(unique.values());
+    const firstRoads = state?.activeLeg || previewId ? [] : paths.filter(edge => !visited(state, edge.to)).sort((a, b) => a.cost - b.cost).slice(0, 2);
+    return paths.sort((a, b) => priority(a) - priority(b)).map(edge => {
       const active = state && state.activeLeg && state.activeLeg.edgeId === edge.id;
-      const path = pathData(pointsFor(edge, scope));
+      const preview = edge.id === previewId, suggested = firstRoads.includes(edge);
+      const path = boardPath(edge, scope);
       const length = active ? Math.min(100, 100 * count(state.activeLeg.progressUnits) / Math.max(1, count(state.activeLeg.requiredUnits))) : 0;
-      const traveled = length ? '<path class="av-path-traveled" d="' + path + '" pathLength="100" stroke-dasharray="' + length + ' 100"/>' : '';
-      return '<path class="av-path-shadow" d="' + path + '"/><path class="av-path' + (active ? ' is-selected' : edge.id === previewId ? ' is-preview' : '') + (visited(state, edge.to) ? ' is-visited' : '') + '" d="' + path + '"/>' + traveled;
+      const traveled = length ? '<path class="av-path-traveled" d="' + path.d + '" pathLength="100" stroke-dasharray="' + length + ' 100"/>' : '';
+      const style = active ? ' is-selected' : preview ? ' is-preview' : suggested ? ' is-suggested' : '';
+      const spaces = active || preview || suggested ? boardSpaces(path, edge.cost, active ? state.activeLeg.progressUnits : 0) : '';
+      return '<g class="av-board-road' + style + '" data-board-edge="' + escape(edge.id) + '"><path class="av-path-shadow" d="' + path.d + '"/><path class="av-path' + style + (visited(state, edge.to) ? ' is-visited' : '') + '" d="' + path.d + '"/>' + traveled + spaces + '</g>';
     }).join('');
   }
   function traveler(profile, scope, replay) {
@@ -410,11 +497,10 @@
     if (!state || !health(profile).ok || finaleStatus(profile).active || activeMemory(profile)) return '';
     const leg = state.activeLeg, current = node(state.currentNodeId);
     if (leg ? !routeMatches(leg, scope) : scope === 'paris' && current.regionId !== 'paris') return '';
-    const points = leg ? pointsFor(leg, scope) : null;
+    const path = leg ? boardPath(leg, scope) : null;
     const end = leg ? Math.min(1, count(leg.progressUnits) / Math.max(1, count(leg.requiredUnits))) : 0;
     function point(t) {
-      if (!points) return scope === 'france' ? project(current) : [current.x, current.y];
-      return [0, 1].map(axis => (1 - t) ** 3 * points[0][axis] + 3 * (1 - t) ** 2 * t * points[1][axis] + 3 * (1 - t) * t ** 2 * points[2][axis] + t ** 3 * points[3][axis]);
+      return path ? path.position(t) : scope === 'france' ? project(current) : [current.x, current.y];
     }
     const [x, y] = point(end);
     let style = 'left:' + x.toFixed(3) + '%;top:' + y.toFixed(3) + '%';
@@ -453,18 +539,31 @@
     }));
   }
 
-  function mapNodes(state, scope, selected) {
+  function normandyStops(state, selectedId) {
+    return Object.entries(NORMANDY_LABELS).map(([id, label]) => {
+      const current = state?.currentNodeId === id;
+      const status = current ? state.activeLeg ? '出発地' : '現在地' : state?.activeLeg?.to === id ? '行き先' : '';
+      const regionControl = id === 'mont-saint-michel' ? ' data-region="normandy"' : '';
+      const selected = id === selectedId;
+      return '<button type="button" class="av-region-marker av-normandy-stop' + (selected ? ' is-selected' : '') + '"' + regionControl +
+        ' data-board-place="' + id + '" data-av-focus="national-' + id + '" aria-pressed="' + selected +
+        '" style="left:' + label.at[0] + '%;top:' + label.at[1] + '%" aria-label="' + escape(label.name + (status ? '、' + status : '')) + '">' +
+        '<span>' + label.name + '</span>' + (status ? '<span class="av-region-status">' + ja(status) + '</span>' : '') + '</button>';
+    }).join('');
+  }
+  function mapNodes(state, scope, selected, placeId) {
     if (scope === 'france') {
       const startRegion = state && node(state.currentNodeId).regionId;
       const targetRegion = state?.activeLeg && node(state.activeLeg.to).regionId;
       return regions().map(item => {
+        if (item.id === 'normandy') return normandyStops(state, selected === item.id ? placeId : null);
         const target = project(item), label = REGION_LABEL_POSITIONS[item.id] || target;
         const mainName = item.id === 'provence' ? item.markerName || 'マルセイユ' : item.name;
         const mainReading = item.id === 'provence' ? item.markerReading : item.reading;
         const status = item.id === startRegion ? (targetRegion === startRegion ? '移動中' : targetRegion ? '出発地' : '現在地') : item.id === targetRegion ? '行き先' : '';
         const caption = item.status === 'planned' ? '制作中' : item.id === 'provence' ? item.name : item.markerName || '';
-        const landmarks = caption.split('／').map(name => '<span>' + ja(name) + '</span>').join('／<wbr/>');
-        return '<button type="button" class="av-region-marker' + (item.status === 'planned' ? ' is-planned' : '') + (selected === item.id ? ' is-selected' : '') + '" style="left:' + label[0] + '%;top:' + label[1] + '%" data-region="' + escape(item.id) + '" data-av-focus="region-' + escape(item.id) + '" aria-pressed="' + (selected === item.id) + '"><span>' + (mainReading ? ruby(mainName, mainReading) : ja(mainName)) + '</span><small>' + landmarks + '</small>' + (status ? '<span class="av-region-status">' + ja(status) + '</span>' : '') + '</button>';
+        const landmarks = caption && caption !== mainName ? '<small>' + caption.split('／').map(name => '<span>' + ja(name) + '</span>').join('／<wbr/>') + '</small>' : '';
+        return '<button type="button" class="av-region-marker' + (item.status === 'planned' ? ' is-planned' : '') + (selected === item.id ? ' is-selected' : '') + '" style="left:' + label[0] + '%;top:' + label[1] + '%" data-region="' + escape(item.id) + '" data-av-focus="region-' + escape(item.id) + '" aria-pressed="' + (selected === item.id) + '"><span>' + (mainReading ? ruby(mainName, mainReading) : ja(mainName)) + '</span>' + landmarks + (status ? '<span class="av-region-status">' + ja(status) + '</span>' : '') + '</button>';
       }).join('');
     }
     const shortNames = { trocadero: 'トロカデロ広場', seine: 'セーヌ川', eiffel: 'エッフェル塔', 'champ-de-mars': 'シャン・ド・マルス' };
@@ -472,7 +571,8 @@
       const position = PARIS_LABEL_POSITIONS[place.id] || [place.x, place.y];
       const here = state && state.currentNodeId === place.id, inTransit = state && state.activeLeg, chosen = inTransit && state.activeLeg.to === place.id;
       const label = here ? (inTransit ? '出発地' : '現在地') : chosen ? '行き先' : visited(state, place.id) ? '訪問済み' : '未訪問';
-      return '<button type="button" class="av-place-marker' + (here && !inTransit ? ' is-current' : '') + (chosen ? ' is-traveling' : '') + (selected === place.id ? ' is-selected' : '') + (visited(state, place.id) ? ' is-visited' : '') + '" style="left:' + position[0] + '%;top:' + position[1] + '%" data-place="' + escape(place.id) + '" data-av-focus="place-' + escape(place.id) + '" aria-pressed="' + (selected === place.id) + '" aria-label="' + escape(place.name + '、' + label) + '"><span class="av-place-name">' + (shortNames[place.id] ? ja(shortNames[place.id]) : nodeLabel(place)) + '</span><small>' + ja(label) + '</small></button>';
+      const status = here || chosen ? '<small>' + ja(label) + '</small>' : '';
+      return '<button type="button" class="av-place-marker' + (here && !inTransit ? ' is-current' : '') + (chosen ? ' is-traveling' : '') + (selected === place.id ? ' is-selected' : '') + (visited(state, place.id) ? ' is-visited' : '') + '" style="left:' + position[0] + '%;top:' + position[1] + '%" data-place="' + escape(place.id) + '" data-av-focus="place-' + escape(place.id) + '" aria-pressed="' + (selected === place.id) + '" aria-label="' + escape(place.name + '、' + label) + '"><span class="av-place-name">' + (shortNames[place.id] ? ja(shortNames[place.id]) : nodeLabel(place)) + '</span>' + status + '</button>';
     }).join('');
   }
   function placeLeaders(state, selected) {
@@ -486,10 +586,11 @@
     return regions().flatMap(item => {
       const places = nodes().filter(place => place.regionId === item.id);
       const pins = item.id === 'paris' || !places.length ? [item] : places;
-      const label = REGION_LABEL_POSITIONS[item.id] || project(item);
       return pins.map(place => {
         const p = project(place);
-        return '<g data-national-dot="' + escape(place.id) + '"><path d="M' + p.join(' ') + ' L' + label.join(' ') + '" stroke="#74937d" stroke-width=".25" fill="none"/><circle cx="' + p[0] + '" cy="' + p[1] + '" r=".85" fill="' + (item.status === 'planned' ? '#afa58b' : '#a75c43') + '" stroke="#fff9e9" stroke-width=".45"/></g>';
+        const stop = NORMANDY_LABELS[place.id], label = stop?.at || REGION_LABEL_POSITIONS[item.id] || project(item);
+        const pin = stop ? ' data-board-pin="' + escape(place.id) + '"' : '';
+        return '<g data-national-dot="' + escape(place.id) + '"><path d="M' + p.join(' ') + ' L' + label.join(' ') + '" stroke="#746843" stroke-width=".34" fill="none"/><circle' + pin + ' cx="' + p[0] + '" cy="' + p[1] + '" r="' + (stop ? 1.05 : .85) + '" fill="' + (item.status === 'planned' ? '#afa58b' : '#a75c43') + '" stroke="#fff9e9" stroke-width=".45"/></g>';
       });
     }).join('');
   }
@@ -647,7 +748,9 @@
     const vehicle = selectedVehicle(profile);
     const transport = vehicle ? ruby(vehicle.name, vehicle.reading) : ja('徒歩');
     const journey = '<strong><span>' + nodeLabel(node(route.from)) + '</span> <span>→ ' + nodeLabel(target) + '</span></strong>';
-    return '<aside class="av-map-ticket' + (choice && !arrived ? ' is-preview' : '') + '"><img src="' + escape(art(target)) + '" alt="" width="90" height="65"><div role="status"><small>' + status + ' · ' + transport + '</small>' + journey + '<span>' + detail + '</span>' + (leg && !choice && !arrived ? progressBar(state) : '') + '</div>' + action + '</aside>';
+    const steps = leg && !choice && !arrived ? '<div class="av-ticket-board">' + stepBoard(leg, leg.progressUnits) +
+      '<span>' + leg.progressUnits + ' / ' + leg.requiredUnits + ' マス</span></div>' : '';
+    return '<aside class="av-map-ticket' + (choice && !arrived ? ' is-preview' : '') + '"><img src="' + escape(art(target)) + '" alt="" width="90" height="65"><div role="status"><small>' + status + ' · ' + transport + '</small>' + journey + '<span>' + detail + '</span></div>' + action + steps + '</aside>';
   }
   function renderMap(container, profile, handlers) {
     if (!container) return;
@@ -669,16 +772,23 @@
     const choice = !planned && selected.id !== state?.activeLeg?.to && edges().find(edge => edge.from === state?.currentNodeId && edge.to === selected.id);
     const departure = requested && (requested.id === state?.activeLeg?.edgeId || requested.to === state?.currentNodeId) ? requested : null;
     const regionDescription = ui.scope === 'france' ? '<div class="av-region-summary"><p class="av-eyebrow">FRANCE · ' + escape(selectedRegion.id || '').toUpperCase() + '</p><h3>' + nodeLabel(selectedRegion) + '</h3><p>' + ja(selectedRegion.description || '') + '</p>' + regionPlacePicker(selectedRegion.id, selected.id) + '</div>' : '';
-    const header = '<header class="av-map-heading"><div><p class="av-eyebrow">LES CHEMINS DES MOTS</p><h2>' + ja('言葉と旅するフランス') + '</h2><p>' + ja('名所を訪ね、旅のキャラに出会おう。') + '</p></div><button type="button" class="av-journal-shortcut" data-journal data-av-focus="journal">' + glyph('chambord') + '<span>' + ja('旅の図鑑') + '</span></button></header>';
+    const header = '<header class="av-map-heading"><div><h2>' + ja('フランスの旅地図') + '</h2><p>' + ja('行き先を選ぼう。1問正解で、ルモが1マス進むよ。') + '</p></div><button type="button" class="av-journal-shortcut" data-journal data-av-focus="journal">' + glyph('chambord') + '<span>' + ja('旅の図鑑') + '</span></button></header>';
     const tabs = '<div class="av-map-switch" role="group" aria-label="地図の範囲"><button type="button" data-scope="france" data-av-focus="scope-france" aria-pressed="' + (ui.scope === 'france') + '">' + ja('フランス全国') + '</button><button type="button" data-scope="paris" data-av-focus="scope-paris" aria-pressed="' + (ui.scope === 'paris') + '">' + ja('パリ周辺') + '</button></div>';
-    const canvas = '<div class="av-map-canvas av-geographic-map av-map-' + ui.scope + (departure ? ' is-departing' : '') + '"><img class="av-map-art" src="' + ASSETS + (ui.scope === 'france' ? 'france-map.svg?v=56' : 'paris-landmarks-map.svg?v=56') + '" alt="' + (ui.scope === 'france' ? 'フランス本土とコルシカ島。北が上の略図' : '凱旋門からルーブル美術館、シテ島のノートルダム大聖堂まで。北が上のパリ周辺の略図') + '" width="800" height="650"><svg class="av-map-routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + routeLines(state, ui.scope, choice?.id) + (ui.scope === 'france' ? regionLeaders() : placeLeaders(state, ui.placeId)) + '</svg>' + mapNodes(state, ui.scope, ui.scope === 'france' ? ui.regionId : ui.placeId) + traveler(profile, ui.scope, handlers.replay) + '<span class="av-map-caption">' + (ui.scope === 'france' ? 'FRANCE · N ↑' : 'PARIS · N ↑') + '</span></div>';
+    const national = ui.scope === 'france';
+    const canvas = '<div class="av-map-canvas av-geographic-map av-board-map av-map-' + ui.scope + (departure ? ' is-departing' : '') + '">' +
+      '<img class="av-map-art" src="' + ASSETS + (national ? 'board-france.webp' : 'board-paris.webp') + '" alt="' +
+      (national ? '北を上にしたフランスの絵地図。全国の名所を結ぶ旅の道' : '北を上にしたパリの絵地図。セーヌ川の両岸に広がる街と名所') + '" width="800" height="650">' +
+      '<svg class="av-map-routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
+      routeLines(state, ui.scope, choice?.id) + (national ? regionLeaders() : placeLeaders(state, ui.placeId)) + '</svg>' +
+      mapNodes(state, ui.scope, national ? ui.regionId : ui.placeId, ui.placeId) + traveler(profile, ui.scope, handlers.replay) +
+      '<span class="av-board-north" aria-hidden="true">N</span></div>';
     const outskirts = ui.scope === 'paris' && nodes().some(place => place.id === 'versailles') ? '<button type="button" class="av-map-outskirts" data-outside-place="versailles" data-av-focus="outside-versailles"><span aria-hidden="true">←</span><span><strong>' + ja('西へ：ヴェルサイユ宮殿') + '</strong><small>' + ja('パリ市内の外へ。全国の地図で場所を見る') + '</small></span></button>' : '';
     const finale = finaleStatus(profile), transport = selectedVehicle(profile), memory = activeMemory(profile);
     const travel = '<div class="av-travel-summary"><div><span class="av-small-label">' + ja(memory ? '思い出めぐり' : finale.active ? '最後の宝探し' : state && state.activeLeg ? '移動中' : '現在地') + '</span><strong>' + (memory ? memoryLabel(memory) : ja(finale.active ? catalog().finale.name + 'へ' : state && state.activeLeg ? nodeName(state.activeLeg.from) + ' → ' + nodeName(state.activeLeg.to) : current.name)) + '</strong><p>' + ja(journeyRemaining(profile)) + '</p>' + journeyProgress(profile) + (finale.active || memory ? '' : pendingText(state)) + (memory ? '<button type="button" class="av-inline-button" data-memory-pause>' + ja('思い出めぐりをいったん中断する') + '</button>' : '') + '</div>' + ride(profile, 'idle', 'av-summary-buddy') + '</div>';
     const transportSummary = '<div class="av-transport-summary"><div><span>' + ja('旅の乗り物') + '</span><strong>' + (transport ? ruby(transport.name, transport.reading) : ja('徒歩')) + '</strong></div><button type="button" class="av-inline-button" data-journal="vehicles" data-av-focus="change-vehicle">' + ja('乗りかえる') + ' →</button></div>';
     const startButton = '<button type="button" class="av-study-button av-map-start" data-action="study" data-av-focus="study-top">' + ja('学習して旅を進める') + '<span aria-hidden="true">→</span></button>';
     const modes = ['rich', 'calm'].map(value => '<button type="button" class="av-effect-button" data-mode="' + value + '" data-av-focus="effects-' + value + '" aria-pressed="' + (mode === value) + '">' + (value === 'rich' ? 'たっぷり' : 'ひかえめ') + '</button>').join('');
-    paint(container, '<div class="av-map-panel av-mode-' + mode + '">' + header + startButton + goalSummary(profile) + tabs + canvas + (mapTicket(profile, choice, departure, ui.scope, handlers.replay) || '<p class="av-map-instruction">' + ja(ui.scope === 'france' ? '地域の名前を選んで、旅先を見つけよう。' : '名所の名前を選んで、旅の道を見てみよう。') + '</p>') + outskirts + (state?.activeLeg && !choice && status.ok ? '' : travel) + transportSummary + (!status.ok ? '<p class="av-unavailable" role="status">' + escape(status.reason || '旅の記録を確認してください。') + '</p>' : '') + regionDescription + (planned ? '<div class="av-planned-card"><span>À BIENTÔT</span><h3>' + ja('この旅先は制作中') + '</h3><p>' + ja('次に訪ねる場所を、少しずつ増やしていきます。') + '</p></div>' : detailCard(selected, profile)) + finaleCard(profile) + '<button type="button" class="av-study-button" data-action="study" data-av-focus="study">' + ja('好きな教材で学習する') + '<span aria-hidden="true">→</span></button><fieldset class="av-effects"><legend>' + ja('応援の多さ') + '</legend><div>' + modes + '</div></fieldset></div>');
+    paint(container, '<div class="av-map-panel av-mode-' + mode + '">' + header + startButton + tabs + canvas + (mapTicket(profile, choice, departure, ui.scope, handlers.replay) || '<p class="av-map-instruction">' + ja(ui.scope === 'france' ? '地域の名前を選んで、旅先を見つけよう。' : '名所の名前を選んで、旅の道を見てみよう。') + '</p>') + outskirts + (state?.activeLeg && !choice && status.ok ? '' : travel) + transportSummary + goalSummary(profile) + (!status.ok ? '<p class="av-unavailable" role="status">' + escape(status.reason || '旅の記録を確認してください。') + '</p>' : '') + regionDescription + (planned ? '<div class="av-planned-card"><span>À BIENTÔT</span><h3>' + ja('この旅先は制作中') + '</h3><p>' + ja('次に訪ねる場所を、少しずつ増やしていきます。') + '</p></div>' : detailCard(selected, profile)) + finaleCard(profile) + '<button type="button" class="av-study-button" data-action="study" data-av-focus="study">' + ja('好きな教材で学習する') + '<span aria-hidden="true">→</span></button><fieldset class="av-effects"><legend>' + ja('応援の多さ') + '</legend><div>' + modes + '</div></fieldset></div>');
     if (!planned) bindDetour(container, selected, handlers);
     const redraw = (replay = false) => renderMap(container, profile, Object.assign({}, handlers, { focusPlaceId: null, focusFinale: false, replay }));
     connect(container, '[data-map-replay]', () => {
@@ -689,7 +799,12 @@
       redraw(leg.progressUnits > 0);
     });
     connect(container, '[data-scope]', data => { ui.scope = data.scope; if (data.scope === 'paris') { ui.regionId = 'paris'; if (node(ui.placeId).regionId !== 'paris') ui.placeId = 'eiffel'; } redraw(); });
-    connect(container, '[data-region]', data => {
+    const previewStop = id => {
+      ui.placeId = id; ui.regionId = node(id).regionId;
+      redraw();
+    };
+    connect(container, '.av-region-marker', data => {
+      if (data.boardPlace) { previewStop(data.boardPlace); return; }
       ui.regionId = data.region;
       const candidates = nodes().filter(item => item.regionId === ui.regionId);
       const preferred = [ui.placeId, state?.activeLeg?.to, state?.currentNodeId];
@@ -697,6 +812,7 @@
       if (place) ui.placeId = place.id;
       redraw();
     });
+    connect(container, '[data-board-pin]', data => previewStop(data.boardPin));
     connect(container, '[data-place]', data => { ui.placeId = data.place; redraw(); });
     connect(container, '[data-outside-place]', data => {
       const destination = nodes().find(place => place.id === data.outsidePlace);
@@ -762,8 +878,8 @@
     const label = memory ? memory.name : departureInView ? '出発地 · ' + nodeName(leg.from) :
       (inStory ? '空想の物語 · ' : preview ? 'この先の景色 · ' : '現在地 · ') + place.name;
     const message = options.message || (reaction === 'correct' ? 'いいね！' : reaction === 'wrong' ? '答えを見てみよう' : reaction === 'arrival' ? '到着！' : '一歩ずつ、旅をしよう');
-    const footer = memory && completedMemory && memory.id === completedMemory.id ? '思い出ができた！' : inStory && finale.completed ? '宝箱を開けたよ！' : journeyRemaining(profile);
-    const progress = memory ? '<span>' + (completedMemory && completedMemory.id === memory.id ? count(memory.requiredCorrect) : count(memory.progress)) + ' / ' + count(memory.requiredCorrect) + '</span>' : !finale.active && state && count(state.pendingUnits) ? '<span>' + ja('持ち越し ' + count(state.pendingUnits)) + '</span>' : '';
+    const footer = finishedLeg ? '到着！' : memory && completedMemory && memory.id === completedMemory.id ? '思い出ができた！' : inStory && finale.completed ? '宝箱を開けたよ！' : journeyRemaining(profile);
+    const progress = memory ? '<span>' + (completedMemory && completedMemory.id === memory.id ? count(memory.requiredCorrect) : count(memory.progress)) + ' / ' + count(memory.requiredCorrect) + '</span>' : !finale.active && state && count(state.pendingUnits) ? '<span>' + ja('持ち越し ' + count(state.pendingUnits)) + 'マス</span>' : '';
     let scenery = '<img class="av-scene-art" src="' + escape(art(place)) + '" alt="" width="960" height="300">';
     if (leg && leg.to === place.id) {
       const position = units => (-50 * units / leg.requiredUnits) + '%';
@@ -773,6 +889,7 @@
     }
     const route = leg ? routeStrip(leg, fromUnits) : '';
     const stamp = finishedLeg ? placeSeal(place) : '';
+    pocketRoute(options.pocket, profile, leg, fromUnits, memory, inStory);
     paint(container, '<div class="av-scene-panel av-mode-' + mode + ' av-reaction-' + reaction + (options.animate === false ? ' av-static-render' : '') + '">' + (options.showHeading ? '<div class="av-study-heading"><span class="av-subject">' + ja(options.subject || 'フランス語') + '</span><span class="av-question-count"><b>' + count(options.questionIndex) + '</b> / ' + count(options.questionCount) + '</span></div>' : '') +
       '<div class="av-scene av-landmark-scene' + memoryClass(memory) + (selectedVehicle(profile) ? ' av-mounted-scene' : '') + (changed ? ' av-scenery-change' : '') + '">' + scenery + memorySky(memory) + '<span class="av-scene-location">' + (memory ? memoryLabel(memory) : ja(label)) + '</span><div class="av-speech" role="status" aria-live="polite">' + ja(message) + '</div>' + ride(profile, reaction) + '<span class="av-spark av-spark-one" aria-hidden="true">✦</span><span class="av-spark av-spark-two" aria-hidden="true">✧</span></div>' +
       route + '<div class="av-scene-footer"><span>' + ja(footer) + '</span>' + (stamp || progress) + '</div></div>');
@@ -919,7 +1036,8 @@
       '" style="--av-before:' + before + '%;--av-now:' + now + '%">' +
       '<div class="av-route-track" role="progressbar" aria-label="' + escape(label) +
       '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + progress + '" aria-valuetext="' + escape(valueText) + '">' +
-      '<i class="av-route-prior" aria-hidden="true"></i><i class="av-route-gain" aria-hidden="true"></i><i class="av-route-pin" aria-hidden="true"></i></div>' +
+      '<i class="av-route-prior" aria-hidden="true"></i><i class="av-route-gain" aria-hidden="true"></i>' +
+      '<i class="av-road-ticks" style="--step-width:' + (100 / route.requiredUnits) + '%" aria-hidden="true"></i><i class="av-route-pin" aria-hidden="true"></i></div>' +
       '<div class="av-route-stops"><span><small>' + ja('出発地') + '</small>' + nodeLabel(from) + '</span>' +
       '<span><small>' + ja(route.kind === 'arrival' ? '到着地' : '行き先') + '</small>' + nodeLabel(to) + '</span></div></div>';
   }
@@ -948,6 +1066,7 @@
       kind = route.kind;
       caption = '今回の道のり';
       heading = ja(roundRoadStatus(route));
+      if (kind === 'arrival' && state.pendingUnits) status = '次の道へ ' + state.pendingUnits + ' マス持ち越し。';
       if (route.progressUnits > route.beforeUnits) key = '<span class="av-route-key">' + ja('今回進んだ道') + '</span>';
       strip = roundRoad(route, options.animate && modeOf(state) === 'rich');
       if (route.nextStop) link = candidateLink(route.nextStop, route.to);
@@ -957,7 +1076,7 @@
       scene = node(state.currentNodeId);
       caption = '現在地';
       heading = nodeLabel(scene);
-      status = '次に進む道を選ぼう。';
+      status = state.pendingUnits ? '次の道に使えるのは ' + state.pendingUnits + ' マス。' : '次に進む道を選ぼう。';
       link = candidateLink(route, scene.id);
     } else {
       const memories = memoryStatus(profile);

@@ -1,0 +1,81 @@
+/* The close-up shows one stone per answer. The recap underneath the final
+   score keeps the whole road in view, with a tick for every stone. */
+.av-step-board {
+  --stone-size: 21px;
+  padding: 27px 0 4px;
+}
+.av-step-road {
+  position: relative; height: var(--stone-size); margin-inline: calc(var(--stone-size) / 2 + 1px);
+  background: linear-gradient(to right, #5c7972 var(--stone-now), #c3ad89 var(--stone-now)) center / 100% 3px no-repeat;
+}
+.av-step-stone {
+  position: absolute; top: 50%; transform: translate(-50%, -50%);
+  box-sizing: border-box; display: grid; place-items: center;
+  width: var(--stone-size); height: var(--stone-size);
+  border: 1.5px solid #aa926e; border-radius: 45% 45% 38% 38%;
+  background: #f4e9d3; color: #705d46; box-shadow: 0 2px 0 #b6a282;
+  font: 700 11px/1 system-ui; font-variant-numeric: tabular-nums;
+}
+.av-step-stone.is-past { color: #fffaf0; background: #53766b; border-color: #3e6158; box-shadow: 0 2px 0 #345449 }
+.av-step-stone.is-here { color: #fff9ee; background: #ac4d36; border-color: #89402c; box-shadow: 0 2px 0 #743b2d }
+.av-step-lumo {
+  position: absolute; left: var(--stone-now); bottom: calc(100% - 3px);
+  width: 25px; height: 28px; transform: translateX(-50%); pointer-events: none;
+  background: url("img/adventure/lumo/run.png") center bottom / contain no-repeat;
+  filter: drop-shadow(0 1px 1px #66503a45);
+}
+.av-step-board.is-arrived .av-step-lumo { background-image: url("img/adventure/lumo/arrival.png") }
+.av-step-caption {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  gap: 2px 8px; margin-top: 5px; color: #5c6253; font-size: 11px; line-height: 1.7;
+}
+.av-step-caption b { color: #72412e; font-variant-numeric: tabular-nums }
+
+/* The same seven spaces fit in the existing phone header without shifting
+   the question or its four choices vertically when the traveler advances. */
+#quiz-route-chip .av-pocket-path {
+  display: flex; align-items: center; justify-self: center; justify-content: center;
+  width: 100%; max-width: 165px; gap: 5px; height: 16px;
+}
+#quiz-route-chip .av-pocket-path > span {
+  flex: none; color: #754833; font-size: 10px; font-weight: 750; font-variant-numeric: tabular-nums;
+}
+#quiz-route-chip .av-step-board { --stone-size: 7px; flex: 1; min-width: 0; max-width: 94px; padding: 4px 1px 0 }
+#quiz-route-chip .av-step-stone { font-size: 0; border-width: 1px; border-radius: 50%; box-shadow: none }
+#quiz-route-chip .av-step-road { background-size: 100% 2px }
+#quiz-route-chip .av-step-lumo { width: 12px; height: 12px; bottom: -1px; filter: none }
+#quiz-route-chip .av-pocket-saved { font-size: 10px; line-height: 1.6; color: #754833; white-space: nowrap }
+.av-road-ticks {
+  position: absolute; inset: -1px 0; pointer-events: none;
+  background: repeating-linear-gradient(to right, #fffbef 0 1.5px, transparent 1.5px var(--step-width));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .av-step-board.is-advancing .av-step-lumo { animation: av-step-forward .42s ease-out both }
+}
+@keyframes av-step-forward {
+  from { left: var(--stone-before); transform: translateX(-50%) }
+  46% { transform: translate(-50%, -5px) rotate(4deg) }
+  to { left: var(--stone-now); transform: translateX(-50%) }
+}
+
+#setup-departure { margin-top: 4px; color: #355657 }
+#setup-departure summary {
+  display: list-item; width: fit-content; min-height: 44px; align-content: center;
+  cursor: pointer; color: #365951; font-size: 14px; font-weight: 750;
+  text-decoration: underline; text-underline-offset: .2em;
+}
+#setup-departure p { margin: 3px 0 8px; color: #5b614f; font-size: 13px; line-height: 1.8 }
+#setup-roads {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 5px;
+}
+#setup-roads button {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 0 8px; min-height: 44px; padding: 5px 9px; border: 1px solid #c6b99e;
+  border-radius: 6px; background: #f9efdc; color: #324e4b;
+  text-align: left; font-family: inherit; font-size: 13px; font-weight: 700; line-height: 1.65;
+}
+#setup-roads button small { margin-inline-start: auto; color: #78503a; white-space: nowrap; font-size: 11px }
+#setup-departure :is(summary, button):focus-visible { outline: 2px solid #416b7a; outline-offset: 2px }
+@media (hover: hover) {
+  #setup-roads button:hover { border-color: #9c7e58; background-color: #f2e3c9 }
+}

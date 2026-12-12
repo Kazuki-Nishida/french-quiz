@@ -1,5 +1,5 @@
 "use strict";
-const APP_VER = "v80 · Carnet de voyage";
+const APP_VER = "v81 · Carnet de voyage";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
 const MAX_PROFILES = 6;
@@ -1491,6 +1491,31 @@ function chooseTravelPath(edgeId, repaint){
   repaint();
   if(move.arrived) toast(WorldData.getNode(move.arrived).name+'に到着！ 図鑑に記録したよ。');
 }
+function renderSetupRoads(state){
+  const picker = document.getElementById('setup-departure');
+  const list = document.getElementById('setup-roads');
+  list.innerHTML = '';
+  const parked = state && !state.activeLeg && !state.finale?.active && !state.postgame?.activeId;
+  const roads = parked ? Adventure.edges.filter(road => road.from === state.currentNodeId && !state.visited[road.to])
+    .sort((a, b) => a.cost - b.cost) : [];
+  picker.hidden = !roads.length;
+  if(picker.hidden) picker.open = false;
+  for(const road of roads){
+    const destination = WorldData.getNode(road.to);
+    const remaining = Math.max(0, road.cost - state.pendingUnits);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.road = road.id;
+    button.innerHTML = '<span>' + UIJa.ruby(destination.name, destination.reading) + '</span><small>' +
+      (remaining ? 'あと' + remaining + 'マス' : 'すぐ' + UIJa.ruby('到着','とうちゃく')) + '</small>';
+    button.addEventListener('click', () => {
+      chooseTravelPath(road.id, renderSetup);
+      picker.open = false;
+      document.getElementById('btnstart').focus();
+    });
+    list.appendChild(button);
+  }
+}
 function renderMap(focusFinale=false){
   const p = prof(); if(!p) return;
   AdventureView.renderMap(document.getElementById('adventure-map'), p, {
@@ -1705,6 +1730,7 @@ function renderSetup(){
     });
   });
   document.getElementById('setup-journey').innerHTML = journeyText(p);
+  renderSetupRoads(a);
   renderRecommendations(p);
   renderPhrasebook();
   const unitLabel = StudyGuide.getUnit(setup.unitId);
@@ -1759,24 +1785,11 @@ function renderQuizContext(){
   screen.dataset.effects=richEffects() ? 'rich' : 'calm';
   screen.dataset.answered=String(quiz.answered);
   document.getElementById('quiz-effects').disabled=!Adventure.status(prof()).ok;
-  renderPocketRoute(prof());
-}
-function renderPocketRoute(p){
-  const chip = document.getElementById('quiz-route-chip');
-  const state = p.adventure;
-  chip.hidden = state?.schemaVersion !== 2 || !Adventure.status(p).ok;
-  if(chip.hidden) return;
-  const leg = state.activeLeg;
-  const memory = WorldData.getMemory(state.postgame?.activeId);
-  const place = state.finale?.active ? WorldData.finale : WorldData.getNode(memory?.placeId || leg?.to || state.currentNodeId);
-  const label = leg ? UIJa.ruby('行','い')+'き'+UIJa.ruby('先','さき') : state.finale?.active ? UIJa.ruby('宝探し','たからさがし') : UIJa.ruby('現在地','げんざいち');
-  chip.innerHTML = '<small>'+label+'</small><strong>'+UIJa.ruby(place.name.split('（')[0],place.reading?.split('（')[0])+'</strong>' +
-    (leg ? '<progress aria-label="道の進み" value="'+leg.progressUnits+'" max="'+leg.requiredUnits+'"></progress>' : '');
 }
 function renderJourneyScene(reaction,message,animate=true){
   if(!quiz) return;
   quiz.sceneMessage=message;
-  AdventureView.renderScene(document.getElementById('adventure-scene'),prof(),{reaction,message,animate,finaleCompleted:quiz.finaleCompleted,memoryCompletedId:quiz.qs[quiz.i].memoryCompletedId,subject:'',questionIndex:quiz.i+1,questionCount:quiz.qs.length});
+  AdventureView.renderScene(document.getElementById('adventure-scene'),prof(),{reaction,message,animate,pocket:document.getElementById('quiz-route-chip'),finaleCompleted:quiz.finaleCompleted,memoryCompletedId:quiz.qs[quiz.i].memoryCompletedId,subject:'',questionIndex:quiz.i+1,questionCount:quiz.qs.length});
 }
 function renderResultGuide(){
   const panel=document.getElementById('result-guide'); panel.innerHTML='';

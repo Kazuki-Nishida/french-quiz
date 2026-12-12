@@ -1745,6 +1745,52 @@ test('the first-use tap hint stays with its completed question and never covers 
   assert.equal(h.inspect('DB.settings.tapHint'), 2);
 });
 
+test('the setup road picker spends banked steps only after a choice and starts the chosen lesson on that road', () => {
+  const h = harness();
+  h.run("setup.lv='B2'; Adventure.addCorrect(prof(),'saved-1'); Adventure.addCorrect(prof(),'saved-2'); go('scr-setup')");
+  const picker = h.document.getElementById('setup-departure');
+  const start = h.document.getElementById('btnstart');
+  const roads = h.document.getElementById('setup-roads');
+  const seine = roads.children.find(button => button.dataset.road === 'trocadero--seine');
+  assert.equal(picker.hidden, false);
+  assert.match(seine.innerHTML, /あと1マス/);
+  assert.equal(h.inspect('prof().adventure.activeLeg'), null);
+  seine.click();
+  assert.equal(h.inspect('current'), 'scr-setup');
+  assert.equal(picker.hidden, true);
+  assert.equal(h.document.activeElement, start);
+  assert.equal(h.inspect('prof().adventure.activeLeg.progressUnits'), 2);
+  assert.equal(h.inspect('setup.lv'), 'B2');
+  start.click();
+  assert.equal(h.inspect('quiz.startEdgeId'), 'trocadero--seine');
+  h.answer();
+  assert.equal(h.inspect('prof().adventure.currentNodeId'), 'seine');
+});
+
+test('setup reflects immediate arrivals, preserves free play and keeps special trips out of the pickup list', () => {
+  const h = harness();
+  const roads = h.document.getElementById('setup-roads');
+  const picker = h.document.getElementById('setup-departure');
+  h.run("for(let i=0;i<4;i++) Adventure.addCorrect(prof(),'stored-'+i); go('scr-setup')");
+  const seine = roads.children.find(button => button.dataset.road === 'trocadero--seine');
+  assert.match(seine.innerHTML, /すぐ/);
+  seine.click();
+  assert.equal(picker.open, false);
+  assert.equal(h.inspect('prof().adventure.currentNodeId'), 'seine');
+  assert.equal(h.inspect('prof().adventure.pendingUnits'), 1);
+  assert.ok(roads.children.length > 0);
+  assert.ok(roads.children.every(button => button.dataset.road.startsWith('seine--')));
+  h.document.getElementById('btnstart').click();
+  assert.equal(h.inspect('quiz.startEdgeId'), null);
+
+  const special = harness();
+  readyForTreasure(special);
+  special.run("Adventure.startFinale(prof()); go('scr-setup')");
+  assert.equal(special.document.getElementById('setup-departure').hidden, true);
+  special.run("for(let i=0;i<10;i++) Adventure.addCorrect(prof(),'castle-'+i); startMemory('eiffel--dawn')");
+  assert.equal(special.document.getElementById('setup-departure').hidden, true);
+});
+
 test('a fresh profile starts in mixed mode and a resumed grammar profile keeps its unit with the mixed default', () => {
   const second = {...legacyProfile(2), studyGuide:{schemaVersion:1, lastGrammarUnitId:'grammar-3-subjunctive'}};
   const h = harness(JSON.stringify({profiles:[legacyProfile(), second], active:1}));

@@ -181,13 +181,6 @@ body:has(:is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,
 #scr-map .av-map-switch button{color:#5c7385;min-height:44px;font-size:12px;padding:9px 8px 5px;line-height:1.8}
 #scr-map .av-map-switch button[aria-pressed=true]{background:#345963;color:#fff8e9;box-shadow:none}
 #scr-map .av-map-canvas{width:calc(100% - 32px);max-width:720px;margin-inline:auto;background:#dfeef6;border-color:#d0e0ea;box-shadow:inset 0 0 0 4px #ffffff80}
-#scr-map .av-map-paris .av-place-marker{border-color:#afc5d6;background:#fffffff2;box-shadow:0 3px 10px #28465e14;color:#315774}
-#scr-map .av-place-marker .av-place-name,#scr-map .av-place-marker small{color:#42647d;background:#fffffff2}
-#scr-map .av-place-marker.is-selected .av-place-name{background:#2f658c;color:#fff}
-#scr-map .av-place-marker.is-selected small{background:#e9f2f9;color:#305b7a}
-#scr-map .av-place-marker.is-visited:not(.is-current) .av-place-name:before{color:#55738e}
-#scr-map .av-region-marker{background:#fffffff0;border-color:#b6cbdc;color:#315d7c;box-shadow:0 3px 9px #31567412}
-#scr-map .av-region-marker small{color:#5c7385}#scr-map .av-region-marker.is-selected{background:#2f658c;color:#fff;border-color:#285b7d}#scr-map .av-region-marker.is-selected small{color:#e3edf5}
 #scr-map .av-map-outskirts{background:#f3f7fa;border-color:#d4e2eb;color:#3b6683}
 #scr-map .av-map-outskirts small,#scr-map .av-map-instruction{color:#617381}
 #scr-map .av-travel-summary{background:#edf4fa;border-color:#d6e4ee;width:calc(100% - 48px);max-width:720px;margin:17px auto 22px;padding:18px 20px}

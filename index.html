@@ -292,14 +292,15 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <link rel="preload" as="image" href="img/adventure/lumo/arrival.png">
 <link rel="preload" as="image" href="img/adventure/lumo/correct.png">
 <link rel="preload" as="image" href="img/adventure/lumo/run.png">
-<link rel="stylesheet" href="adventure.css?v=79">
+<link rel="stylesheet" href="adventure.css?v=81">
 <link rel="stylesheet" href="learning-ui.css?v=61">
 <link rel="stylesheet" href="play-feedback.css?v=59">
-<link rel="stylesheet" href="hub-design.css?v=79">
+<link rel="stylesheet" href="hub-design.css?v=81">
 <link rel="stylesheet" href="postcard-workshop.css?v=79">
 <link rel="stylesheet" href="profile-lobby.css?v=80">
 <link rel="stylesheet" href="home-journey.css?v=79">
 <link rel="stylesheet" href="setup-atelier.css?v=79">
+<link rel="stylesheet" href="route-track.css?v=81">
 </head>
 <body>
 <div id="app">
@@ -366,7 +367,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
       </div>
       <nav class="home-journey-actions hub-home-nav" aria-label="旅の地図と図鑑">
         <button type="button" class="home-atlas-action" id="btnmap">
-          <span class="home-atlas-cover" aria-hidden="true"><img src="img/adventure/france-map.svg" width="800" height="650" alt=""></span>
+          <span class="home-atlas-cover" aria-hidden="true"><img src="img/adventure/board-france-cover.webp" width="224" height="182" alt=""></span>
           <span class="home-action-label"><ruby>地図<rt>ちず</rt></ruby>から<ruby>出発<rt>しゅっぱつ</rt></ruby></span>
         </button>
         <button type="button" class="home-album-action" id="btnjournal" aria-describedby="journal-count">
@@ -427,7 +428,15 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
       <div class="setup-launch-copy"><span class="setup-eyebrow"><ruby>今回<rt>こんかい</rt></ruby>の<ruby>教材<rt>きょうざい</rt></ruby></span><div id="setup-selection" aria-live="polite"></div><p id="question-limit-note" class="study-context"></p></div>
       <button class="btn" id="btnstart"><img src="img/adventure/lumo/run.png" width="128" height="172" alt=""><span>スタート!</span></button>
     </div>
-    <header class="hub-setup-heading"><h1 id="atelier-title" class="title"><ruby>旅支度<rt>たびじたく</rt></ruby></h1><div id="setup-journey" class="study-context"></div></header>
+    <header class="hub-setup-heading">
+      <h1 id="atelier-title" class="title"><ruby>旅支度<rt>たびじたく</rt></ruby></h1>
+      <div id="setup-journey" class="study-context" aria-live="polite"></div>
+      <details id="setup-departure" hidden>
+        <summary><ruby>行<rt>い</rt></ruby>き<ruby>先<rt>さき</rt></ruby>を<ruby>選<rt>えら</rt></ruby>ぶ</summary>
+        <p>1<ruby>問<rt>もん</rt></ruby><ruby>正解<rt>せいかい</rt></ruby>で1マス。<ruby>行<rt>い</rt></ruby>き<ruby>先<rt>さき</rt></ruby>はあとでも<ruby>選<rt>えら</rt></ruby>べます。</p>
+        <div id="setup-roads"></div>
+      </details>
+    </header>
     <section class="hub-curriculum-card" aria-labelledby="atelier-tools-title">
       <div class="atelier-section-heading"><h2 class="hub-section-title" id="atelier-tools-title"><ruby>教材<rt>きょうざい</rt></ruby>を<ruby>選<rt>えら</rt></ruby>ぼう</h2><p class="study-freedom">どの教材も、初めから自由に選べます。</p></div>
       <div id="lvchoices" class="lvchoices">
@@ -1019,14 +1028,14 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <div id="toast"></div>
 
 <script src="words.js?v=64"></script>
-<script src="world-data.js?v=73"></script>
+<script src="world-data.js?v=81"></script>
 <script src="adventure.js?v=70"></script>
 <script src="study-guide.js?v=64"></script>
 <script src="ui-ja.js?v=80"></script>
 <script src="profile-store.js?v=64"></script>
 <script src="travel-discoveries.js?v=73"></script>
 <script src="postcard-workshop.js?v=73"></script>
-<script src="adventure-view.js?v=79"></script>
-<script src="app.js?v=80"></script>
+<script src="adventure-view.js?v=81"></script>
+<script src="app.js?v=81"></script>
 </body>
 </html>

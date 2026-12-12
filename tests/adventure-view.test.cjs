@@ -488,6 +488,9 @@ test("rendering a learning-only profile does not create optional journey state",
   const p = { id: 9, words: { "bonjour::こんにちは": { c: 500, w: 0 } }, daily: {}, stock: [] };
   const before = JSON.stringify(p), h = harness();
   h.view.renderHomePreview(h.container(), p);
+  const pocket = h.container();
+  h.view.renderScene(h.container(), p, { reaction: 'idle', pocket });
+  assert.equal(pocket.hidden, true);
   assert.deepEqual(nextStep(p), [["map"]]);
   assert.equal(JSON.stringify(p), before);
   assert.equal(Object.hasOwn(p, "adventure"), false);
@@ -769,13 +772,23 @@ test('the national map opens both Normandy stops and Alsace and plots travel wit
   const handlers = { onChoose: id => Adventure.selectPath(p, id, NOW) };
   h.view.renderMap(map, p, handlers);
   click(map, '[data-scope="france"]');
-  click(map, '[data-region="normandy"]');
+  const canvas = () => map.querySelector('.av-map-canvas');
+  const positions = {};
+  const before = JSON.stringify(p);
   for (const id of ['mont-saint-michel', 'caen']) {
-    click(map, '[data-place="' + id + '"]');
-    assert.ok(map.querySelector('[data-national-dot="' + id + '"]'));
+    click(canvas(), '[data-board-place="' + id + '"]');
+    const pin = canvas().querySelector('[data-board-pin="' + id + '"]');
+    positions[id] = [Number(pin.getAttribute('cx')), Number(pin.getAttribute('cy'))];
+    assert.equal(canvas().querySelector('[data-board-place="' + id + '"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(map.querySelector('.av-map-ticket').querySelector('[data-action="choose"]').dataset.edge, 'trocadero--' + id);
     assert.equal(map.querySelector('.av-place-detail').querySelector('h3').textContent, WorldData.getNode(id).name);
-    assert.equal(map.querySelector('[data-place="' + id + '"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(JSON.stringify(p), before, 'tapping either landmark previews it without moving');
   }
+  const [mx, my] = positions['mont-saint-michel'], [cx, cy] = positions.caen;
+  assert.ok(mx < cx && my > cy, 'on a north-up map Mont-Saint-Michel lies southwest of Caen');
+  click(canvas(), '[data-board-pin="mont-saint-michel"]');
+  assert.equal(map.querySelector('.av-map-ticket').querySelector('[data-action="choose"]').dataset.edge, 'trocadero--mont-saint-michel');
+  click(canvas(), '[data-board-pin="caen"]');
   click(map, '[data-action="choose"]');
   assert.equal(p.adventure.activeLeg.to, 'caen');
   correct(p, p.adventure.activeLeg.requiredUnits, 'to-caen');
@@ -785,6 +798,10 @@ test('the national map opens both Normandy stops and Alsace and plots travel wit
   correct(p, 1, 'normandy-road');
   h.view.renderMap(map, p, handlers);
   assert.ok(map.querySelector('.av-path-traveled'));
+  const path = map.querySelector('[data-board-edge="caen--mont-saint-michel"]').querySelector('.av-path').getAttribute('d');
+  const coords = path.match(/-?[\d.]+/g).map(Number);
+  assert.deepEqual(coords.slice(0, 2), positions.caen);
+  assert.deepEqual(coords.slice(-2), positions['mont-saint-michel']);
   assert.match(map.querySelector('.av-traveler').getAttribute('aria-label'), /カーン城.*モン・サン・ミシェル/);
   click(map, '[data-region="alsace"]');
   assert.ok(map.querySelector('[data-national-dot="strasbourg"]'));
@@ -1122,6 +1139,78 @@ test('route scenery and mapped distance follow answers, and arrival earns the pi
   h.view.renderScene(quiz, p, { reaction: 'idle' });
   assert.equal(quiz.querySelector('.av-itinerary'), null, 'the completed route ends before the next question');
   assert.equal(JSON.stringify(p), before);
+});
+
+test('home, scene and pocket show the same numbered spaces from saved learning through arrival', () => {
+  const h = harness(), scene = h.container(), pocket = h.container(), home = h.container(), p = profile();
+  correct(p, 17, 'saved');
+  h.view.renderScene(scene, p, { reaction: 'idle', pocket });
+  assert.equal(pocket.querySelector('.av-step-board'), null);
+  assert.match(pocket.querySelector('.av-pocket-saved').textContent, /17マス/);
+
+  Adventure.selectPath(p, 'trocadero--strasbourg', NOW);
+  function expectBoard(container, current) {
+    const board = container.querySelector('.av-step-board');
+    assert.equal(board.getAttribute('aria-valuenow'), String(current));
+    assert.equal(board.getAttribute('aria-valuemax'), '48');
+    assert.equal(board.querySelector('.is-here').dataset.step, String(current));
+    const steps = board.querySelectorAll('[data-step]').map(space => Number(space.dataset.step));
+    assert.ok(steps.length <= 7 && steps.length >= 3);
+    for (const [index, unit] of steps.entries()) {
+      if (index) assert.equal(unit, steps[index - 1] + 1);
+      assert.ok(board.querySelector('[data-step="' + unit + '"]').matches(unit < current ? '.is-past' : unit > current ? '.is-ahead' : '.is-here'));
+    }
+    return board;
+  }
+  h.view.renderHomePreview(home, p);
+  expectBoard(home, 17);
+  for (const reaction of ['idle', 'wrong']) {
+    h.view.renderScene(scene, p, { reaction, pocket });
+    expectBoard(scene, 17);
+    assert.equal(expectBoard(pocket, 17).matches('.is-advancing'), false);
+  }
+  correct(p, 1, 'chosen-correctly');
+  h.view.renderScene(scene, p, { reaction: 'correct', pocket });
+  assert.ok(expectBoard(scene, 18).matches('.is-advancing'));
+  expectBoard(pocket, 18);
+  correct(p, 30, 'rest-of-road');
+  const saved = JSON.stringify(p);
+  h.view.renderScene(scene, p, { reaction: 'arrival', pocket });
+  assert.ok(expectBoard(pocket, 48).matches('.is-arrived'));
+  h.view.renderScene(scene, p, { reaction: 'idle', pocket });
+  assert.equal(pocket.querySelector('.av-step-board'), null);
+  assert.match(pocket.textContent, /ストラスブール/);
+  assert.equal(JSON.stringify(p), saved);
+});
+
+test('Paris and cross-country maps put the traveler and cleared spaces on the same road', () => {
+  for (const destination of ['louvre', 'strasbourg', 'versailles']) {
+    const h = harness(), map = h.container(), p = profile();
+    const edge = Adventure.edges.find(item => item.from === 'trocadero' && item.to === destination);
+    Adventure.selectPath(p, edge.id, NOW);
+    h.view.renderMap(map, p);
+    const art = map.querySelector('.av-map-art').getAttribute('src').split('?')[0];
+    assert.equal(art, 'img/adventure/board-' + (destination === 'louvre' ? 'paris' : 'france') + '.webp');
+    assert.equal(readFileSync(join(__dirname, '..', art)).toString('ascii', 8, 12), 'WEBP');
+    const road = () => map.querySelector('[data-board-edge="' + edge.id + '"]');
+    const start = map.querySelector('.av-traveler').getAttribute('style');
+    const spaces = road().querySelectorAll('[data-board-step]').map(space => Number(space.dataset.boardStep));
+    assert.ok(spaces.length > 0 && spaces.every((value, i) => value > (spaces[i - 1] || 0) && value < edge.cost));
+    const reached = spaces[Math.floor(spaces.length / 2)];
+    correct(p, reached);
+    const saved = JSON.stringify(p);
+    h.view.renderMap(map, p);
+    for (const space of road().querySelectorAll('[data-board-step]')) {
+      assert.ok(space.matches(Number(space.dataset.boardStep) <= reached ? '.is-passed' : '.is-ahead'));
+    }
+    const dot = road().querySelector('[data-board-step="' + reached + '"]');
+    const position = /left:([\d.]+)%;top:([\d.]+)%/.exec(map.querySelector('.av-traveler').getAttribute('style'));
+    assert.ok(position);
+    assert.equal(Number(position[1]), Number(dot.getAttribute('cx')));
+    assert.equal(Number(position[2]), Number(dot.getAttribute('cy')));
+    assert.notEqual(map.querySelector('.av-traveler').getAttribute('style'), start);
+    assert.equal(JSON.stringify(p), saved, 'opening the map never spends another answer');
+  }
 });
 
 test('choosing a pin previews the fare and only a confirmed departure plays once', () => {
