@@ -1,5 +1,5 @@
 "use strict";
-const APP_VER = "v90 · Carnet de voyage";
+const APP_VER = "v91 · Carnet de voyage";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
 const MAX_PROFILES = 6;
@@ -18,7 +18,7 @@ const ANIMAL_PORTRAITS = new Map([
 const AVATARS = [...ANIMAL_PORTRAITS.keys()];
 function avatarImage(key){
   const [file] = ANIMAL_PORTRAITS.get(key) || ANIMAL_PORTRAITS.get(AVATARS[0]);
-  return '<img class="animal-portrait" src="img/animals/' + file + '.webp" width="160" height="160" alt="" draggable="false">';
+  return '<img class="animal-portrait" src="img/animals/' + file + '.webp?v=91" width="160" height="160" alt="" draggable="false">';
 }
 let storageProblem = null, storageLocked = false, unreadableBackup = null;
 let storageBaseline = null;

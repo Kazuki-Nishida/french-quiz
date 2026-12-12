@@ -50,12 +50,13 @@
   object-fit:cover;object-position:center;
 }
 #scr-profile .profile-landmark .pav{
-  width:87%;height:auto;aspect-ratio:1;border:2px solid #fffaed;border-radius:50%;overflow:hidden;
-  background:radial-gradient(circle at 50% 38%,#fffdf3 40%,#efdbb6);
+  display:grid;place-items:center;
+  width:91%;height:auto;aspect-ratio:1;border:2px solid #fffaed;border-radius:38%;overflow:hidden;
+  background:linear-gradient(145deg,#fff3d4,#fffbef 45%,#e0e6df);
   box-shadow:0 0 0 1px #957547,0 3px 7px #27373755;
 }
 .animal-portrait{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
-#scr-profile .profile-landmark .animal-portrait{width:96%;height:96%;align-self:end}
+#scr-profile .profile-landmark .animal-portrait{width:92%;height:92%}
 #topbar #whoav{flex:none;width:32px;height:32px}
 #ptable .animal-portrait{display:inline-block;width:29px;height:29px;vertical-align:middle}
 @media(max-width:600px){
@@ -102,7 +103,7 @@
 .animal-welcome{display:flex;align-items:end;justify-content:center;margin-inline-end:4px}
 .animal-welcome img{
   width:clamp(41px,13vw,60px);height:auto;aspect-ratio:1;object-fit:contain;
-  border-radius:50%;border:2px solid #fff9ec;background:#fff4df;box-shadow:0 1px 3px #57372047;
+  padding:2px;border-radius:40%;border:2px solid #fff9ec;background:#fff6e2;box-shadow:0 1px 3px #57372047;
 }
 .animal-welcome img + img{margin-inline-start:-10px}
 .animal-welcome img:nth-child(2){position:relative;z-index:1;transform:translateY(-3px) scale(1.1)}
@@ -126,16 +127,16 @@
 #scr-profile #newpform .avpick button{
   position:relative;display:grid;place-items:center;min-width:0;min-height:44px;aspect-ratio:1;
   padding:4%;border:1px solid #ccb48b;border-radius:15px;
-  background:radial-gradient(ellipse at 50% 65%,#f2dfbe,#fffaee 75%);
+  background:linear-gradient(150deg,#fff1d2,#fffbf0 45%,#e3e8e4);
   box-shadow:0 2px 0 #b9a28455;
 }
 #scr-profile #newpform .avpick button.sel{
   background:#ffedc5;border-color:#1d6267;box-shadow:inset 0 0 0 2px #1d6267,0 2px 0 #b9a28455;
 }
 #scr-profile .avpick button.sel::after{
-  content:"✓";position:absolute;right:-3px;bottom:-3px;display:grid;place-items:center;
-  width:20px;height:20px;line-height:1;border:2px solid #fff9eb;border-radius:50%;
-  font-weight:900;font-size:13px;background:#1d6267;color:#fff;
+  content:"✓";position:absolute;right:-4px;bottom:-4px;display:grid;place-items:center;
+  width:18px;height:18px;line-height:1;border:2px solid #fff9eb;border-radius:50%;
+  font-weight:900;font-size:12px;background:#1d6267;color:#fff;
 }
 #scr-profile #newpform .avpick button:focus-visible{outline:3px solid #a84220;outline-offset:2px}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
