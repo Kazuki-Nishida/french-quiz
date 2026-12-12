@@ -2102,7 +2102,7 @@ const WORDS = [
 {fr:"le",q:"Il est parti ? — Je ___ sais.",full:"Il est parti ? — Je le sais.",d:["la","les","en"],ja:"かれ、いっちゃったの? — しってるよ。",kana:"ジュ ル セ",e:"💡",lv:"ぶんぽう3",cat:"きょうちょう",pos:"gram",note:"【文まるごとを受ける中性le】「彼が行ってしまった(という事実)」をleが1文字で受けます: Je le sais.=それ、知ってるよ。Je le pense.(そう思う)、Je le crois.(そう信じる)、Tu me l'avais dit.(そう言ってたよね)— 会話の反応がぐっとネイティブらしくなる小さな巨人です。en(〜のいくらか)とは守備範囲が違います。"},
 {fr:"Ce dont",q:"___ j'ai besoin, c'est de vacances !",full:"Ce dont j'ai besoin, c'est de vacances !",d:["Ce que","Ce qui","Dont"],ja:"わたしに ひつようなもの、それは バカンスです!",kana:"ス ドン ジェ ブズワン、セ ドゥ ヴァコンス",e:"🏖️😩",lv:"ぶんぽう3",cat:"きょうちょう",pos:"gram",note:"【ce dont=de系の「〜なもの」】avoir besoin DE(〜が必要)はdeを連れる表現なので、「必要なもの」はce que ではなくce dont: Ce dont j'ai besoin, c'est de vacances !=必要なのはバカンスだ! ce qui(主語系)/ce que(目的語系)/ce dont(de系)の3兄弟がこれで勢ぞろい。働く大人の魂の叫びとともに、上級関係詞を締めくくりましょう。"},
 {fr:"qui",q:"C'est toi ___ décides.",full:"C'est toi qui décides.",d:["que","dont","quoi"],ja:"きめるのは きみだよ。",kana:"セ トワ キ デシッド",e:"☝️💪",lv:"ぶんぽう3",cat:"きょうちょう",pos:"gram",note:"【c'est toi qui+動詞は「きみ」に活用する】C'est toi qui décides.=決めるのはきみだ。quiの後の動詞は、強調されている人称に一致します: décides(tu用の-s)。×C'est toi qui décide(il用)は上級者でも間違えるポイント! C'est moi qui paie.(払うのは私→paieはje用)も同じ理屈。相手の背中を押す、自立を促す親の名ゼリフとしても。"},
-{fr:"que",q:"Ce n'est ___ le début !",full:"Ce n'est que le début !",d:["pas","plus","rien"],ja:"これは まだ はじまりに すぎない!",kana:"ス ネ ク ル デビュ",e:"🚀🔥",lv:"ぶんぽう3",cat:"きょうちょう",pos:"gram",note:"【ne...que=「〜しかない」(pasを使わない限定否定)】Ce n'est que le début !=これはほんの始まりにすぎない! ne...queは否定ではなく「〜だけ」という限定: Je n'ai que dix euros.=10ユーロしか持ってない。pasが入らないのが最大の特徴です。そしてこの文は、文法上級コースを終えたあなたへのメッセージでもあります— フランス語の旅は、まだ始まったばかり!"},
+{fr:"que",q:"Ce n'est ___ le début !",full:"Ce n'est que le début !",d:["pas","plus","rien"],ja:"これは まだ はじまりに すぎない!",kana:"ス ネ ク ル デビュ",e:"🚀🔥",lv:"ぶんぽう3",cat:"きょうちょう",pos:"gram",note:"【ne…que で範囲を絞る】Ce n'est que le début ! は「まだ始まったばかり！」。que の後ろに「〜だけ」と言いたい部分を置きます。Je n'ai que dix euros. は「10ユーロしか持っていない」。この意味では pas を加えません。"},
 ];
 
 // ===== はなし: おとな向け解説 (丸バツ画面で表示。親が子に説明するときの参考用・漢字OK) =====
@@ -2814,6 +2814,222 @@ const G1TMAP = {
 "beau|C'est un ___ garçon.":["adj",0],
 };
 WORDS.forEach(w => { if(w.lv === "ぶんぽう1"){ const m = G1TMAP[w.fr + "|" + w.q]; if(m){ const t = G1T[m[0]]; w.tbl = {t:t.t, h:t.h, r:t.r, f:t.f, hi:m[1]}; } } });
+
+// v97. Keep the v96 catalogue in place for progress and imported badges.
+// Each row has a prompt, answer, alternatives, translation, reading, icon and explanation.
+function addGrammarSet(lv, cat, rows){
+  for(const [q, fr, d, ja, kana, e, note] of rows){
+    WORDS.push({fr, q, full:q.replace("___",fr), d, ja, kana, e, lv, cat, pos:"gram", note});
+  }
+}
+
+addGrammarSet("ぶんぽう1", "しじけいようし", [
+  ["Je prends ___ train.","ce",["cet","cette","ces"],"私はこの列車に乗ります。","ジュ プラン ス トラン","🚆","train は男性単数で、t の音から始まります。「この列車」は ce train です。"],
+  ["J’aime ___ chanson.","cette",["ce","cet","ces"],"私はこの歌が好きです。","ジェム セット シャンソン","🎶","une chanson と言う女性名詞です。一曲を指すので cette chanson です。"],
+  ["On attend ___ ami ?","cet",["ce","cette","ces"],"この男友達を待つ？","オン ナタン セタミ","🤝","ami は男性単数で、母音 a の前に cet を置きます。t を次の a につなげて読みます。"],
+  ["___ fleurs sentent bon.","Ces",["Ce","Cet","Cette"],"この花はどれもいい香りです。","セ フルール サント ボン","💐","fleurs は複数形。何本もの花を指すので、女性名詞でも複数の Ces です。"],
+  ["Regarde ___ arbre !","cet",["ce","cette","ces"],"この木を見て！","ルガルド セタルブル","🌳","arbre は語末に e があっても男性名詞です。最初の音が母音なので cet arbre と言います。"],
+  ["___ idée me plaît.","Cette",["Ce","Cet","Ces"],"そのアイデア、気に入りました。","セット イデ ム プレ","💡","idée は女性単数。最初の音が母音でも女性名詞なら Cette を使います。"],
+  ["Tu lis ___ livre ?","ce",["cet","cette","ces"],"君はこの本を読んでいるの？","チュ リ ス リーヴル","📖","「本」は un livre という男性名詞。一冊を指し、l の音から始まるので ce です。"],
+  ["___ enfants jouent dehors.","Ces",["Ce","Cet","Cette"],"この子たちは外で遊んでいます。","セ ザンファン ジュ ドゥオール","🧒","enfants は複数形なので Ces を選びます。母音の前で ces の s を次の音につないで発音します。"],
+  ["___ homme habite ici.","Cet",["Ce","Cette","Ces"],"あの男性はここに住んでいます。","セ トム アビット イシ","🏠","homme は男性名詞で h は無音です。母音の前と同じように Cet を置きます。"],
+  ["J’adore ___ petit restaurant.","ce",["cet","cette","ces"],"私はこの小さなレストランが大好きです。","ジャドール ス プティ レストラン","🍽️","restaurant は男性単数。ce のすぐ後ろの petit は p の音で始まるので ce petit restaurant です。"]
+]);
+
+addGrammarSet("ぶんぽう1", "ばしょのぜんちし", [
+  ["Le livre est ___ la table.","sur",["à côté","en face","au-dessus"],"本はテーブルの上に載っています。","ル リーヴル エ スュール ラ ターブル","📚","テーブルの面に触れているので sur la table です。au-dessus de なら、テーブルの上方を指します。"],
+  ["Le chat dort ___ le lit.","sous",["au-dessous","à gauche","en face"],"猫はベッドの下で寝ています。","ル シャ ドール ス ル リ","🐈","「〜の下に」は sous。すぐに le lit を続けて sous le lit と言えます。"],
+  ["Les clés sont ___ mon sac.","dans",["à côté","à droite","au-dessus"],"鍵は私のかばんに入っています。","レ クレ ソン ダン モン サック","🔑","かばんの中にあるときは dans mon sac。dans の後ろに de は入りません。"],
+  ["Un taxi attend ___ l’hôtel.","devant",["à côté","à droite","en face"],"ホテルの前でタクシーが待っています。","アン タクシ アタン ドゥヴァン ロテル","🚕","ホテルの前なら devant l’hôtel。向かい側を表す en face は、目印の前に de も必要です。"],
+  ["Le jardin est ___ la maison.","derrière",["en face","à gauche","à droite"],"庭は家の裏にあります。","ル ジャルダン エ デリエール ラ メゾン","🌱","家の裏側なら derrière la maison。devant la maison なら家の前です。"],
+  ["Assieds-toi ___ Léa et Paul.","entre",["au milieu","à côté","loin"],"レアとポールの間に座って。","アシエ トワ アントル レア エ ポール","🪑","両側の二人を entre と et でつなぎます。entre Léa et Paul で「レアとポールの間に」です。"],
+  ["On habite à côté ___ parc.","du",["de","de le","des"],"私たちは公園の隣に住んでいます。","オン ナビット ア コテ デュ パルク","🏞️","à côté de と le parc を合わせます。de と le は一つに縮まるので à côté du parc です。"],
+  ["Le café est en face ___ mairie.","de la",["du","des","de le"],"カフェは市役所の向かいです。","ル カフェ エ アン ファス ドゥ ラ メリ","☕","la mairie は女性単数。en face de の de と la は縮まらず、en face de la mairie になります。"],
+  ["Tu habites près ___ l’école ?","de",["du","des","de la"],"君は学校の近くに住んでいるの？","チュ アビット プレ ドゥ レコール","🏫","près de に l’école を続けます。de と l’ は縮めず、près de l’école と言います。"],
+  ["L’auberge est loin ___ pistes.","des",["du","de la","de les"],"その宿はスキーコースから遠いです。","ロベルジュ エ ルワン デ ピスト","⛷️","複数のスキーコースは les pistes。loin de の de と les が縮まって loin des pistes です。"]
+]);
+
+addGrammarSet("ぶんぽう1", "きんせつみらい", [
+  ["Je ___ appeler un taxi.","vais",["vas","va","vont"],"これからタクシーを呼びます。","ジュ ヴェ アプレ アン タクシ","🚕","主語が je なので aller は vais。後ろの appeler は原形で、これから電話で呼ぶことを伝えます。"],
+  ["Tu ___ rester ici ?","vas",["vais","va","allez"],"君はここに残るつもり？","チュ ヴァ レステ イシ","🧍","tu に合わせると tu vas。il va と同じ音ですが、tu のときは s を書きます。"],
+  ["Le bus ___ partir.","va",["vas","vont","allez"],"バスはもうすぐ出発します。","ル ビュス ヴァ パルティール","🚌","le bus は一台で il と同じ形を使います。va partir でこれから出発することを表します。"],
+  ["Nous ___ passer la nuit ici.","allons",["allez","vont","va"],"私たちは今夜ここに泊まる予定です。","ヌ ザロン パセ ラ ニュイ イシ","🛏️","nous なら allons。passer la nuit は「夜を過ごす」という表現で、passer は原形のままです。"],
+  ["Vous ___ prendre le métro ?","allez",["allons","vas","vont"],"地下鉄に乗る予定ですか？","ヴ ザレ プランドル ル メトロ","🚇","丁寧に尋ねる vous に合わせて allez を使います。次の動作は原形の prendre です。"],
+  ["Mes amis ___ arriver demain.","vont",["va","vas","allez"],"友人たちは明日到着する予定です。","メ ザミ ヴォン アリヴェ ドゥマン","🧳","mes amis は複数で、代名詞なら ils。aller は vont になり、到着する動作は arriver で示します。"],
+  ["On va ___ au restaurant.","manger",["mange","mangeons","mangent"],"私たちはこれからレストランで食事をします。","オン ヴァ マンジェ オ レストラン","🍽️","主語 on に合わせて va がすでに活用しています。その後ろには原形の manger を置きます。"],
+  ["Je ne ___ pas conduire ce soir.","vais",["va","vas","vont"],"今夜は運転しないつもりです。","ジュ ヌ ヴェ パ コンドュイール ス ソワール","🚗","je に合う vais を ne と pas で挟みます。運転する動作を表す conduire は pas の後ろです。"],
+  ["Elle va ___ un message.","écrire",["écrit","écrivons","écrivent"],"彼女はこれからメッセージを書くところです。","エル ヴァ エクリール アン メサージュ","✍️","すでに va が elle に合う形になっています。「書く」は原形の écrire を続けます。"],
+  ["Demain, je vais me ___ tôt.","lever",["lève","lèves","levons"],"明日は早く起きるつもりです。","ドゥマン ジュ ヴェ ム ルヴェ ト","⏰","起きる動作は se lever。主語が je なので se は me に変わりますが、vais の後ろの動詞は原形の lever です。"]
+]);
+
+addGrammarSet("ぶんぽう1", "めいれいけい", [
+  ["___ ta chambre, s’il te plaît.","Range",["Ranges","Rangent","Rangeais"],"自分の部屋を片づけてね。","ランジュ タ シャンブル シル トゥ プレ","🧹","ta と s’il te plaît が親しい相手一人への合図です。ranger の命令形は tu ranges から s を外して Range です。"],
+  ["___ vos billets, s’il vous plaît.","Montrez",["Montres","Montrent","Montriez"],"皆さん、切符を見せてください。","モントレ ヴォ ビイェ シル ヴ プレ","🎫","複数の相手に頼んでいます。vous montrez から主語を外した Montrez が合います。"],
+  ["___ ensemble à midi !","Déjeunons",["Déjeunent","Déjeunes","Déjeunais"],"お昼の12時に一緒にランチを食べましょう！","デジュノン アンサンブル ア ミディ","🥗","自分も一緒に食事をする提案です。nous déjeunons の動詞だけを使って Déjeunons と誘います。"],
+  ["___ ton parapluie !","Prends",["Prend","Prennent","Prendrez"],"傘を持っていってね！","プラン トン パラプリュイ","☂️","prendre は -er 動詞ではありません。親しい相手一人への命令形は tu prends と同じく、最後の s を残した Prends です。"],
+  ["Ne ___ pas ici, s’il vous plaît.","courez",["court","courent","courais"],"ここでは走らないでください。","ヌ クレ パ イシ シル ヴ プレ","🏃","丁寧にお願いする形は courez。禁止を伝えるときは、命令形を ne と pas で挟みます。"],
+  ["N’___ pas ton passeport !","oublie",["oublies","oublient","oubliais"],"パスポートを忘れないでね！","ヌブリ パ トン パスポール","🛂","oublier の命令形は oublie。母音で始まるので、否定の ne を n’ に縮めて N’oublie pas と言います。"],
+  ["___ à gauche au feu, s’il vous plaît.","Tournez",["Tournes","Tournent","Tournais"],"信号で左に曲がってください。","トゥルネ ア ゴーシュ オ フ シル ヴ プレ","🚦","運転手に丁寧に道を伝える場面です。vous tournez から vous を外し、Tournez で始めます。"],
+  ["___ au bord de la mer !","Allons",["Vont","Vas","Allaient"],"海辺に行きましょう！","アロン オ ボール ドゥ ラ メール","🌊","自分も含めて「行こう」と誘うときは Allons。aller は不規則ですが、ここでは nous allons が手がかりになります。"],
+  ["___ prudent sur la route, Paul !","Sois",["Es","Est","Sont"],"ポール、道中気をつけてね！","ソワ プリュダン スュール ラ ルート ポール","🛣️","être の命令形は特別です。親しい一人には tu es の es を使わず、Sois prudent と声をかけます。"],
+  ["___-y, je te suis !","Vas",["Va","Vont","Vais"],"先に行って、後からついていくよ！","ヴァ ジ ジュ トゥ スイ","🚶","一人に「行って」と言うときは Va ! ですが、y をつなぐと Vas-y ! になります。s の音が y につながります。"]
+]);
+
+addGrammarSet("ぶんぽう2", "きんせつかこ", [
+  ["Je ___ de finir mon travail.","viens",["vient","venons","viennent"],"私は仕事を終えたところです。","ジュ ヴィアン ドゥ フィニール モン トラヴァイユ","💼","主語は je。venir の現在形は viens で、後ろに de finir が続きます。"],
+  ["Tu ___ de rentrer ?","viens",["venez","vient","venons"],"君、今帰ったところ？","テュ ヴィアン ドゥ ラントレ","🏡","tu のときは viens。rentrer は「帰宅する」です。"],
+  ["Le film ___ de commencer.","vient",["viens","viennent","venez"],"映画は始まったばかりです。","ル フィルム ヴィアン ドゥ コマンセ","🎬","le film は単数で il と同じ vient。commencer は不定詞のままです。"],
+  ["Nous ___ de réserver une table.","venons",["venez","viennent","viens"],"私たちは席を予約したところです。","ヌ ヴノン ドゥ レゼルヴェ ユヌ ターブル","🍽️","nous に合わせて venons を選びます。réserver une table は飲食店の席を予約することです。"],
+  ["Vous ___ de recevoir mon message ?","venez",["venons","viennent","vient"],"私のメッセージが今届きましたか？","ヴ ヴネ ドゥ ルスヴワール モン メサージュ","📲","vous には venez を使います。相手が一人のときの丁寧な質問にも使えます。"],
+  ["Mes amis ___ de partir.","viennent",["vient","viens","venez"],"友人たちはたった今出発しました。","メ ザミ ヴィエンヌ ドゥ パルティール","👋","mes amis は ils に置き換えられる複数の主語なので viennent です。"],
+  ["On vient ___ le musée.","de visiter",["à visiter","de visité","visiter"],"私たちは博物館を見学したばかりです。","オン ヴィアン ドゥ ヴィジテ ル ミュゼ","🏛️","venir de に続けるのは visiter。過去分詞 visité と発音は同じですが、ここでは不定詞を使います。"],
+  ["Elle vient ___ un billet.","d’acheter",["de acheter","à acheter","d’acheté"],"彼女は切符を買ったばかりです。","エル ヴィアン ダシュテ アン ビイェ","🎫","acheter は母音で始まるので de を d’ に縮め、d’acheter と書きます。"],
+  ["Je viens de ___ mes clés.","retrouver",["retrouvé","retrouve","retrouvez"],"今、鍵が見つかったところです。","ジュ ヴィアン ドゥ ルトルヴェ メ クレ","🔑","je に合わせているのは viens です。de の後は「見つける」の不定詞 retrouver を使います。"],
+  ["À midi, il ___ de se réveiller.","venait",["venais","venaient","venions"],"正午の時点で、彼は目を覚ましたばかりでした。","ア ミディ イル ヴネ ドゥ ス レヴェイェ","⏰","正午という過去の時点を基準にしています。il に合わせた venir の半過去は venait です。"]
+]);
+
+addGrammarSet("ぶんぽう2", "じかんのぜんちし", [
+  ["Je t’attends ___ vingt minutes.","depuis",["pendant","il y a","dans"],"20分前からずっと君を待っています。","ジュ タタン ドゥピュイ ヴァン ミニュット","⏳","待ち始めてから今までの20分間を表すので、現在形の attends と depuis を組み合わせます。"],
+  ["Il neige ___ ce matin.","depuis",["dans","il y a","en"],"今朝からずっと雪が降っています。","イル ネージュ ドゥピュイ ス マタン","❄️","今も降っている雪の降り始めを depuis ce matin で示します。"],
+  ["Nous habitons ici ___ deux ans.","depuis",["il y a","dans","pendant"],"私たちは2年前からここに住んでいます。","ヌ ザビトン イシ ドゥピュイ ドゥ ザン","🏠","住み始めて2年たった今もここにいるので、depuis deux ans です。"],
+  ["Hier, j’ai lu ___ une heure.","pendant",["depuis","dans","il y a"],"昨日は1時間読書をしました。","イエール ジェ リュ パンダン ユヌール","📖","昨日の読書が続いた長さを表すので pendant。いつ読んだかは hier が示しています。"],
+  ["Elle a dormi ___ neuf heures.","pendant",["dans","il y a","depuis"],"彼女は9時間眠りました。","エル ア ドルミ パンダン ヌヴール","🛌","眠っていた時間の長さが9時間です。il y a neuf heures なら「9時間前に」です。"],
+  ["On a marché ___ deux heures.","pendant",["depuis","il y a","dans"],"私たちは2時間歩きました。","オナ マルシェ パンダン ドゥ ズール","🥾","歩き始めから歩き終わりまでをまとめて pendant deux heures と言います。"],
+  ["Le spectacle a commencé ___ dix minutes.","il y a",["dans","depuis","pendant"],"公演は10分前に始まりました。","ル スペクタクル ア コマンセ イル ヤ ディ ミニュット","🎭","始まった時点を今から10分さかのぼるので il y a dix minutes です。"],
+  ["J’ai reçu ce colis ___ trois jours.","il y a",["dans","pendant","depuis"],"この荷物を3日前に受け取りました。","ジェ ルスュ ス コリ イル ヤ トロワ ジュール","📦","受け取った時点を今からさかのぼるので il y a。荷物が届いてからの状態を述べる文とは区別します。"],
+  ["Le magasin ouvre ___ deux heures.","dans",["pendant","il y a","depuis"],"お店は今から2時間後に開きます。","ル マガザン ウーヴル ダン ドゥ ズール","🏪","開店までの残り時間を示すのは dans。2時間のあいだ営業するなら pendant deux heures が使えます。"],
+  ["Je te rappelle ___ cinq minutes.","dans",["il y a","depuis","pendant"],"5分後に折り返し電話するね。","ジュ トゥ ラペル ダン サンク ミニュット","☎️","今から5分後の時点を指すので dans cinq minutes。通話時間なら pendant cinq minutes と言います。"]
+]);
+
+addGrammarSet("ぶんぽう2", "ひていご", [
+  ["Je ne bois ___ de café le soir.","jamais",["plus","rien","personne"],"夜は決してコーヒーを飲みません。","ジュ ヌ ボワ ジャメ ドゥ カフェ ル ソワール","☕","夜にコーヒーを飲む頻度はゼロ。ne … jamais で「決して〜ない」と表します。"],
+  ["Tu n’as ___ pris le métro ?","jamais",["rien","personne","plus"],"地下鉄に一度も乗ったことがないの？","テュ ナ ジャメ プリ ル メトロ","🚇","経験が一度もないときは jamais。複合過去では as と pris の間に入ります。"],
+  ["Elle ne travaille ___ ici.","plus",["jamais","personne","rien"],"彼女はもうここでは働いていません。","エル ヌ トラヴァイユ プリュ イシ","🏢","以前はここで働いていたので「もう〜ない」の plus が合います。"],
+  ["Je n’ai ___ faim.","plus",["rien","personne","jamais"],"もうお腹はすいていません。","ジュ ネ プリュ ファン","🥗","食事をして空腹がおさまったときは、avoir faim に ne … plus を使います。"],
+  ["Je ne comprends ___.","rien",["jamais","plus","personne"],"私は何も理解できません。","ジュ ヌ コンプロン リヤン","❓","理解できる事柄が一つもないので rien。personne なら対象が人になります。"],
+  ["Nous n’avons ___ trouvé.","rien",["personne","jamais","plus"],"私たちは何も見つけられませんでした。","ヌ ナヴォン リヤン トルヴェ","🔍","探し物が何も見つからなかったので、avons と trouvé の間に rien を入れます。"],
+  ["Il n’y a ___ dans la salle.","personne",["jamais","plus","pas"],"部屋には誰もいません。","イル ニ ヤ ペルソンヌ ダン ラ サル","🚪","il y a で人の存在を否定すると、il n’y a personne です。"],
+  ["Je n’ai rencontré ___.","personne",["jamais","rien","plus"],"私は誰にも会いませんでした。","ジュ ネ ランコントレ ペルソンヌ","👤","会う相手が誰もいなかったので personne。複合過去の過去分詞 rencontré の後に置きます。"],
+  ["___ ne répond au téléphone.","Personne",["Rien","Pas","Plus"],"誰も電話に出ません。","ペルソンヌ ヌ レポン オ テレフォン","📞","電話に出る人がいないので、文頭の Personne が主語になります。ne も残します。"],
+  ["___ n’a changé depuis hier.","Rien",["Personne","Pas","Jamais"],"昨日から何一つ変わっていません。","リヤン ナ シャンジェ ドゥピュイ イエール","📅","変わったことが一つもないので Rien が主語です。a の前の ne は n’ になります。"]
+]);
+
+addGrammarSet("ぶんぽう2", "しっている", [
+  ["Je ___ bien ce quartier.","connais",["sais","connaît","connaissons"],"私はこの地区に詳しいです。","ジュ コネ ビヤン ス カルチエ","🏙️","土地になじみがあるので connaître。je に合わせて connais とします。"],
+  ["Tu ___ ma sœur ?","connais",["sais","connaît","sait"],"君は私の姉と知り合い？","テュ コネ マ スール","👩","人と面識があるかを尋ねるので connaître。tu の形は connais です。"],
+  ["Elle ___ bien ce parc.","connaît",["sait","connais","connaissent"],"彼女はこの公園をよく知っています。","エル コネ ビヤン ス パルク","🌳","公園になじみがあることを表します。elle には connaît を使います。"],
+  ["Nous ___ cette chanteuse.","connaissons",["savons","connaissez","connaissent"],"私たちはこの歌手を知っています。","ヌ コネソン セット シャントゥーズ","🎤","対象は人なので connaître です。nous の形は connaissons で、s が二つ並びます。"],
+  ["Vous ___ un bon dentiste ?","connaissez",["savez","connaissons","connaît"],"よい歯医者さんをご存じですか？","ヴ コネセ アン ボン ダンティスト","🦷","人を紹介してほしいときにも connaître を使います。vous には connaissez が合います。"],
+  ["Je ___ que Paul est en retard.","sais",["connais","sait","savez"],"ポールが遅れているのは知っています。","ジュ セ ク ポール エ タン ルタール","⌚","que の後に、知っている内容を文で示しています。je sais que で始めます。"],
+  ["Tu ___ jouer du piano ?","sais",["connais","sait","connaît"],"君はピアノが弾ける？","テュ セ ジュエ デュ ピアノ","🎹","身につけた技能なので savoir ＋ 不定詞。tu sais に jouer を続けます。"],
+  ["On ne ___ pas où aller.","sait",["connaît","sais","savons"],"私たちはどこへ行けばいいか分かりません。","オン ヌ セ パ ウ アレ","🗺️","où aller は「どこへ行くか」。on は「私たち」を指しても動詞は三人称単数の sait です。"],
+  ["Vous ___ si le musée est ouvert ?","savez",["connaissez","savent","savons"],"美術館が開いているかどうか分かりますか？","ヴ サヴェ スィ ル ミュゼ エ トゥヴェール","🏛️","ここでの si は「〜かどうか」。情報を尋ねるので vous savez si を使います。"],
+  ["Mes enfants ___ faire du vélo.","savent",["connaissent","sait","savez"],"うちの子どもたちは自転車に乗れます。","メ ザンファン サヴ フェール デュ ヴェロ","🚲","覚えた技能は savoir で表します。mes enfants は複数なので savent です。"]
+]);
+
+addGrammarSet("ぶんぽう2", "どうしとぜんちし", [
+  ["Elle apprend ___ conduire.","à",["de","pour","en"],"彼女は車の運転を習っています。","エル アプラン ア コンドュイール","🚗","apprendre à ＋ 不定詞で「〜することを習う」。運転することは conduire です。"],
+  ["Tu as réussi ___ ouvrir la porte ?","à",["de","pour","en"],"うまくドアを開けられた？","テュ ア レユシ ア ウヴリール ラ ポルト","🚪","réussir à ouvrir で「うまく開けられる」。ouvrir が母音で始まっても à は縮めません。"],
+  ["Il se met ___ pleuvoir.","à",["de","pour","en"],"雨が降り始めます。","イル ス メ ア プルヴワール","🌧️","se mettre à で「〜し始める」。雨が降り出すときもこの形が使えます。"],
+  ["Nous cherchons ___ comprendre.","à",["de","dans","en"],"私たちは理解しようとしています。","ヌ シェルション ア コンプロンドル","💡","chercher à ＋ 不定詞で「〜しようと努める」。ここでは理解しようと努力しています。"],
+  ["Pense ___ fermer la fenêtre.","à",["de","pour","en"],"忘れずに窓を閉めてね。","パンス ア フェルメ ラ フネートル","🪟","penser à ＋ 不定詞は忘れずにすること。命令形の Pense à で相手に念を押します。"],
+  ["On a décidé ___ rester ici.","de",["à","pour","en"],"私たちはここに残ることにしました。","オナ デシデ ドゥ レステ イシ","📍","décider de rester で「残ると決める」。on a décidé と過去にしても de が必要です。"],
+  ["Je finis ___ préparer le dîner.","de",["à","pour","en"],"夕食の準備を終えるところです。","ジュ フィニ ドゥ プレパレ ル ディネ","🍲","finir de préparer は「準備し終える」。finir の後に de を置きます。"],
+  ["Il a arrêté ___ fumer.","de",["à","pour","en"],"彼はたばこを吸うのをやめました。","イル ア アレテ ドゥ フュメ","🚭","arrêter de fumer は「禁煙する」。pour fumer なら目的が「吸うために」に変わります。"],
+  ["J’ai oublié ___ Léa.","d’appeler",["à appeler","de appeler","d’appelé"],"レアに電話するのを忘れました。","ジェ ウブリエ ダプレ レア","📞","oublier de ＋ 不定詞で「〜し忘れる」。appeler が母音で始まるので d’appeler です。"],
+  ["Vous devez ___ ici.","attendre",["à attendre","d’attendre","pour attendre"],"ここで待たなければなりません。","ヴ ドゥヴェ アタンドル イシ","🪑","devoir には不定詞を直接続けます。vous devez のすぐ後に attendre を置きます。"]
+]);
+
+addGrammarSet("ぶんぽう2", "どれをえらぶ", [
+  ["___ bus va au port ?","Quel",["Quelle","Quels","Lequel"],"どのバスが港に行きますか？","ケル ビュス ヴァ オ ポール","🚌","bus は単数でも s で終わります。動詞が va なのでここでは1台。男性単数の名詞に付ける Quel を選びます。"],
+  ["Tu écoutes ___ chanson ?","quelle",["quel","quelles","laquelle"],"どの歌を聞いているの？","テュ エクート ケル シャンソン","🎧","une chanson は女性単数です。名詞を続けるので quelle chanson と言います。"],
+  ["___ musées sont ouverts ?","Quels",["Quel","Quelles","Lesquels"],"どの美術館が開いていますか？","ケル ミュゼ ソン トゥヴェール","🏛️","musée は -ée で終わりますが男性名詞です。複数の musées に合わせて Quels を使います。"],
+  ["___ rues sont fermées ?","Quelles",["Quelle","Quels","Lesquelles"],"どの通りが閉鎖されていますか？","ケル リュ ソン フェルメ","🚧","rues は女性複数。名詞の前なので Quelles と書きます。語末の s は発音しません。"],
+  ["Deux vélos sont libres. Tu veux ___ ?","lequel",["quel","laquelle","lesquels"],"自転車が2台空いてるよ。どちらがいい？","ドゥ ヴェロ ソン リーブル テュ ヴ ルケル","🚲","2台のうち1台を選ぶ場面です。男性単数の un vélo を受ける lequel を使います。"],
+  ["J’ai deux clés. ___ ouvre la porte ?","Laquelle",["Quelle","Lequel","Lesquelles"],"鍵が2本あります。どちらがドアを開けられますか？","ジェ ドゥ クレ ラケル ウーヴル ラ ポルト","🔑","une clé を受ける女性単数の Laquelle が主語です。動詞 ouvre も単数です。"],
+  ["Parmi ces livres, ___ te plaisent ?","lesquels",["lequel","lesquelles","quels"],"この本の中で、どれとどれが気に入った？","パルミ セ リーヴル レケル トゥ プレズ","📚","livre はここでは本を指す男性名詞です。動詞 plaisent の主語に、男性複数の lesquels を置きます。"],
+  ["Parmi ces fleurs, ___ sentent bon ?","lesquelles",["laquelle","lesquels","quelles"],"この花の中で、どれとどれがいい香りですか？","パルミ セ フルール レケル サント ボン","💐","複数の fleurs を指し、後ろに名詞が続きません。女性複数の lesquelles を使います。"],
+  ["Deux ateliers sont prévus. ___ participes-tu ?","Auquel",["Lequel","À laquelle","Auxquels"],"講座が2つあります。どちらの講座に参加しますか？","ドゥ ザトゥリエ ソン プレヴュ オケル パルティシプ テュ","🎨","participer à の à が必要です。un atelier を指す lequel と à が一緒になって auquel になります。"],
+  ["Il y a deux écoles. Tu vas ___ ?","à laquelle",["auquel","laquelle","auxquelles"],"学校が2校あるね。どちらの学校に通っているの？","イリヤ ドゥ ゼコル テュ ヴァ ア ラケル","🏫","aller à l’école の à を残します。une école は女性単数なので à laquelle です。"]
+]);
+
+addGrammarSet("ぶんぽう3", "しじだいめいし", [
+  ["Ce sac ou ___ de Nina ?","celui",["celle","ceux","celles"],"このかばん、それともニナのかばん？","ス サック ウ スリュイ ドゥ ニナ","👜","sac は男性単数。持ち主がニナでも、かばんを指すので celui de Nina です。"],
+  ["Ma rue est calme. ___ de Zoé aussi.","Celle",["Celui","Ceux","Celles"],"私の通りは静かです。ゾエの通りもです。","マ リュ エ カルム セル ドゥ ゾエ オスィ","🏘️","rue は女性単数です。文頭の Celle が La rue の代わりになります。"],
+  ["Ces biscuits sont ___ de ma mère.","ceux",["celui","celle","celles"],"このビスケットは母のものです。","セ ビスキュイ ソン スー ドゥ マ メール","🍪","biscuit は男性名詞。いくつもあるので ceux de ma mère です。"],
+  ["Tes lunettes ou ___ de Max ?","celles",["ceux","celle","celui"],"君の眼鏡、それともマックスの眼鏡？","テ リュネット ウ セル ドゥ マックス","👓","眼鏡一つでも les lunettes は女性複数なので celles を選びます。"],
+  ["Un thé ? Je prends ___.","celui-là",["celle-là","ceux-là","celles-là"],"お茶ですか。私はそちらのをいただきます。","アン テ ジュ プラン スリュイ ラ","🍵","un thé を受けて男性単数。celui-là はそちらの一つを指します。"],
+  ["Une cravate ? J'aime ___.","celle-ci",["celui-ci","celles-ci","ceux-ci"],"ネクタイですか。私はこの一本が好きです。","ユヌ クラヴァット ジェム セル スィ","👔","cravate は女性名詞です。手元の一本を指すので celle-ci にします。"],
+  ["Deux trains partent. Je prends ___ qui va à Lille.","celui",["ce","celle","ceux"],"列車が2本出ます。私はリール行きのほうに乗ります。","ドゥ トラン パルト ジュ プラン スリュイ キ ヴァ ア リル","🚆","選ぶのは男性名詞 train の一つ。続く va も単数なので celui qui va です。"],
+  ["Cette robe est ___ que j'ai choisie.","celle",["celui","celles","cette"],"このワンピースが私の選んだものです。","セット ロブ エ セル ク ジェ ショワズィ","👗","女性単数の robe を受けるのは celle。選んだ対象を説明する que が続きます。"],
+  ["Mes billets sont ici. Où sont ___ de Tom ?","ceux",["celles","ces","celui"],"私の切符はここです。トムの切符はどこですか？","メ ビエ ソン イスィ ウ ソン スー ドゥ トム","🎫","billets は男性複数です。名詞を省いて持ち主を示す形は ceux de Tom です。"],
+  ["Ces chaises sont ___ du salon.","celles",["ceux","ces","celle"],"これらの椅子は居間のものです。","セ シェーズ ソン セル デュ サロン","🪑","chaise は女性名詞。複数の椅子を受けて celles、居間のものなので du salon を続けます。"]
+]);
+
+addGrammarSet("ぶんぽう3", "しょゆうだいめいし", [
+  ["Ton sac est lourd. ___ est léger.","Le mien",["La mienne","Les miens","Mon"],"君のかばんは重いね。僕のは軽いよ。","トン サック エ ルール ル ミヤン エ レジェ","🎒","mon sac を一まとまりで言い換えます。sac は男性単数なので Le mien です。"],
+  ["Ta chambre est claire. ___ est claire aussi.","La mienne",["Le mien","Les miennes","Ma"],"君の部屋は明るいね。私の部屋も明るいよ。","タ シャンブル エ クレール ラ ミエンヌ エ クレール オスィ","🛏️","女性単数の ma chambre の代わりは La mienne。会話では La mienne aussi. と短く答えることもできます。"],
+  ["Voici mes gants. Où sont ___ ?","les tiens",["le tien","les tiennes","tes"],"これが私の手袋。君の手袋はどこ？","ヴワスィ メ ガン ウ ソン レ ティヤン","🧤","tes gants の gants は男性複数。tu の相手のものなので les tiens を使います。"],
+  ["Mes bottes sont ici. Où sont ___ ?","les tiennes",["les tiens","la tienne","tes"],"私のブーツはここ。君のブーツはどこ？","メ ボット ソン ティシ ウ ソン レ ティエンヌ","🥾","bottes は女性複数です。tes bottes を繰り返さないときは les tiennes です。"],
+  ["Ma montre avance. ___ retarde.","La sienne",["Le sien","Les siennes","Sa"],"私の腕時計は進んでいます。彼のは遅れています。","マ モントル アヴァンス ラ スィエンヌ ルタルド","⌚","持ち主が男性でも montre は女性単数。sa montre は La sienne に替わります。"],
+  ["Ce jardin, c’est ___.","le nôtre",["la nôtre","les nôtres","notre"],"この庭は私たちのものです。","ス ジャルダン セ ル ノートル","🌷","notre jardin の代わりには、男性単数の le と、ô の付いた nôtre を組み合わせます。"],
+  ["Notre table est prête. ___ est prête aussi ?","La vôtre",["Le vôtre","Les vôtres","Votre"],"私たちのテーブルは準備できたよ。皆さんのもできた？","ノートル ターブル エ プレット ラ ヴォートル エ プレット オスィ","🍽️","votre table の代わりが la vôtre。皆さんへの質問でもテーブルは1つなので単数です。"],
+  ["Nos billets sont ici. Où sont ___ ?","les leurs",["le leur","la leur","leurs"],"私たちの切符はここです。彼らの切符はどこですか？","ノ ビイェ ソン ティシ ウ ソン レ ルール","🎟️","sont から切符が複数だと分かります。leurs billets を言い換えると les leurs。語末の s も書きます。"],
+  ["Mon chien ressemble ___.","au tien",["le tien","à le tien","à la tienne"],"私の犬は君の犬に似ている。","モン シヤン ルサンブル オ ティヤン","🐕","ressembler à は「〜に似ている」。ton chien を le tien にすると à と le が縮まり、au tien になります。"],
+  ["Ton avis diffère ___.","du mien",["le mien","de le mien","de la mienne"],"君の意見は私の意見と違う。","トン ナヴィ ディフェール デュ ミヤン","💬","différer de の de が必要です。avis は男性単数なので、de と le mien を合わせて du mien にします。"]
+]);
+
+addGrammarSet("ぶんぽう3", "だいめいしのごじゅん", [
+  ["Je ___ prête.","te la",["la te","lui la","te les"],"その車を君に貸します。","ジュ トゥ ラ プレット","🚗","「君に」の te は車（la voiture）を指す la より先です。"],
+  ["Tu ___ rends ce soir ?","me les",["les me","me la","me le"],"その数冊の本を今晩私に返してくれる？","テュ ム レ ラン ス ソワール","📚","私に返すので me、複数の本をまとめて les と呼び、me les の順に置きます。"],
+  ["Le guide ___ montre.","nous le",["le nous","nous les","lui le"],"ガイドはその城を私たちに見せます。","ル ギド ヌ ル モントル","🏰","「私たちに」nous が先です。le château を le にして続けます。"],
+  ["Je vais ___ envoyer.","la lui",["lui la","la leur","les lui"],"その手紙を彼女に送るつもりです。","ジュ ヴェ ラ リュイ アンヴォワイエ","✉️","la lettre が la、受け手一人が lui。送る対象と相手なので envoyer の前に並べます。"],
+  ["Elle ___ explique.","les leur",["leur les","les lui","nous les"],"彼女は彼らにそれらのルールを説明します。","エル レ ルール エクスプリック","📋","複数のルールが les、複数の相手が leur。les を先に置きます。"],
+  ["On ne ___ vend pas.","le lui",["lui le","le leur","les lui"],"私たちはその自転車を彼には売りません。","オン ヌ ル リュイ ヴァン パ","🚲","le vélo が le、相手一人が lui。否定しても le lui の順は変わりません。"],
+  ["Je ___ hier.","te l'ai dit",["te l'as dit","le t'ai dit","vous l'ai dit"],"そのことは昨日君に言いました。","ジュ トゥ レ ディ イエール","💬","君を指す te が先。「そのこと」の le は母音の ai の前で l’ です。"],
+  ["Vous pouvez ___ donner deux ?","m'en",["en me","lui en","nous en"],"それを私に二つくれますか？","ヴ プヴェ マン ドネ ドゥ","🥐","数量を伴う en の前に me を置くと m’en です。数の deux は動詞の後に残ります。"],
+  ["Explique-___ !","le-moi",["moi-le","le-nous","les-moi"],"そのことを私に説明して！","エクスプリック ル モワ","🙋","肯定命令では「それを」le が先です。その後ろで「私に」は moi になります。"],
+  ["Ne ___ dis pas !","le lui",["lui le","le leur","me le"],"そのことを彼女には言わないで！","ヌ ル リュイ ディ パ","🤫","禁止の文では、le と lui を普段の順で動詞 dis の前に置きます。"]
+]);
+
+addGrammarSet("ぶんぽう3", "じょうけんほうかこ", [
+  ["Si j'avais su, j'___ un taxi.","aurais pris",["aurai pris","avais pris","aurait pris"],"知っていたら、タクシーに乗っていたのに。","スィ ジャヴェ スュ ジョレ プリ アン タクスィ","🚕","実際には知らなかったため、乗らなかったタクシーの話です。je の結果は aurais pris です。"],
+  ["Sans la pluie, nous ___ dehors.","aurions mangé",["aurons mangé","auriez mangé","aurions manger"],"雨が降らなかったら、私たちは外で食べていたのに。","サン ラ プリュイ ヌ ゾリオン マンジェ ドゥオール","🌧️","実現しなかった食事。nous の条件法 aurions に過去分詞 mangé を付けます。"],
+  ["Léa ___ avec nous, mais elle travaillait.","serait venue",["aurait venue","serait venu","serait venir"],"レアも一緒に来ただろうけど、仕事でした。","レア スレ ヴニュ アヴェック ヌ メ エル トラヴァイェ","🧳","venir は être と組みます。Léa は女性一人なので venue とつづります。"],
+  ["À ta place, j'___ plus tôt.","aurais appelé",["aurai appelé","aurait appelé","aurions appelé"],"私が君の立場だったら、もっと早く電話していたよ。","ア タ プラス ジョレ アプレ プリュ ト","📞","過去に別の行動を取ったはず、という話です。電話する appeler には avoir を使います。"],
+  ["Tu ___ me prévenir !","aurais pu",["aurait pu","auras pu","aurais pouvoir"],"ひと言知らせてくれてもよかったのに！","テュ オレ ピュ ム プレヴニール","📣","tu aurais pu は「できたはずなのに」。pu は pouvoir の過去分詞で、後ろに不定詞を置きます。"],
+  ["Vous ___ vérifier le prix.","auriez dû",["aurez dû","aurions dû","auriez devoir"],"皆さんは値段を確かめるべきでした。","ヴ ゾリエ デュ ヴェリフィエ ル プリ","🏷️","過去への助言や指摘です。vous に合わせた auriez に devoir の過去分詞 dû を続けます。"],
+  ["Ils ___ le match sans toi.","auraient perdu",["aurait perdu","auront perdu","seraient perdu"],"君がいなければ、彼らは試合に負けていただろう。","イル ゾレ ペルデュ ル マッチ サン トワ","⚽","perdre le match は avoir を使います。主語は ils なので auraient perdu です。"],
+  ["Sans le vent, elles ___ ici.","seraient restées",["serait restée","seraient restés","auraient restées"],"風がなければ、彼女たちはここに残っただろう。","サン ル ヴァン エル スレ レステ イスィ","🍃","rester は être と組み、elles に合わせた女性複数で restées と書きます。"],
+  ["J'___ voir la mer.","aurais aimé",["aurai aimé","aurais aimer","aurait aimé"],"海を見たかったなあ。","ジョレ エメ ヴォワール ラ メール","🌊","かなわなかった望みを j’aurais aimé で伝えます。迷ったら「何をしたかったか」を不定詞で続けましょう。"],
+  ["Si tu ___ la carte, tu aurais trouvé la rue.","avais lu",["aurais lu","auras lu","avais lire"],"地図を読んでいたら、君はその通りを見つけられたのに。","スィ テュ アヴェ リュ ラ カルト テュ オレ トルヴェ ラ リュ","🗺️","結果が tu aurais trouvé。過去の仮定を述べる si の側には大過去の avais lu を置きます。"]
+]);
+
+addGrammarSet("ぶんぽう3", "せつぞくほうかこ", [
+  ["Je suis ravi que tu ___ gagné.","aies",["as","aie","ait"],"君が勝って、僕はとてもうれしいです。","ジュ スュイ ラヴィ ク テュ エ ガニェ","🏅","勝利を喜ぶ表現の後です。tu に合わせて avoir を接続法の aies にします。"],
+  ["Quel dommage qu'il ___ oublié son sac !","ait",["a","aies","est"],"彼がかばんを忘れたなんて残念！","ケル ドマージュ キル エ ウブリエ ソン サック","🎒","残念な気持ちを表す quel dommage que の後です。oublier は avoir と組み、il なら ait です。"],
+  ["Je suis surprise qu'elle ___ déjà rentrée.","soit",["est","ait","sois"],"彼女がもう帰ってきたので、私は驚いています。","ジュ スュイ スュルプリーズ ケル ソワ デジャ ラントレ","🏡","驚きの対象は帰宅済みということ。ここで rentrer は être を使い、elle に対して soit です。"],
+  ["Je doute qu'ils ___ reçu le colis.","aient",["ont","ait","soient"],"彼らが小包を受け取ったかどうか疑わしいです。","ジュ ドゥット キル ゼ ルスュ ル コリ","📦","douter que の後で、受け取りが済んだかを疑っています。ils に対応する avoir の接続法は aient です。"],
+  ["C'est bien que vous ___ répondu.","ayez",["avez","ayons","soyez"],"皆さんが返事をしたのはよかったです。","セ ビヤン ク ヴ ゼイエ レポンデュ","💌","C’est bien que で返事をしたことを評価しています。vous の接続法過去は ayez répondu です。"],
+  ["Je regrette que nous ___ perdu du temps.","ayons",["avons","ayez","soyons"],"私たちが時間を無駄にしてしまったことが残念です。","ジュ ルグレット ク ヌ ゼイオン ペルデュ デュ タン","⌛","regretter que の後に、すでに失った時間のことを続けます。nous なら ayons perdu です。"],
+  ["Je suis ravi qu'elles ___ venues.","soient",["sont","aient","soit"],"彼女たちが来てくれて、僕はうれしいです。","ジュ スュイ ラヴィ ケル ソワ ヴニュ","🎉","venir は être と組みます。elles に合わせた助動詞は soient、過去分詞は venues です。"],
+  ["Il est possible que j'___ fait une erreur.","aie",["ai","aies","ait"],"私が間違えた可能性があります。","イレ ポスィブル ク ジェ フェ ユヌ エルール","✏️","過去の失敗の可能性を述べる文です。que j’aie fait の aie は、接続法で je に対応します。"],
+  ["Elle est triste que tu ___ parti si tôt.","sois",["es","soit","aies"],"君がそんなに早く帰ってしまって、彼女は寂しがっています。","エレ トリスト ク テュ ソワ パルティ スィ ト","🌙","partir は être を使います。相手の男性一人を指す tu に合わせ、sois parti です。"],
+  ["Je suis heureux que vous ___ pu venir.","ayez",["avez","aient","soyez"],"皆さんが来られて、僕はうれしいです。","ジュ スュイ ズルー ク ヴ ゼイエ ピュ ヴニール","🤝","過去分詞 pu は pouvoir の形です。後ろに venir があっても、この助動詞は avoir の ayez です。"]
+]);
+
+addGrammarSet("ぶんぽう3", "ぜんみらい", [
+  ["Demain à midi, j'___ fini ce rapport.","aurai",["aurais","aura","aient"],"明日の正午には、私はこの報告書を仕上げているでしょう。","ドゥマン ア ミディ ジョレ フィニ ス ラポール","📝","明日の正午までに仕上げる見込みです。je の単純未来は aurai なので、前未来は j’aurai fini です。"],
+  ["Quand tu ___ choisi, on commandera.","auras",["aurais","aura","seras"],"君が選び終えたら、注文しよう。","カン テュ オラ ショワズィ オン コマンドゥラ","🍽️","注文より先に選び終えます。choisir は avoir と組み、tu に合わせた未来形は auras です。"],
+  ["Dès que Léa ___ arrivée, on partira.","sera",["serait","aura","seras"],"レアが到着したらすぐ出発します。","デ ク レア スラ アリヴェ オン パルティラ","🚉","到着が出発より先です。arriver は être と組み、Léa が主語なので sera arrivée です。"],
+  ["Quand nous ___ payé, nous sortirons.","aurons",["aurions","aurez","serons"],"私たちは支払いが済んだら外に出ます。","カン ヌ ゾロン ペイエ ヌ ソルティロン","💶","先に支払いを済ませます。payer の前未来で主語が nous なので aurons payé です。"],
+  ["Vous m'appellerez quand vous ___ lu la lettre.","aurez",["auriez","aurons","serez"],"皆さんが手紙を読み終えたら、私に電話してください。","ヴ マプレ カン ヴ ゾレ リュ ラ レットル","📨","先に起きることが文の後半にあります。lire の過去分詞 lu の前には、vous に対応する aurez を置きます。"],
+  ["D'ici lundi, ils ___ reçu le courrier.","auront",["auraient","aura","seront"],"月曜日までには、彼らは郵便物を受け取っているでしょう。","ディスィ ランディ イル ゾロン ルスュ ル クリエ","📮","月曜までに受け取りが済む見込みです。ils の未来形 auront に、過去分詞 reçu を続けます。"],
+  ["À neuf heures, elles ___ parties.","seront déjà",["seraient déjà","auront déjà","sera déjà"],"9時には彼女たちはもう出発しているでしょう。","ア ヌヴール エル スロン デジャ パルティ","🕘","partir は être と組みます。elles の前未来は seront parties。déjà は二つの語の間です。"],
+  ["Une fois que tu ___ le plan, tu comprendras.","auras vu",["aurais vu","auras voir","aura vu"],"地図を見れば、君にも分かるでしょう。","ユヌ フォワ ク テュ オラ ヴュ ル プラン テュ コンプロンドラ","🗺️","見ることが理解より先です。tu に合わせた auras と voir の過去分詞 vu を組み合わせます。"],
+  ["Demain soir, le magasin ___ ses portes.","aura fermé",["aurait fermé","aura fermer","sera fermé"],"明日の夜には、その店は扉を閉めているでしょう。","ドゥマン ソワール ル マガザン オラ フェルメ セ ポルト","🏪","店が扉を閉めます。fermer ses portes には avoir を使うので aura fermé です。"],
+  ["Quand elles ___ chez elles, elles écriront une lettre.","seront rentrées",["seront rentrés","seraient rentrées","auront rentré"],"彼女たちは帰宅したら手紙を書くでしょう。","カン テル スロン ラントレ シェ ゼル エル ゼクリロン ユヌ レットル","🏡","帰宅が済んでから手紙を書きます。rentrer の助動詞はここでは être、elles に合わせた過去分詞は rentrées です。"]
+]);
 
 // ブラウザから使えるように公開
 if (typeof window !== "undefined") {

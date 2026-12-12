@@ -6,6 +6,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, [
   {
     id: "grammar-1-etre",
+    hint: "空欄の前の主語と être をセットで思い出しましょう。C’ は ce の短い形で、動詞は il と同じ形です。",
     title: "「私たちはパリにいます」をどう言う？",
     recap: "「私たち」を nous で言えば nous sommes。会話で on を使うと、同じ二人でも on est です。",
     lead: "友人との会話なら On est à Paris. が自然です。「私たち」を指す on でも、動詞は il や elle と同じ単数の形にします。",
@@ -39,6 +40,7 @@
   },
   {
     id: "grammar-1-avoir",
+    hint: "年齢や空腹も、持ち物と同じように avoir で表します。J’ は je の短い形で、on は il と同じ活用です。",
     title: "「寒い」は être と avoir のどちら？",
     recap: "自分が寒ければ J’ai froid. コーヒーが冷めていたら Le café est froid.",
     lead: "人が感じる寒さは avoir froid、物が冷たいときは être froid。日本語の「寒い・冷たい」を、誰の感覚か、何の性質かに分けてみましょう。",
@@ -71,6 +73,7 @@
   },
   {
     id: "grammar-1-indefinite",
+    hint: "空欄のすぐ後ろの名詞は一つですか、複数ですか。一つのときだけ、男性名詞か女性名詞かを確かめましょう。",
     title: "初めて話す店には、どの冠詞を付ける？",
     recap: "初めて話に出すカフェなら un café、パン屋なら une boulangerie。複数ならどちらも des です。",
     lead: "道を歩いて見つけた一軒を話題に出すとき、相手はどの店かまだ知りません。そんなときの「ある一軒」が un や une です。",
@@ -101,6 +104,7 @@
   },
   {
     id: "grammar-1-definite",
+    hint: "まず複数かどうかを確認。単数なら、名詞が母音の音で始まるときは、性に関係なく短い形を使います。",
     title: "同じカフェが un から le に変わるのはいつ？",
     recap: "駅前にある一軒の店を un café と紹介したら、次は le café で「その店」と伝えられます。",
     lead: "相手が「どれのことか」を特定できるかが目安です。一度紹介したカフェなら、次の文からは le café で受けられます。",
@@ -131,6 +135,7 @@
   },
   {
     id: "grammar-1-aller",
+    hint: "文の中にもう aller の活用形がありますか。あれば行き先の冠詞に注目。なければ主語に合う形を探しましょう。",
     title: "「パリへ」「美術館へ」「駅へ」は全部 à？",
     recap: "美術館へは au musée、駅へは à la gare。à と le は縮まって au になります。",
     lead: "行き先を表す à は、後ろの冠詞によって形が変わります。まず行き先を le musée、la gare のように冠詞付きで思い浮かべましょう。",
@@ -163,6 +168,7 @@
   },
   {
     id: "grammar-1-er-verbs",
+    hint: "動詞の最後を見比べましょう。声に出すと同じ音でも、tu なら末尾に s、ils なら nt が隠れています。",
     title: "parle と parlent は耳で区別できる？",
     recap: "je parle と ils parlent は同じ音。書くときは主語が ils なら語尾を -ent にします。",
     lead: "この二つの動詞の発音は同じです。聞くときは主語に、書くときは主語に応じた語尾に注目しましょう。",
@@ -196,6 +202,7 @@
   },
   {
     id: "grammar-1-negative",
+    hint: "否定の言葉で動詞を前後から挟みます。空欄が動詞の前なら、次の音が母音かどうかも確かめましょう。",
     title: "否定すると、どの冠詞が de になる？",
     recap: "切符が一枚もなければ pas de billet。探している「その切符」がなければ pas le billet です。",
     lead: "「一つも持っていない」と「それを持っていない」を比べます。数や量をゼロにする否定と、特定のものを指す否定では、冠詞の扱いが違います。",
@@ -226,6 +233,7 @@
   },
   {
     id: "grammar-1-questions",
+    hint: "質問に日本語で短く答えてみましょう。場所、時刻、人、それとも「はい・いいえ」で答える質問ですか？",
     title: "列車の「どこ」と「いつ」を聞き分けるには？",
     recap: "Le train part d’où ? は出発地を聞く質問。d’où を quand に替えれば出発日時を聞けます。",
     lead: "欲しい答えを一度思い浮かべます。「３番線から」なら場所、「９時に」なら時刻。答えにあたる部分を疑問詞に置き換えます。",
@@ -257,6 +265,7 @@
   },
   {
     id: "grammar-1-possessive",
+    hint: "「誰の」で候補を絞り、持ち物の性と数で決めます。女性単数でも母音の音で始まる語の前は男性形です。",
     title: "「彼の鍵」と「彼女の鍵」はどう区別する？",
     recap: "レアのかばんは son sac、ポールの鍵は sa clé。持ち物の名詞の性に合わせて son と sa を選びます。",
     lead: "どちらも sa clé と言えます。son と sa の選択を左右するのは、鍵の持ち主の性別ではなく、鍵を表す名詞 clé の性です。",
@@ -290,6 +299,7 @@
   },
   {
     id: "grammar-1-adjectives",
+    hint: "説明されている人や物を探しましょう。女性形を作る e や、複数を表す s が語尾に必要か考えてみてください。",
     title: "形容詞のどこを変え、どこに置く？",
     recap: "「小さい」は sac に合わせると petit、valise なら petite、valises なら petites です。",
     lead: "「そのかばんは小さい」を「そのスーツケースは小さい」に変えてみましょう。形容詞の語尾を変えると、発音まで変わる場合があります。",
@@ -321,6 +331,7 @@
   },
   {
     id: "grammar-1-adverbs",
+    hint: "「どれくらいよく」と「いつ」のどちらを伝えますか。「よく」「時々」は、活用した動詞のすぐ後ろに置けます。",
     title: "「もう」「まだ」「まだ〜ない」はどう違う？",
     recap: "開店前なら Ce n’est pas encore ouvert. 閉店後なら Ce n’est plus ouvert.",
     lead: "同じ開館時間でも、予想より早く開いたのか、閉まるはずの時間を過ぎても開いているのかで副詞が変わります。",
@@ -353,6 +364,7 @@
   },
   {
     id: "grammar-1-requests",
+    hint: "誰がその動作をしますか。許可を求めるなら自分、頼むなら相手です。pouvoir の後ろの動詞は原形にします。",
     title: "自分がしてもいい？ 相手にしてほしい？",
     recap: "窓を開ける許可を求めるなら Je peux ouvrir… ? 相手に頼むなら Vous pouvez ouvrir… ?",
     lead: "同じ「窓を開ける」でも、自分が開ける許可を求めるなら je、相手に開けてもらいたいなら vous を主語にします。",
@@ -384,7 +396,140 @@
     ]
   },
   {
+    id: "grammar-1-demonstratives",
+    hint: "指さした物の数と名詞の性を確認。男性単数なら、空欄のすぐ後ろが母音の音で始まるかも確かめましょう。",
+    title: "「この店」は ce、「このホテル」は cet。違いはどこ？",
+    recap: "男性単数では ce magasin、母音の前で cet hôtel。女性単数なら母音の前でも cette école です。",
+    lead: "店先で「あのお店」と指さすとき、近いか遠いかで ce と cet を分けるわけではありません。まず数、次に名詞の性、最後にすぐ後ろの音を聞きます。",
+    examples: [
+      ["Tu connais *ce magasin* ?","この店、知ってる？","magasin は男性単数で、最初の音は子音の m。ce を使います。"],
+      ["Tu connais *cet hôtel* ?","このホテル、知ってる？","hôtel も男性単数ですが、h は無音です。母音の前で cet の t が聞こえます。"],
+      ["Tu connais *cette école* ?","この学校、知ってる？","école は母音で始まっても女性名詞。女性単数なら cette です。"]
+    ],
+    rule: "ce、cet、cette、ces は、聞き手がどれのことか分かるように指し示す言葉です。le や la の代わりに名詞の前に置きます。二つを区別したいときは ce sac-ci（こちらのかばん）、ce sac-là（あちらのかばん）とも言えます。",
+    forms: [
+      ["ce ＋ 男性単数","ce train　この列車"],
+      ["cet ＋ 男性単数","cet ami / cet hôtel　母音や無音の h の前"],
+      ["cette ＋ 女性単数","cette rue / cette adresse　この通り・この住所"],
+      ["ces ＋ 複数","ces trains / ces rues　これらの列車・通り"]
+    ],
+    pitfall: "「このホテル」は cet hôtel ですが、「この小さなホテル」なら ce petit hôtel。すぐ後ろに来るのが petit の p なので ce に戻ります。cet と cette は同じ音なので、書くときは名詞の性を確かめましょう。",
+    task: [
+      "目の前に並んだ二枚の写真（photos）を指して、「この写真、どちらも好き」と ces と deux を使って言ってみましょう。",
+      "J’aime *ces deux photos*.",
+      "photos は複数なので ces。数を表す deux は ces と photos の間に入ります。"
+    ],
+    check: [
+      "予約した飛行機を指さして「この飛行機は何時に出発しますか」と尋ねます。",
+      "___ avion part à quelle heure ?",
+      "Cet",
+      "Cette",
+      "avion は男性単数で母音から始まります。Cet と Cette は音が同じでも、avion に合うつづりは Cet です。"
+    ]
+  },
+  {
+    id: "grammar-1-location",
+    hint: "二つの物の位置を思い描いてみましょう。à côté などの後ろでは、de と次の冠詞が一語になることがあります。",
+    title: "「駅の前」と「駅の向かい」、同じ場所で待ち合わせできる？",
+    recap: "駅の正面にいるなら devant la gare。道を挟んだ向かい側なら en face de la gare です。",
+    lead: "駅の出口で待っている人と、通りの反対側で待っている人。どちらも「駅の前」と言えそうですが、フランス語で待ち合わせるときは、駅との位置関係をもう一歩詳しく伝えられます。",
+    examples: [
+      ["Je suis *devant la gare*.","駅の前にいます。","駅を背にして出口のそばに立っているときなどに使えます。devant に直接 la gare を続けます。"],
+      ["Je suis *en face de la gare*.","駅の向かいにいます。","駅と向かい合う位置です。例えば、通りを挟んで駅が正面に見える場所です。"],
+      ["Je suis *à côté du kiosque*.","売店の隣にいます。","目印のすぐ横にいるときは à côté de。売店は le kiosque なので、de と le が縮まって du になります。"]
+    ],
+    rule: "まず位置を表す言葉を選び、目印になる場所や物を続けます。devant や sur はそのまま名詞のまとまりを続けます。à côté de や près de は de まで一緒に覚え、次に来る冠詞に合わせて形を整えましょう。",
+    forms: [
+      ["sur / sous","sur la chaise / sous la chaise　椅子の上・下"],
+      ["dans","dans le sac　かばんの中"],
+      ["devant / derrière","devant le cinéma / derrière le cinéma　映画館の前・裏"],
+      ["entre … et …","entre le café et la gare　カフェと駅の間"],
+      ["près de / loin de","près du parc / loin des commerces　公園の近く・商店から遠く"],
+      ["à côté de / en face de","à côté de l’école / en face de la poste　学校の隣・郵便局の向かい"]
+    ],
+    pitfall: "「机の上に置いた本」は un livre sur le bureau。机に触れずにその上にある「机の上方の棚」は une étagère au-dessus du bureau と言えます。日本語の「上」がどちらの位置なのかを思い浮かべてみましょう。",
+    task: [
+      "目印は橋（le pont）です。「橋の近くで待ってるよ」と Je t’attends と près de を使って伝えましょう。",
+      "Je t’attends *près du pont*.",
+      "près de に le pont を続けるので、de と le を一つにして près du pont です。"
+    ],
+    check: [
+      "レンタサイクルの店は、銀行と通りを挟んで向かい合っています。",
+      "Le magasin de vélos est ___ la banque.",
+      "en face de",
+      "à côté de",
+      "向かい合う位置なら en face de を使います。à côté de は「隣に」という意味で、銀行のすぐ横を探すことになりそうです。"
+    ]
+  },
+  {
+    id: "grammar-1-near-future",
+    hint: "「これからする」の部分と「何をするか」の部分に分けます。主語に合わせて変えるのは前の aller だけです。",
+    title: "Je vais の後ろに何を続けると「これから〜する」になる？",
+    recap: "今から出ると伝えるなら Je vais sortir. 人に合わせて変えるのは vais で、sortir は原形のままです。",
+    lead: "玄関で靴を履きながら「今から出かけるよ」と言うときには、今の状況から次に起こることを見通す近接未来がぴったりです。aller の現在形に、これからする動作を一つ足してみましょう。",
+    examples: [
+      ["Je *vais à la boulangerie*.","パン屋へ行きます。","aller の後ろが場所なので、どこへ移動するかを伝えています。"],
+      ["Je *vais acheter* du pain.","これからパンを買います。","aller の後ろに動詞の原形 acheter を置くと、これから何をするかを伝えられます。"],
+      ["On *ne va pas sortir* ce soir.","今夜は外出しない予定です。","「〜しない予定」は aller の部分を ne と pas で挟みます。sortir は pas の後ろに置きます。"]
+    ],
+    rule: "近接未来の形は「aller の現在形 ＋ 不定詞（動詞の原形）」です。主語に合わせて aller を変え、次にする動作は原形で示します。計画のほか、空を見て Il va pleuvoir.（雨が降りそうだ）のように予測を伝えるときにも使います。",
+    forms: [
+      ["je vais / tu vas","je vais lire / tu vas lire　私が読む・君が読む予定"],
+      ["il / elle / on va","on va partir　私たちは出発する予定"],
+      ["nous allons / vous allez","nous allons dîner / vous allez dîner　夕食をとる予定"],
+      ["ils / elles vont","elles vont travailler　彼女たちはこれから働く"],
+      ["ne … pas ＋ 原形","je ne vais pas courir　走らない予定"]
+    ],
+    pitfall: "「近接」という名前でも、数分以内に限りません。すでに引っ越しの準備を進めているなら、来年の話にも On va déménager l’année prochaine. と言えます。どれくらい先かと同時に、今とのつながりにも注目しましょう。",
+    task: [
+      "帰りの列車で、「家に帰ったら休むつもり」と je、se reposer（休む）、en rentrant（帰ったら）を使って伝えましょう。",
+      "En rentrant, je *vais me reposer*.",
+      "主語が je なので vais と me を使います。me は動作を表す reposer のすぐ前です。"
+    ],
+    check: [
+      "映画がもうすぐ始まるので、友達に知らせます。",
+      "Le film va bientôt ___.",
+      "commencer",
+      "commence",
+      "主語に合わせて活用した動詞は va です。間に bientôt（もうすぐ）が入っても、始まるという動作は原形の commencer で示します。"
+    ]
+  },
+  {
+    id: "grammar-1-imperative",
+    hint: "「君に」「皆さんに」「一緒に」のどれですか。ton や vos、丁寧な呼びかけが、どの形を使うかの手がかりです。",
+    title: "「待って」「待ってください」「待とう」を言い分けるには？",
+    recap: "友達一人には Attends ! 丁寧に頼むなら Attendez ! 自分も一緒なら Attendons ! です。",
+    lead: "列車に乗る前、友達を引き止めるのか、ほかのお客さんにお願いするのか、それとも連れに提案するのか。命令形は語尾を変えるだけで、呼びかける相手や自分も行動に加わるかを示せます。",
+    examples: [
+      ["*Attends* une seconde !","ちょっと待って！","親しい相手一人への呼びかけです。tu attends の tu を言わずに、Attends で始めます。"],
+      ["*Attendez* ici, s’il vous plaît.","ここでお待ちください。","丁寧に話す相手一人や複数の人には vous の形を使います。s’il vous plaît を添えるとお願いになります。"],
+      ["*Attendons* le prochain train.","次の列車を待ちましょう。","自分も待つ側に入っています。一緒にしようと誘うなら nous の形を選びます。"]
+    ],
+    rule: "命令形には tu、vous、nous に対応する三つの形があり、主語は置きません。多くの動詞では現在形を手がかりにできます。ただし parler などの -er 動詞では、tu parles の最後の s をふつう落として Parle ! とします。",
+    forms: [
+      ["tu に向けて","Écoute ! / Prends !　聞いて・取って"],
+      ["vous に向けて","Écoutez ! / Prenez !　聞いてください・取ってください"],
+      ["nous で誘う","Écoutons ! / Prenons !　聞こう・取ろう"],
+      ["ne … pas","N’attends pas. / Ne partez pas.　待たないで・行かないでください"],
+      ["être / avoir","Sois prudent. / N’aie pas peur.　気をつけて・怖がらないで"]
+    ],
+    pitfall: "「行って」は Va ! ですが、「行ってみて」「どうぞ」と y をつなぐと Vas-y ! になります。後ろの y や en と音をつなぐために、Manges-en !（少し食べて）のように s が現れることがあります。",
+    task: [
+      "友達と地図を広げています。「まずホテルを探そう」と chercher（探す）と d’abord（まず）を使って提案しましょう。",
+      "*Cherchons* d’abord l’hôtel.",
+      "一緒に探そうと誘うので、nous cherchons から主語を外した Cherchons で始めます。"
+    ],
+    check: [
+      "親しい友達一人に、話す速さを少し落としてほしいと頼みます。",
+      "___ un peu plus lentement, s’il te plaît.",
+      "Parle",
+      "Parles",
+      "parler は -er 動詞です。tu parles の語末の s を落とした Parle が、ここで使う命令形です。"
+    ]
+  },
+  {
     id: "grammar-2-past-avoir",
+    hint: "主語に合わせるのは avoir です。すでにその形があれば、残りは動作を表す過去分詞。原形と語尾を比べましょう。",
     title: "「写真を撮った」は pris？ それとも prises？",
     recap: "J’ai pris trois photos. の写真を les で先に示すと、pris は女性複数の prises に。",
     lead: "「撮った」と言うとき、誰が撮ったかで変わるのは avoir の形です。過去分詞の pris を変えるかどうかは、撮ったものを表す語の位置で決まります。",
@@ -418,6 +563,7 @@
   },
   {
     id: "grammar-2-past-etre",
+    hint: "動作をしたのは誰ですか。être の後ろの過去分詞には、女性なら e、複数なら s、女性だけの複数なら両方を足します。",
     title: "人が上がるときと、荷物を上げるときで何が変わる？",
     recap: "彼女自身が上がったら Elle est montée. 荷物を上げたら Elle a monté les valises.",
     lead: "monter で「自分が上の階へ行った」と言うときは、ふつう être を使います。「荷物を上の階へ運んだ」と、運んだ物を直接目的語に取るときは avoir を使います。",
@@ -451,6 +597,7 @@
   },
   {
     id: "grammar-2-imperfect",
+    hint: "現在形の nous の形から -ons を取り、主語に合う語尾を足します。être だけは ét- からです。",
     title: "「待っていた」と「30分待った」はどう違う？",
     recap: "待っている最中を描くなら j’attendais、待った時間をひとまとまりで振り返るなら j’ai attendu です。",
     lead: "待っている最中の様子を伝えるなら半過去、待ち始めてから終わるまでをまとめて報告するなら複合過去です。同じ出来事でも、どこに注目するかで時制が変わります。",
@@ -484,6 +631,7 @@
   },
   {
     id: "grammar-2-partitive",
+    hint: "まず否定文かどうかを確認。肯定文なら次の名詞の性と最初の音に注目し、量を決めずに言う形を選びましょう。",
     title: "コーヒーは le café、du café、それとも un café？",
     recap: "コーヒーが好きなら J’aime le café. 量を決めずに飲むなら du café、一杯注文するなら un café。",
     lead: "コーヒー全般が好きなら le café、飲む量を決めずに話すなら du café、お店で一杯注文するなら un café と使い分けます。",
@@ -517,6 +665,7 @@
   },
   {
     id: "grammar-2-reflexive",
+    hint: "「自分を」の部分を主語に合わせます。主語が nous や vous なら同じ語が続き、母音の前では短くなる形もあります。",
     title: "nous nous と同じ語を2回書くのはなぜ？",
     recap: "Nous nous promenons. の最初の nous は主語、次の nous は se promener の一部です。",
     lead: "Nous nous promenons. の最初の nous は「私たちは」という主語、次の nous は se promener の se が主語に合わせて変わった形です。同じつづりでも役割が違います。",
@@ -550,6 +699,7 @@
   },
   {
     id: "grammar-2-pronouns",
+    hint: "代名詞の代わりに人や物の名前を戻しましょう。動詞に直接続くか、à を挟んで相手を示すかが手がかりです。",
     title: "同じ「彼女に電話する」でも l’ と lui があるのはなぜ？",
     recap: "「彼女に電話する」は Je l’appelle. 動詞を téléphoner à に替えると Je lui téléphone.",
     lead: "appeler Léa と téléphoner à Léa はどちらも「レアに電話する」です。代名詞を選ぶ手がかりは、日本語の「に」よりも、フランス語で人の名前の前に à を置くかどうかです。",
@@ -583,6 +733,7 @@
   },
   {
     id: "grammar-2-future",
+    hint: "未来形の r の後ろは avoir の現在形が手がかり。nous と vous では先頭の av を除きます。",
     title: "「着いたら」の quand の後も未来形にする？",
     recap: "未来の「着いたら」は quand tu arriveras。「もし着いたら」と条件を付けるなら si tu arrives です。",
     lead: "これからの予定について話すとき、「〜したら」が時点を示すなら quand の後も未来形にします。「もし〜なら」と条件をつける si の後には、現在形を使います。",
@@ -616,6 +767,7 @@
   },
   {
     id: "grammar-2-comparison",
+    hint: "「より」「同じくらい」「いちばん」のどれですか。「よりよい」は物の良さと動作の上手さで言葉が変わります。",
     title: "「もっといい」は meilleur と mieux のどちら？",
     recap: "タルトの味なら La tarte est meilleure. 料理の腕なら Elle cuisine mieux.",
     lead: "出来上がった料理のおいしさを比べるなら、名詞の性質を表す bon の比較級 meilleur を使います。料理の腕前を比べるなら、動作を説明する bien の比較級 mieux を使います。",
@@ -649,6 +801,7 @@
   },
   {
     id: "grammar-2-y-en",
+    hint: "省いた言葉を文に戻しましょう。行き先や居場所を指すのか、出発点や「いくつ・どれだけ」を指すのかに注目です。",
     title: "同じ市場でも「そこへ」は y、「そこから」は en？",
     recap: "市場へ行くなら J’y vais. 市場から戻るなら J’en reviens. 行き先は y、出発点は en です。",
     lead: "行き先や居場所なら y、出発点なら en が使えます。市場で買った物について話すときには、量や数を表す別の使い方の en も登場します。",
@@ -682,6 +835,7 @@
   },
   {
     id: "grammar-2-irregular",
+    hint: "和訳から動詞の原形を考え、主語とセットで言ってみましょう。単数と複数で語の途中の音が変わる動詞もあります。",
     title: "「乗ります」が「乗れます」になると、どこを変える？",
     recap: "「乗る」は je prends。「乗れる」は je peux prendre。peux の後ろには原形が続きます。",
     lead: "「乗ります」なら prendre を活用します。「乗れます」「乗らなければなりません」と言うときは、先に来る pouvoir や devoir を活用し、prendre は不定詞のままにします。",
@@ -714,7 +868,203 @@
     ]
   },
   {
+    id: "grammar-2-recent-past",
+    hint: "「〜したばかり」の基準は今ですか、過去ですか。時制を決めるのは venir で、de の後ろには原形が続きます。",
+    title: "「たった今、着いたよ」をどう伝える？",
+    recap: "着いたばかりなら Je viens d’arriver. そのとき着いたばかりだったなら Je venais d’arriver.",
+    lead: "「もう駅にいる？」と聞かれたら、着いた直後だと伝えてみましょう。venir de の後ろに、今しがた終わった動作を置きます。",
+    examples: [
+      ["Je *viens d’arriver* à la gare.","たった今、駅に着きました。","着いたのは話している今のすぐ前です。母音で始まる arriver の前で de は d’ に変わります。"],
+      ["Le train *vient de partir*.","列車はたった今、出たところです。","主語が le train なので vient。partir は子音で始まるため de をそのまま置きます。"],
+      ["Quand tu as appelé, je *venais de monter* dans le train.","君が電話をくれたとき、私は列車に乗ったばかりでした。","電話が来た時点から少し前を振り返っています。venir を半過去の venais にして、基準を過去に移します。"]
+    ],
+    rule: "この形を近接過去と呼びます。主語と時制に合わせて変えるのは venir です。de の後ろには辞書に載っている形のままの動詞（不定詞）を置きます。",
+    forms: [
+      ["今の直前","je viens / tu viens / il・elle・on vient ＋ de ＋ 不定詞"],
+      ["複数の主語","nous venons / vous venez / ils・elles viennent ＋ de ＋ 不定詞"],
+      ["母音・無音の h の前","elle vient d’ouvrir（開けたところ）／ il vient d’hériter（相続したところ）"],
+      ["過去のある時点の直前","je venais / on venait ＋ de ＋ 不定詞"]
+    ],
+    pitfall: "Je viens de Lyon. は「リヨンから来ました」。de の後ろが地名なら出発地です。Je viens de quitter Lyon. なら quitter（離れる）が続くので「リヨンを出たところです」。",
+    task: [
+      "友人に「今、昼食を食べ終えたところです」と伝えてください。動詞は finir と déjeuner を使います。",
+      "Je *viens de finir* de déjeuner.",
+      "最初の de は venir de、次の de は finir de（〜し終える）の一部です。まず je viens de を作り、finir de déjeuner を続けます。"
+    ],
+    check: [
+      "お店の前で「パン屋さんは開いたばかりだよ」と教えます。",
+      "La boulangerie vient ___.",
+      "d’ouvrir",
+      "de ouvrir",
+      "「開いたばかり」は venir de ＋ ouvrir。ouvrir は母音で始まるので d’ouvrir と続けて書きます。"
+    ]
+  },
+  {
+    id: "grammar-2-duration",
+    hint: "時間を線で描いてみましょう。今まで続く線、終わった区間、今からさかのぼった点、これから先の点のどれですか？",
+    title: "「3日間」「3日前」「3日後」をどう区別する？",
+    recap: "3日前に出発なら il y a trois jours、3日後なら dans trois jours。今も続いていれば depuis、期間を区切るなら pendant。",
+    lead: "「パリに3日」という予定でも、まだ滞在中なのか、もう旅を終えたのかで伝え方が変わります。まず「いつ？」と「どれくらいの間？」のどちらに答えるか考えましょう。",
+    examples: [
+      ["Je suis à Paris *depuis trois jours*.","3日前からずっとパリにいます。","3日前に滞在が始まり、今も続いています。今の状態に注目して現在形の suis を使います。"],
+      ["Je suis restée à Paris *pendant trois jours*.","私はパリに3日間滞在しました。","旅を終えた女性が滞在期間をまとめて語っています。期間の長さを pendant で示します。"],
+      ["Paul est parti *il y a trois jours* et il revient *dans deux jours*.","ポールは3日前に出発し、2日後に戻ってきます。","今から過去へさかのぼるのが il y a。今から先を数えるのが dans です。revient は決まっている予定を表す現在形です。"]
+    ],
+    rule: "depuis には出発点や経過した時間を続けます。pendant はある活動が続く期間をひとまとまりで示します。il y a と dans に期間を続けると、今から見てどれだけ前か、どれだけ先かが分かります。",
+    forms: [
+      ["depuis ＋ 起点・期間","depuis lundi（月曜から）／ depuis une heure（1時間前からずっと）"],
+      ["pendant ＋ 期間","pendant une heure（1時間の間）"],
+      ["il y a ＋ 期間","il y a une heure（1時間前に）"],
+      ["dans ＋ 期間","dans une heure（今から1時間後に）"]
+    ],
+    pitfall: "pendant は未来の予定にも使えます。Le magasin fermera dans une heure. は「店はあと1時間で閉まる」、Le magasin fermera pendant une heure. は「店は1時間、営業を休む」です。",
+    task: [
+      "新しい仕事について、depuis と travailler を使い「私は9月からここで働いています」と伝えてください。",
+      "Je travaille ici *depuis septembre*.",
+      "9月が働き始めた時点です。現在も同じ職場で働いているので travaille と現在形で表します。"
+    ],
+    check: [
+      "あと10分でバスが来ます。",
+      "Le bus arrive ___ dix minutes.",
+      "dans",
+      "pendant",
+      "バスが来るまでの残り時間を示します。到着まであと10分なら dans dix minutes です。"
+    ]
+  },
+  {
+    id: "grammar-2-negatives",
+    hint: "和訳の「一度も」「もう」「何も」「誰も」を探しましょう。人や物が主語のときは、否定する言葉が文の先頭に来ます。",
+    title: "「もう行かない」と「一度も行かない」を言い分けるには？",
+    recap: "以前はしていたなら ne … plus、一度もしないなら ne … jamais。物事なら rien、人なら personne も使えます。",
+    lead: "pas を言い換えると、否定する内容を細かく伝えられます。以前との変化、頻度、対象のどれを伝えたいか考えてみましょう。",
+    examples: [
+      ["Je ne vais *plus* au cinéma.","私はもう映画館に行きません。","以前は行っていました。習慣が変わったことを plus で伝えています。"],
+      ["Je ne vais *jamais* au cinéma.","私は映画館にはまったく行きません。","行く頻度がゼロという意味です。以前の習慣がどうだったかまでは分かりません。"],
+      ["Je n’ai *rien* vu et je n’ai entendu *personne*.","何も見なかったし、誰の声も聞きませんでした。","複合過去で「何も見なかった」なら rien が過去分詞 vu の前。「誰の声も聞かなかった」なら personne が entendu の後ろです。"]
+    ],
+    rule: "書くときは、活用した動詞の前に ne を置きます。母音や無音の h の前では n’ になります。否定する意味がすでにある jamais、plus、rien、personne を使うとき、ふつう pas は重ねません。",
+    forms: [
+      ["ne … plus","Je ne danse plus.（もう踊りません）"],
+      ["ne … jamais","Je n’ai jamais dansé.（踊ったことがありません）"],
+      ["ne … rien","Je n’ai rien acheté.（何も買いませんでした）"],
+      ["ne … personne","Je n’ai vu personne.（誰も見ませんでした）"],
+      ["主語の位置","Rien ne bouge.（何も動きません）／ Personne ne vient.（誰も来ません）"]
+    ],
+    pitfall: "「誰も来なかった」の「誰も」は、来る動作の主語です。Personne n’est venu. と文頭に置き、後ろに n’ を残します。une personne と冠詞が付くと「一人の人」という意味になります。",
+    task: [
+      "友人に「今朝は何も食べなかった」と伝えます。manger の複合過去と rien を使ってください。",
+      "Je *n’ai rien mangé* ce matin.",
+      "ai の前に n’、mangé の前に rien を置きます。ce matin で今朝のことだと分かります。"
+    ],
+    check: [
+      "図書館で知り合いを探しましたが、「ここには知っている人が誰もいません」と伝えます。",
+      "Je ne connais ___ ici.",
+      "personne",
+      "rien",
+      "知っている「人」が一人もいないので personne です。rien は物事を指します。"
+    ]
+  },
+  {
+    id: "grammar-2-knowing",
+    hint: "空欄の後ろに注目。人や場所の名前が続きますか、それとも「〜だということ」や「〜のしかた」が続きますか？",
+    title: "「あの店を知ってる」と「店がどこか知ってる」は同じ？",
+    recap: "お店を知っているなら Je connais ce magasin. 場所が分かるなら Je sais où il est. できることは savoir ＋ 不定詞で表せます。",
+    lead: "「知ってるよ」と答える前に、続く言葉に注目しましょう。人や場所になじみがあるなら connaître。知っている内容を文で説明するなら savoir が便利です。",
+    examples: [
+      ["Je *connais* cette boulangerie.","このパン屋さんを知っています。","店そのものを知っています。connaître の後ろに店を表す名詞のまとまりを置きます。"],
+      ["Je *sais* où elle se trouve.","その店がどこにあるか知っています。","知っている情報は「店がどこにあるか」です。où に始まる文の前に savoir を置きます。"],
+      ["Je *sais faire* du pain.","私はパンを作れます。","作る技術を身につけています。savoir に不定詞 faire を直接続けると「作り方を知っている」という意味になります。"]
+    ],
+    rule: "人と知り合いだったり、場所や作品になじみがあったりする場合は connaître が自然です。「〜だと知っている」は savoir que、「いつ・なぜ・どうやって〜か知っている」は savoir に quand、pourquoi、comment などを続けます。",
+    forms: [
+      ["savoir の現在形","je sais / tu sais / on sait / nous savons / vous savez / ils savent"],
+      ["connaître の現在形","je connais / tu connais / on connaît / nous connaissons / vous connaissez / ils connaissent"],
+      ["savoir ＋ 文","Je sais que tu es là.（君がそこにいるのを知っています）"],
+      ["savoir ＋ 不定詞","Elle sait nager.（彼女は泳げます）"],
+      ["connaître ＋ 名詞","Il connaît bien Nantes.（彼はナントに詳しいです）"]
+    ],
+    pitfall: "la réponse（答え）のように、savoir と connaître のどちらも使える名詞があります。「名詞なら必ず connaître」と覚えると行き詰まります。迷ったら、まずよく使う形を文ごと覚えましょう。",
+    task: [
+      "友人が宿を探しています。「この近くにいいホテルを一軒知っているよ」と、un bon hôtel と près d’ici を使って伝えましょう。",
+      "Je *connais* un bon hôtel près d’ici.",
+      "紹介したいのは具体的なホテルです。connais にそのまま un bon hôtel を続けます。"
+    ],
+    check: [
+      "友人に駅の売店が何時に閉まるか知っているか尋ねます。",
+      "Tu ___ à quelle heure le kiosque ferme ?",
+      "sais",
+      "connais",
+      "知りたいのは売店そのものより、何時に閉まるかという情報です。à quelle heure に続く文の前に sais を置きます。"
+    ]
+  },
+  {
+    id: "grammar-2-infinitives",
+    hint: "空欄の手前の動詞と次の原形をひとまとまりで思い出しましょう。間に前置詞が必要ですか。次の音は母音ですか？",
+    title: "「泳ぎ方を習う」は apprendre à、それとも apprendre de？",
+    recap: "「習う」なら apprendre à faire、「決める」なら décider de faire、「したい」なら vouloir faire。動詞と次の一語をセットで覚えましょう。",
+    lead: "同じ nager（泳ぐ）でも、「泳ぎたい」「泳ぐと決めた」「泳ぎ方を習う」では、手前に来る言葉が変わります。どの形を使うかは、先に来る動詞とその意味が決め手です。",
+    examples: [
+      ["Je *veux nager*.","泳ぎたいです。","vouloir（〜したい）は不定詞を直接続けます。veux と nager の間に前置詞を入れません。"],
+      ["J’ai *décidé de nager* tous les matins.","毎朝泳ぐことにしました。","décider de ＋ 不定詞で「〜すると決める」。décider が複合過去になっても de は残ります。"],
+      ["J’*apprends à nager*.","泳ぎ方を習っています。","apprendre à ＋ 不定詞で、動作を身につけていると伝えます。今の目標は nager です。"]
+    ],
+    rule: "不定詞は parler、lire、partir など辞書に載っている形です。まず手前の動詞と一緒に à か de を覚え、その後ろに不定詞を置きます。de は母音や無音の h の前で d’ になります。à はそのままです。",
+    forms: [
+      ["à ＋ 不定詞","apprendre à（習う）／ réussir à（うまく〜できる）／ chercher à（〜しようとする）"],
+      ["動き始めや心がけ","se mettre à（〜し始める）／ penser à（忘れず〜する）"],
+      ["de ＋ 不定詞","décider de（決める）／ finir de（し終える）／ arrêter de（やめる）"],
+      ["忘れる・避ける","oublier de（〜し忘れる）／ éviter de（〜するのを避ける）"],
+      ["不定詞を直接続ける","vouloir（したい）／ pouvoir（できる）／ devoir（しなければならない）"]
+    ],
+    pitfall: "Je pense partir demain. は「明日出発するつもりです」。Pense à prendre ton billet. は「切符を持っていくのを忘れずに」。penser のように、à があるかどうかで意味が変わる動詞もあります。",
+    task: [
+      "友人と初めてマカロンを焼き、うまくできました。réussir と faire を使い「私たちはマカロン作りに成功しました」と言ってみましょう。",
+      "Nous avons *réussi à faire* des macarons.",
+      "réussir à の形を使います。réussir が複合過去の avons réussi になっても、後ろの à faire は変わりません。"
+    ],
+    check: [
+      "図書館で、本を読み終えたことを伝えます。",
+      "J’ai fini ___ lire ce livre.",
+      "de",
+      "à",
+      "finir de ＋ 不定詞で「〜し終える」です。fini の後に de lire を置きます。"
+    ]
+  },
+  {
+    id: "grammar-2-which",
+    hint: "尋ねたい物の名前をそのまま言うか、「どれ」で置き換えるかを確認。省いた名詞の性と数も形に反映します。",
+    title: "「どの電車？」と「どれ？」はどう聞き分ける？",
+    recap: "「どの電車に乗る？」は Tu prends quel train ? 電車の話なら Tu prends lequel ? とも聞けます。",
+    lead: "駅で行き先の違う電車が並んでいます。何を選ぶのか名詞を添えて聞くなら quel train。相手と同じ電光掲示板を見ていて、電車のことだと分かるなら lequel だけで「どれ？」と聞けます。",
+    examples: [
+      ["Tu prends *quel train* ?","どの電車に乗るの？","train は男性単数。名詞の前に quel を置きます。"],
+      ["Il y a deux trains. Tu prends *lequel* ?","電車が2本あるね。どちらに乗るの？","候補は2本でも、選ぶのは1本。un train の代わりなので男性単数の lequel です。"],
+      ["Ces lignes vont au centre. *Lesquelles* passent par la gare ?","これらの路線は中心街に行きます。どれとどれが駅を通りますか？","ligne は女性名詞。複数の路線を尋ねるので lesquelles を使い、動詞も複数形 passent にします。"]
+    ],
+    rule: "まず、名詞を口に出すか、省いて「どれ」と言うかを決めます。次に、尋ねているものの性と数を確認します。quel と quelle は同じ音ですが、lequel と laquelle は最初の音でも区別できます。",
+    forms: [
+      ["男性単数","quel billet → lequel"],
+      ["女性単数","quelle place → laquelle"],
+      ["男性複数","quels billets → lesquels"],
+      ["女性複数","quelles places → lesquelles"]
+    ],
+    pitfall: "「どの駅？」は quelle gare。「どの駅で？」なら à quelle gare、駅を繰り返さずに言うと à laquelle です。男性単数では à と lequel が縮まって auquel になります。",
+    task: [
+      "ショーケースの中にタルトが2つあります。「どっちがいい？」と Tu préfères… で聞いてみましょう。tarte は女性名詞です。",
+      "Tu préfères *laquelle* ?",
+      "選ぶのは une tarte。名詞を繰り返さないので laquelle を使います。名詞を入れるなら Tu préfères quelle tarte ? です。"
+    ],
+    check: [
+      "いくつかある出口のうち、1つを選んでほしい場面です。",
+      "Il y a trois sorties. On prend ___ ?",
+      "laquelle",
+      "quelle",
+      "sortie は女性名詞。後ろに名詞を置かずに「どれ？」と聞くので laquelle です。"
+    ]
+  },
+  {
     id: "grammar-3-conditional",
+    hint: "丁寧なお願いや「もし〜なら」の結果に使う形です。単純未来の r までを残して、主語に合う半過去の語尾を足します。",
     title: "注文ではなぜ voudrais を使うの？",
     recap: "Je veux は希望を率直に伝える形。店で注文するときは Je voudrais… と言うと、響きが柔らかくなります。",
     lead: "同じ「欲しい」でも、友人に希望を伝えるときと、店員に頼むときでは言い方が変わります。条件法には、相手の都合に配慮して希望や提案を控えめに伝える働きがあります。",
@@ -748,6 +1098,7 @@
   },
   {
     id: "grammar-3-subjunctive",
+    hint: "que の前に願いや感情、必要性を表す言葉があれば、接続法を考えます。どの主語に合わせるかは que の後ろに注目。",
     title: "「君が来る」は viens？ viennes？",
     recap: "知っている事実なら Je sais que tu viens. 願いなら Je voudrais que tu viennes.",
     lead: "「来る」という動作が同じでも、来ると知っているのか、来てほしいのかで形が変わります。que の前の言葉が、後ろの動詞を選ぶ手がかりです。",
@@ -781,6 +1132,7 @@
   },
   {
     id: "grammar-3-relative",
+    hint: "空欄の前の名詞を後ろの文に戻しましょう。主語、直接目的語、de の後ろの語、場所や時を表す語のどれですか？",
     title: "「私が乗る列車」は qui？ que？",
     recap: "列車が着くなら le train qui arrive。私が乗る列車なら le train que je prends です。",
     lead: "日本語では名詞の前に説明を置きますが、フランス語では le train と言ってから列車の説明を続けます。その説明を一度独立した文に戻すと、どの関係代名詞を使うかが分かります。",
@@ -813,6 +1165,7 @@
   },
   {
     id: "grammar-3-passive",
+    hint: "「誰が何をする」に戻して、動作を受ける側を探しましょう。être と過去分詞を使うときは、その人や物に形を合わせます。",
     title: "「橋が造られた」の été は何の形？",
     recap: "La passerelle a été construite. の最後の e は、主語の「橋」が女性名詞だからです。",
     lead: "誰が工事をしたかより、橋にどんなことが起きたかを説明したいときは、橋を主語にできます。受け身の時制を決めるのは être です。",
@@ -845,6 +1198,7 @@
   },
   {
     id: "grammar-3-gerund",
+    hint: "「〜しながら」なら en と現在分詞を使います。多くの動詞では現在形の nous の -ons を -ant に替えます。",
     title: "「〜しながら」の en はいつ必要？",
     recap: "料理しながらラジオを聞くときは en préparant le dîner。料理する人と聞く人は同じです。",
     lead: "一人が二つのことを同時にするときは、主な動作を普通の文にして、もう一方を en と現在分詞で添えます。文脈によっては「〜することで」「〜したとき」と訳すほうが自然です。",
@@ -877,6 +1231,7 @@
   },
   {
     id: "grammar-3-pluperfect",
+    hint: "先に起きたことをいったん複合過去で言ってみましょう。その助動詞だけを、主語に合わせて半過去に替えます。",
     title: "「着いたら、もう出ていた」はどう言う？",
     recap: "駅に着いたとき、列車が出るところなら partait、先に出てしまっていたなら était déjà parti です。",
     lead: "過去のある時点を基準に、それより前に済んでいたことを大過去で示します。何年も前か、ほんの数秒前かは関係ありません。",
@@ -909,6 +1264,7 @@
   },
   {
     id: "grammar-3-si",
+    hint: "空欄は si で始まる条件の中ですか、結果の中ですか。もう一方の動詞から、現実の予定か仮の話かを考えましょう。",
     title: "「時間があったら」は si j’ai？ si j’avais？",
     recap: "時間が取れそうなら si j’ai le temps、今は難しいと感じるなら si j’avais le temps です。",
     lead: "この先の予定を決めるのか、実現しそうにないことを想像するのか、過去を振り返るのか。日本語の「〜たら」だけでは見えにくい違いを、フランス語では二つの動詞の組み合わせで表せます。",
@@ -940,6 +1296,7 @@
   },
   {
     id: "grammar-3-reported",
+    hint: "元の言葉をかぎかっこに戻してみましょう。質問か発言か、話した時点と比べていつの出来事かが手がかりです。",
     title: "「来ると言っていた」はなぜ viendrait？",
     recap: "「彼女は来る」は elle viendra。過去の発言時点から見た未来なら elle viendrait です。",
     lead: "人の発言を後から伝えるときは、発言した時点を基準にします。その人にとってこれからの出来事なら、条件法で「過去から見た未来」を表せます。",
@@ -973,6 +1330,7 @@
   },
   {
     id: "grammar-3-causative",
+    hint: "誰かに行動を起こさせますか、本人の好きにさせますか。動詞が二つ続くときは、実際の動作を表す方が原形です。",
     title: "「自転車を直した」のは自分？ 修理店？",
     recap: "自分で直したら J’ai réparé mon vélo. 修理に出したら J’ai fait réparer mon vélo.",
     lead: "日本語では修理店に頼んだ場合も「自転車を直した」と言えます。フランス語では、誰が実際に作業したのかを考えて、動詞の前に faire を置くかどうかを決めます。",
@@ -1005,6 +1363,7 @@
   },
   {
     id: "grammar-3-emphasis",
+    hint: "強調を外して普通の語順に戻すと、何が主語になりますか。短い返事では、前の文の内容全体を一語で受けられます。",
     title: "「予約したのは私」は qui？ que？",
     recap: "「予約したのは私」は C’est moi qui ai réservé. qui の後の動詞は moi に合わせて ai です。",
     lead: "「誰が予約したの？」「何を予約したの？」では、同じ出来事でも答えたい部分が違います。フランス語では c’est の直後にその部分を置いて強調できます。",
@@ -1034,6 +1393,200 @@
       "avons acheté",
       "a acheté",
       "強調する前の文は Nous avons acheté les billets. です。qui が受けているのは nous なので、助動詞は avons のままです。"
+    ]
+  },
+  {
+    id: "grammar-3-demonstrative-pronouns",
+    hint: "「それ」の代わりに、前に出た名詞をもう一度読んでみましょう。その名詞の性と数が、指し示す語の形を決めます。",
+    title: "「このパン」と「こっちの」はどう言い分ける？",
+    recap: "ce pain は「このパン」。パンと分かっているときは、celui-ci だけで「こちらの」と指せます。",
+    lead: "パン屋さんで二つのパンを見比べているとします。「このパン」と名詞まで言うか、「こっちの」と指すかで、使う言葉が変わります。指示代名詞は、何を選んでいるかが相手にも分かるときに便利です。",
+    examples: [
+      ["Je prends *ce pain*.","このパンをください。","pain という名詞を言うので、その前に置くのは指示形容詞 ce です。"],
+      ["Je prends *celui-ci*.","こっちのをください。","男性単数の pain を繰り返さず、celui に -ci を付けて手元の一つを指します。"],
+      ["Je préfère *celui qui a des noix*.","クルミが入っているほうが好きです。","「どんなパン？」に答える部分を qui でつなげば、指をささなくても選べます。"]
+    ],
+    rule: "指す物をフランス語で言ってみて、その名詞の性と数に合わせます。次に、どれかを特定する言葉を続けます。-ci と -là で二つを対比したり、de で持ち主や出所を示したり、qui や que で特徴を説明したりできます。",
+    forms: [
+      ["男性単数　celui","le vélo → celui de Paul（ポールの自転車）"],
+      ["女性単数　celle","la clé → celle du garage（車庫の鍵）"],
+      ["男性複数　ceux","les gants → ceux-ci（こちらの手袋）"],
+      ["女性複数　celles","les fleurs → celles que tu aimes（君が好きな花）"]
+    ],
+    pitfall: "celui de Léa と celle de Léa はどちらも「レアのもの」と訳せます。形を決めるのは持ち主の性別ではなく、指している物。レアの本なら celui de Léa、レアの時計なら celle de Léa です。",
+    task: [
+      "二つのスーツケース（valise）を見て「私のは赤いタグが付いているほうです」と伝えてください。La mienne, c’est … と une étiquette rouge を使います。",
+      "La mienne, c’est *celle qui a une étiquette rouge*.",
+      "valise は女性単数。タグが付いているのはスーツケース自身なので、celle の後ろには主語になる qui を置きます。"
+    ],
+    check: [
+      "たくさんの写真を一緒に見て「ここにある写真のうち、海の写真が大好き」と言います。",
+      "Parmi ces photos, j’adore ___ de la mer.",
+      "celles",
+      "ceux",
+      "photo は女性名詞です。複数の photos を受けるので celles を選びます。ceux は男性複数の形です。"
+    ]
+  },
+  {
+    id: "grammar-3-possessive-pronouns",
+    hint: "「誰の」と「何」を分けてみましょう。持ち主から語のグループを選び、持ち物の性と数から冠詞と語尾を絞ります。",
+    title: "忘れ物の傘に「私のです」と答えるには？",
+    recap: "「私の」は、傘なら le mien、上着なら la mienne。持ち主が同じでも、指す物に合わせて形を変えます。",
+    lead: "カフェの店員が傘を差し出して「あなたのですか？」と聞きます。Oui, c’est le mien. と答えれば、parapluie を繰り返さずに「はい、私のです」と言えます。",
+    examples: [
+      ["Ce parapluie, c’est *le mien*.","この傘は私のです。","mon parapluie の代わりです。男性単数の parapluie に合わせます。"],
+      ["Cette veste, c’est *la mienne*.","この上着は私のです。","同じ人の持ち物でも、veste は女性単数なので la mienne に変わります。"],
+      ["Nos places sont ici. Où sont *les vôtres* ?","私たちの席はここです。皆さんの席はどこですか？","vos places の代わりが les vôtres。席が複数なので les と語尾の s が必要です。"]
+    ],
+    rule: "先に「誰のものか」でグループを選び、次に「何を指すか」で性と数を決めます。表は男性単数・女性単数・男性複数・女性複数の順です。私たちのもの、あなたのもの、彼らのものを指すときは、複数形が男女で共通です。",
+    forms: [
+      ["私の","le mien / la mienne / les miens / les miennes"],
+      ["君の","le tien / la tienne / les tiens / les tiennes"],
+      ["彼・彼女の","le sien / la sienne / les siens / les siennes"],
+      ["私たちの","le nôtre / la nôtre / 複数は les nôtres"],
+      ["あなたの・皆さんの","le vôtre / la vôtre / 複数は les vôtres"],
+      ["彼ら・彼女たちの","le leur / la leur / 複数は les leurs"]
+    ],
+    pitfall: "名詞の前では notre voiture。voiture を繰り返さないときは la nôtre と、冠詞と ô の記号が必要です。前置詞があれば à と le は au に、de と le は du に縮まります。",
+    task: [
+      "友達がサンドイッチを探しています。「君のはテーブルの上だよ」と、sandwich を繰り返さずに言ってください。",
+      "*Le tien* est sur la table.",
+      "un sandwich は男性単数です。相手に tu で話しかけているので le tien を選びます。"
+    ],
+    check: [
+      "レアと私はそれぞれ自転車を持っています。「私のは青で、彼女のは赤です」と言います。",
+      "Mon vélo est bleu et ___ est rouge.",
+      "le sien",
+      "la sienne",
+      "持ち主がレアでも、置き換えるのは男性単数の son vélo です。le sien が合います。"
+    ]
+  },
+  {
+    id: "grammar-3-pronoun-order",
+    hint: "動詞の前では「私に・君に」は le, la, les より前、「彼に・彼女に」はその後です。数量を受ける en は最後です。",
+    title: "「それを君に」と「それを彼に」で順番が変わる？",
+    recap: "君に渡すなら Je te le donne. 彼に渡すなら Je le lui donne. と代名詞の順が変わります。",
+    lead: "同じ切符を手渡すときも、受け取るのが目の前の相手か、話題に出た別の人かで、二つの代名詞の並びが変わります。まず「何を」「誰に」を切り分けましょう。",
+    examples: [
+      ["Je *te le* donne.","それを君にあげます。","le billet を le に、君に当たる部分を te にします。te が le より先です。"],
+      ["Je *le lui* donne.","それを彼にあげます。","切符は同じ le でも、受け手が à Paul なら lui。今度は le を先に置きます。"],
+      ["Je ne *le lui* donne pas.","それを彼にはあげません。","否定文でも le lui の順は同じです。代名詞と動詞をまとめて ne と pas で挟みます。"]
+    ],
+    rule: "ふつうの文では、使いたい代名詞だけを表の上から順に拾って動詞の前に置きます。複合過去では助動詞の前に置きます。Je vais le lui donner. のように、不定詞 donner にかかる二つは、その不定詞の直前に置きます。",
+    forms: [
+      ["① me, te, se, nous, vous","Elle me la montre.（彼女は私にそれを見せます）"],
+      ["② le, la, les","Je les leur prête.（私は彼らにそれらを貸します）"],
+      ["③ lui, leur","Tu lui en parles.（君はそのことを彼に話します）"],
+      ["④ y → ⑤ en","Il y en a deux.（そこに二つあります）"]
+    ],
+    pitfall: "肯定の命令では動詞の後ろにハイフンでつなぎます。「それを私に見せて」は Montre-le-moi. です。禁止なら動詞の前に戻り、Ne me le montre pas. と言います。",
+    task: [
+      "写真（la photo）について、友人たちに「明日、それをあなたたちに見せます」と言います。montrer の単純未来と demain を使ってください。",
+      "Je *vous la* montrerai demain.",
+      "「あなたたちに」は vous、「写真を」は la。vous が先で、二つとも montrerai の前です。"
+    ],
+    check: [
+      "その地図（le plan）を係の人たちに渡します。「彼らにそれを渡します」と言ってください。",
+      "Je ___ donne.",
+      "le leur",
+      "leur le",
+      "地図一枚が le、受け手の複数の人が leur。le は leur より先に置きます。"
+    ]
+  },
+  {
+    id: "grammar-3-past-conditional",
+    hint: "過去をやり直す想像です。si の中の条件は大過去。結果の方は、複合過去の助動詞を条件法現在に替えましょう。",
+    title: "「もう少し早く出ていたら、間に合ったのに」は？",
+    recap: "「乗れたのに」は j’aurais pu prendre le train。実現しなかった過去の可能性を条件法過去で振り返ります。",
+    lead: "駅に着くと、列車はもう出た後。実際に起きたことと、別の選択をしていたら起きたかもしれないことを、同じ動詞で言い比べてみましょう。",
+    examples: [
+      ["J’*ai pris* le train suivant.","次の列車に乗りました。","実際に乗った列車を伝える複合過去です。"],
+      ["Avec cinq minutes de plus, j’*aurais pris* le premier train.","あと5分あったら、最初の列車に乗っていたのに。","最初の列車には乗れませんでした。avoir を条件法現在にして、実現しなかった結果を描きます。"],
+      ["Si j’avais quitté la maison plus tôt, je *serais arrivé* à temps.","もっと早く家を出ていたら、時間に間に合ったのに。","家を出るのが遅かった男性の言葉。arriver は être と組むので serais arrivé です。"]
+    ],
+    rule: "条件法過去は avoir または être の条件法現在に過去分詞を続けます。助動詞の選び方と過去分詞の一致は複合過去と同じです。過去の事実に反する条件を si で述べるときは、条件の側を大過去、そのとき起こり得た結果を条件法過去にします。",
+    forms: [
+      ["avoir を使う動詞","j’aurais choisi ／ nous aurions choisi（選んでいただろう）"],
+      ["être を使う動詞","elle serait partie ／ ils seraient partis（出発していただろう）"],
+      ["条件 → 結果","Si j’avais su, je serais restée.（知っていたら残ったのに、と女性が言う場合）"],
+      ["過去の後悔","J’aurais dû vérifier.（確認すべきだった）"]
+    ],
+    pitfall: "過去の仮定では、si j’aurais su とせず si j’avais su と言います。また、条件法過去は仮定以外にも使います。J’aurais aimé venir. は、来られなかった残念な気持ちも伝えられる言い方です。",
+    task: [
+      "女性の友人が「バスを逃さなかったら時間どおり着いたのに」と言います。Si je n’avais pas raté le bus, … に arriver と à l’heure を続けてください。",
+      "Si je n’avais pas raté le bus, je *serais arrivée* à l’heure.",
+      "条件は大過去で示されています。結果の arriver は être と組み、話している女性に合わせて arrivée と書きます。"
+    ],
+    check: [
+      "予約を忘れて席が取れず、「前もって予約しておくべきだった」と後悔しています。",
+      "J’___ réserver à l’avance.",
+      "aurais dû",
+      "aurai dû",
+      "過去の後悔は j’aurais dû ＋ 不定詞です。aurai は単純未来の形で、ここでは使いません。"
+    ]
+  },
+  {
+    id: "grammar-3-past-subjunctive",
+    hint: "気持ちを抱いたとき、動作はもう済んでいます。複合過去で使う助動詞を選び、que の後の主語に合わせて接続法にします。",
+    title: "「来てくれてうれしい」は、来る前と後でどう変わる？",
+    recap: "来てくれるのがうれしいなら que tu viennes。男性一人がもう来てくれたなら que tu sois venu。",
+    lead: "友人の訪問を楽しみにする気持ちも、会いに来てくれた喜びも、Ça me fait plaisir que … で伝えられます。訪問がもう実現したかどうかを、後ろの動詞で示してみましょう。",
+    examples: [
+      ["Ça me fait plaisir que tu *viennes* ce week-end.","今週末に来てくれるのがうれしいよ。","週末の訪問を今から喜んでいます。これから起きることなので接続法現在です。"],
+      ["Ça me fait plaisir que tu *sois venu* hier.","昨日来てくれてうれしいよ。","訪問はもう済みました。相手が男性一人なら、être の接続法現在 sois に venu を続けます。"],
+      ["Ça me fait plaisir que tu *aies aimé* la ville.","この街を気に入ってくれてうれしいよ。","滞在後に感想を聞いた場面です。aimer の助動詞は avoir なので、tu に合わせた aies と aimé を使います。"]
+    ],
+    rule: "まず、感情や疑いなどを表す言い方が接続法を求めるかを見ます。次に、その気持ちを抱いた時点で、話題の動作がすでに済んでいるかを考えます。先に済んだことを表す接続法過去は、助動詞の接続法現在と過去分詞を組み合わせます。",
+    forms: [
+      ["avoir の接続法現在","j’aie, tu aies, il ait, nous ayons, vous ayez, ils aient"],
+      ["être の接続法現在","je sois, tu sois, elle soit, nous soyons, vous soyez, elles soient"],
+      ["avoir ＋ 過去分詞","que vous ayez compris（皆さんが理解したこと）"],
+      ["être ＋ 過去分詞","qu’elles soient venues（彼女たちが来たこと）"]
+    ],
+    pitfall: "主節が過去形でも、自動的に接続法過去にはなりません。J’étais ravi que tu sois là. は、私が喜んでいたそのとき、君もそこにいたという意味です。sois は être の接続法現在です。",
+    task: [
+      "「彼女が無事に着いて安心しました」と言ってください。女性の話し手として Je suis rassurée qu’elle … から始め、bien arriver を使います。",
+      "Je suis rassurée qu’elle *soit bien arrivée*.",
+      "到着は安心するよりも先です。arriver は être と組み、elle に合わせて arrivée と書きます。bien は助動詞と過去分詞の間です。"
+    ],
+    check: [
+      "もう彼が出発したのか、疑わしく思っています。",
+      "Je doute qu’il ___ parti.",
+      "soit",
+      "est",
+      "douter que で疑いを表します。partir の助動詞 être は、接続法で soit です。est parti は直説法の複合過去です。"
+    ]
+  },
+  {
+    id: "grammar-3-future-perfect",
+    hint: "未来のある時点で、何がもう済んでいますか。その動作を複合過去にしてから、助動詞だけを単純未来に替えてみましょう。",
+    title: "「着いたら連絡する」の「着いた」は未来形？",
+    recap: "「読み終えたら」は quand j’aurai fini ce livre。先に終わる動作に前未来を使います。",
+    lead: "これから列車に乗る人が「着いたら連絡するね」と約束します。到着も連絡も未来の出来事です。先に到着が済んでいることに焦点を当てると、前未来という形が使えます。",
+    examples: [
+      ["J’*arriverai* à Lyon à midi.","私は正午にリヨンに着きます。","到着予定をそのまま伝えるので、単純未来です。"],
+      ["Quand je *serai arrivée* à Lyon, je t’appellerai.","リヨンに着いたら電話するね。","話し手は女性です。まず到着が完了し、それから電話する順番を前未来と単純未来で示します。"],
+      ["À midi, le train *aura déjà quitté* Paris.","正午には、列車はもうパリを出ているでしょう。","正午を基準に、それまでに出発が済んでいると考えています。一文に動詞が一組でも前未来は使えます。"]
+    ],
+    rule: "avoir または être を単純未来にして、過去分詞を続けます。助動詞の選び方と過去分詞の一致の扱いは複合過去と同じです。quand（〜したら）や dès que（〜したらすぐ）で始まる部分では、その動作が先に完了することを表せます。",
+    forms: [
+      ["avoir の単純未来","j’aurai, tu auras, il aura, nous aurons, vous aurez, ils auront"],
+      ["être の単純未来","je serai, tu seras, elle sera, nous serons, vous serez, elles seront"],
+      ["先に終わる動作","dès que nous aurons fini（私たちが終えたらすぐ）"],
+      ["未来の時点までの完了","d’ici vendredi, elle sera rentrée（金曜までに彼女は帰宅しているだろう）"]
+    ],
+    pitfall: "quand の後ろが毎回前未来になるわけではありません。Quand tu seras à Lyon, appelle-moi. は「リヨンにいるときに電話して」。ここでは滞在中の状態を単純未来で表しています。seras と seras arrivé の差を比べてみましょう。",
+    task: [
+      "「みんなが食べ終わったら、出発しましょう」と言ってください。Quand nous … で始め、finir de manger と partir を使います。",
+      "Quand nous *aurons fini* de manger, nous partirons.",
+      "先に済むのは食事です。finir の前未来は nous aurons fini、次に起こる出発は nous partirons です。"
+    ],
+    check: [
+      "「彼女が家を出たらすぐ、君に連絡する」と、今後の予定を伝えます。",
+      "Dès qu’elle ___ partie, je te préviendrai.",
+      "sera",
+      "serait",
+      "未来の出発が済んだ後に知らせるので、前未来の sera partie を使います。serait partie は条件法過去です。"
     ]
   }
 ]);

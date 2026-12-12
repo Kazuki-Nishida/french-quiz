@@ -13,6 +13,7 @@
     const resultEl = key => document.getElementById('course-' + key);
     const levels = [...new Set(guide.units.map(u => u.lv))];
     const label = lv => ['初級','中級','上級'][levels.indexOf(lv)];
+    const additions = guide.units.filter(u => u.since === 97);
     const entries = guide.units.map((unit, index) => {
       const lesson = lessons.find(l => l.id === unit.id);
       const number = guide.forLevel(unit.lv).indexOf(unit) + 1;
@@ -40,11 +41,12 @@
       let active;
       for(const entry of entries){
         const {unit,number,keywords} = entry;
-        if(term ? !keywords.includes(term) : unit.lv !== level) continue;
+        const inSection = level === 'new' ? additions.includes(unit) : unit.lv === level;
+        if(term ? !keywords.includes(term) : !inSection) continue;
         const b = button(list,'',()=>show(entry));
         b.dataset.unit = unit.id;
         const n = document.createElement('span');
-        n.textContent = term ? label(unit.lv) : String(number).padStart(2,'0');
+        n.textContent = term || level === 'new' ? label(unit.lv) : String(number).padStart(2,'0');
         const name = document.createElement('span');
         name.textContent = unit.title;
         b.appendChild(n); b.appendChild(name);
@@ -68,8 +70,8 @@
         list.scrollTop = active.offsetTop + active.offsetHeight - list.clientHeight;
       }
     }
-    for(const lv of levels){
-      button(el('levels'),label(lv),()=>{
+    for(const lv of [...levels, 'new']){
+      button(el('levels'),lv === 'new' ? '追加 ' + additions.length : label(lv),()=>{
         level = lv;
         search.value = ''; drawIndex();
       }).dataset.lv = lv;
@@ -133,12 +135,17 @@
         b.lang = 'fr';
       }
     }
+    function formsHTML(lesson){
+      return lesson.forms.map(([term,usage]) =>
+        '<tr><th scope="row">' + frenchHTML(term) + '</th><td>' + frenchHTML(usage) + '</td></tr>').join('');
+    }
+
     function show(entry){
       if(!entry) return;
       stop();
       selected = entry;
       const {unit,lesson,index} = entry;
-      level = unit.lv;
+      if(level !== 'new' || !additions.includes(unit)) level = unit.lv;
       menu.setAttribute('aria-expanded','false');
       search.value = ''; drawIndex();
       el('topic').textContent = chapter(entry) + '　' + unit.title;
@@ -151,8 +158,7 @@
       el('examples').innerHTML = '';
       lesson.examples.forEach(line => example(el('examples'),line));
       el('rule').textContent = lesson.rule;
-      el('forms').innerHTML = lesson.forms.map(([term,usage]) =>
-        '<tr><th scope="row">' + frenchHTML(term) + '</th><td>' + frenchHTML(usage) + '</td></tr>').join('');
+      el('forms').innerHTML = formsHTML(lesson);
       el('pitfall').textContent = lesson.pitfall;
       drawCheck(lesson.check);
       el('key').open = false;
@@ -171,6 +177,21 @@
     el('next').addEventListener('click',()=>show(entries[selected.index+1]));
     el('quiz').addEventListener('click',()=>practice(selected.unit));
     return {
+      // Render a separate excerpt. Do not navigate or disturb the reader's bookmark.
+      hint(word){
+        const entry = entries.find(({unit})=>unit.lv === word.lv && unit.cat === word.cat);
+        if(!entry) return false;
+        const {unit, lesson} = entry;
+        const field = name => document.getElementById('hint-' + name);
+        field('topic').textContent = 'ヒント　' + unit.title;
+        field('lead').textContent = lesson.hint;
+        field('examples').innerHTML = '';
+        lesson.examples.forEach(line => example(field('examples'),line));
+        field('rule').textContent = lesson.rule;
+        field('forms').innerHTML = formsHTML(lesson);
+        field('pitfall').textContent = lesson.pitfall;
+        return true;
+      },
       result(profile, unitId, results, repeatCount, firstShow){
         const current = entries.find(entry => entry.unit.id === unitId);
         const progress = guide.course(profile, words);
@@ -208,6 +229,7 @@
       open(profile, requestedId){
         if(owner !== profile){
           owner = profile;
+          level = null;
           selected = null;
           if(hideNotes) el('translate').click();
         }

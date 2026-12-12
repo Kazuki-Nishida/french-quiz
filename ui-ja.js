@@ -14,7 +14,10 @@
   const han = /[\u3400-\u9fff々〆〇]/;
   const kana = /[\u3040-\u30ff]/;
   const foreignReadings = { "être": "エートル", "avoir": "アヴォワール", "aller": "アレ", "-er": "エーアール", "si": "シ", "y": "イ", "en": "アン" };
-  const foreignPattern = /être|avoir|aller|-er|\b(?:si|y|en)\b/g;
+  Object.assign(foreignReadings, {
+    savoir: "サヴォワール", "connaître": "コネートル", quel: "ケル", lequel: "ルケル", "à": "ア", de: "ドゥ"
+  });
+  const foreignPattern = /être|savoir|avoir|aller|connaître|lequel|quel|-er|à|\b(?:de|si|y|en)\b/g;
   // Repeated kana can belong either to a kanji reading or the following
   // particle. These reviewed labels explicitly assign each kanji span.
   const readingSegments = new Map([

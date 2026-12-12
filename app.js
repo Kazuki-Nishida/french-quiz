@@ -1,11 +1,12 @@
 "use strict";
-const APP_VER = "v96 · Carnet de voyage";
+const APP_VER = "v97 · Carnet de voyage";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
 const MAX_PROFILES = 6;
 // The v63 entries form a fixed prefix within each expanded level. Keep this
 // boundary frozen so old backups can recover the badges shown before v64.
 const V63_LEVEL_SIZES = Object.freeze({ A1:350, A2:268, "はなし":101, "ぶんぽう1":100 });
+const V96_GRAMMAR_SIZES = Object.freeze({ "ぶんぽう1":120, "ぶんぽう2":100, "ぶんぽう3":100 });
 // Keep the original save keys. Only this catalogue supplies image paths.
 const ANIMAL_PORTRAITS = new Map([
   ["🦊", ["fox","キツネ"]], ["🐰", ["rabbit","ウサギ"]],
@@ -385,6 +386,7 @@ function sndStep(step){
 const SCREENS = ["scr-profile","scr-opening","scr-home","scr-map","scr-journal","scr-setup","scr-quiz","scr-result","scr-stock","scr-stats","scr-tutorial","scr-grammar"];
 let current = "scr-profile";
 function go(id){
+  if(hintDialog.open) hintDialog.close();
   clearTransientEffects();
   if(id !== 'scr-quiz' && id !== 'scr-result') quiz = null;
   if(id === 'scr-setup') renderSetup();
@@ -414,7 +416,7 @@ document.getElementById("whochip").addEventListener("click", () => {
 
 /* ================= プロフィール ================= */
 function newProfile(name, avatar){
-  const p = { id: Date.now(), name, avatar, xp:0, daily:{}, words:{}, stock:[], badgeFloorV63:{}, studyGuide:{schemaVersion:1,lastGrammarUnitId:null} };
+  const p = { id: Date.now(), name, avatar, xp:0, daily:{}, words:{}, stock:[], badgeFloorV63:{}, badgeFloorV96:{}, studyGuide:{schemaVersion:1,lastGrammarUnitId:null} };
   p.tour = {mode:'normal', stage:0};
   Adventure.ensure(p); return p;
 }
@@ -774,27 +776,33 @@ const BADGE = { "はなし":"💬", "はなし2":"🍼", "はなし3":"🧳", A1
 
 /* ================= 10%ごとの バッジ ================= */
 function prepareBadgeFloor(p, forImport){
-  if(Object.hasOwn(p, 'badgeFloorV63')){
-    const floor = p.badgeFloorV63;
+  // Capture each former catalogue once. New learners always start with empty floors.
+  preserveBadges(p, forImport, 'badgeFloorV63', V63_LEVEL_SIZES);
+  preserveBadges(p, forImport, 'badgeFloorV96', V96_GRAMMAR_SIZES);
+}
+function preserveBadges(p, forImport, field, sizes){
+  if(Object.hasOwn(p, field)){
+    const floor = p[field];
     if(forImport && (!floor || typeof floor !== 'object' || Array.isArray(floor) ||
       Object.entries(floor).some(([level, steps]) =>
-        !Object.hasOwn(V63_LEVEL_SIZES, level) || !Number.isInteger(steps) || steps < 0 || steps > 90))){
+        !Object.hasOwn(sizes, level) || !Number.isInteger(steps) || steps < 0 || steps > 90))){
       throw new Error('対応していないバッジの記録です。');
     }
     return;
   }
   const floor = {};
-  for(const [lv, count] of Object.entries(V63_LEVEL_SIZES)){
+  for(const [lv, count] of Object.entries(sizes)){
     const original = WORDS.filter(w => w.lv === lv).slice(0, count);
     const steps = Math.floor(statsForWords(p, original).pct / 10);
     if(steps > 0) floor[lv] = steps;
   }
-  p.badgeFloorV63 = floor;
+  p[field] = floor;
 }
 function earnedBadgeSteps(p, lv, pct = lvlProgress(p, lv)){
-  const previous = p.badgeFloorV63?.[lv];
-  const floor = Object.hasOwn(V63_LEVEL_SIZES, lv) && Number.isInteger(previous) && previous > 0 && previous <= 90 ? previous : 0;
-  return Math.max(floor, Math.floor(pct / 10));
+  const valid = value => Number.isInteger(value) && value > 0 && value <= 90 ? value : 0;
+  return Math.max(Math.floor(pct / 10),
+    Object.hasOwn(V63_LEVEL_SIZES, lv) ? valid(p.badgeFloorV63?.[lv]) : 0,
+    Object.hasOwn(V96_GRAMMAR_SIZES, lv) ? valid(p.badgeFloorV96?.[lv]) : 0);
 }
 function milestoneSnapshot(){
   const p = prof(); if(!p) return {};
@@ -1193,6 +1201,84 @@ function startQuiz(review, settings = setup, fromReader = false){
   renderQ();
 }
 
+const hintButton = document.getElementById('quiz-hint');
+const hintDialog = document.getElementById('quiz-hint-dialog');
+function questionClue(w, dir){
+  if(w.numberKind) return w.retryHint;
+  if(w.verb) return w.tbl.f + ' 主語は ' + w.tbl.r[w.person][0] + ' の行に当たります。';
+  const text = dir === 'jf' ? w.fr : w.ja;
+  const letters = Array.from(text.trim().replace(/^[^\p{L}\p{N}]+/u, ''));
+  const part = w.pos === 'n' ? (w.g === 'm' ? '男性名詞' : '女性名詞') : '';
+  const category = [dir === 'fj' && w.cat === w.ja ? '' : w.cat, part].filter(Boolean).join(' · ');
+  const clue = letters.length > 1 ? '「' + letters[0] + '」から始まります。' : '1文字です。';
+  return (category ? '手がかりは「' + category + '」。' : '') +
+    (dir === 'jf' ? (w.pos === 'n' ? '冠詞の次の言葉は' : 'フランス語は') : '日本語は') + clue;
+}
+hintButton.addEventListener('click', () => {
+  if(current !== 'scr-quiz' || !quiz || quiz.profileId !== DB.active || quiz.answered || hintDialog.open) return;
+  const {w, dir} = quiz.qs[quiz.i];
+  const field = key => document.getElementById('hint-' + key);
+  const grammar = dir === 'gram' && !w.verb && !w.numberKind && grammarReader.hint(w);
+  field('guide').hidden = !grammar;
+  if(!grammar){
+    const topic = w.verb ? w.verb + ' · ' + w.tense : w.numberKind ? '数と数え方' : w.pos === 'conv' ? '会話' : '単語';
+    field('topic').textContent = 'ヒント　' + topic;
+    field('lead').textContent = questionClue(w, dir);
+  }
+  field('question').textContent = dir === 'gram' && w.q ? w.q : dir === 'fj' ? frDisplay(w) : w.ja;
+  field('translation').textContent = dir === 'gram' && w.q ? w.jaSentence || w.ja : '';
+  field('guide').open = field('detail').open = false;
+  field('solution').innerHTML = '<strong lang="fr">' + frenchHTML(frDisplay(w)) + '</strong>' + esc(w.jaSentence || w.ja);
+  field('note').textContent = w.note || '';
+  field('table').innerHTML = w.tbl ? tblHTML(w.tbl) : '';
+  field('detail-label').textContent = w.note ? '答えと解説を見る' : '答えを見る';
+  hintDialog.showModal();
+  hintDialog.scrollTop = 0;
+});
+document.getElementById('hint-close').addEventListener('click', () => hintDialog.close());
+// On a short screen the newly opened text can be just below the fold.
+for(const id of ['hint-guide','hint-detail']){
+  const section = document.getElementById(id);
+  section.addEventListener('toggle', () => {
+    if(section.open && hintDialog.open) section.scrollIntoView({block:'nearest'});
+  });
+}
+hintDialog.addEventListener('click', ev => {
+  if(ev.target !== hintDialog) return;
+  const r = hintDialog.getBoundingClientRect();
+  if(ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) hintDialog.close();
+});
+
+function renderQuestionProgress(){
+  const index = quiz.i + 1, total = quiz.qs.length, done = quiz.results.length;
+  const label = document.getElementById('quiz-position');
+  if(!quiz.answered){
+    label.innerHTML = '<strong><b>'+index+'</b>'+UIJa.ruby('問目','もんめ')+'</strong><span> / '+total+UIJa.ruby('問','もん')+'</span>';
+  }
+  const track = document.getElementById('qprog');
+  track.setAttribute('aria-valuemax', total);
+  track.setAttribute('aria-valuenow', done);
+  const bonus = quiz.challenge && done < total ? '、'+total+'問目はB1ボーナス ＋'+tourBonus+' XP' : '';
+  track.setAttribute('aria-valuetext', total+'問中'+done+'問完了'+(done === total ? '' : '、あと'+(total-done)+'問')+bonus);
+  track.innerHTML = '';
+  for(let i=0; i<total; i++){
+    const step = document.createElement('span');
+    step.setAttribute('aria-hidden','true');
+    if(i < done){
+      step.classList.add('done');
+      if(i === quiz.i) step.classList.add('just-done');
+    }else{
+      if(i === quiz.i) step.classList.add('current');
+      if(quiz.challenge && i === total-1){
+        step.classList.add('bonus-space');
+        step.textContent = '★';
+        step.title = total+'問目はB1ボーナス ＋'+tourBonus+' XP';
+      }
+    }
+    track.appendChild(step);
+  }
+}
+
 function renderQ(){
   if(!quiz || quiz.profileId !== DB.active || quiz.finished) return;
   clearTransientEffects();
@@ -1214,20 +1300,7 @@ function renderQ(){
   renderQuizContext();
   renderJourneyScene('idle', quiz.intro ? 'まずは3問。ゆっくり考えよう。' : '自分のペースで進もう。');
   window.scrollTo(0,0); // つぎの もんだいは いつも いちばん うえから
-  // すすみぐあい
-  const prog = document.getElementById("qprog");
-  prog.innerHTML = "";
-  quiz.qs.forEach((_, i) => {
-    const s = document.createElement("span");
-    if(i < quiz.results.length) s.textContent = "⭐";
-    else if(i === quiz.i){ s.textContent = "🐣"; s.classList.add("cur"); }
-    if(quiz.challenge && i === quiz.qs.length-1){
-      s.classList.add('bonus-space');
-      if(i > quiz.i) s.textContent = '★';
-      s.setAttribute('aria-label','10問目はB1ボーナス ＋'+tourBonus+' XP');
-    }
-    prog.appendChild(s);
-  });
+  renderQuestionProgress();
   // もんだい
   const qa = document.getElementById("qarea");
   qa.dataset.direction = q.dir;
@@ -1236,8 +1309,8 @@ function renderQ(){
     q.w.verb ? (q.w.subjectHint ? UIJa.ruby('主語','しゅご')+'は'+esc(q.w.subjectHint) :
     UIJa.ruby('主語','しゅご')+'にあう'+UIJa.ruby('形','かたち')+'を'+UIJa.ruby('選','えら')+'ぼう') :
     q.dir === 'gram' && q.w.cat === 'みらい' ? UIJa.ruby('単純未来','たんじゅんみらい')+'の'+UIJa.ruby('形','かたち')+'を'+UIJa.ruby('選','えら')+'ぼう' :
-    q.dir === 'gram' ? '___ に はいるのは どれかな?' :
-    q.dir === 'jf' ? 'フランスごは どれかな?' : 'どういう いみかな?';
+    q.dir === 'gram' ? '___ に'+UIJa.ruby('入','はい')+'るのは？' :
+    q.dir === 'jf' ? 'フランス'+UIJa.ruby('語','ご')+'では？' : 'どんな'+UIJa.ruby('意味','いみ')+'？';
   // Both lines share a grid cell so that the ruby on a retry cannot move the answers.
   const hint = '<div class="qhint"><span'+(q.w.numberKind ? ' class="count-prompt"' : '')+'>'+prompt+'</span><span class="quiz-retry-prompt">あと'+
     '<span class="retry-remaining">'+(q.opts.length - 1)+'</span>つから'+UIJa.ruby('選','えら')+'ぼう</span></div>';
@@ -1265,6 +1338,10 @@ function renderQ(){
     document.getElementById("qspeak").addEventListener("click", () => speak(q.w));
     speak(q.w);
   }
+  // Keep the hint next to the instructions, including on short screens.
+  document.getElementById('hint-detail').open = false;
+  hintButton.disabled = false;
+  qa.querySelector('.qhint').appendChild(hintButton);
   // せんたくし
   const opts = document.getElementById("opts");
   opts.innerHTML = "";
@@ -1372,7 +1449,7 @@ function verbRetryHTML(w, form){
 
 let answeredAt = 0;
 function answer(idx){
-  if(current !== 'scr-quiz' || !quiz || quiz.finished || quiz.profileId !== DB.active || quiz.answered) return;
+  if(current !== 'scr-quiz' || !quiz || quiz.finished || quiz.profileId !== DB.active || quiz.answered || hintDialog.open) return;
   if(!Number.isInteger(idx) || idx < 0 || idx >= quiz.qs[quiz.i].opts.length) return;
   const q = quiz.qs[quiz.i];
   if(q.rejectedIndices.includes(idx)) return;
@@ -1422,6 +1499,7 @@ function answer(idx){
     return;
   }
   quiz.answered = true;
+  hintButton.disabled = true;
   answeredAt = Date.now();
   document.getElementById('retry-feedback').hidden = true;
   // Only a completed question can advance by tapping the background.
@@ -1525,8 +1603,7 @@ function answer(idx){
   sndOK(richEffects() ? move.memoryCompleted ? 'stars' : correctCelebrationVariant(quiz.correct, !!move.finaleCompleted) : 'normal');
   speakAfterAnswerCue(q.w);
   document.getElementById("nextwrap").style.display = "block";
-  const prog = document.getElementById("qprog").children[quiz.i];
-  prog.textContent = "⭐"; prog.classList.remove("cur");
+  renderQuestionProgress();
 }
 function nextQ(){
   if(current !== 'scr-quiz' || !quiz || quiz.profileId !== DB.active || quiz.finished || !quiz.answered) return;
@@ -2233,7 +2310,7 @@ function renderQuizContext(){
   const unit=!quiz.review && StudyGuide.getUnit(quiz.settings.unitId);
   const recommendation=!quiz.review && WorldData.getRecommendation(quiz.settings.recommendationId);
   const subject = UIJa.level(q.w.numberKind ? (q.w.numberKind === 'numeral' ? 'numerals' : 'quantities') : q.w.verb ? 'verbs' : q.w.lv);
-  document.getElementById('quiz-subject').innerHTML=(Adventure.getFinaleStatus(prof()).active ? '👑 '+UIJa.ruby('宝探し','たからさがし')+' · ' : '')+(quiz.review?UIJa.ruby('復習','ふくしゅう')+' · ':'')+subject+(unit?' · '+UIJa.ruby(unit.title,unit.reading):'')+(recommendation?' · '+UIJa.ruby(recommendation.label,recommendation.labelReading):'')+' <span>'+(quiz.i+1)+' / '+quiz.qs.length+'</span>';
+  document.getElementById('quiz-subject').innerHTML=(Adventure.getFinaleStatus(prof()).active ? '👑 '+UIJa.ruby('宝探し','たからさがし')+' · ' : '')+(quiz.review?UIJa.ruby('復習','ふくしゅう')+' · ':'')+subject+(unit?' · '+UIJa.ruby(unit.title,unit.reading):'')+(recommendation?' · '+UIJa.ruby(recommendation.label,recommendation.labelReading):'');
   if(quiz.challenge && q.w.lv === 'B1') document.getElementById('quiz-subject').innerHTML += ' <b class="tour-star">★ +'+tourBonus+' XP</b>';
   document.getElementById('quiz-effects').value=Adventure.status(prof()).ok ? (prof().adventure?.effectsMode || 'rich') : 'calm';
   const screen = document.getElementById('scr-quiz');

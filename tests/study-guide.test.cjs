@@ -14,13 +14,13 @@ const pool = unit => WORDS.filter(word => word.lv === unit.lv && word.cat === un
 const record = (profile, words, result) => words.forEach(word => { profile.words[key(word)] = { c: result ? 1 : 0, w: result ? 0 : 1 }; });
 
 // The guide is a complete ordered projection of the real curriculum, not sample units.
-assert.equal(Guide.units.length, 32);
-assert.equal(new Set(Guide.units.map(unit => unit.id)).size, 32);
+assert.equal(Guide.units.length, 48);
+assert.equal(new Set(Guide.units.map(unit => unit.id)).size, 48);
 for (const lv of ["ぶんぽう1", "ぶんぽう2", "ぶんぽう3"]) {
   const units = Guide.forLevel(lv);
   const actualCategories = [...new Set(WORDS.filter(word => word.lv === lv).map(word => word.cat))];
   assert.deepEqual(units.map(unit => unit.cat), actualCategories);
-  assert.equal(units.length, lv === "ぶんぽう1" ? 12 : 10);
+  assert.equal(units.length, 16);
   for (const unit of units) {
     assert.equal(pool(unit).length, 10, unit.id + " must contain a complete ten-question set");
     assert.equal(Guide.getUnit(unit.id), unit);
@@ -68,7 +68,7 @@ record(upperOnly, pool(upper), true);
 assert.equal(Guide.getUnit(upper.id), upper);
 assert.deepEqual(Guide.progress(upperOnly, upper, WORDS), { attempted: 10, total: 10, complete: true });
 assert.equal(Guide.recommended(upperOnly, WORDS), first);
-assert.equal(Guide.forLevel("ぶんぽう3").length, 10);
+assert.equal(Guide.forLevel("ぶんぽう3").length, 16);
 assert.equal(Object.hasOwn(upper, "locked"), false);
 
 // Repeated answers to one question do not count as ten different questions.
@@ -101,8 +101,8 @@ const browser = {};
 for (const filename of ["study-guide.js", "ui-ja.js"]) {
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", filename), "utf8"), browser, { filename });
 }
-assert.equal(browser.StudyGuide.units.length, 32);
+assert.equal(browser.StudyGuide.units.length, 48);
 assert.equal(typeof browser.UIJa.apply, "function");
 assert.equal(browser.StudyGuide.getUnit(upper.id).lv, "ぶんぽう3");
 
-console.log("StudyGuide: 32 real units, legacy history, introduction, free upper-level access, and display helpers passed.");
+console.log("StudyGuide: 48 real units, legacy history, introduction, free upper-level access, and display helpers passed.");

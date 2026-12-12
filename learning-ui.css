@@ -51,7 +51,6 @@ button:focus-visible,select:focus-visible,input:focus-visible,[role=button]:focu
 #nextwrap{z-index:15}
 /* On wide screens keep Next beside the quiz, clear of answers and audio. */
 @media(min-width:1100px){#nextwrap{right:auto;left:calc(50% + 370px)}}
-#qprog{overflow:visible}#qprog span{flex-shrink:1}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 /* Keep audio controls in their own row, included in the option grid's height. */
 .option-wrap{position:relative;min-width:0;display:flex;flex-direction:column;gap:10px}
@@ -69,8 +68,6 @@ button:focus-visible,select:focus-visible,input:focus-visible,[role=button]:focu
    Content grows naturally for longer conversations, retries and explanations. */
 #scr-quiz .quiz-context{min-height:48px;padding:4px;gap:8px}
 #scr-quiz .quiz-progress{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:3px 10px;margin:6px 0 8px}
-#scr-quiz #qprog{flex:1;gap:4px;justify-content:flex-start;margin:0;min-width:0}
-#scr-quiz #qprog span{width:22px;height:22px;font-size:13px}
 #scr-quiz #quiz-xp{min-height:30px;margin:0;padding:0;gap:4px 6px;font-size:12px}
 #scr-quiz #quiz-xp .xp-gain{padding:2px 7px;font-size:13px}
 #scr-quiz #qarea{padding:10px 14px;margin-bottom:0;border-radius:19px}
@@ -95,8 +92,6 @@ button:focus-visible,select:focus-visible,input:focus-visible,[role=button]:focu
 #scr-quiz #retry-feedback .retry-count{display:inline;margin-left:5px;font-size:12px;font-variant-numeric:tabular-nums}
 @media(max-width:420px){
   #scr-quiz .quiz-progress{gap:3px 6px}
-  #scr-quiz #qprog{gap:3px}
-  #scr-quiz #qprog span{width:17px;height:17px;font-size:11px}
   #scr-quiz #qarea{padding:9px 11px}
   #qarea[data-direction="jf"]{grid-template-columns:76px minmax(0,1fr);column-gap:8px}
   #qarea .qemoji{font-size:34px}

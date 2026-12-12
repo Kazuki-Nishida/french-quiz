@@ -304,6 +304,44 @@ test('the v63 badge migration uses exactly the original level keys, including co
   assert.deepEqual(receiver.inspect('newProfile("新規","🦊").badgeFloorV63'),{});
 });
 
+test('the 32 original grammar units keep their records, bookmarks and badges when 16 units are added', () => {
+  const baseline = [
+    ['ぶんぽう1',120,'eecaa542d320aac64705e3af371e8dfa1b3826028de2db39c6967dd2972266b5'],
+    ['ぶんぽう2',100,'5c9a019a47c175f0f86fc65797e1b8fe47f05763647dcb79463c3eaa5f061ed6'],
+    ['ぶんぽう3',100,'48a7ca1ecbae716f009c22dda1ad4be63b9263e852ff87a863ac41b3fb54e481']
+  ];
+  const p = legacyProfile();
+  p.badgeFloorV63 = {};
+  p.studyGuide = {schemaVersion:1,lastGrammarUnitId:'grammar-3-emphasis',readerUnitId:'grammar-2-imperfect'};
+  for (const [lv, count, digest] of baseline) {
+    const keys = curriculum.WORDS.filter(w => w.lv === lv).slice(0, count).map(w => w.fr+'::'+w.ja);
+    assert.equal(createHash('sha256').update(JSON.stringify(keys)).digest('hex'), digest);
+    for (const key of keys) p.words[key] = {c:1, w:0};
+  }
+  const raw = JSON.stringify({profiles:[p],active:1});
+  const h = harness(raw), el = id => h.document.getElementById(id);
+  assert.equal(h.storage.raw,raw);
+  assert.deepEqual(h.inspect('prof().badgeFloorV96'), {'ぶんぽう1':10,'ぶんぽう2':10,'ぶんぽう3':10});
+  assert.equal(h.inspect('badgeCount(prof())'),30);
+  assert.equal(h.inspect('StudyGuide.course(prof(), WORDS).completed'),32);
+  assert.deepEqual(h.inspect('newProfile("新規","🦊").badgeFloorV96'),{});
+  h.run("renderHome();go('scr-home')");
+  el('btngrammar').click();
+  el('reader-levels').children.find(b => b.dataset.lv === 'new').click();
+  assert.equal(el('reader-list').children.length,16);
+  el('reader-list').children.at(-1).click();
+  assert.equal(el('reader-list').children.length,16);
+  assert.equal(el('reader-list').children.at(-1).dataset.unit,'grammar-3-future-perfect');
+  assert.deepEqual(h.inspect('prof().studyGuide'),p.studyGuide);
+  const receiver = harness();
+  receiver.importText(raw);
+  assert.deepEqual(receiver.alerts,[]);
+  const restored = harness(receiver.storage.raw);
+  assert.equal(restored.inspect('badgeCount(prof())'),30);
+  assert.deepEqual(restored.inspect('prof().words'),p.words);
+  assert.deepEqual(restored.inspect('prof().studyGuide'),p.studyGuide);
+});
+
 test('new learners use the expanded denominator and an old 100% badge is not awarded again', () => {
   const h = harness();
   const old = legacyProfile();
@@ -1129,6 +1167,42 @@ test('results distinguish first-choice mastery from retry completion and reserve
 
 function visibleMarkup(html) {
   return html.replace(/<rt>[\s\S]*?<\/rt>/g, '').replace(/<[^>]+>/g, '');
+}
+
+for(const total of [1,3,7,10]){
+  test('the question number stays put through hints and retries, then marks each completion once in a set of '+total, () => {
+    const h = harness(), el = id => h.document.getElementById(id);
+    const track = el('qprog'), label = el('quiz-position');
+    hintDialogStub(el);
+    if(total === 3) h.run('startQuiz(false)');
+    else if(total === 10) h.run("setup.lv='verbs';startQuiz(false)");
+    else h.run('prof().stock=WORDS.slice(0,'+total+').map(wkey);startQuiz(true)');
+    const check = (number, answered) => {
+      const done = number - (answered ? 0 : 1);
+      assert.equal(visibleMarkup(label.innerHTML),number+'問目 / '+total+'問');
+      assert.equal(track.getAttribute('aria-valuenow'),String(done));
+      assert.equal(track.getAttribute('aria-valuemax'),String(total));
+      assert.equal(track.children.length,total);
+      track.children.forEach((s,i) => {
+        assert.equal(s.classList.contains('done'),i < done);
+        assert.equal(s.classList.contains('current'),!answered && i === number-1);
+      });
+    };
+    for(let n=1;n<=total;n++){
+      check(n,false);
+      if(n===1){
+        h.answer(false);
+        el('quiz-hint').click();
+        el('hint-close').click();
+        h.run("setEffects('calm')");
+        check(n,false);
+      }
+      h.answer(); h.answer();
+      check(n,true);
+      h.run('nextQ()');
+    }
+    assert.equal(h.inspect('current'),'scr-result');
+  });
 }
 
 test('new and legacy profiles start at zero XP without estimating it from earlier learning or travel', () => {
@@ -3691,7 +3765,7 @@ test('grammar reader moves from the three-question introduction to the next expl
   el('course-next').click();
   assert.deepEqual(h.inspect('[current, quiz]'), ['scr-grammar', null]);
   assert.equal(el('reader-heading').textContent, h.context.GrammarLessons[1].title);
-  assert.match(el('reader-progress').textContent, /\b0\s*\/\s*32/);
+  assert.match(el('reader-progress').textContent, /\b0\s*\/\s*48/);
   // Following the course changes only the bookmark, not ordinary setup, XP or travel.
   before.profiles[0].studyGuide.readerUnitId = second.id;
   assert.equal(before.profiles[0].studyGuide.lastGrammarUnitId, first.id);
@@ -3738,11 +3812,11 @@ test('grammar reader can repeat the lesson before progressing, without counting 
     assert.equal(h.storage.raw, saved);
   }
   el('course-next').click();
-  assert.match(el('reader-progress').textContent, /\b1\s*\/\s*32/);
+  assert.match(el('reader-progress').textContent, /\b1\s*\/\s*48/);
   assert.equal(el('reader-heading').textContent, h.context.GrammarLessons[1].title);
 });
 
-test('grammar reader links all 32 units across levels, then revisits outstanding mistakes and offers a fresh pass', () => {
+test('grammar reader links all 48 units across levels, then revisits outstanding mistakes and offers a fresh pass', () => {
   const h = harness(), el = id => h.document.getElementById(id);
   h.run("prof().adventure.introCompleted=true; renderHome(); go('scr-home')");
   el('btngrammar').click();
@@ -3761,7 +3835,7 @@ test('grammar reader links all 32 units across levels, then revisits outstanding
     el('course-next').click();
     assert.equal(h.inspect('prof().studyGuide.readerUnitId'), target.id);
   }
-  assert.match(el('reader-progress').textContent, /32\s*\/\s*32/);
+  assert.match(el('reader-progress').textContent, /48\s*\/\s*48/);
   assert.equal(h.inspect('prof().stock.length'), 1);
   assert.equal(h.inspect('prof().studyGuide.readerCatchUp'), true);
   el('reader-quiz').click();
@@ -3792,7 +3866,7 @@ test('after the final chapter the reader fills gaps, then links the remaining re
   el('btngrammar').click();
   el('reader-levels').children.find(b => b.dataset.lv === units.at(-1).lv).click();
   el('reader-list').children.find(b => b.dataset.unit === units.at(-1).id).click();
-  for (const [from,to] of [[31,2],[2,8],[8,13],[13,18],[18,0],[0,1]]){
+  for (const [from,to] of [[units.length-1,2],[2,8],[8,13],[13,18],[18,0],[0,1]]){
     el('reader-quiz').click();
     assert.equal(h.inspect('quiz.settings.unitId'), units[from].id);
     h.finish();
@@ -3834,3 +3908,124 @@ test('grammar reader wraps to the earliest unfinished unit and leaves ordinary a
   links[0].click();
   assert.equal(el('reader-heading').textContent, h.context.GrammarLessons.at(-1).title);
 });
+
+// The test DOM does not implement native dialog or details behavior.
+function hintDialogStub(el) {
+  const dialog = el('quiz-hint-dialog');
+  dialog.open = false;
+  dialog.showModal = () => { dialog.open = true; };
+  dialog.close = () => {
+    dialog.open = false;
+    for (const listener of dialog.listeners.close || []) listener({target:dialog});
+  };
+  return dialog;
+}
+
+for (const source of ['unit', 'reader', 'grammar-mix', 'review']) {
+  test('grammar hints stay on the current question before an answer and during retries in ' + source, () => {
+    const h = harness(), el = id => h.document.getElementById(id);
+    const hint = el('quiz-hint'), dialog = hintDialogStub(el), detail = el('hint-detail');
+    if(source === 'reader'){
+      h.run("renderHome(); go('scr-home')");
+      el('btngrammar').click();
+      el('reader-quiz').click();
+    }else if(source === 'review'){
+      h.run("prof().stock=StudyGuide.units.slice(-2).map(u=>wkey(WORDS.find(w=>w.lv===u.lv && w.cat===u.cat))); startQuiz(true)");
+    }else if(source === 'grammar-mix'){
+      h.run("setup.lv='grammar-mix'; startQuiz(false)");
+    }else{
+      h.run("selectUnit(StudyGuide.getUnit('grammar-2-imperfect')); startQuiz(false)");
+    }
+
+    function readHint(){
+      const before = h.state(), raw = h.storage.raw;
+      const {w} = before.quiz.qs[before.quiz.i];
+      const unit = StudyGuide.units.find(u => u.lv === w.lv && u.cat === w.cat);
+      const lesson = h.context.GrammarLessons.find(l => l.id === unit.id);
+      assert.ok(!hint.hidden && !hint.disabled);
+      hint.click();
+      assert.equal(dialog.open, true);
+      assert.ok(el('hint-topic').textContent.includes(unit.title));
+      assert.equal(el('hint-lead').textContent, lesson.hint);
+      assert.equal(el('hint-translation').textContent, w.ja);
+      detail.open = true;
+      for(const listener of detail.listeners.toggle || []) listener({target:detail});
+      assert.equal(el('hint-note').textContent, w.note);
+      el('hint-close').click();
+      assert.equal(dialog.open, false);
+      assert.deepEqual(h.state(), before);
+      assert.equal(h.storage.raw, raw);
+    }
+
+    readHint();
+    h.answer(false);
+    const rejected = h.inspect('quiz.qs[0].rejectedIndices[0]');
+    readHint();
+    assert.ok(h.document.querySelectorAll('#opts .opt')[rejected].disabled);
+    h.answer();
+    assert.equal(hint.disabled, true);
+    assert.deepEqual(h.inspect('[quiz.i, quiz.results.length, quiz.results[0].retried, quiz.xpEarned]'), [0,1,true,1]);
+    el('btnnext').click();
+    assert.equal(h.inspect('quiz.i'), 1);
+    assert.equal(detail.open, false);
+    readHint();
+    h.answer();
+    assert.deepEqual(h.inspect('[quiz.results.length, quiz.results[1].retried, quiz.xpEarned]'), [2,false,3]);
+  });
+}
+
+test('Japanese hints skip opening punctuation and avoid categories that give the answer away', () => {
+  const h = harness();
+  for (const w of curriculum.WORDS.filter(w => w.pos !== 'gram')) {
+    if (w.ja === w.cat) assert.ok(!h.context.questionClue(w, 'fj').includes(w.ja), w.fr);
+    if (/^[「(〜]/.test(w.ja)) {
+      const clue = h.context.questionClue(w, 'fj');
+      assert.doesNotMatch(clue, /「[「(〜]」/, w.fr);
+    }
+  }
+});
+
+for (const [lv, dir] of [['A1','jf'], ['A1','fj'], ['はなし','jf'], ['はなし','fj'],
+                         ['verbs','gram'], ['numerals','gram'], ['quantities','gram']]) {
+  test('optional hints use the active prompt, keep the answer folded and block scoring in ' + lv + '/' + dir, () => {
+    const h = harness(), el = id => h.document.getElementById(id);
+    const dialog = hintDialogStub(el);
+    h.run(`prof().tour={mode:'free',stage:0}; setup.lv='${lv}'; setup.dir='${dir}'; startQuiz(false)`);
+    const before = h.state(), writes = h.storage.writes;
+    const q = before.quiz.qs[0], w = q.w;
+    assert.equal(q.dir, dir);
+    el('quiz-hint').click();
+    assert.equal(dialog.open, true);
+    assert.equal(el('hint-detail').open, false);
+    assert.equal(el('hint-guide').hidden, true);
+    assert.equal(el('hint-question').textContent, w.q || (dir === 'fj' ? h.run('frDisplay(quiz.qs[0].w)') : w.ja));
+    const lead = el('hint-lead').textContent;
+    if (w.verb) {
+      assert.ok(lead.includes(w.tbl.f));
+      assert.ok(lead.includes(w.tbl.r[w.person][0]));
+      assert.match(el('hint-table').innerHTML, /<table/);
+    } else if (w.numberKind) {
+      assert.equal(lead, w.retryHint);
+    } else {
+      if (dir !== 'fj' || w.cat !== w.ja) assert.ok(lead.includes(w.cat));
+      assert.ok(lead.includes(dir === 'fj' ? '日本語' : w.pos === 'n' ? '冠詞' : 'フランス語'));
+    }
+    el('hint-detail').open = true;
+    assert.ok(el('hint-solution').innerHTML.includes(h.run('frenchHTML(frDisplay(quiz.qs[0].w))')));
+    assert.ok(el('hint-solution').innerHTML.includes(h.run('esc(quiz.qs[0].w.jaSentence || quiz.qs[0].w.ja)')));
+    assert.equal(el('hint-note').textContent, w.note || '');
+    h.answer(false);
+    h.answer();
+    assert.deepEqual(h.state(), before);
+    assert.equal(h.storage.writes, writes);
+    el('hint-close').click();
+    h.answer();
+    assert.equal(h.inspect('quiz.xpEarned'), 2);
+    el('btnnext').click();
+    el('quiz-hint').click();
+    assert.equal(dialog.open, true);
+    assert.equal(el('hint-detail').open, false);
+    h.run("go('scr-home')");
+    assert.equal(dialog.open, false);
+  });
+}

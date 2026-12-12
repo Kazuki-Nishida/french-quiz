@@ -430,11 +430,52 @@ body:has(:is(#scr-quiz,#scr-result).on){
 :is(#scr-quiz,#scr-result) .btn.yellow{background:#fff1dd;color:#80532d;box-shadow:0 3px 0 #ddc3a3,inset 0 0 0 1px #e5cba9}
 :is(#scr-quiz,#scr-result) .btn:active{box-shadow:0 1px 0 #20486a}
 #scr-quiz .quiz-context{background:var(--lesson-page);border-color:var(--lesson-rule);color:#355770}
-#scr-quiz #quiz-subject>span{color:#2f658c}
 #scr-quiz .quiz-context select{background:var(--lesson-card);border-color:#c5b799;color:#315e7d}
-#scr-quiz #qprog span{background:#efe3cf;color:#355870}
-#scr-quiz #qprog span.cur{background:#f9dfd5;color:#8d4938;box-shadow:inset 0 0 0 1px #e6b4a4}
-#scr-quiz #qprog span.bonus-space{background:#ffe5a0;color:#8c451e;box-shadow:inset 0 0 0 1px #cf842b}
+/* Keep the question number distinct from the journey's distance and the XP total. */
+#scr-quiz .quiz-progress{
+  display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;
+  align-items:center;column-gap:clamp(7px,1.8vw,18px);font-variant-numeric:tabular-nums;
+}
+#quiz-position{
+  display:flex;align-items:baseline;gap:6px;white-space:nowrap;line-height:1;
+  color:#465f72;font-size:15px;font-weight:750;
+}
+#quiz-position strong{
+  display:inline-flex;align-items:baseline;gap:4px;justify-content:center;min-width:5.55em;
+  font-size:16px;font-weight:800;color:#fffaf0;background:#274961;
+  padding:4px 9px 6px;border-radius:11px;box-shadow:0 2px 0 #183447;
+}
+#quiz-position b{font:850 24px/1 system-ui,sans-serif;color:#ffdc89;font-variant-numeric:tabular-nums}
+#quiz-position rt{font-size:.52em;font-weight:600;line-height:1.05}
+#qprog{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;container:quiz-track / inline-size}
+#qprog span{
+  display:grid;place-items:center;flex:1;min-width:0;height:18px;border-radius:6px;
+  background:#e9dfcb;border:1px solid #baaa8c;
+}
+#qprog .done{background:#247268;border-color:#1d6259}
+#qprog .done::after{
+  content:"";width:5px;height:9px;border:solid #fffef7;border-width:0 2px 2px 0;
+  transform:translateY(-1px) rotate(45deg);
+}
+#qprog .bonus-space{background:#ffe5a0;color:#874016;border-color:#be781b;font:800 13px/1 system-ui}
+#qprog .current{
+  height:24px;color:white;background:#cd5424;border-color:#9c3818;
+  box-shadow:inset 0 0 0 2px #fff3da,0 1px 3px #8f3d171f;
+}
+@media(prefers-reduced-motion:no-preference){
+  #scr-quiz[data-effects="rich"] #qprog .just-done{animation:quiz-check-in .32s ease-out}
+}
+@keyframes quiz-check-in{0%{transform:scale(.8)}55%{transform:scale(1.13)}}
+@container quiz-track (max-width:245px){
+  #qprog span{height:13px;border-radius:4px}
+  #qprog .current{height:19px;box-shadow:inset 0 0 0 1px #fff3da}
+  #qprog .done::after{width:4px;height:7px}
+  #qprog .bonus-space{font-size:10px}
+}
+@container quiz-track (max-width:119px){
+  #qprog .done::after{display:none}
+  #qprog .bonus-space{font-size:0}
+}
 #scr-quiz #quiz-xp{color:#315f82}
 #scr-quiz #quiz-xp .xp-gain{background:#fff0d9;border-color:#dfc28e;color:#7e5729}
 #scr-quiz :is(.qkana,.opt .okana){color:var(--sub)}
@@ -527,6 +568,7 @@ html:has(#scr-quiz.on){scrollbar-gutter:stable}
 #scr-quiz :is(.quiz-layout,.quiz-journey,.quiz-workspace){min-width:0}
 #scr-quiz #quiz-xp{flex-wrap:nowrap}
 #scr-quiz #quiz-xp>span{white-space:nowrap}
+#scr-quiz #quiz-xp b{display:inline-block;min-width:5ch;text-align:right}
 #scr-quiz #quiz-xp .xp-gain[hidden]{display:inline-block!important;visibility:hidden;pointer-events:none}
 #scr-quiz .av-scene-footer{display:grid;grid-template-columns:minmax(0,1fr) 76px;align-items:center;min-height:56px;gap:8px}
 #scr-quiz .av-scene-footer>span{min-width:0;overflow-wrap:anywhere}
@@ -610,8 +652,6 @@ html:has(#scr-quiz.on){scrollbar-gutter:stable}
   #scr-quiz .quiz-journey{order:1;margin-top:12px}
   #scr-quiz .quiz-workspace>:where(.quiz-progress,#qarea,#opts){order:-1}
   #scr-quiz .quiz-progress{margin:3px 0 5px}
-  #scr-quiz #qprog{gap:2px}
-  #scr-quiz #qprog span{width:clamp(12px,3.8vw,20px);height:auto;aspect-ratio:1;font-size:11px}
   #scr-quiz #qarea{padding:7px 10px}
   #scr-quiz #qarea[data-direction="jf"]{grid-template-columns:40px minmax(0,1fr)}
   #scr-quiz #qarea[data-direction="fj"]{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 8px;text-align:left}
@@ -647,10 +687,27 @@ html:has(#scr-quiz.on){scrollbar-gutter:stable}
   }
   #scr-quiz #nextwrap .btn{width:94px;min-height:44px;padding:4px 7px;border-radius:12px;font-size:16px;line-height:1.5}
 }
+@media(max-width:550px),(max-height:500px){
+  #scr-quiz .quiz-progress{column-gap:7px;margin:2px 0 6px}
+  #quiz-position{font-size:13px;gap:4px}
+  #quiz-position strong{font-size:13px;min-width:68px;gap:3px;padding:3px 6px 5px;border-radius:9px}
+  #quiz-position b{font-size:20px}
+  #qprog{gap:3px}
+}
+@media(max-width:420px){
+  /* The earned amount replaces the caption, leaving all ten steps in place. */
+  #scr-quiz #quiz-xp{
+    display:grid;grid-template-columns:48px;grid-template-rows:16px 16px;
+    justify-items:center;gap:0;line-height:1;
+  }
+  #scr-quiz #quiz-xp>span:last-child{display:contents}
+  #scr-quiz #quiz-xp ruby{grid-area:1/1;font-size:10px}
+  #scr-quiz[data-answered="true"] #quiz-xp ruby{visibility:hidden}
+  #scr-quiz #quiz-xp .xp-gain{grid-area:1/1;font-size:11px;line-height:1.2;padding:0 4px}
+  #scr-quiz #quiz-xp b{grid-area:2/1;text-align:center;font-size:13px}
+  #qprog{gap:2px}
+}
 @media(max-width:899px) and (max-height:620px){
-  /* The subject strip already gives the current question number. Keep the
-     more detailed progress and XP just below the answers on short displays. */
-  #scr-quiz .quiz-workspace>.quiz-progress{order:0;margin:8px 0 0}
   #scr-quiz #qarea[data-kind="conv"][data-direction="jf"]{grid-template-columns:minmax(0,1fr) auto}
   #scr-quiz #qarea[data-kind="conv"][data-direction="jf"]>.qja{grid-row:1;grid-column:1 / -1;font-size:17px}
   #scr-quiz #qarea[data-kind="conv"][data-direction="jf"]>.qhint{grid-area:2 / 1}
@@ -676,12 +733,12 @@ html:has(#scr-quiz.on){scrollbar-gutter:stable}
   #scr-quiz #qarea~.opts .opt>.oemoji{font-size:20px}
   #scr-quiz #qarea~.opts .opt>.ofr{font-size:16px}
 }
-@media(max-width:559px) and (max-height:540px){
-  /* With the browser bars open, prioritize the question. Lesson settings,
-     progress and the journey remain in the page after the four answers. */
+@media(max-width:559px) and (max-height:620px){
+  /* With the browser bars open, put the counter and choices before settings. */
   #scr-quiz.on{display:flex;flex-direction:column}
   #scr-quiz .quiz-layout,#scr-quiz .quiz-workspace{display:contents}
-  #scr-quiz .quiz-workspace>:is(#qarea,#opts){order:-4}
+  #scr-quiz .quiz-workspace>:is(.quiz-progress,#qarea,#opts){order:-4}
+  #scr-quiz .quiz-workspace>#opts{margin-bottom:5px}
   #scr-quiz #retry-feedback{order:-3}
   #scr-quiz #retry-feedback:not([hidden])~#choice-meanings{order:-2}
   #scr-quiz .quiz-context{order:-1}
@@ -692,9 +749,9 @@ html:has(#scr-quiz.on){scrollbar-gutter:stable}
   #scr-quiz:has(#qarea[data-direction="gram"]){--quiz-columns:repeat(2,minmax(0,1fr))}
   #scr-quiz .quiz-workspace{display:grid;grid-template-columns:var(--quiz-columns);column-gap:10px;align-items:start}
   #scr-quiz .quiz-workspace>*{grid-column:1 / -1}
-  #scr-quiz .quiz-workspace>#qarea{grid-area:1 / 1}
-  #scr-quiz .quiz-workspace>.quiz-progress{grid-area:2 / 1;align-self:start}
-  #scr-quiz .quiz-workspace>#opts{grid-area:1 / 2 / span 2;grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+  #scr-quiz .quiz-workspace>.quiz-progress{grid-area:1 / 1 / 2 / -1}
+  #scr-quiz .quiz-workspace>#qarea{grid-area:2 / 1}
+  #scr-quiz .quiz-workspace>#opts{grid-area:2 / 2;grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
   #scr-quiz #opts .option-wrap:has(>.ospeak){display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px;align-items:center}
   #scr-quiz #opts .option-wrap>.opt{height:100%}
   #scr-quiz #opts .ospeak{width:44px}

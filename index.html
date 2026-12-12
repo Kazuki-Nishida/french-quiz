@@ -117,10 +117,6 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 .lvchip.ぶんぽう3{background:#D6CEF7;color:#3B1FA8;}
 
 /* ---- クイズ ---- */
-#qprog{display:flex;gap:6px;justify-content:center;margin:6px 0 12px;}
-#qprog span{width:26px;height:26px;border-radius:50%;background:#EFE9DC;display:flex;align-items:center;justify-content:center;font-size:15px;}
-#qprog span.cur{background:var(--yellow);animation:pulse 1s infinite;}
-@keyframes pulse{50%{transform:scale(1.15);}}
 .qcard{text-align:center;padding:22px 16px;}
 .qemoji{font-size:92px;line-height:1.1;}
 .qja{font-size:34px;font-weight:800;margin-top:6px;}
@@ -266,11 +262,11 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <link rel="preload" as="image" href="img/adventure/lumo/arrival.png">
 <link rel="preload" as="image" href="img/adventure/lumo/correct.png">
 <link rel="preload" as="image" href="img/adventure/lumo/run.png">
-<link rel="stylesheet" href="adventure.css?v=93">
-<link rel="stylesheet" href="learning-ui.css?v=61">
+<link rel="stylesheet" href="adventure.css?v=97">
+<link rel="stylesheet" href="learning-ui.css?v=97">
 <link rel="stylesheet" href="play-feedback.css?v=59">
-<link rel="stylesheet" href="hub-design.css?v=95">
-<link rel="stylesheet" href="grammar-reader.css?v=96">
+<link rel="stylesheet" href="hub-design.css?v=97">
+<link rel="stylesheet" href="grammar-reader.css?v=97">
 <link rel="stylesheet" href="postcard-workshop.css?v=88">
 <link rel="stylesheet" href="profile-lobby.css?v=94">
 <link rel="stylesheet" href="home-journey.css?v=83">
@@ -603,13 +599,39 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 
   <!-- クイズ -->
   <section class="screen" id="scr-quiz">
+    <button id="quiz-hint" type="button" aria-label="ヒント" aria-haspopup="dialog" aria-controls="quiz-hint-dialog" data-no-next>ヒント</button>
+    <dialog id="quiz-hint-dialog" aria-labelledby="hint-topic" data-ui-ja-skip data-no-next>
+      <header>
+        <h2 id="hint-topic"></h2>
+        <button type="button" id="hint-close" autofocus>問題に戻る</button>
+      </header>
+      <div class="hint-body">
+        <p id="hint-question"></p>
+        <p id="hint-translation"></p>
+        <p id="hint-lead"></p>
+        <details id="hint-guide">
+          <summary>例文と使い方を読む</summary>
+          <div id="hint-examples"></div>
+          <p id="hint-rule"></p>
+          <table aria-label="形と使い方"><tbody id="hint-forms"></tbody></table>
+          <p id="hint-pitfall"></p>
+        </details>
+        <details id="hint-detail">
+          <summary id="hint-detail-label">答えと解説を見る</summary>
+          <div id="hint-solution"></div>
+          <p id="hint-note"></p>
+          <div id="hint-table"></div>
+        </details>
+      </div>
+    </dialog>
     <div id="correct-celebration" class="correct-celebration" aria-hidden="true" hidden></div>
     <div class="quiz-context" data-no-next><div id="quiz-subject"></div><label><ruby>演出<rt>えんしゅつ</rt></ruby><select id="quiz-effects"><option value="rich">たっぷり</option><option value="calm">ひかえめ</option></select></label></div>
     <div class="quiz-layout">
       <aside class="quiz-journey" aria-label="旅の様子"><div id="adventure-scene" data-no-next></div></aside>
       <div class="quiz-workspace">
         <div class="quiz-progress">
-          <div id="qprog"></div>
+          <div id="quiz-position" role="status" aria-atomic="true" data-ui-ja-skip></div>
+          <div id="qprog" role="progressbar" aria-label="解き終えた問題" aria-valuemin="0"></div>
           <div id="quiz-xp" role="status" aria-live="polite" aria-atomic="true" data-no-next><span><ruby>今回<rt>こんかい</rt></ruby> <b>0 XP</b></span></div>
         </div>
         <div class="card qcard" id="qarea"></div>
@@ -706,7 +728,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
       </header>
       <nav id="reader-nav" aria-label="文法の目次">
         <input id="reader-search" type="search" placeholder="文法・例文を検索" aria-label="全単元の文法・例文を検索">
-        <div id="reader-levels" role="group" aria-label="段階を選ぶ"></div>
+        <div id="reader-levels" role="group" aria-label="段階または追加単元を選ぶ"></div>
         <div id="reader-list"></div>
         <p id="reader-empty" role="status" hidden>該当する単元がありません。別の語で検索してください。</p>
       </nav>
@@ -851,21 +873,21 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 </div>
 <div id="toast"></div>
 
-<script src="words.js?v=95"></script>
+<script src="words.js?v=97"></script>
 <script src="world-data.js?v=81"></script>
 <script src="travel-party.js?v=89"></script>
 <script src="adventure.js?v=93"></script>
 <script src="verb-practice.js?v=86"></script>
 <script src="number-practice.js?v=87"></script>
-<script src="study-guide.js?v=96"></script>
-<script src="ui-ja.js?v=93"></script>
+<script src="study-guide.js?v=97"></script>
+<script src="ui-ja.js?v=97"></script>
 <script src="profile-store.js?v=64"></script>
 <script src="travel-discoveries.js?v=73"></script>
 <script src="postcard-workshop.js?v=88"></script>
 <script src="adventure-view.js?v=90"></script>
 <script src="story-book.js?v=93"></script>
-<script src="grammar-lessons.js?v=96"></script>
-<script src="grammar-reader.js?v=96"></script>
-<script src="app.js?v=96"></script>
+<script src="grammar-lessons.js?v=97"></script>
+<script src="grammar-reader.js?v=97"></script>
+<script src="app.js?v=97"></script>
 </body>
 </html>
