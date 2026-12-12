@@ -1,5 +1,5 @@
 "use strict";
-const APP_VER = "v73 · Carnet de voyage";
+const APP_VER = "v74 · Carnet de voyage";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
 // The v63 entries form a fixed prefix within each expanded level. Keep this
@@ -682,7 +682,8 @@ document.getElementById("btnstock").addEventListener("click", () => { renderStoc
 document.getElementById("btnstats").addEventListener("click", () => { renderStats(); go("scr-stats"); });
 
 /* ================= クイズせってい ================= */
-let setup = { dir:"jf", lv:"A1", unitId:null, recommendationId:null };
+const defaultSetup = { dir:"mix", lv:"A1", unitId:null, recommendationId:null };
+let setup = { ...defaultSetup };
 document.querySelectorAll("#dirchoices .choice").forEach(b => {
   b.addEventListener("click", () => {
     document.querySelectorAll("#dirchoices .choice").forEach(x => x.classList.remove("sel"));
@@ -1399,10 +1400,13 @@ document.getElementById('retry-save').addEventListener('click', save);
 document.getElementById('recover-export').addEventListener('click', exportRecords);
 document.getElementById('recover-original-export')?.addEventListener('click', exportOriginalRecords);
 function resetSetupForProfile(p){
-  setup = {dir:'jf',lv:'A1',unitId:null,recommendationId:null};
+  setup = { ...defaultSetup };
   if(ProfileStore.guideAvailable(p)){
     const unit = StudyGuide.getUnit(p.studyGuide.lastGrammarUnitId);
-    if(unit) setup = {dir:'jf',lv:unit.lv,unitId:unit.id,recommendationId:null};
+    if(unit){
+      setup.lv = unit.lv;
+      setup.unitId = unit.id;
+    }
   }
 }
 function journeyText(p){

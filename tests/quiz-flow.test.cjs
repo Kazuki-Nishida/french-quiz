@@ -11,6 +11,8 @@ const WorldData = require("../world-data.js");
 const ProfileStore = require("../profile-store.js");
 const StudyGuide = require("../study-guide.js");
 const curriculum = require("../words.js");
+const directionButtons = readFileSync(join(__dirname, "../index.html"), "utf8")
+  .match(/<button\b[^>]*\bdata-dir="[^"]+"[^>]*>/g);
 const KEY = "frquiz-v1";
 const json = value => JSON.parse(JSON.stringify(value));
 let nextHarness = 0;
@@ -107,12 +109,19 @@ function harness(initial, options = {}) {
     querySelector(selector) { return this.getElementById('selector:' + selector); },
     querySelectorAll(selector) {
       if (selector === "#opts .opt") return this.getElementById("opts").querySelectorAll('.opt');
+      if (selector === "#dirchoices .choice") return this.getElementById("dirchoices").children;
       if (selector === ".confetti") return this.body.querySelectorAll(selector);
       return [];
     },
     addEventListener(type, callback) { (this.listeners[type] ||= []).push(callback); }
   };
   document.body.ownerDocument = document;
+  for (const tag of directionButtons) {
+    const button = document.createElement('button');
+    button.className = tag.match(/\bclass="([^"]+)"/)[1];
+    button.dataset.dir = tag.match(/\bdata-dir="([^"]+)"/)[1];
+    document.getElementById('dirchoices').appendChild(button);
+  }
   document.dispatchClick = (target = document.body, options = {}) => {
     let stopped = false;
     const event = { target, button: 0, defaultPrevented: false, ...options,
@@ -1667,6 +1676,50 @@ test('the first-use tap hint stays with its completed question and never covers 
   }
   assert.equal(h.inspect('current'), 'scr-result');
   assert.equal(h.inspect('DB.settings.tapHint'), 2);
+});
+
+test('a fresh profile starts in mixed mode and a resumed grammar profile keeps its unit with the mixed default', () => {
+  const second = {...legacyProfile(2), studyGuide:{schemaVersion:1, lastGrammarUnitId:'grammar-3-subjunctive'}};
+  const h = harness(JSON.stringify({profiles:[legacyProfile(), second], active:1}));
+  const buttons = h.document.querySelectorAll('#dirchoices .choice');
+  const selected = () => buttons.filter(b => b.classList.contains('sel')).map(b => b.dataset.dir);
+  assert.deepEqual(selected(), ['mix'], 'the initial HTML agrees with the active mode');
+  assert.equal(h.inspect('setup.dir'), 'mix');
+  h.run('renderProfiles()');
+  const profiles = h.document.getElementById('pgrid').children;
+  profiles[0].click();
+  h.run('renderSetup()');
+  assert.deepEqual(selected(), ['mix']);
+  const directions = new Set();
+  for (const random of [0.25, 0.75]) {
+    h.run('Math.random = () => ' + random);
+    h.document.getElementById('btnstart').click();
+    assert.equal(h.inspect('quiz.settings.dir'), 'mix');
+    for (const dir of h.inspect('quiz.qs.map(q => q.dir)')) directions.add(dir);
+  }
+  assert.deepEqual(directions, new Set(['jf', 'fj']));
+  h.run("go('scr-profile'); renderProfiles()");
+  h.document.getElementById('pgrid').children[1].click();
+  h.run('renderSetup()');
+  assert.deepEqual(h.inspect('[setup.dir, setup.unitId]'), ['mix', 'grammar-3-subjunctive']);
+  assert.deepEqual(selected(), ['mix']);
+  h.document.getElementById('btnstart').click();
+  assert.ok(h.inspect("quiz.qs.every(q => q.dir === 'gram')"));
+});
+
+test('either one-way choice applies to every question in the current and next set', () => {
+  for (const direction of ['jf', 'fj']) {
+    const h = harness();
+    h.run('renderSetup()');
+    const buttons = h.document.querySelectorAll('#dirchoices .choice');
+    buttons.find(b => b.dataset.dir === direction).click();
+    assert.deepEqual(buttons.filter(b => b.classList.contains('sel')).map(b => b.dataset.dir), [direction]);
+    h.document.getElementById('btnstart').click();
+    for (const size of [3, 10]) {
+      assert.deepEqual(h.inspect('quiz.qs.map(q => q.dir)'), Array(size).fill(direction));
+      if (size === 3) { h.finish(); h.document.getElementById('btnagain').click(); }
+    }
+  }
 });
 
 test('the primary result action starts the next ten directly with the finished settings and fresh round totals', () => {
