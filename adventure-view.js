@@ -104,7 +104,7 @@
   }
   function safePlace(state) { return node(state && state.activeLeg ? state.activeLeg.to : state && state.currentNodeId); }
   function vehicleList(profile) { return window.Adventure && typeof window.Adventure.getVehicles === 'function' ? window.Adventure.getVehicles(profile) : []; }
-  function vehicleArt(vehicle) { return vehicle.asset + '?v=66'; }
+  function vehicleArt(vehicle) { return vehicle.asset + '?v=69'; }
   function selectedVehicle(profile) { return vehicleList(profile).find(vehicle => vehicle.selected && vehicle.unlocked) || null; }
   function finaleStatus(profile) {
     return window.Adventure && typeof window.Adventure.getFinaleStatus === 'function' ? window.Adventure.getFinaleStatus(profile) : { unlocked: false, active: false, completed: false, progress: 0, requiredCorrect: 10, missingCharacters: [], missingVehicles: [] };
@@ -470,7 +470,7 @@
     bicycle: '前のカゴはルモの特等席。うしろのバッグには、折りたたんだ地図があるよ。',
     car: '青い車の屋根には、旅のトランクと毛布。ドアの方位磁石が目印だよ。',
     balloon: '星もようの布に金色のかざり。カゴの両側には、砂ぶくろがひとつずつ。',
-    dragon: '夕焼け色のつばさに、星のもよう。背中のくらに乗って、いっしょに空へ！'
+    dragon: '夕焼け色のつばさに、きらきらのうろこ。背中のくらに乗って、いっしょに空へ！'
   };
   function transportJournal(profile, vehicles, ui) {
     if (!health(profile).ok) return '<div class="av-home-safe"><p>' + ja('旅の記録を確認中です。教材は自由に選べます。') + '</p></div>';
@@ -494,7 +494,8 @@
         '<span class="av-transport-unlock">' + ja('あと' + count(displayed.remainingUnits) + '問正解で乗れる') + '</span>';
     }
     const description = transportDetails[displayed.id] || displayed.description;
-    const view = '<figure class="av-transport-preview" id="av-transport-detail">' + stage + '<figcaption><div><span class="av-eyebrow">' +
+    const zoom = displayed.id === 'walk' ? '' : '<button type="button" class="av-postcard-open av-transport-zoom" data-vehicle-portrait="' + escape(displayed.id) + '" aria-haspopup="dialog" aria-label="' + escape(displayed.name + 'を大きく見る') + '"><span><b aria-hidden="true">⤢</b> ' + ruby('大きく見る', 'おおきくみる') + '</span></button>';
+    const view = '<figure class="av-transport-preview" id="av-transport-detail"><div class="av-transport-frame">' + stage + zoom + '</div><figcaption><div><span class="av-eyebrow">' +
       ja(equipped ? 'いまの旅支度' : '乗り物の見本') + '</span><strong>' + ruby(displayed.name, displayed.reading) + '</strong></div>' +
       '<p>' + ja(description) + '</p>' + action + '</figcaption></figure>';
     const buttons = choices.map(item => {
@@ -760,24 +761,36 @@
     const ongoing = active ? '<div class="av-memory-ongoing"><div><span class="av-eyebrow">' + ja('いま集めている思い出') + '</span><strong>' + memoryLabel(active) + '</strong><p>' + ja(journeyRemaining(profile)) + '</p></div><button type="button" class="av-memory-primary" data-memory-study>' + ja('続きを学習する') + ' →</button></div>' : '';
     return intro + ongoing + filters + '<div class="av-memory-grid">' + status.cards.filter(card => card.themeId === ui.themeId).map(card => memoryCard(card, profile, false, handlers.wordLabel)).join('') + '</div>';
   }
-  function bindPostcardViewer(container, profile) {
+  function journalPicture(profile, button) {
+    if (button.dataset.vehiclePortrait) {
+      const vehicle = catalog().vehicles?.find(item => item.id === button.dataset.vehiclePortrait);
+      if (!vehicle) return null;
+      return { french: vehicle.french, name: ruby(vehicle.name, vehicle.reading), image: vehicleArt(vehicle), alt: vehicle.name + 'のイラスト',
+        imageClass: 'av-vehicle-portrait', caption: '<figcaption><span>' + ja(transportDetails[vehicle.id] || vehicle.description) + '</span></figcaption>' };
+    }
+    const place = nodes().find(item => item.id === (button.dataset.postcard || button.dataset.previewPlace));
+    if (!place) return null;
+    const found = visited(stateOf(profile), place.id);
+    if (button.dataset.postcard && !found) return null;
+    const line = found && catalog().sceneryLines?.[place.id]?.[0];
+    const caption = line ? '<figcaption>' + companion('idle', 'av-postcard-voice') +
+      '<div><strong lang="fr">' + escape(line[0]) + '</strong><span>' + ruby(line[1], line[2]) + '</span></div></figcaption>' :
+      '<figcaption class="av-field-caption"><span>' + ruby(place.description || '', place.descriptionReading) + '</span></figcaption>';
+    return { french: place.french, name: nodeLabel(place), image: art(place, found), alt: place.name + 'のパノラマ', imageClass: 'av-postcard-panorama', caption };
+  }
+  function bindJournalViewer(container, profile) {
     const dialog = container.querySelector('.av-postcard-dialog');
     let opener;
     dialog.addEventListener('close', () => {
       if (!dialog.open && opener && container.contains(opener)) opener.focus({ preventScroll: true });
     });
     container.querySelectorAll('.av-postcard-open').forEach(button => button.addEventListener('click', () => {
-      const place = nodes().find(item => item.id === (button.dataset.postcard || button.dataset.previewPlace));
-      if (!place || dialog.open) return;
-      const found = visited(stateOf(profile), place.id);
-      if (button.dataset.postcard && !found) return;
-      const line = found && catalog().sceneryLines?.[place.id]?.[0];
-      const caption = line ? '<figcaption>' + companion('idle', 'av-postcard-voice') +
-        '<div><strong lang="fr">' + escape(line[0]) + '</strong><span>' + ruby(line[1], line[2]) + '</span></div></figcaption>' :
-        '<figcaption class="av-field-caption"><span>' + ruby(place.description || '', place.descriptionReading) + '</span></figcaption>';
-      dialog.innerHTML = '<header><div><small lang="fr">' + escape(place.french) + '</small><h2 id="av-postcard-title">' + nodeLabel(place) +
+      if (dialog.open) return;
+      const picture = journalPicture(profile, button);
+      if (!picture) return;
+      dialog.innerHTML = '<header><div><small lang="fr">' + escape(picture.french) + '</small><h2 id="av-postcard-title">' + picture.name +
         '</h2></div><button type="button" class="av-postcard-close" autofocus>' + ruby('閉じる', 'とじる') + ' ×</button></header>' +
-        '<figure><img class="av-postcard-panorama" src="' + escape(art(place, found)) + '" alt="' + escape(place.name + 'のパノラマ') + '">' + caption + '</figure>';
+        '<figure><img class="' + picture.imageClass + '" src="' + escape(picture.image) + '" alt="' + escape(picture.alt) + '">' + picture.caption + '</figure>';
       dialog.querySelector('.av-postcard-close').addEventListener('click', () => dialog.close());
       opener = button;
       dialog.showModal();
@@ -810,8 +823,8 @@
         '<span class="av-field-status">' + ja(found ? '訪問済み' : '未訪問') + '</span>' + expand + '</div><div class="av-postcard-copy">' + label + '<h3>' + nodeLabel(place) + '</h3><p>' + ruby(place.description || '', place.descriptionReading) + '</p>' +
         (found ? learningCard(record.learning, handlers.wordLabel) + sourceLink(place.source) : '') + '<button type="button" class="av-inline-button" data-open-place="' + escape(place.id) + '">' + ja('地図で場所を見る') + ' →</button></div></article>';
     }).join('');
-    paint(container, '<section class="av-journal av-mode-' + modeOf(state) + '"><header><p class="av-eyebrow">CARNET DE VOYAGE</p><h2>' + ja(tab === 'memories' ? '仲間との思い出めぐり' : 'わたしの旅の図鑑') + '</h2><p>' + ja(tab === 'memories' ? '同じ街にも、新しい眺めが待っている。' : tab === 'vehicles' ? '絵を選んで乗り物を見よう。手に入れたら、ここで乗りかえられるよ。' : tab === 'characters' ? '各地で出会ったキャラが、この図鑑に集まります。' : '気になる名所を下見しよう。訪ねた場所には消印がつくよ。') + '</p></header>' + tabs + '<div class="' + (tab === 'memories' ? 'av-memory-content' : 'av-journal-cards') + '" id="av-journal-content" role="tabpanel" aria-labelledby="av-tab-' + tab + '">' + cards + '</div>' + (tab === 'places' ? '<dialog class="av-postcard-dialog" aria-labelledby="av-postcard-title"></dialog>' : '') + '</section>');
-    if (tab === 'places') bindPostcardViewer(container, profile);
+    paint(container, '<section class="av-journal av-mode-' + modeOf(state) + '"><header><p class="av-eyebrow">CARNET DE VOYAGE</p><h2>' + ja(tab === 'memories' ? '仲間との思い出めぐり' : 'わたしの旅の図鑑') + '</h2><p>' + ja(tab === 'memories' ? '同じ街にも、新しい眺めが待っている。' : tab === 'vehicles' ? '絵を選んで乗り物を見よう。手に入れたら、ここで乗りかえられるよ。' : tab === 'characters' ? '各地で出会ったキャラが、この図鑑に集まります。' : '気になる名所を下見しよう。訪ねた場所には消印がつくよ。') + '</p></header>' + tabs + '<div class="' + (tab === 'memories' ? 'av-memory-content' : 'av-journal-cards') + '" id="av-journal-content" role="tabpanel" aria-labelledby="av-tab-' + tab + '">' + cards + '</div>' + (tab === 'places' || tab === 'vehicles' ? '<dialog class="av-postcard-dialog" aria-labelledby="av-postcard-title"></dialog>' : '') + '</section>');
+    if (tab === 'places' || tab === 'vehicles') bindJournalViewer(container, profile);
     const changeTab = next => { if (handlers.onTab) handlers.onTab(next); else renderJournal(container, profile, Object.assign({}, handlers, { tab: next })); };
     connect(container, '[data-tab]', data => changeTab(data.tab));
     container.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('keydown', event => { if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return; event.preventDefault(); const next = event.key === 'Home' ? tabsOrder[0] : event.key === 'End' ? tabsOrder[tabsOrder.length - 1] : tabsOrder[(tabsOrder.indexOf(button.dataset.tab) + (event.key === 'ArrowLeft' ? -1 : 1) + tabsOrder.length) % tabsOrder.length]; changeTab(next); const target = container.querySelector('[data-tab="' + next + '"]'); if (target) target.focus(); }));

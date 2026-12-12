@@ -238,16 +238,16 @@
   ]);
 
   // Prototype thresholds use cumulative learning units, not level, speed, or currency.
-  // Artwork is 320 × 220 with no rider. rider is a percentage anchor for the companion's bottom center.
+  // Artwork uses a 320:220 frame with no rider. The companion's bottom center is anchored in percentages.
   const vehicles = freeze([
-    { id: "bicycle", name: "自転車", reading: "じてんしゃ", requiredUnits: 3, asset: "img/adventure/vehicle-bicycle.svg", rider: { x: 78, y: 58 },
-      description: "ルモは前のカゴにちょこん。風をきって、すいすい！" },
-    { id: "car", name: "車", reading: "くるま", requiredUnits: 24, asset: "img/adventure/vehicle-car.svg", rider: { x: 58, y: 56 },
-      description: "青い車が走りだす。ルモは丸い窓から街をのぞくよ。" },
-    { id: "balloon", name: "気球", reading: "ききゅう", requiredUnits: 72, asset: "img/adventure/vehicle-balloon.svg", rider: { x: 50, y: 87 },
-      description: "カゴがふわりと浮かぶ。ルモと空から街を眺めよう。" },
-    { id: "dragon", name: "ドラゴン", reading: "ドラゴン", requiredUnits: 120, asset: "img/adventure/vehicle-dragon.svg", fictional: true, rider: { x: 50, y: 61 },
-      description: "ドラゴンの背中に乗って、ルモといっしょに空へ！" }
+    { id: "bicycle", name: "自転車", reading: "じてんしゃ", requiredUnits: 3, asset: "img/adventure/vehicle-bicycle.webp", rider: { x: 77.8, y: 44 },
+      french: "un vélo", description: "ルモは前のカゴにちょこん。風をきって、すいすい！" },
+    { id: "car", name: "車", reading: "くるま", requiredUnits: 24, asset: "img/adventure/vehicle-car.webp", rider: { x: 40, y: 54.6 },
+      french: "une voiture", description: "青い車が走りだす。ルモは丸い窓から街をのぞくよ。" },
+    { id: "balloon", name: "気球", reading: "ききゅう", requiredUnits: 72, asset: "img/adventure/vehicle-balloon.webp", rider: { x: 48.5, y: 90.5 },
+      french: "une montgolfière", description: "カゴがふわりと浮かぶ。ルモと空から街を眺めよう。" },
+    { id: "dragon", name: "ドラゴン", reading: "ドラゴン", requiredUnits: 120, asset: "img/adventure/vehicle-dragon.webp", fictional: true, rider: { x: 55, y: 57.4 },
+      french: "un dragon", description: "ドラゴンの背中に乗って、ルモといっしょに空へ！" }
   ]);
 
   // An imaginary closing adventure, separate from every real place and geographic coordinate.

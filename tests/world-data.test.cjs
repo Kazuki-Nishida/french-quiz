@@ -238,8 +238,15 @@ test("four vehicles have stable acquisition milestones and valid independent art
   for (const vehicle of World.vehicles) {
     assert.equal(World.getVehicle(vehicle.id), vehicle);
     assert.ok(vehicle.name && vehicle.reading);
-    assert.equal(vehicle.asset, "img/adventure/vehicle-" + vehicle.id + ".svg");
-    assert.ok(fs.existsSync(path.join(__dirname, "..", vehicle.asset)));
+    assert.equal(vehicle.asset, "img/adventure/vehicle-" + vehicle.id + ".webp");
+    const artwork = fs.readFileSync(path.join(__dirname, "..", vehicle.asset));
+    assert.equal(artwork.toString("ascii", 0, 4), "RIFF");
+    assert.equal(artwork.readUInt32LE(4) + 8, artwork.length);
+    assert.equal(artwork.toString("ascii", 8, 12), "WEBP");
+    const header = artwork.toString("ascii", 12, 16);
+    const hasAlpha = (header === "VP8X" && (artwork[20] & 0x10)) ||
+      (header === "VP8L" && artwork[20] === 0x2f && (artwork.readUInt32LE(21) & 0x10000000));
+    assert.ok(hasAlpha, vehicle.id + " must have transparency to show scenery and Lumo");
     for (const axis of ["x", "y"]) assert.ok(Number.isFinite(vehicle.rider[axis]) && vehicle.rider[axis] >= 0 && vehicle.rider[axis] <= 100);
     for (const field of ["requiredLevel", "timeLimit", "cost", "placeId"]) assert.equal(Object.hasOwn(vehicle, field), false);
   }

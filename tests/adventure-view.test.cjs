@@ -361,7 +361,8 @@ test("the bicycle carries the matching Lumo pose in its front basket for all fou
     const bike = container.querySelector(".av-vehicle-bicycle");
     assert.equal(bike.querySelectorAll(".av-companion").length, 1);
     const rider = bike.querySelector(".av-rider"), pose = rider.querySelector(".av-companion");
-    assert.equal(rider.getAttribute("style"), "left:78%;top:58%", "seat is the front basket");
+    const basket = WorldData.getVehicle("bicycle").rider;
+    assert.equal(rider.getAttribute("style"), "left:" + basket.x + "%;top:" + basket.y + "%", "Lumo uses the front basket anchor");
     const posePath = pose.getAttribute("src");
     assert.equal(posePath, "img/adventure/lumo/" + reaction + ".png");
     const png = readFileSync(join(__dirname, "..", posePath));
@@ -416,6 +417,45 @@ test("a new learner can inspect every vehicle in color without changing equipmen
   assert.equal(container.querySelector(".av-transport-sample"), null, "inspected art belongs to the active journal");
 });
 
+test("vehicle portraits open on demand before and after earning or equipping a ride", () => {
+  const h = harness(), book = h.container(), p = profile();
+  const frenchNames = ["un vélo", "une voiture", "une montgolfière", "un dragon"];
+  h.view.renderJournal(book, p, { tab: "vehicles" });
+  assert.equal(book.querySelector("[data-vehicle-portrait]"), null, "walking has no vehicle portrait");
+
+  for (const phase of ["locked", "owned", "equipped"]) {
+    if (phase === "owned") correct(p, 120);
+    for (const [index, vehicle] of WorldData.vehicles.entries()) {
+      if (phase === "equipped") Adventure.setVehicle(p, vehicle.id);
+      h.view.renderJournal(book, p, { tab: "vehicles" });
+      click(book, '[data-inspect-vehicle="' + vehicle.id + '"]');
+      const saved = JSON.stringify(p), dialog = book.querySelector("dialog");
+      const trigger = book.querySelector('[data-vehicle-portrait="' + vehicle.id + '"]');
+      const equip = book.querySelector("[data-vehicle]");
+      assert.equal(Boolean(equip), phase === "owned", "equipping is independent of inspection");
+      assert.equal(trigger.getAttribute("aria-haspopup"), "dialog");
+      assert.equal(dialog.getAttribute("open"), null);
+      assert.equal(dialog.querySelector("img"), null, "the large picture only loads after opening");
+      dialog.showModal = () => { dialog.open = true; dialog.querySelector("[autofocus]").focus(); };
+      dialog.close = () => { dialog.open = false; dialog.listeners.close.forEach(listener => listener()); };
+      trigger.click();
+      assert.ok(dialog.open);
+      assert.equal(dialog.querySelector("h2").textContent, vehicle.name);
+      assert.equal(dialog.querySelector('[lang="fr"]').textContent, frenchNames[index]);
+      assert.equal(dialog.querySelector("figcaption").textContent, book.querySelector("#av-transport-detail").querySelector("p").textContent);
+      assert.equal(dialog.querySelectorAll("img").length, 1, "the portrait shows just the vehicle");
+      const thumbnail = book.querySelector('[data-inspect-vehicle="' + vehicle.id + '"]').querySelector("img");
+      assert.equal(dialog.querySelector("img").getAttribute("src"), thumbnail.getAttribute("src"));
+      assert.equal(h.document.activeElement, dialog.querySelector(".av-postcard-close"));
+      if (index % 2 === 0) click(dialog, ".av-postcard-close");
+      else dialog.close(); // native Escape issues the same close event
+      assert.equal(h.document.activeElement, trigger);
+      assert.equal(dialog.open, false);
+      assert.equal(JSON.stringify(p), saved);
+    }
+  }
+});
+
 test("boarding animates each actual change once, preserves the passenger artwork and respects the calm setting", () => {
   const h = harness(), container = h.container(), p = profile();
   correct(p, 120);
@@ -437,8 +477,11 @@ test("boarding animates each actual change once, preserves the passenger artwork
     assert.ok(scene.querySelector(".av-companion"));
     if (id !== "walk") {
       const mount = scene.querySelector(".av-vehicle-" + id);
-      assert.ok(mount.querySelector(".av-rider").querySelector(".av-companion"));
-      assert.equal(mount.querySelector(".av-vehicle-art").getAttribute("src").split("?")[0], WorldData.getVehicle(id).asset);
+      const { asset, rider } = WorldData.getVehicle(id);
+      const passenger = mount.querySelector(".av-rider");
+      assert.ok(passenger.querySelector(".av-companion"));
+      assert.equal(passenger.getAttribute("style"), "left:" + rider.x + "%;top:" + rider.y + "%");
+      assert.equal(mount.querySelector(".av-vehicle-art").getAttribute("src").split("?")[0], asset);
     }
     assert.equal(container.querySelector(selector).getAttribute("aria-pressed"), "true");
     click(container, selector);
