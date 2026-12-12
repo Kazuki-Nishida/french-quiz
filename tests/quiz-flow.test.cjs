@@ -1570,6 +1570,32 @@ test('repeating a milestone answer cannot duplicate or restart its celebration o
   assert.equal(h.storage.raw, saved);
 });
 
+test('the first-use tap hint stays with its completed question and never covers the next one', () => {
+  const h = harness();
+  h.run('startQuiz(false)');
+  const screen = h.document.getElementById('scr-quiz');
+  const hint = h.document.getElementById('quiz-tap-hint');
+  const next = h.document.getElementById('btnnext');
+  for (let i = 0; i < 3; i++) {
+    assert.equal(screen.dataset.answered, 'false');
+    assert.ok(hint.hidden);
+    h.answer(false);
+    assert.equal(screen.dataset.answered, 'false');
+    const hintLine = h.document.getElementById('qarea').querySelector('.qhint');
+    assert.equal(hintLine.dataset.retry, '');
+    assert.equal(Number(hintLine.querySelector('.retry-remaining').textContent), 3);
+    assert.ok(hint.hidden);
+    h.answer();
+    assert.equal(screen.dataset.answered, 'true');
+    assert.equal(hintLine.dataset.retry, undefined);
+    assert.equal(hint.hidden, i >= 2);
+    assert.notEqual(h.document.getElementById('toast').style.display, 'block');
+    next.click();
+  }
+  assert.equal(h.inspect('current'), 'scr-result');
+  assert.equal(h.inspect('DB.settings.tapHint'), 2);
+});
+
 test('the primary result action starts the next ten directly with the finished settings and fresh round totals', () => {
   const h = harness();
   h.run("setup.dir='fj'; selectRecommendation('eiffel-numbers'); startQuiz(false)");

@@ -1,5 +1,5 @@
 "use strict";
-const APP_VER = "v70 · Prochaine étape";
+const APP_VER = "v71 · Le quiz en poche";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
 // The v63 entries form a fixed prefix within each expanded level. Keep this
@@ -835,6 +835,7 @@ function renderQ(){
   const retry = document.getElementById("retry-feedback");
   retry.hidden = true;
   retry.innerHTML = retryFeedbackHTML(q.opts.length - 1);
+  document.getElementById('quiz-tap-hint').hidden = true;
   const detail = document.getElementById('answer-detail');
   detail.hidden = true;
   detail.innerHTML = '';
@@ -857,19 +858,24 @@ function renderQ(){
   const qa = document.getElementById("qarea");
   qa.dataset.direction = q.dir;
   qa.dataset.kind = q.w.pos;
+  const prompt = q.dir === 'gram' ? '___ に はいるのは どれかな?' :
+    q.dir === 'jf' ? 'フランスごは どれかな?' : 'どういう いみかな?';
+  // Both lines share a grid cell so that the ruby on a retry cannot move the answers.
+  const hint = '<div class="qhint"><span>'+prompt+'</span><span class="quiz-retry-prompt">あと'+
+    '<span class="retry-remaining">'+(q.opts.length - 1)+'</span>つから'+UIJa.ruby('選','えら')+'ぼう</span></div>';
   if(q.dir === "gram"){
     qa.innerHTML = '<div class="qfr small">' + esc(q.w.q) + '</div>' +
       '<div class="qja" style="font-size:19px;color:var(--sub)">' + esc(q.w.ja) + '</div>' +
-      '<div class="qhint">___ に はいるのは どれかな?</div>';
+      hint;
   } else if(q.dir === "jf"){
     qa.innerHTML = '<div class="qemoji">' + q.w.e + '</div><div class="qja">' + esc(q.w.ja) + '</div>' +
-      '<div class="qhint">フランスごは どれかな?</div>';
+      hint;
   }else{
     const gchip = q.w.pos === "n" ? '<div class="qgender">' + gdot(q.w) + '</div>' : "";
     qa.innerHTML = gchip + '<div class="qfr' + (q.w.pos === "conv" ? " small" : "") + '">' + esc(frDisplay(q.w)) + '</div>' +
       (DB.settings.kana ? '<div class="qkana">' + esc(q.w.kana) + '</div>' : '') +
       '<button class="speakbtn" id="qspeak">🔊 きく</button>' +
-      '<div class="qhint">どういう いみかな?</div>';
+      hint;
     document.getElementById("qspeak").addEventListener("click", () => speak(q.w));
     speak(q.w);
   }
@@ -989,8 +995,12 @@ function answer(idx){
     selected.disabled = true;
     selected.classList.add('tried');
     revealOptionMeaning(selected, q.opts[idx], q.dir);
+    const remaining = q.opts.length - q.rejectedIndices.length;
+    const hint = document.getElementById('qarea').querySelector('.qhint');
+    hint.dataset.retry = '';
+    hint.querySelector('.retry-remaining').textContent = remaining;
     const retry = document.getElementById('retry-feedback');
-    retry.innerHTML = retryFeedbackHTML(q.opts.length-q.rejectedIndices.length, q.dir === 'gram' ? null : q.opts[idx]);
+    retry.innerHTML = retryFeedbackHTML(remaining, q.dir === 'gram' ? null : q.opts[idx]);
     retry.hidden = false;
     renderJourneyScene('wrong', '大丈夫。残りから、もう一度選んでみよう。');
     renderQuizContext();
@@ -1010,9 +1020,13 @@ function answer(idx){
   // Only a completed question can advance by tapping the background.
   if((DB.settings.tapHint || 0) < 2){
     DB.settings.tapHint = (DB.settings.tapHint || 0) + 1;
-    toast("💡 がめんの あいている ところを タップしても つぎへ いけるよ");
+    document.getElementById('quiz-tap-hint').hidden = false;
   }
   const retried = !q.firstAttempt.ok;
+  if(retried){
+    const hint = document.getElementById('qarea').querySelector('.qhint');
+    delete hint.dataset.retry;
+  }
   const gainedXP = retried ? 1 : 2;
   // Award on completion, once, alongside the saved learning and travel record.
   // Result rendering never awards XP; leaving a round keeps completed answers.
@@ -1657,7 +1671,9 @@ function renderQuizContext(){
   const recommendation=!quiz.review && WorldData.getRecommendation(quiz.settings.recommendationId);
   document.getElementById('quiz-subject').innerHTML=(Adventure.getFinaleStatus(prof()).active ? '👑 '+UIJa.ruby('宝探し','たからさがし')+' · ' : '')+(quiz.review?UIJa.ruby('復習','ふくしゅう')+' · ':'')+UIJa.level(q.w.lv)+(unit?' · '+UIJa.ruby(unit.title,unit.reading):'')+(recommendation?' · '+UIJa.ruby(recommendation.label,recommendation.labelReading):'')+' <span>'+(quiz.i+1)+' / '+quiz.qs.length+'</span>';
   document.getElementById('quiz-effects').value=Adventure.status(prof()).ok ? (prof().adventure?.effectsMode || 'rich') : 'calm';
-  document.getElementById('scr-quiz').dataset.effects=richEffects() ? 'rich' : 'calm';
+  const screen = document.getElementById('scr-quiz');
+  screen.dataset.effects=richEffects() ? 'rich' : 'calm';
+  screen.dataset.answered=String(quiz.answered);
   document.getElementById('quiz-effects').disabled=!Adventure.status(prof()).ok;
   renderPocketRoute(prof());
 }

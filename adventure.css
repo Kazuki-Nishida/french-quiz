@@ -161,7 +161,7 @@ body{background:radial-gradient(ellipse at 15% 0,#fff9eb 0,transparent 55%),line
 @media(max-width:420px){
   .av-round-distance{padding:10px 11px;gap:3px 11px}
 }
-@media(max-width:380px) and (max-height:680px){
+@media(max-width:380px) and (max-height:680px), (max-width:430px) and (max-height:540px){
   #scr-result .xp-summary{
     display:grid;
     grid-template-columns:minmax(0,1fr) auto;
