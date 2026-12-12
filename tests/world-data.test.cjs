@@ -10,6 +10,22 @@ const UIJa = require("../ui-ja.js");
 const { WORDS } = require("../words.js");
 
 const expectedPlaces = ["trocadero", "seine", "eiffel", "champ-de-mars", "mont-saint-michel", "chambord", "marseille", "versailles", "arc-de-triomphe", "louvre", "notre-dame", "caen", "strasbourg"];
+
+test("each stop and the castle have eight distinct, translated lines with readings for every kanji group", () => {
+  for (const id of [...expectedPlaces, World.finale.id]) {
+    const lines = World.sceneryLines[id];
+    assert.equal(lines.length, 8, id);
+    assert.equal(new Set(lines.map(([fr]) => fr)).size, lines.length, id);
+    for (const line of lines) {
+      assert.equal(line.length, 3, id);
+      assert.ok(line.every(value => typeof value === 'string' && value.trim()), id);
+      const [, jp, reading] = line;
+      assert.doesNotMatch(reading, /[\u3400-\u9fff]/u, jp);
+      assert.equal((UIJa.ruby(jp, reading).match(/<ruby>/g) || []).length,
+        (jp.match(/[\u3400-\u9fff々〆〇]+/gu) || []).length, jp);
+    }
+  }
+});
 const hosts = new Set(["www.paris.fr", "www.toureiffel.paris", "www.abbaye-mont-saint-michel.fr", "www.chambord.org", "www.marseille-tourisme.com", "www.chateauversailles.fr", "www.versailles-tourisme.com", "www.paris-arc-de-triomphe.fr", "www.louvre.fr", "parisjetaime.com", "www.caenlamer-tourisme.fr", "www.musees-normandie.fr", "www.strasbourg.eu", "www.visit.alsace"]);
 
 test("thirteen real places retain the original eleven identities in order and complete display metadata", () => {

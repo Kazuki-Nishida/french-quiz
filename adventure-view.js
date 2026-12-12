@@ -256,19 +256,23 @@
     }
     const lines = catalog().sceneryLines?.[place.id] || [];
     const actor = lines.length ? '<button type="button" class="av-home-hello" aria-label="ルモと話す" data-av-focus="lumo-hello" data-lumo-hello>' + ride(profile, 'idle') + '<span class="av-hello-label">' + ja('ルモと話す') + '</span></button>' : ride(profile, 'idle');
-    let lineIndex = -1;
-    let french = 'Bonjour !';
-    const saying = lines.length ? '<div class="av-home-quote"><span class="av-quote-mark" aria-hidden="true">«</span><div class="av-quote-text" role="status" aria-atomic="true"><strong lang="fr">Bonjour !</strong><small>こんにちは！</small></div>' + (handlers.onSpeak ? '<button type="button" class="av-quote-play" data-lumo-speak aria-label="ルモのひとことをフランス語で聞く"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg></button>' : '') + '</div>' : '';
+    const savedIndex = profile.lumoTalk?.[place.id];
+    let lineIndex = Number.isInteger(savedIndex) && savedIndex >= 0 && savedIndex < lines.length ? savedIndex : -1;
+    let line = lines[lineIndex] || ['Bonjour !', 'こんにちは！'];
+    const quoteText = () => '<strong lang="fr">' + escape(line[0]) + '</strong><small>' + ruby(line[1], line[2]) + '</small>';
+    const saying = lines.length ? '<div class="av-home-quote"><span class="av-quote-mark" aria-hidden="true">«</span><div class="av-quote-text" role="status" aria-atomic="true">' + quoteText() + '</div>' + (handlers.onSpeak ? '<button type="button" class="av-quote-play" data-lumo-speak aria-label="ルモのひとことをフランス語で聞く"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg></button>' : '') + '</div>' : '';
     paint(container, '<div class="av-home-preview av-mode-' + modeOf(state) + '"><div class="av-home-landscape' + memoryClass(active) + '"><img class="av-scene-art" src="' + escape(art(place, visited(state, place.id))) + '" alt="' + escape(place.name + 'のイラスト') + '" width="960" height="300">' + memorySky(active) + '<span class="av-home-location">' + ja(placeCaption) + nodeLabel(place) + '</span>' + actor + '<span class="av-home-transport">' + (transport ? ruby(transport.name, transport.reading) : ja('徒歩の旅')) + '</span></div>' + saying + itinerary + (finale.completed ? goalSummary(profile) + displayedCard + nextVehicle : nextVehicle + goalSummary(profile)) + '</div>');
     connect(container, '[data-lumo-hello]', () => {
       lineIndex = (lineIndex + 1) % lines.length;
-      const line = lines[lineIndex];
-      french = line[0];
-      container.querySelector('.av-quote-text').innerHTML = '<strong lang="fr">' + escape(french) + '</strong><small>' + ruby(line[1], line[2]) + '</small>';
+      line = lines[lineIndex];
+      container.querySelector('.av-quote-text').innerHTML = quoteText();
+      handlers.onTalk?.(place.id, lineIndex);
       const motion = modeOf(state) === 'rich' && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      reactLumo(container.querySelector('.av-home-hello').querySelector('.av-companion'), lineIndex ? 'arrival' : 'look-up', lineIndex ? 'wave' : 'look', motion);
+      const poses = [['look-up', 'look'], ['arrival', 'wave'], ['look-left', 'look'], ['correct', 'hop']];
+      const [pose, gesture] = poses[lineIndex % poses.length];
+      reactLumo(container.querySelector('.av-home-hello').querySelector('.av-companion'), pose, gesture, motion);
     });
-    connect(container, '[data-lumo-speak]', () => handlers.onSpeak(french));
+    connect(container, '[data-lumo-speak]', () => handlers.onSpeak(line[0]));
     connect(container, '[data-depart]', data => handlers.onChoose(data.depart));
     connect(container, '[data-home-vehicles]', () => { if (handlers.onJournal) handlers.onJournal('vehicles'); });
     connect(container, '[data-finale-details]', () => { if (handlers.onFinaleDetails) handlers.onFinaleDetails(); });

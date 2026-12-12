@@ -367,20 +367,146 @@
   function getCharacter(id) { return characters.find(function (character) { return character.id === id; }) || null; }
   // Lumo's observations are tied to the view on the postcard, including route previews.
   const sceneryLines = freeze({
-    trocadero: [["Tu vois la tour Eiffel ?", "エッフェル塔が見える？", "エッフェルとうがみえる？"], ["Quelle vue !", "いい眺めだね！", "いいながめだね！"]],
-    seine: [["On traverse le pont ?", "橋を渡ってみる？", "はしをわたってみる？"], ["Regarde la Seine !", "セーヌ川を見て！", "セーヌがわをみて！"]],
-    eiffel: [["Qu’elle est haute !", "高い塔だね！", "たかいとうだね！"], ["On lève la tête ?", "見上げてみる？", "みあげてみる？"]],
-    "champ-de-mars": [["On s’assoit dans l’herbe ?", "芝生に座ってみる？", "しばふにすわってみる？"], ["J’aime ce parc.", "この公園が好き。", "このこうえんがすき。"]],
-    "mont-saint-michel": [["Regarde, tout en haut !", "ほら、てっぺんを見て！", "ほら、てっぺんをみて！"], ["On monte au village ?", "村まで登ってみる？", "むらまでのぼってみる？"]],
-    chambord: [["Combien de cheminées vois-tu ?", "煙突がいくつ見える？", "えんとつがいくつみえる？"], ["Quel grand château !", "大きなお城だね！", "おおきなおしろだね！"]],
-    marseille: [["Tu vois les bateaux ?", "船が見える？", "ふねがみえる？"], ["On longe le port ?", "港に沿って歩こうか？", "みなとにそってあるこうか？"]],
-    versailles: [["On se promène dans le jardin ?", "庭を散歩しようか？", "にわをさんぽしようか？"], ["Regarde toutes ces fenêtres !", "たくさんの窓を見て！", "たくさんのまどをみて！"]],
-    "arc-de-triomphe": [["Regarde sous l’arc !", "アーチの下を見て！", "アーチのしたをみて！"], ["Quelle grande porte !", "大きな門だね！", "おおきなもんだね！"]],
-    louvre: [["Tu vois la pyramide ?", "ピラミッドが見える？", "ピラミッドがみえる？"], ["On entre au musée ?", "美術館に入ってみる？", "びじゅつかんにはいってみる？"]],
-    "notre-dame": [["Regarde les deux tours !", "二つの塔を見て！", "ふたつのとうをみて！"], ["Tu vois la fenêtre ronde ?", "丸い窓が見える？", "まるいまどがみえる？"]],
-    caen: [["On passe la porte ?", "門をくぐってみる？", "もんをくぐってみる？"], ["Regarde les remparts !", "お城の壁を見て！", "おしろのかべをみて！"]],
-    strasbourg: [["Les maisons se reflètent dans l’eau.", "水に家が映っているよ。", "みずにいえがうつっているよ。"], ["On suit la rivière ?", "川に沿って行こうか？", "かわにそっていこうか？"]],
-    "sky-castle": [["Où est le trésor ?", "宝物はどこかな？", "たからものはどこかな？"], ["On cherche ensemble ?", "一緒に探そうか？", "いっしょにさがそうか？"]]
+    trocadero: [
+      ["Tu vois la tour Eiffel ?", "エッフェル塔が見える？", "エッフェルとうがみえる？"],
+      ["Quelle vue !", "いい眺めだね！", "いいながめだね！"],
+      ["Les jets d’eau montent haut !", "噴水の水、高く上がるね！", "ふんすいのみず、たかくあがるね！"],
+      ["Oh ! Une goutte sur mon nez !", "あっ！ 鼻にしずくが！", "あっ！ はなにしずくが！"],
+      ["Tu me prends en photo devant la tour ?", "塔の前で写真を撮ってくれる？", "とうのまえでしゃしんをとってくれる？"],
+      ["On descend par l’escalier ?", "階段で下りようか？", "かいだんでおりようか？"],
+      ["J’adore le bruit des fontaines.", "噴水の音が大好き。", "ふんすいのおとがだいすき。"],
+      ["Coucou, je suis près des fleurs !", "やっほー、花のそばにいるよ！", "やっほー、はなのそばにいるよ！"]
+    ],
+    seine: [
+      ["On traverse le pont ?", "橋を渡ってみる？", "はしをわたってみる？"],
+      ["Regarde la Seine !", "セーヌ川を見て！", "セーヌがわをみて！"],
+      ["Un bateau passe sous le pont.", "船が橋の下を通るよ。", "ふねがはしのしたをとおるよ。"],
+      ["Je fais coucou aux passagers !", "船に乗ってる人たちに手を振るよ！", "ふねにのってるひとたちにてをふるよ！"],
+      ["Dans l’eau, le pont est à l’envers !", "水に映った橋は、逆さまだね！", "みずにうつったはしは、さかさまだね！"],
+      ["Tu préfères marcher ou prendre le bateau ?", "歩くのと船に乗るの、どっちが好き？", "あるくのとふねにのるの、どっちがすき？"],
+      ["On suit la Seine jusqu’au prochain pont ?", "次の橋までセーヌ川に沿って行こうか？", "つぎのはしまでセーヌがわにそっていこうか？"],
+      ["Oups, mon écharpe s’envole !", "あっ、マフラーが飛んでいく！", "あっ、マフラーがとんでいく！"]
+    ],
+    eiffel: [
+      ["Qu’elle est haute !", "高い塔だね！", "たかいとうだね！"],
+      ["On lève la tête ?", "見上げてみる？", "みあげてみる？"],
+      ["Je vois le ciel entre les barres de fer.", "鉄の棒の間から空が見えるよ。", "てつのぼうのあいだからそらがみえるよ。"],
+      ["Tu vois les triangles dans la tour ?", "塔の中に三角形が見える？", "とうのなかにさんかくけいがみえる？"],
+      ["Zut, ma tour est de travers sur mon dessin !", "あれ、絵の中の塔が傾いちゃった！", "あれ、えのなかのとうがかたむいちゃった！"],
+      ["On recule un peu pour la photo ?", "写真を撮るのに、少し後ろに下がろうか？", "しゃしんをとるのに、すこしうしろにさがろうか？"],
+      ["J’aimerais voir Paris de là-haut.", "あの上からパリを見てみたいな。", "あのうえからパリをみてみたいな。"],
+      ["C’est par où, l’ascenseur ?", "エレベーターはどっちかな？", "エレベーターはどっちかな？"]
+    ],
+    "champ-de-mars": [
+      ["On s’assoit dans l’herbe ?", "芝生に座ってみる？", "しばふにすわってみる？"],
+      ["J’aime ce parc.", "この公園が好き。", "このこうえんがすき。"],
+      ["J’ai apporté une pomme pour le goûter.", "おやつにリンゴを持ってきたよ。", "おやつにリンゴをもってきたよ。"],
+      ["Viens, il y a de la place à l’ombre.", "おいで、日陰に座れる場所があるよ。", "おいで、ひかげにすわれるばしょがあるよ。"],
+      ["Tu entends les oiseaux dans les arbres ?", "木の上の鳥の声、聞こえる？", "きのうえのとりのこえ、きこえる？"],
+      ["Une feuille est tombée sur mon sac !", "葉っぱがかばんの上に落ちてきた！", "はっぱがかばんのうえにおちてきた！"],
+      ["Tu préfères jouer ou te reposer ?", "遊ぶのと休むの、どっちがいい？", "あそぶのとやすむの、どっちがいい？"],
+      ["On se retrouve près du grand arbre ?", "大きな木のそばで待ち合わせしようか？", "おおきなきのそばでまちあわせしようか？"]
+    ],
+    "mont-saint-michel": [
+      ["Regarde, tout en haut !", "ほら、てっぺんを見て！", "ほら、てっぺんをみて！"],
+      ["On monte au village ?", "村まで登ってみる？", "むらまでのぼってみる？"],
+      ["L’abbaye est encore plus haut.", "修道院はもっと上にあるよ。", "しゅうどういんはもっとうえにあるよ。"],
+      ["Ça sent bon les crêpes !", "クレープのいい匂い！", "クレープのいいにおい！"],
+      ["On fait une pause ici ?", "ここでひと休みしようか？", "ここでひとやすみしようか？"],
+      ["Ma carte a failli s’envoler !", "地図が飛んでいきそうだったよ！", "ちずがとんでいきそうだったよ！"],
+      ["J’adore ces petites ruelles.", "こういう細い路地が大好き。", "こういうほそいろじがだいすき。"],
+      ["Après toi !", "お先にどうぞ！", "おさきにどうぞ！"]
+    ],
+    chambord: [
+      ["Combien de cheminées vois-tu ?", "煙突がいくつ見える？", "えんとつがいくつみえる？"],
+      ["Quel grand château !", "大きなお城だね！", "おおきなおしろだね！"],
+      ["Cet escalier tourne !", "この階段、ぐるぐる回ってるよ！", "このかいだん、ぐるぐるまわってるよ！"],
+      ["Tu préfères quelle tour ?", "どの塔がいちばん好き？", "どのとうがいちばんすき？"],
+      ["Oh, j’ai dessiné le toit de travers !", "あっ、屋根を斜めに描いちゃった！", "あっ、やねをななめにえがいちゃった！"],
+      ["On entre par où ?", "どこから入るのかな？", "どこからはいるのかな？"],
+      ["J’aimerais bien explorer la forêt.", "森も探検してみたいな。", "もりもたんけんしてみたいな。"],
+      ["Tiens, je te prête mon crayon.", "はい、鉛筆を貸してあげる。", "はい、えんぴつをかしてあげる。"]
+    ],
+    marseille: [
+      ["Tu vois les bateaux ?", "船が見える？", "ふねがみえる？"],
+      ["On longe le port ?", "港に沿って歩こうか？", "みなとにそってあるこうか？"],
+      ["Ça sent la mer !", "海の匂いがする！", "うみのにおいがする！"],
+      ["Comment s’appelle ce bateau ?", "この船の名前は何かな？", "このふねのなまえはなにかな？"],
+      ["Les mâts bougent doucement.", "マストがゆっくり揺れてるね。", "マストがゆっくりゆれてるね。"],
+      ["Je prendrais bien une glace.", "アイスを食べたいな。", "アイスをたべたいな。"],
+      ["On se retrouve sur le quai ?", "岸壁で待ち合わせる？", "がんぺきでまちあわせる？"],
+      ["Tu l’entends, le goéland ?", "カモメの声、聞こえる？", "カモメのこえ、きこえる？"]
+    ],
+    versailles: [
+      ["On se promène dans le jardin ?", "庭を散歩しようか？", "にわをさんぽしようか？"],
+      ["Regarde toutes ces fenêtres !", "たくさんの窓を見て！", "たくさんのまどをみて！"],
+      ["Coucou ! Tu me vois dans le miroir ?", "やっほー！ 鏡の中のルモが見える？", "やっほー！ かがみのなかのルモがみえる？"],
+      ["À gauche ou tout droit ?", "左に行く？ それともまっすぐ？", "ひだりにいく？ それともまっすぐ？"],
+      ["Les arbres sont bien alignés.", "木がきれいに並んでるね。", "きがきれいにならんでるね。"],
+      ["J’ai trouvé une feuille en forme de cœur.", "ハート形の葉っぱを見つけたよ。", "ハートがたのはっぱをみつけたよ。"],
+      ["J’aime bien le bruit des fontaines.", "噴水の音が好き。", "ふんすいのおとがすき。"],
+      ["On s’assoit cinq minutes ?", "ちょっと座る？ 5分くらい。", "ちょっとすわる？ 5ふんくらい。"]
+    ],
+    "arc-de-triomphe": [
+      ["Regarde sous l’arc !", "アーチの下を見て！", "アーチのしたをみて！"],
+      ["Quelle grande porte !", "大きな門だね！", "おおきなもんだね！"],
+      ["Les voitures tournent autour de l’Arc.", "凱旋門の周りを車がぐるっと走っているよ。", "がいせんもんのまわりをくるまがぐるっとはしっているよ。"],
+      ["Tu vois les personnages sculptés dans la pierre ?", "石に彫られた人たちが見える？", "いしにほられたひとたちがみえる？"],
+      ["Cette avenue a l’air sans fin !", "この大通り、どこまでも続きそう！", "このおおどおり、どこまでもつづきそう！"],
+      ["Ça y est, j’ai trouvé l’Arc sur mon plan !", "やった、地図で凱旋門を見つけた！", "やった、ちずでがいせんもんをみつけた！"],
+      ["Pour aller à l’Arc, on passe sous la place.", "凱旋門へは、広場の下を通って行くよ。", "がいせんもんへは、ひろばのしたをとおっていくよ。"],
+      ["Tu veux explorer quelle avenue ?", "どの大通りを探検してみたい？", "どのおおどおりをたんけんしてみたい？"]
+    ],
+    louvre: [
+      ["Tu vois la pyramide ?", "ピラミッドが見える？", "ピラミッドがみえる？"],
+      ["On entre au musée ?", "美術館に入ってみる？", "びじゅつかんにはいってみる？"],
+      ["Tiens, il y a aussi une petite pyramide !", "あれ、小さなピラミッドもあるよ！", "あれ、ちいさなピラミッドもあるよ！"],
+      ["Le ciel se reflète dans le verre.", "ガラスに空が映っているよ。", "ガラスにそらがうつっているよ。"],
+      ["Moi, j’aimerais voir les tableaux.", "絵を見てみたいな。", "えをみてみたいな。"],
+      ["Les billets ? Ils sont dans mon sac !", "チケット？ かばんの中にあるよ！", "チケット？ かばんのなかにあるよ！"],
+      ["Tu choisis la première salle ?", "最初に行く部屋、選んでくれる？", "さいしょにいくへや、えらんでくれる？"],
+      ["Pardon, où est l’entrée du musée ?", "すみません、美術館の入り口はどこですか？", "すみません、びじゅつかんのいりぐちはどこですか？"]
+    ],
+    "notre-dame": [
+      ["Regarde les deux tours !", "二つの塔を見て！", "ふたつのとうをみて！"],
+      ["Tu vois la fenêtre ronde ?", "丸い窓が見える？", "まるいまどがみえる？"],
+      ["La grande fenêtre ressemble à une fleur.", "あの大きな窓、お花みたい。", "あのおおきなまど、おはなみたい。"],
+      ["Je dessine une tour, tu dessines l’autre ?", "片方の塔を描くね。もう片方を描いてくれる？", "かたほうのとうをかくね。もうかたほうをかいてくれる？"],
+      ["Je sais imiter les cloches. Ding dong !", "鐘のまねができるよ。ディン、ドン！", "かねのまねができるよ。ディン、ドン！"],
+      ["J’ai repéré une étoile sur le sol !", "足元に星を見つけた！", "あしもとにほしをみつけた！"],
+      ["On compte les portes ? Une, deux, trois !", "扉を数えようか？ 一つ、二つ、三つ！", "とびらをかぞえようか？ ひとつ、ふたつ、みっつ！"],
+      ["À l’intérieur, on parle tout bas.", "中では小さな声で話そうね。", "なかではちいさなこえではなそうね。"]
+    ],
+    caen: [
+      ["On passe la porte ?", "門をくぐってみる？", "もんをくぐってみる？"],
+      ["Regarde les remparts !", "お城の壁を見て！", "おしろのかべをみて！"],
+      ["D’ici, on voit les toits de Caen.", "ここからカーンの町の屋根が見えるよ。", "ここからカーンのまちのやねがみえるよ。"],
+      ["Cette pierre est toute claire.", "この石、明るい色だね。", "このいし、あかるいいろだね。"],
+      ["Tu me montres la cour sur le plan ?", "中庭がどこか、地図で教えてくれる？", "なかにわがどこか、ちずでおしえてくれる？"],
+      ["J’ai failli tourner à gauche !", "うっかり左に曲がるところだった！", "うっかりひだりにまがるところだった！"],
+      ["J’aime bien le bruit de nos pas.", "ふたりの足音って、いいね。", "ふたりのあしおとって、いいね。"],
+      ["C’est par là, l’entrée ?", "入口はあっちかな？", "いりぐちはあっちかな？"]
+    ],
+    strasbourg: [
+      ["Les maisons se reflètent dans l’eau.", "水に家が映っているよ。", "みずにいえがうつっているよ。"],
+      ["On suit la rivière ?", "川に沿って行こうか？", "かわにそっていこうか？"],
+      ["Les poutres dessinent des triangles.", "木の梁が三角の形を作ってるよ。", "きのはりがさんかくのかたちをつくってるよ。"],
+      ["On traverse au prochain pont ?", "次の橋を渡ろうか？", "つぎのはしをわたろうか？"],
+      ["Tiens, un canard sous le pont !", "あっ、橋の下にカモがいる！", "あっ、はしのしたにカモがいる！"],
+      ["Ma maison préférée, c’est celle du coin.", "いちばん好きなのは、あの角の家。", "いちばんすきなのは、あのかどのいえ。"],
+      ["Tu m’attends de l’autre côté ?", "向こう側で待っててくれる？", "むこうがわでまっててくれる？"],
+      ["Une petite photo de nous deux ?", "ふたりで写真を撮ろうか？", "ふたりでしゃしんをとろうか？"]
+    ],
+    "sky-castle": [
+      ["Où est le trésor ?", "宝物はどこかな？", "たからものはどこかな？"],
+      ["On cherche ensemble ?", "一緒に探そうか？", "いっしょにさがそうか？"],
+      ["On dirait un bateau, ce nuage !", "あの雲、船みたい！", "あのくも、ふねみたい！"],
+      ["Tu as vu quelque chose qui brille ?", "何か光るものを見た？", "なにかひかるものをみた？"],
+      ["J’aime bien explorer avec toi.", "きみと探検するの、好きだな。", "きみとたんけんするの、すきだな。"],
+      ["Je te suis !", "きみについていくよ！", "きみについていくよ！"],
+      ["Oh, une étoile sur la porte !", "あっ、扉に星がついてる！", "あっ、とびらにほしがついてる！"],
+      ["On donne un nom à cette étoile ?", "この星に名前をつけようか？", "このほしになまえをつけようか？"]
+    ]
   });
   function getVehicle(id) { return vehicles.find(function (vehicle) { return vehicle.id === id; }) || null; }
   function getMemory(id) { return memories.find(function (card) { return card.id === id; }) || null; }

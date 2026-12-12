@@ -230,7 +230,30 @@ test("Lumo talks about each postcard without altering the journey and speaks onl
     }
     assert.equal(JSON.stringify(p), saved);
   }
-  for (const place of [...WorldData.nodes, WorldData.finale]) assert.equal(WorldData.sceneryLines[place.id].length, 2);
+});
+
+test("Lumo resumes the right place's line, including its French audio, without advancing on redraw", () => {
+  const h = harness(), home = h.container(), p = profile(), place = WorldData.getNode('trocadero');
+  const lines = WorldData.sceneryLines[place.id], spoken = [], updates = [];
+  const show = () => h.view.renderHomePreview(home, p, {
+    onSpeak: text => spoken.push(text),
+    onTalk: (placeId, index) => updates.push([placeId, index])
+  });
+  p.lumoTalk = { [place.id]: lines.length - 1 };
+  show();
+  click(home, '[data-lumo-speak]');
+  assert.equal(spoken.at(-1), lines.at(-1)[0]);
+  assert.deepEqual(updates, []);
+  click(home, '[data-lumo-hello]');
+  assert.deepEqual(updates, [[place.id, 0]]);
+  click(home, '[data-lumo-speak]');
+  assert.equal(spoken.at(-1), lines[0][0]);
+  for (const invalid of [-1, lines.length, '1']) {
+    p.lumoTalk[place.id] = invalid;
+    show();
+    click(home, '[data-lumo-hello]');
+    assert.deepEqual(updates.at(-1), [place.id, 0]);
+  }
 });
 
 test("a new guide gesture cancels the last one and calm mode only sets the pose", () => {

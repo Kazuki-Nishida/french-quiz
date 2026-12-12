@@ -1,5 +1,5 @@
 "use strict";
-const APP_VER = "v67 · Bonjour, Paris";
+const APP_VER = "v68 · Parle avec Lumo";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
 // The v63 entries form a fixed prefix within each expanded level. Keep this
@@ -556,6 +556,10 @@ function renderHome(){
     onJournal:tab=>showJournal(tab),
     onMap:id=>showMap(id),
     onSpeak:speak,
+    onTalk(placeId, index) {
+      p.lumoTalk = { ...p.lumoTalk, [placeId]: index };
+      save();
+    },
     onChoose:edgeId=>chooseTravelPath(edgeId, renderHome)
   });
   document.getElementById('home-journey-status').innerHTML = a ? journeyText(p) : '旅の記録はそのまま保管中です。教材は引き続き使えます。';

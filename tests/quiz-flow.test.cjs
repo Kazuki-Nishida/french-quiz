@@ -1232,6 +1232,23 @@ test('saving after an XP write failure recovers the latest total without repeati
   assert.equal(fresh.inspect('totalAnswered(prof())'), 2);
 });
 
+test('talking saves only the current profile’s place-specific conversation and includes it in the backup', async () => {
+  const h = harness();
+  let onTalk;
+  h.context.AdventureView.renderHomePreview = (_container, _profile, actions) => { onTalk = actions.onTalk; };
+  h.run('renderHome()');
+  const before = h.inspect('prof()');
+  onTalk('trocadero', 3);
+  onTalk('seine', 0);
+  const after = JSON.parse(h.storage.raw).profiles[0];
+  assert.deepEqual(after, { ...before, lumoTalk: { trocadero: 3, seine: 0 } });
+  h.document.getElementById('btnexport').click();
+  const restored = harness(null);
+  restored.importText(await h.downloads[0].text());
+  assert.deepEqual(restored.inspect('DB.profiles[0].lumoTalk'), after.lumoTalk);
+  assert.equal(restored.run("newProfile('別の旅人','🐰').lumoTalk"), undefined);
+});
+
 test('the real export and import controls preserve XP with every profile and the existing records', async () => {
   const data = { profiles: [legacyProfile(1), { ...legacyProfile(2), xp: 1234 }], active: 1, settings: { voiceName: 'Thomas', sound: false } };
   const h = harness(JSON.stringify(data));

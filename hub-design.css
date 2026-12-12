@@ -515,7 +515,14 @@ body:has(:is(#scr-quiz,#scr-result).on){
 
 /* Answering must not insert new content above the choices. Keep transient XP
    space reserved and let explanations grow below the answer/action area. */
+/* Revealing an explanation can make the document scroll. Reserve the native
+   scrollbar's width before answering so the centered quiz keeps its position. */
+html:has(#scr-quiz.on){scrollbar-gutter:stable}
+@supports not (scrollbar-gutter:stable){
+  html:has(#scr-quiz.on){overflow-y:scroll}
+}
 #scr-quiz{overflow-anchor:none}
+#scr-quiz .opt:active{transform:none;box-shadow:inset 0 0 0 2px var(--teal)}
 #scr-quiz .opt.good{animation:none}
 #scr-quiz :is(.quiz-layout,.quiz-journey,.quiz-workspace){min-width:0}
 #scr-quiz #quiz-xp{flex-wrap:nowrap}
