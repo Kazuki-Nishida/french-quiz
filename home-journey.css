@@ -1,4 +1,45 @@
 /* The day's starting point, with the map and the postcard album at hand. */
+#scr-home {
+  --carnet-sheet: #f9f0de;
+}
+#scr-home :is(.hub-home-card, .hub-progress-card, .hub-settings) {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+#scr-home .hub-home-card { padding: clamp(4px, 1vw, 11px); overflow: visible; }
+#scr-home .hub-progress-card { padding: 8px clamp(4px, 1vw, 14px); }
+#scr-home .hub-settings {
+  padding-inline: clamp(8px, 1.8vw, 20px);
+  border-block: 1px solid var(--travel-rule);
+}
+#scr-home :is(.hub-settings[open] > summary, .modeseg, .hub-voice-setting, .hlrow) {
+  border-color: var(--travel-rule);
+}
+#scr-home .hlrow .lvlbar { background: #d8cbb1; }
+#scr-home :is(.tog:not(.on), .segbtn:not(.sel), #voicesel, .hub-learning-actions .btn.ghost) {
+  background: var(--carnet-sheet);
+  border-color: #b7a688;
+  color: #355369;
+}
+#scr-home .hub-learning-actions .btn.ghost { box-shadow: 0 2px 0 #cab799; }
+#scr-home .av-home-preview {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+#scr-home .av-home-landscape { border-radius: 14px 14px 3px 3px; overflow: hidden; }
+#scr-home :is(.av-home-quote, .av-home-vehicle, .av-home-memory, .av-departures, .av-detour, .av-itinerary),
+#scr-home .av-home-preview .av-goal-compact {
+  background: transparent;
+  border-color: var(--travel-rule);
+}
+#scr-home .av-departure-choice {
+  background: var(--carnet-sheet);
+  border-color: #c0ae8d;
+  box-shadow: 0 2px 0 #d9c8a9;
+}
 #scr-home .hub-home-header.home-ticket {
   position: relative;
   isolation: isolate;
@@ -72,7 +113,7 @@
   gap: 0;
   margin: 0;
   padding: 5px 0;
-  border-block: 1px solid #d5dad6;
+  border-block: 1px solid var(--travel-rule);
 }
 .hub-home-nav :is(.home-atlas-action, .home-album-action) {
   appearance: none;
@@ -92,7 +133,7 @@
   cursor: pointer;
   border-radius: 7px;
 }
-.hub-home-nav .home-album-action { border-left: 1px solid #d5dad6; border-radius: 0 7px 7px 0; }
+.hub-home-nav .home-album-action { border-left: 1px solid var(--travel-rule); border-radius: 0 7px 7px 0; }
 .home-action-label { font-size: 14px; line-height: 2; }
 .home-atlas-cover,
 .home-album-cover {
@@ -141,7 +182,8 @@
   outline-offset: -3px;
 }
 @media (hover: hover) {
-  .hub-home-nav button:hover { background: #f4f4ec; }
+  .hub-home-nav button:hover { background: #e8dcc4; }
+  #scr-home .av-departure-choice:hover { background: #fdf2d9; border-color: #96734a; }
   .hub-home-nav button:hover :is(.home-atlas-cover, .home-album-cover) { transform: translateY(-2px) rotate(0); }
 }
 @media (max-width: 599px) {

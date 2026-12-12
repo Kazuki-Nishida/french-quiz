@@ -17,8 +17,8 @@
   padding:1px 9px;border:1px solid #ddc69b80;border-radius:5px;color:#fae3b8;font-weight:650;
 }
 #scr-profile .profile-picker{
-  padding:clamp(12px,1.8vw,22px);border:1px solid #c7b9a2;border-radius:19px;
-  background:#fffaf0;box-shadow:inset 0 0 0 3px #fffdf6,0 8px 22px #59473612;
+  padding:clamp(9px,1.5vw,19px);border:0;
+  background:transparent;box-shadow:none;
 }
 #scr-profile .profile-picker-heading{
   align-items:center;margin-bottom:12px;padding:0 1px 10px;
@@ -29,7 +29,7 @@
 #scr-profile .pgrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,183px),1fr));gap:10px}
 #scr-profile .pslot.profile-ticket{
   align-self:start;padding:0;overflow:hidden;text-align:start;border:1px solid #c9b797;
-  border-radius:12px;background:#fffcf3;box-shadow:0 3px 0 #e7dbc8;
+  border-radius:12px;background:#fbf2df;box-shadow:0 2px 0 #d7c6a9;
 }
 #scr-profile .profile-play{
   display:grid;grid-template-columns:clamp(55px,6.8vw,76px) minmax(0,1fr);
@@ -84,7 +84,7 @@
 #scr-profile .pslot.empty,#scr-profile .pslot.empty:only-child{
   position:relative;display:flex;flex-flow:row wrap;align-items:center;align-content:center;
   justify-content:center;gap:3px 6px;min-height:110px;padding:9px 10px;
-  background:linear-gradient(125deg,#fcf8e9,#efe7d2);color:#4b5957;
+  background:linear-gradient(125deg,#f7eedb,#eaddbf);color:#4b5957;
   border:1px dashed #a79068;border-radius:12px;box-shadow:none;
 }
 #scr-profile .profile-kit{display:block;width:clamp(54px,7vw,80px);height:auto;max-height:61px;object-fit:contain}
@@ -92,11 +92,13 @@
 #scr-profile .pslot.empty .pname{font-size:15px;margin:0}
 #scr-profile .pslot.empty .profile-plus{width:23px;height:23px;background:#e4d7b8;color:#685233;font-size:18px}
 #scr-profile .profile-ticket.dragover{outline:2px dashed #497184;outline-offset:1px}
-#scr-profile #newpform{padding:14px;background:#fffdf6}
+#scr-profile #newpform{padding:14px 2px 0;background:transparent;border:0;border-top:1px solid #c2ab86;border-radius:0;box-shadow:none}
+#scr-profile #nameinput{background:#fcf4e3;border-color:#ad9b7a}
 #scr-profile #pformtitle{margin:0 0 7px;text-align:center;color:#344d55;font-size:17px}
 #scr-profile #newpform .avpick{gap:4px}
-#scr-profile #newpform .avpick button{min-width:44px;min-height:44px;padding:2px 4px;font-size:25px}
-#scr-profile #newpform .avpick button.sel{border-color:#a17242;background:#fcf1d8}
+#scr-profile #newpform .avpick button{min-width:44px;min-height:44px;padding:2px 4px;font-size:25px;background:#eee3cd}
+#scr-profile #newpform .avpick button.sel{border-color:#926635;background:#fcf1d8}
+#scr-profile #btnpcancel{background:#f9f0de;border-color:#b7a688;box-shadow:0 2px 0 #cab799}
 #scr-profile #verinfo{margin-top:8px}
 @media(hover:hover){
   #scr-profile .profile-play:hover{background:#fff6e2}
@@ -105,7 +107,7 @@
 }
 @media(max-width:799px){
   #scr-profile .profile-cover figcaption{padding:7px 3px 1px}
-  #scr-profile .profile-picker{padding:12px}
+  #scr-profile .profile-picker{padding:8px 4px}
   #scr-profile .profile-picker-heading{margin-bottom:9px;padding-bottom:7px}
 }
 @media(max-width:440px){

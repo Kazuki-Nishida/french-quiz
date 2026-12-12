@@ -2,8 +2,9 @@
    own layout, including the live quiz. */
 #scr-setup {
   --atelier-ink: #263f49;
-  --atelier-paper: #fffaf0;
-  --atelier-line: #d7cebb;
+  --atelier-wash: #7853210d;
+  --atelier-rule: var(--travel-rule, #cdbfa4);
+  --atelier-selected: #355a60;
   color: var(--atelier-ink);
 }
 #scr-setup .setup-launch {
@@ -27,13 +28,10 @@
 #scr-setup .hub-setup-heading { margin: 0 2px 14px }
 #scr-setup .hub-setup-heading .title { margin: 0; color: var(--atelier-ink); line-height: 1.65; font-size: clamp(28px, 4vw, 41px) }
 #scr-setup #setup-journey { margin: 3px 0 0 }
-#scr-setup .hub-curriculum-card {
-  padding: clamp(12px, 2.4vw, 24px);
-  margin: 0 0 16px;
-  border: 1px solid var(--atelier-line);
-  border-radius: 18px;
-  background: var(--atelier-paper);
-  box-shadow: 0 3px 0 #e7decb;
+#scr-setup .hub-curriculum-card, #scr-setup .hub-direction-card, #scr-setup #grammar-guide {
+  padding: 5px 2px;
+  margin: 0 0 clamp(20px, 3vw, 32px);
+  border: 0; border-radius: 0; background: transparent; box-shadow: none;
 }
 #scr-setup .atelier-section-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; margin-bottom: 10px }
 #scr-setup .atelier-section-heading .hub-section-title, #scr-setup .atelier-section-heading .study-freedom { margin: 0 }
@@ -42,71 +40,84 @@
 #scr-setup .study-tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(6px, 1.2vw, 14px) }
 #scr-setup .study-tool {
   --tool-ink: #755120;
-  --tool-paper: #f2d99f;
+  --tool-wash: #d2a44736;
   position: relative; display: grid; justify-items: center; grid-template-rows: 1fr auto;
   align-items: center; gap: 1px;
-  min-width: 0; padding: 4px 5px 8px; border: 1px solid #cdbfa3;
-  border-radius: 13px 13px 5px 5px; background: linear-gradient(165deg, #fffcf2, var(--tool-paper));
-  box-shadow: 0 2px 0 #d9cdb6; color: var(--tool-ink); cursor: pointer;
+  min-width: 0; padding: 4px 5px 8px; border: 0;
+  border-radius: 8px; background: radial-gradient(ellipse at 50% 60%, var(--tool-wash), transparent 68%);
+  box-shadow: none; color: var(--tool-ink); cursor: pointer;
   font: inherit; font-weight: 800; font-size: clamp(15px, 2vw, 20px); line-height: 1.5;
 }
-#scr-setup #tool-conversation { --tool-ink: #315a60; --tool-paper: #c9e8e4 }
-#scr-setup #tool-grammar { --tool-ink: #584f72; --tool-paper: #ded8eb }
-#scr-setup #tool-mixed { --tool-ink: #854e36; --tool-paper: #f4d0b6 }
+#scr-setup #tool-conversation { --tool-ink: #315a60; --tool-wash: #70aaa32e }
+#scr-setup #tool-grammar { --tool-ink: #584f72; --tool-wash: #9c8bb72e }
+#scr-setup #tool-mixed { --tool-ink: #854e36; --tool-wash: #d28d6432 }
 #scr-setup .study-tool img { display: block; width: min(100%, 220px); height: clamp(82px, 10.5vw, 132px); object-fit: contain; pointer-events: none }
-#scr-setup .study-tool[aria-pressed="true"] { border-color: var(--tool-ink); box-shadow: inset 0 0 0 2px var(--tool-ink) }
-#scr-setup .study-tool[aria-pressed="true"]::after {
-  content: "✓"; position: absolute; top: 6px; right: 6px; display: grid; place-items: center;
-  width: 21px; height: 21px; border-radius: 50%; background: var(--tool-ink); color: white; font: bold 14px/1 system-ui;
+#scr-setup .study-tool > span {
+  display: inline-flex; align-items: baseline; gap: 4px; padding: 1px 9px 3px; border-radius: 14px;
+}
+#scr-setup .study-tool[aria-pressed="true"] > span { background: var(--tool-ink); color: #fff8e9 }
+#scr-setup .study-tool[aria-pressed="true"] > span::before {
+  content: "✓"; font: bold 12px/1 system-ui;
 }
 #scr-setup .study-courses {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
-  margin-top: 12px; padding-top: 12px; border-top: 1px dashed #c9bea6;
+  margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--atelier-rule);
 }
 #scr-setup #courses-vocabulary { grid-template-columns: repeat(6, minmax(0, 1fr)) }
 #scr-setup #courses-mixed { grid-template-columns: repeat(2, minmax(0, 1fr)) }
 #scr-setup .study-courses[hidden] { display: none }
 #scr-setup #lvchoices .choice, #scr-setup #dirchoices .choice {
-  margin: 0; padding: 6px 7px; color: #334e58; border: 1px solid #c6c6b8; border-radius: 8px;
-  background: #fffef9; text-align: center; min-width: 0; min-height: 48px;
-  font-size: 13px; overflow-wrap: anywhere; line-height: 1.65; box-shadow: 0 2px 0 #ded7c9;
+  margin: 0; padding: 6px 7px; color: #334c50; border: 0; border-bottom: 1px solid var(--atelier-rule); border-radius: 5px;
+  background: var(--atelier-wash); text-align: center; min-width: 0; min-height: 48px;
+  font-size: 13px; overflow-wrap: anywhere; line-height: 1.65; box-shadow: none;
 }
 #scr-setup #lvchoices .choice.sel, #scr-setup #dirchoices .choice.sel {
-  color: #fffdf0; background: #365e67; border-color: #2a4e56; box-shadow: inset 0 0 0 1px #365e67;
+  color: #fffdf0; background: var(--atelier-selected); border-color: var(--atelier-selected);
 }
 #scr-setup #lvchoices .choice b { font-size: clamp(14px, 1.7vw, 18px) }
 #scr-setup #lvchoices .sub { display: block; color: #546469; font-size: 12px; line-height: 1.55; margin: 1px 0 0 }
 #scr-setup #lvchoices .choice.sel .sub { color: #fcf4e3 }
-#scr-setup .hub-direction-card {
-  padding: 14px clamp(12px, 2.4vw, 24px); margin: 0 0 16px;
-  border-color: var(--atelier-line); background: #fbf8ef;
-}
 #scr-setup .hub-direction-card .hub-section-title { margin: 0 0 6px }
 #scr-setup #dirchoices { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px }
 #scr-setup #dirchoices .choice { font-size: 13px; min-height: 54px }
 #scr-setup .direction-sample { display: block; font-size: 14px; line-height: 1.3; margin-bottom: 3px; white-space: nowrap }
 #scr-setup .direction-sample i { font: italic 600 17px/1.2 Georgia, serif }
-#scr-setup .atelier-bookshelf { display: grid; align-items: start; gap: 13px; margin: 0 0 12px }
-#scr-setup .phrasebook { margin: 0; background: #fffcf1; border-color: #cdbd9a; border-radius: 6px 15px 15px 6px; box-shadow: 0 3px 0 #ddd0b6 }
+#scr-setup .atelier-bookshelf { display: grid; align-items: start; gap: clamp(18px, 3vw, 32px); margin: 0 0 16px }
+#scr-setup .phrasebook { margin: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; overflow: visible }
 #scr-setup .phrasebook-cover {
   min-height: 128px; padding: 11px 8px 55px 13px;
   background: linear-gradient(90deg, #244851 5px, #bba67b 6px, #345d60 8px, #30585e 100%);
-  border-right-color: #b7ad88;
+  border-right-color: #b7ad88; border-radius: 3px 6px 6px 3px;
 }
 #scr-setup .phrasebook-cover img { width: auto; height: 66px; right: 8px; bottom: -3px }
 #scr-setup .phrasebook-page { padding: 10px clamp(8px, 1.5vw, 16px) }
-#scr-setup .phrasebook select { min-width: 0; max-width: 100%; background: #fffef8; border-color: #bfbaa8 }
+#scr-setup .phrasebook select {
+  min-width: 0; max-width: 100%; background: var(--atelier-wash); color: var(--atelier-ink);
+  border: 0; border-bottom: 1px solid #887554; border-radius: 4px; cursor: pointer;
+}
+#scr-setup .phrasebook .example-audio {
+  background: var(--atelier-wash); color: var(--atelier-selected); border-color: var(--atelier-rule);
+}
 #scr-setup .place-recommendations {
-  margin: 0; padding: 12px 14px; background: #fff9e9; border: 1px solid #d1bc94;
-  border-left: 5px solid #bd8653; border-radius: 5px 14px 14px 5px;
+  margin: 0; padding: 0 2px; background: transparent; border: 0; border-radius: 0; box-shadow: none;
 }
 #scr-setup .atelier-place-art {
   display: block; width: 100%; height: clamp(68px, 12vw, 128px);
   object-fit: cover; object-position: center; border-radius: 3px 8px 3px 3px;
 }
 #scr-setup .place-recommendations .atelier-place-art { margin-bottom: 5px }
-#scr-setup #grammar-guide { margin: 0 0 16px; background: #fcf9f0; border-color: #d6cbc1 }
-#scr-setup #btnrecommended { margin: 0 0 14px; background: #fff9ed; border-color: #c7bda7 }
+#scr-setup .recommendation-choice, #scr-setup .unit-choice,
+#scr-setup #btnrecommended, #scr-setup .place-recommendations .btn.ghost {
+  background: var(--atelier-wash); color: #3e5150;
+  border: 0; border-bottom: 1px solid var(--atelier-rule); border-radius: 5px; box-shadow: none;
+}
+#scr-setup .recommendation-choice small, #scr-setup :is(.unit-number,.unit-progress) { color: #585f55 }
+#scr-setup .recommendation-choice.selected, #scr-setup .unit-choice.selected {
+  background: #355a6016; color: #284c50; border: 0; border-bottom: 1px solid var(--atelier-selected);
+  border-radius: 5px; box-shadow: inset 3px 0 var(--atelier-selected);
+}
+#scr-setup #btnrecommended { margin: 0 0 14px }
+#scr-setup :is(button,select):focus-visible { outline: 3px solid #245e79; outline-offset: 3px }
 @media (min-width: 870px) {
   #scr-setup .atelier-bookshelf { grid-template-columns: .95fr 1.05fr }
 }
@@ -121,6 +132,6 @@
   #scr-setup .study-courses { margin-top: 8px; padding-top: 8px }
 }
 @media (hover: hover) {
-  #scr-setup .study-tool:hover { border-color: var(--tool-ink) }
   #scr-setup .study-tool:hover span { text-decoration: underline; text-underline-offset: .2em }
+  #scr-setup :is(.choice,.unit-choice,.recommendation-choice):hover { text-decoration: underline; text-underline-offset: .2em }
 }

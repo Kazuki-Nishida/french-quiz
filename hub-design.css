@@ -1,20 +1,24 @@
 /* Travel notebook surfaces. Hub layout and the quiz palette are scoped
    separately so the compact question layout keeps its existing dimensions. */
 body:has(:is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,#scr-stats,#scr-grammar).on){
-  background-color:#f6ead1;
-  background-image:url("img/adventure/travel-atlas.webp");
+  --travel-paper:#f3e8d2;
+  --travel-rule:#cdbfa4;
+  --atlas-width:max(100vw,480px);
+  --atlas-height:max(66.667vw,320px);
+  background-color:var(--travel-paper);
+  background-image:linear-gradient(to bottom,#f3e8d2b3 0%,#f3e8d2c4 48%,var(--travel-paper) 100%),url("img/adventure/travel-atlas.webp");
   background-position:center top;
-  background-size:100% auto;
-  background-repeat:repeat-y;
+  background-size:var(--atlas-width) var(--atlas-height);
+  background-repeat:no-repeat;
 }
 #app:has(> :is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,#scr-stats).on){max-width:1080px;padding:22px 24px 64px}
 #app:has(> :is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,#scr-stats).on)>#topbar{margin-bottom:18px}
-#app:has(> :is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,#scr-stats).on)>#topbar :is(.who,.backbtn){min-height:44px;color:#294961;background:#ffffffed;border:1px solid #d9e2ea;box-shadow:0 3px 10px #29496108}
+#app:has(> :is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,#scr-stats,#scr-grammar).on)>#topbar :is(.who,.backbtn){min-height:44px;color:#294951;background:#f5ebd8;border:1px solid var(--travel-rule);box-shadow:none}
 
 :is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,#scr-stats){
-  --hub-ink:#20394f;--hub-blue:#2f658c;--hub-coral:#c45f4a;--hub-muted:#65788a;--hub-line:#dbe4eb;--hub-paper:#fffefb;
+  --hub-ink:#20394f;--hub-blue:#2f658c;--hub-coral:#c45f4a;--hub-muted:#536772;--hub-line:var(--travel-rule);--hub-paper:var(--travel-paper);
   --ink:#20394f;--sub:#65788a;--teal:#2f658c;--purple:#5d6c91;--coral:#c45f4a;
-  --av-ink:#20394f;--av-muted:#65788a;--av-teal:#2f658c;--av-paper:#fffefb;--av-border:#dbe4eb;--av-shadow:0 10px 30px #25486c09;
+  --av-ink:#20394f;--av-muted:#536772;--av-teal:#2f658c;--av-paper:var(--travel-paper);--av-border:var(--travel-rule);--av-shadow:none;
   color:var(--hub-ink);min-width:0;
 }
 :is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,#scr-stats) :is(.card,.lvlcard){background:var(--hub-paper);border:1px solid var(--hub-line);box-shadow:0 8px 24px #25486c08;border-radius:20px;min-width:0}
@@ -164,8 +168,8 @@ body:has(:is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,
 #scr-setup .unit-choice.selected{border:1px solid #4d81a6;background:#edf5fb;padding:15px;box-shadow:inset 0 0 0 1px #4d81a6}
 #scr-setup :is(.unit-number,.unit-progress){color:#5c7386}#scr-setup .unit-choice small{background:#386b91;color:#fff}
 
-/* Atlas and collections: scenery stands against white paper, not green panels. */
-:is(#scr-map,#scr-journal) :is(.av-map-panel,.av-journal){background:#fffefb;border-color:#d8e3eb;border-radius:23px;box-shadow:0 12px 36px #294f7010}
+/* Keep the canvases and prints distinct on the shared sheet of paper. */
+:is(#scr-map,#scr-journal) :is(.av-map-panel,.av-journal){background:transparent;border-color:transparent;border-radius:23px;box-shadow:none}
 :is(#scr-map,#scr-journal) :is(.av-eyebrow,.av-small-label){color:#62727e}
 :is(#scr-map,#scr-journal) :is(.av-map-heading,.av-journal>header){padding:27px 28px 19px}
 :is(#scr-map,#scr-journal) :is(.av-map-heading h2,.av-journal h2){color:#254a67;font-family:Georgia,'Hiragino Mincho ProN',serif;font-size:29px;line-height:1.9}
@@ -173,9 +177,9 @@ body:has(:is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,
 #scr-map .av-map-heading{padding:16px 23px 10px}
 #scr-map .av-map-heading h2{font-size:24px;line-height:1.7;margin:5px 0 3px}
 #scr-map .av-map-heading p:not(.av-eyebrow){font-size:11px;line-height:1.8}
-#scr-map .av-map-switch{background:#edf3f7;border:1px solid #dce6ec;padding:4px;margin:0 24px 12px}
+#scr-map .av-map-switch{background:#e8ddc6;border:1px solid transparent;padding:4px;margin:0 24px 12px}
 #scr-map .av-map-switch button{color:#5c7385;min-height:44px;font-size:12px;padding:9px 8px 5px;line-height:1.8}
-#scr-map .av-map-switch button[aria-pressed=true]{background:#fff;color:#2f658c;box-shadow:0 2px 6px #315e7f12}
+#scr-map .av-map-switch button[aria-pressed=true]{background:#345963;color:#fff8e9;box-shadow:none}
 #scr-map .av-map-canvas{width:calc(100% - 32px);max-width:720px;margin-inline:auto;background:#dfeef6;border-color:#d0e0ea;box-shadow:inset 0 0 0 4px #ffffff80}
 #scr-map .av-map-paris .av-place-marker{border-color:#afc5d6;background:#fffffff2;box-shadow:0 3px 10px #28465e14;color:#315774}
 #scr-map .av-place-marker .av-place-name,#scr-map .av-place-marker small{color:#42647d;background:#fffffff2}
@@ -190,7 +194,7 @@ body:has(:is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,
 #scr-map .av-travel-summary :is(strong,p){color:#43667f}
 #scr-map .av-transport-summary{border-color:#e0e8ee}#scr-map .av-transport-summary strong{color:#486a83}
 #scr-map .av-region-summary{border-left-color:#c28161;margin-top:5px}#scr-map .av-region-summary p:not(.av-eyebrow){color:#62737f}
-#scr-map .av-place-detail{border-color:#dce5ed;background:#fff;box-shadow:0 4px 15px #2d557607}
+#scr-map .av-place-detail{border-color:transparent;background:var(--travel-paper);box-shadow:none}
 #scr-map .av-detail-picture{background:#dcebf6;min-height:155px}
 #scr-map .av-discovery-status{background:#fffffff0;color:#4f7188;border-color:#fff}
 #scr-map .av-geography{color:#5a7386;font-size:13px;line-height:2.3}
@@ -215,23 +219,24 @@ body:has(:is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,
 #scr-map .av-effects{background:#f6f8fa;border-top:1px solid #e1e8ed;color:#5c7386}
 #scr-map .av-effects>div{background:#e7eef4}#scr-map .av-effect-button{color:#5e7382;min-height:44px}#scr-map .av-effect-button[aria-pressed=true]{color:#2f658c;background:#fff}
 #scr-journal .av-journal>header>p:not(.av-eyebrow){color:#5c7384}
-#scr-journal .av-journal-tabs{background:#f2f6f9;border:1px solid #dce6ed;border-radius:12px;padding:4px;gap:4px;margin:0 22px 23px}
+#scr-journal .av-journal-tabs{background:#e8ddc6;border:1px solid transparent;border-radius:12px;padding:4px;gap:4px;margin:0 22px 23px}
 #scr-journal .av-journal-tabs button{border:0;border-radius:9px;color:#5c7384;font-size:13px;min-height:61px;padding:10px 7px 8px}
-#scr-journal .av-journal-tabs button[aria-selected=true]{background:#fff;color:#2f658c;box-shadow:0 2px 7px #315a7511}
+#scr-journal .av-journal-tabs button[aria-selected=true]{background:#345963;color:#fff8e9;box-shadow:none}
 #scr-journal .av-journal-tabs .av-tab-label{color:inherit}#scr-journal .av-journal-tabs .av-tab-count{color:#627380;font-size:10px}
+#scr-journal .av-journal-tabs button[aria-selected=true] .av-tab-count{color:#f3e8d2}
 #scr-journal :is(.av-journal-cards,.av-memory-content){padding:0 23px 25px}
 #scr-journal :is(.av-journal-cards,.av-memory-grid){gap:20px}
-#scr-journal :is(.av-postcard,.av-character-card,.av-vehicle-card,.av-memory-card,.av-walking-card){background:#fff;border-color:#dbe5ed;box-shadow:0 4px 15px #325a7708;border-radius:15px}
+#scr-journal :is(.av-postcard,.av-character-card,.av-vehicle-card,.av-memory-card,.av-walking-card){background:#f2e7d2;border-color:#d9ccb3;box-shadow:none;border-radius:15px}
 #scr-journal .av-postcard-art{background:#e5eff5;aspect-ratio:3}
 #scr-journal .av-postcard-art>span{background:#fffffff0;color:#56768c}
-#scr-journal .av-postcard.is-unfound{background:#fffcf4}
+#scr-journal .av-postcard.is-unfound{background:var(--travel-paper)}
 #scr-journal .av-postcard.is-unfound .av-postcard-art::after{content:"";position:absolute;inset:5px;border:1px solid #fff9e0a6;pointer-events:none}
 #scr-journal .av-postcard.is-unfound .av-field-status{color:#5e412d;background:#fff3d9;border:1px solid #dec8a4}
 #scr-journal .av-postcard-copy>.av-field-location{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 .45em;margin:0;color:#526b79;font-size:12px;line-height:1.75}
 .av-field-location [lang="fr"]{font-family:Georgia,serif;font-style:italic}
 .av-field-location .av-my-stamp{padding:0 .55em;border:1px dashed #aa6b54;border-radius:.45em;background:#fff2e5;color:#83452f;font-weight:700}
 #scr-journal .av-field-caption{padding:.8rem 1rem .1rem;text-align:center;color:#344e62}
-#scr-journal .av-character-card.is-unmet{background:#f7f9fb}
+#scr-journal .av-character-card.is-unmet{background:var(--travel-paper)}
 #scr-journal :is(.av-postcard-copy h3,.av-character-copy h3,.av-vehicle-copy h3,.av-memory-copy h3){color:#355c77}
 #scr-journal :is(.av-postcard-copy>p:not(.av-eyebrow),.av-character-copy>p:not(.av-eyebrow),.av-vehicle-copy>p:not(.av-eyebrow),.av-memory-message,.av-memory-preview){color:#5f7383;font-size:12px;line-height:2.2}
 #scr-journal .av-character-art{background:radial-gradient(circle at 50% 40%,#fff7e8,#e6eff7 75%)}
@@ -790,9 +795,9 @@ html:has(#scr-quiz.on){scrollbar-gutter:stable}
 #scr-stock .study-companion-title, #scr-stats .study-companion-title, #scr-grammar .guidebook-heading {
   position:relative; isolation:isolate; display:flex; align-items:center;
   min-height:clamp(82px,10vw,112px); padding:12px clamp(14px,3vw,26px);
-  border:1px solid #ac9771; border-inline-start:6px double #ab8960;
-  border-radius:4px 16px 16px 4px; background:#fff8e9; color:#274854;
-  box-shadow:0 3px 0 #c6b89a; text-align:start;
+  border:0; border-inline-start:6px double #ab8960;
+  border-radius:0; background:transparent; color:#274854;
+  box-shadow:none; text-align:start;
 }
 #scr-stock .study-companion-title::after, #scr-stats .study-companion-title::after, #scr-grammar .guidebook-heading::after {
   content:""; flex:none; margin-inline-start:auto; width:clamp(55px,14vw,116px); height:clamp(46px,10vw,80px);
@@ -802,13 +807,10 @@ html:has(#scr-quiz.on){scrollbar-gutter:stable}
 #scr-stats .study-companion-title::after{background-image:url("img/adventure/study-mixed.webp")}
 #scr-grammar .guidebook-heading::after{background-image:url("img/adventure/study-grammar.webp")}
 #scr-grammar .guidebook-heading{gap:10px;font-size:clamp(21px,4vw,32px);line-height:1.55}
-#scr-stock .stockempty,#scr-stats>.card,#scr-grammar .gsec{background:#fffdf6;border-color:#d6cab2}
+#scr-stock .srow,#scr-stock .stockempty,#scr-stats>.card,#scr-grammar .gsec{background:transparent;border:0;border-bottom:1px solid var(--travel-rule);border-radius:0;box-shadow:none}
+#scr-stats #chartwrap{background:#f5ecda;border-color:#d9ccb3}
 #scr-stats .statbar>div{background:linear-gradient(90deg,#34697b,#73a89e)}
 @media(max-width:600px){
-  body:has(:is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,#scr-stats,#scr-grammar).on){
-    background-image:linear-gradient(#fff7e767,#fff7e767),url("img/adventure/travel-atlas.webp");
-    background-size:auto, max(100%,560px) auto;
-  }
   #scr-grammar .gtbl{display:block;max-width:100%;overflow-x:auto}
   #scr-grammar .gsec{overflow-wrap:anywhere}
 }
