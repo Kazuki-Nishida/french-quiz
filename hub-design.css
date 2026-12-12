@@ -800,32 +800,26 @@ html:has(#scr-quiz.on){scrollbar-gutter:stable}
 @keyframes av-detour-imprint{0%{transform:scale(1.16) rotate(9deg)}62%{transform:scale(.94) rotate(-4deg)}100%{transform:none}}
 
 /* Illustrated covers for the books reached from the traveler's home. */
-#scr-stock .study-companion-title, #scr-stats .study-companion-title, #scr-grammar .guidebook-heading {
+#scr-stock .study-companion-title, #scr-stats .study-companion-title {
   position:relative; isolation:isolate; display:flex; align-items:center;
   min-height:clamp(82px,10vw,112px); padding:12px clamp(14px,3vw,26px);
   border:0; border-inline-start:6px double #ab8960;
   border-radius:0; background:transparent; color:#274854;
   box-shadow:none; text-align:start;
 }
-#scr-stock .study-companion-title::after, #scr-stats .study-companion-title::after, #scr-grammar .guidebook-heading::after {
+#scr-stock .study-companion-title::after, #scr-stats .study-companion-title::after {
   content:""; flex:none; margin-inline-start:auto; width:clamp(55px,14vw,116px); height:clamp(46px,10vw,80px);
   background:center / contain no-repeat; transform:rotate(5deg); pointer-events:none;
 }
 #scr-stock .study-companion-title::after{background-image:url("img/adventure/travel-kit.webp")}
 #scr-stats .study-companion-title::after{background-image:url("img/adventure/study-mixed.webp")}
-#scr-grammar .guidebook-heading::after{background-image:url("img/adventure/study-grammar.webp")}
-#scr-grammar .guidebook-heading{gap:10px;font-size:clamp(21px,4vw,32px);line-height:1.55}
 .title-phrase{display:inline-block;max-inline-size:100%}
-#scr-stock .srow,#scr-stock .stockempty,#scr-stats>.card,#scr-grammar .gsec{background:transparent;border:0;border-bottom:1px solid var(--travel-rule);border-radius:0;box-shadow:none}
+#scr-stock .srow,#scr-stock .stockempty,#scr-stats>.card{background:transparent;border:0;border-bottom:1px solid var(--travel-rule);border-radius:0;box-shadow:none}
 #scr-stats #chartwrap{background:#f5ecda;border-color:#d9ccb3}
 #scr-stats .statbar>div{background:linear-gradient(90deg,#34697b,#73a89e)}
-@media(max-width:600px){
-  #scr-grammar .gtbl{display:block;max-width:100%;overflow-x:auto}
-  #scr-grammar .gsec{overflow-wrap:anywhere}
-}
 @media(max-width:380px){
-  #scr-stock .study-companion-title,#scr-grammar .guidebook-heading{gap:6px;padding-inline:8px}
-  #scr-stock .study-companion-title::after,#scr-grammar .guidebook-heading::after{width:42px}
+  #scr-stock .study-companion-title{gap:6px;padding-inline:8px}
+  #scr-stock .study-companion-title::after{width:42px}
 }
 
 #scr-result .row .btn{flex:1 1 max-content;min-width:0;max-width:100%;text-wrap:balance}

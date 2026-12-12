@@ -215,6 +215,7 @@ function harness(initial, options = {}) {
   const context = vm.createContext({
     ...curriculum, Adventure, WorldData, ProfileStore, StudyGuide, VerbPractice, NumberPractice, PostcardWorkshop, TravelParty, document, localStorage,
     StoryBook: require('../story-book.js'),
+    GrammarReader: require('../grammar-reader.js'), GrammarLessons: require('../grammar-lessons.js'),
     UIJa: { apply() {}, ruby: (base, reading) => `<ruby>${base}<rt>${reading}</rt></ruby>`, level: value => value },
     AdventureView: { renderMap() {}, renderScene() {}, renderResult() {}, renderRoundTravel() {}, renderJournal() {}, renderHomePreview() {}, renderNextStep() {}, reactLumo() {} },
     crypto: { randomUUID: () => `harness-${id}-round-${++round}` },
@@ -3552,5 +3553,116 @@ test('the home bookshelf opens all three stories and reading or closing leaves s
   el('btntutclose').click();
   assert.equal(h.inspect('current'), 'scr-home');
   assert.deepEqual(h.inspect('prof()'), before);
+  assert.equal(h.storage.raw, raw);
+});
+
+test('grammar reader searches all levels, speaks plain French and resets local exercises without writing records', () => {
+  const h = harness(), el = id => h.document.getElementById(id);
+  h.run("renderHome(); go('scr-home')");
+  const before = h.inspect('DB'), raw = h.storage.raw;
+  el('btngrammar').click();
+  assert.equal(h.inspect('current'), 'scr-grammar');
+  const menu = el('reader-menu'), search = el('reader-search'), list = el('reader-list');
+  const find = value => {
+    search.value = value;
+    for (const listener of search.listeners.input) listener({target:search});
+  };
+  assert.equal(list.children[0].getAttribute('aria-current'), 'page');
+  menu.click();
+  assert.equal(menu.getAttribute('aria-expanded'), 'true');
+  find('zzzzzzzzzzzz');
+  assert.equal(list.children.length, 0);
+  assert.equal(el('reader-empty').hidden, false);
+  find('ETRE');
+  assert.ok(el('reader-empty').hidden);
+  const lesson = h.context.GrammarLessons.find(item => item.id === 'grammar-2-past-etre');
+  assert.ok(list.children.some(button => button.dataset.unit === 'grammar-1-etre'));
+  list.children.find(button => button.dataset.unit === lesson.id).click();
+  assert.equal(search.value, '');
+  assert.equal(menu.getAttribute('aria-expanded'), 'false');
+  assert.equal(el('reader-heading').textContent, lesson.title);
+  assert.equal(h.document.activeElement, el('reader-heading'));
+  const examples = el('reader-examples'), [sentence, meaning] = lesson.examples[0];
+  assert.equal(examples.querySelector('.reader-ja').textContent, meaning);
+  el('reader-translate').click();
+  assert.equal(el('reader-translate').getAttribute('aria-pressed'), 'true');
+  assert.ok(examples.classList.contains('reader-french-only'));
+  examples.children[0].children.find(node => node.tagName === 'BUTTON').click();
+  assert.deepEqual(h.speech, [sentence.replaceAll('*', '')]);
+
+  const [, , correct, other, reason] = lesson.check, choices = el('reader-choices');
+  const wrong = choices.children.find(b => b.textContent === other);
+  const right = choices.children.find(b => b.textContent === correct);
+  wrong.click();
+  assert.ok(wrong.disabled && !right.disabled);
+  assert.ok(el('reader-feedback').textContent.includes(reason));
+  assert.match(el('reader-prompt').innerHTML, /___/);
+  right.click();
+  assert.ok(choices.children.every(b => b.disabled));
+  assert.ok(right.classList.contains('is-right'));
+  assert.match(el('reader-prompt').innerHTML, /<mark>/);
+  assert.doesNotMatch(el('reader-prompt').innerHTML, /___/);
+  el('reader-key').open = true;
+  el('reader-answer').children[0].children.find(node => node.tagName === 'BUTTON').click();
+  assert.equal(h.speech.at(-1), lesson.task[1].replaceAll('*', ''));
+  el('reader-next').click();
+  assert.equal(el('reader-key').open, false);
+  assert.equal(el('reader-feedback').textContent, '');
+  assert.ok(choices.children.every(b => !b.disabled));
+  el('reader-prev').click();
+  assert.equal(el('reader-heading').textContent, lesson.title);
+  assert.match(el('reader-prompt').innerHTML, /___/);
+  assert.deepEqual(h.inspect('DB'), before);
+  assert.equal(h.storage.raw, raw);
+});
+
+test('grammar reader restores the active profile’s own unit with translations visible and a fresh check', () => {
+  const second = {...legacyProfile(2), studyGuide:{schemaVersion:1, lastGrammarUnitId:'grammar-3-subjunctive'}};
+  const h = harness(JSON.stringify({profiles:[legacyProfile(), second], active:1}));
+  const el = id => h.document.getElementById(id), before = h.inspect('DB.profiles');
+  h.run("renderHome(); go('scr-home')");
+  el('btngrammar').click();
+  el('reader-next').click();
+  el('reader-translate').click();
+  el('reader-choices').children[0].click();
+  el('reader-key').open = true;
+  el('whochip').click();
+  el('pgrid').children[1].click();
+  el('btngrammar').click();
+  const active = el('reader-list').children.find(b => b.getAttribute('aria-current') === 'page');
+  assert.equal(active.dataset.unit, second.studyGuide.lastGrammarUnitId);
+  assert.equal(el('reader-translate').getAttribute('aria-pressed'), 'false');
+  assert.ok(!el('reader-examples').classList.contains('reader-french-only'));
+  assert.equal(el('reader-feedback').textContent, '');
+  assert.equal(el('reader-key').open, false);
+  assert.deepEqual(h.inspect('DB.profiles'), before);
+});
+
+test('grammar reader starts exactly the selected lesson despite a guided challenge and reopens it after results', () => {
+  const profile = {...legacyProfile(), tour:{mode:'normal', stage:2}};
+  Adventure.ensure(profile).introCompleted = true;
+  const h = harness(JSON.stringify({profiles:[profile], active:1})), el = id => h.document.getElementById(id);
+  const unit = StudyGuide.getUnit('grammar-3-subjunctive');
+  h.run("renderHome(); go('scr-home')");
+  assert.ok(h.inspect('tourPlan(prof()).challenge'));
+  el('btngrammar').click();
+  el('reader-levels').children.find(b => b.dataset.lv === unit.lv).click();
+  el('reader-list').children.find(b => b.dataset.unit === unit.id).click();
+  const heading = el('reader-heading').textContent;
+  assert.ok(h.inspect('tourPlan(prof()).challenge'), 'reading alone keeps guided mode');
+  el('reader-quiz').click();
+  assert.deepEqual(h.inspect('[current, quiz.guided, quiz.settings.unitId, quiz.qs.length]'), ['scr-quiz', false, unit.id, 10]);
+  assert.ok(h.inspect('quiz.qs').every(q => q.dir === 'gram' && q.w.lv === unit.lv && q.w.cat === unit.cat));
+  h.finish(i => i !== 0);
+  assert.deepEqual(h.inspect('[current, prof().studyGuide.lastGrammarUnitId, quiz.xpEarned, quiz.earned]'),
+    ['scr-result', unit.id, 19, 10]);
+  const saved = h.inspect('DB'), raw = h.storage.raw;
+  const links = el('result-guide').querySelectorAll('.reader-return');
+  assert.equal(links.length, 1);
+  links[0].click();
+  assert.equal(h.inspect('current'), 'scr-grammar');
+  assert.equal(el('reader-heading').textContent, heading);
+  assert.equal(el('reader-feedback').textContent, '');
+  assert.deepEqual(h.inspect('DB'), saved);
   assert.equal(h.storage.raw, raw);
 });

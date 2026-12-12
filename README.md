@@ -1,5 +1,17 @@
 # フランス語クイズ 🇫🇷 (保護者向けメモ)
 
+## v95 文法の読み物（大人向け）
+
+ホームの「文法の読み物（大人向け）」で、初級12・中級10・上級10の計32単元から選べます。目次から文法用語や例文を検索できます。フランス語のアクセント記号は省略できます。
+
+例えば「半過去」を開くと、「バスを待っていたら、雨が降り始めた」「バスを30分待った」「毎朝バスを待っていた」の言い方を比べられます。まず訳を隠して例文を聞き、次に訳と解説を見ながら、色のついた部分がなぜその形になるか考えてみてください。
+
+全95例文に和訳と解説があり、各単元で使い分けの表と間違えやすい点を確認できます。二択で迷ったら理由を読んでもう一度挑戦。最後は自分で一文を作り、解答例と比べます。作文は自己確認式です。
+
+読み物の中だけで練習しても、学習記録・XP・旅の進み具合は変わりません。「この単元のクイズを始める」を押すと「教材を選ぶ」に切り替わり、その単元の通常クイズが始まります。結果画面から同じ解説に戻れます。
+
+冠詞と過去時制の説明にはテキサス大学オースティン校の[不定冠詞](https://www.laits.utexas.edu/tex/gr/det4.html)・[部分冠詞](https://www.laits.utexas.edu/tex/gr/det5.html)・[半過去と複合過去](https://www.laits.utexas.edu/tex/gr/tap8.html)を参照しました。[monter の助動詞](https://vitrinelinguistique.oqlf.gouv.qc.ca/23422/la-grammaire/le-verbe/auxiliaires/emploi-des-auxiliaires-avec-le-verbe-monter)、[si と条件法](https://vitrinelinguistique.oqlf.gouv.qc.ca/24140/la-grammaire/le-verbe/temps-grammaticaux/conditionnel/conditionnel-dans-les-phrases-hypothetiques)、[不定詞を伴う fait](https://vitrinelinguistique.oqlf.gouv.qc.ca/21710/la-grammaire/le-verbe/accord-du-participe-passe/cas-particuliers-daccord-du-participe-passe/invariabilite-du-participe-passe-fait-suivi-dun-infinitif)はケベック州フランス語局の解説も参考にしました。
+
 ## v94 パリの空から始まるオープニング
 
 「だれが遊ぶ？」の表紙か「オープニングを見る」を押すと、登録前から３場面の冒険を楽しめます。気球のルモと一緒に絵の中の星をつかまえ、星あかりの城で「Bonjour !」とこたえると、朝のパリに光の道が現れます。音がオンのときはフランス語の発音も聞けます。マイクは使いません。絵の中の星は下のボタンでもつかまえられます。

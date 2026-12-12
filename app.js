@@ -1,5 +1,5 @@
 "use strict";
-const APP_VER = "v94 · Carnet de voyage";
+const APP_VER = "v95 · Carnet de voyage";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
 const MAX_PROFILES = 6;
@@ -733,7 +733,18 @@ document.getElementById("togsound").addEventListener("click", () => { DB.setting
 document.getElementById("togkana").addEventListener("click", () => { DB.settings.kana = !DB.settings.kana; save(); refreshTogs(); });
 document.getElementById("btnquiz").addEventListener("click", () => go("scr-setup"));
 document.getElementById("btntut").addEventListener("click", showStoryShelf);
-document.getElementById("btngrammar").addEventListener("click", () => go("scr-grammar"));
+const grammarReader = GrammarReader.create({
+  document, guide: StudyGuide, lessons: GrammarLessons, speak: speakText, frenchHTML, shuffle,
+  stop: clearTransientEffects, top: () => window.scrollTo(0,0),
+  practice(unit){ selectUnit(unit); startQuiz(false); }
+});
+function openGrammarReader(unitId){
+  const p = prof();
+  if(!p) return;
+  go("scr-grammar");
+  grammarReader.open(p, unitId);
+}
+document.getElementById("btngrammar").addEventListener("click", () => openGrammarReader());
 
 /* ================= チュートリアル (おはなし) ================= */
 const BADGE = { "はなし":"💬", "はなし2":"🍼", "はなし3":"🧳", A1:"🥐", A2:"🗼", B1:"🏰", B2:"⛰️", C1:"🎨", C2:"👑", "ぶんぽう1":"✏️", "ぶんぽう2":"🖋️", "ぶんぽう3":"📜" };
@@ -1200,6 +1211,7 @@ function renderQ(){
   const prompt = q.w.numberKind ? 'フランス'+UIJa.ruby('語','ご')+'でどう'+UIJa.ruby('言う','いう')+'？' :
     q.w.verb ? (q.w.subjectHint ? UIJa.ruby('主語','しゅご')+'は'+esc(q.w.subjectHint) :
     UIJa.ruby('主語','しゅご')+'にあう'+UIJa.ruby('形','かたち')+'を'+UIJa.ruby('選','えら')+'ぼう') :
+    q.dir === 'gram' && q.w.cat === 'みらい' ? UIJa.ruby('単純未来','たんじゅんみらい')+'の'+UIJa.ruby('形','かたち')+'を'+UIJa.ruby('選','えら')+'ぼう' :
     q.dir === 'gram' ? '___ に はいるのは どれかな?' :
     q.dir === 'jf' ? 'フランスごは どれかな?' : 'どういう いみかな?';
   // Both lines share a grid cell so that the ruby on a retry cannot move the answers.
@@ -2220,6 +2232,14 @@ function renderResultGuide(){
     return;
   }
   if(!quiz.results.some(r=>r.w.pos==='gram')) return;
+  const currentUnit = StudyGuide.getUnit(quiz.settings.unitId);
+  if(currentUnit && !quiz.review){
+    const read = document.createElement('button');
+    read.type = 'button'; read.className = 'btn ghost reader-return';
+    read.innerHTML = UIJa.ruby(currentUnit.title,currentUnit.reading) + 'の' + UIJa.ruby('解説','かいせつ') + 'を' + UIJa.ruby('読む','よむ');
+    read.addEventListener('click', () => openGrammarReader(currentUnit.id));
+    panel.appendChild(read);
+  }
   const next=StudyGuide.recommended(prof(),WORDS); if(!next) return;
   const b=document.createElement('button'); b.className='btn ghost';
   b.innerHTML=UIJa.ruby('文法','ぶんぽう')+'のおすすめ：'+UIJa.ruby(next.title,next.reading);

@@ -231,14 +231,6 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 .lvchip.B1{background:#F0E8FF;color:#7B4FD8;}
 .qlv{margin-top:12px;}
 
-/* ---- ぶんぽうの よみもの ---- */
-#scr-grammar .gsec{background:#fff;border-radius:20px;padding:18px 20px;margin-bottom:14px;box-shadow:0 4px 14px rgba(120,90,60,.1);}
-#scr-grammar h3{font-size:18px;margin:0 0 10px;color:var(--purple);}
-#scr-grammar p{font-size:14.5px;line-height:2;margin:0 0 10px;color:#3D3A50;font-weight:600;}
-#scr-grammar .gtbl{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0 12px;}
-#scr-grammar .gtbl th{background:#F1EDFB;padding:7px 8px;font-size:12.5px;border:1px solid #E4DEF3;}
-#scr-grammar .gtbl td{padding:7px 8px;border:1px solid #E4DEF3;font-weight:600;line-height:1.7;}
-#scr-grammar .gkey{background:#FFF3D6;border-radius:10px;padding:9px 13px;font-size:13.5px;font-weight:700;margin:8px 0 12px;line-height:1.9;}
 
 /* ---- バッジゲットえんしゅつ ---- */
 #badgepop{position:fixed;inset:0;z-index:55;background:rgba(40,25,70,.55);display:flex;align-items:center;justify-content:center;animation:fadein .25s ease;}
@@ -277,7 +269,8 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <link rel="stylesheet" href="adventure.css?v=93">
 <link rel="stylesheet" href="learning-ui.css?v=61">
 <link rel="stylesheet" href="play-feedback.css?v=59">
-<link rel="stylesheet" href="hub-design.css?v=94">
+<link rel="stylesheet" href="hub-design.css?v=95">
+<link rel="stylesheet" href="grammar-reader.css?v=95">
 <link rel="stylesheet" href="postcard-workshop.css?v=88">
 <link rel="stylesheet" href="profile-lobby.css?v=94">
 <link rel="stylesheet" href="home-journey.css?v=83">
@@ -679,227 +672,66 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
     <div id="stocklist"></div>
   </section>
 
-  <!-- ぶんぽうの よみもの (おとなむけ・かんじあり) -->
-  <section class="screen" id="scr-grammar">
-    <h1 class="title guidebook-heading"><span><span class="title-phrase">フランス語</span><wbr><span class="title-phrase">文法の地図</span></span></h1>
-    <div class="subtitle">クイズの前に読む15分 — 初級から上級まで、トピックのつながりがわかる読み物</div>
-
-    <div class="gsec">
-      <h3>0. この読み物の使い方</h3>
-      <p>これは辞書ではなく「地図」です。文法クイズ(ぶんぽう1〜3)に出てくるトピックが、なぜ存在し、互いにどうつながっているのかを一気に見渡します。細かい活用は問題の解説に任せて、ここでは<b>考え方の骨組み</b>だけを掴んでください。読了後にクイズを解くと、解説の吸収率がまるで変わります。</p>
-    </div>
-
-    <div class="gsec">
-      <h3>1. 大原則 — フランス語は「一致」と「モード」の言語</h3>
-      <p>フランス語文法の膨大なルールは、たった2つの原則に集約できます。</p>
-      <p><b>原則① 一致(アコール)</b>: 文の中の単語たちは、互いに形を合わせます。主語が変われば動詞が変わり(活用)、名詞の性・数が変われば冠詞も形容詞も過去分詞も変わる。「ひとつ変われば、みんな変わる」。初級文法はほぼ全部この練習です。</p>
-      <p><b>原則② モード(法)</b>: フランス語の動詞は「いつの話か(時制)」だけでなく「<b>どんな心で語るか(法)</b>」でも形を変えます。事実として語るのか、想像として語るのか、願望として語るのか。上級文法で霧のように感じる接続法・条件法は、この「心のモード切り替え」だと分かれば一本の線でつながります(第4節)。</p>
-    </div>
-
-    <div class="gsec">
-      <h3>2. 初級の土台(前編) — 主語と動詞の活用(ぶんぽう1の範囲)</h3>
-      <p>すべての出発点は「<b>誰が話すか</b>」です。フランス語の文は必ず主語から始まり、主語が決まると動詞の形が決まります。まず登場人物(主語人称代名詞)の顔ぶれを揃えましょう。</p>
-      <table class="gtbl">
-        <tr><th>主語</th><th>読み</th><th>意味</th><th>備考</th></tr>
-        <tr><td><b>je</b></td><td>ジュ</td><td>私は</td><td>母音の前で j'(j'ai, j'aime)</td></tr>
-        <tr><td><b>tu</b></td><td>チュ</td><td>きみは</td><td>家族・友達・子ども向けの親しい「きみ」</td></tr>
-        <tr><td><b>il / elle</b></td><td>イル/エル</td><td>彼は/彼女は</td><td>物も受ける(男性名詞→il、女性名詞→elle)</td></tr>
-        <tr><td><b>on</b></td><td>オン</td><td>私たちは(口語)/人は</td><td>意味は複数でも<b>文法はil扱い</b>(on a, on va)</td></tr>
-        <tr><td><b>nous</b></td><td>ヌ</td><td>私たちは</td><td>語尾はいつも -ons 系</td></tr>
-        <tr><td><b>vous</b></td><td>ヴ</td><td>あなたは/あなたたちは</td><td>丁寧な単数にも複数にも。語尾は -ez 系</td></tr>
-        <tr><td><b>ils / elles</b></td><td>イル/エル</td><td>彼らは/彼女らは</td><td>男女混合はils。発音は単数と同じことが多い</td></tr>
-      </table>
-      <div class="gkey">💡 tu と vous の使い分けはフランス文化の入口: 子ども・家族・友達には tu、初対面・目上・お店では vous。迷ったら vous が安全です。</div>
-      <p>次に、文法全体の主役である2大動詞。<b>être</b>(〜です)と<b>avoir</b>(持つ)は、後に複合過去の「助動詞」として再登場するため、この2つの活用は完全暗記の価値があります。</p>
-      <table class="gtbl">
-        <tr><th>主語</th><th>être(〜です)</th><th>読み</th><th>avoir(持つ)</th><th>読み</th></tr>
-        <tr><td>je</td><td>suis</td><td>ジュ スイ</td><td>ai (j'ai)</td><td>ジェ</td></tr>
-        <tr><td>tu</td><td>es</td><td>チュ エ</td><td>as</td><td>チュ ア</td></tr>
-        <tr><td>il/elle/on</td><td>est</td><td>イレ</td><td>a</td><td>イラ</td></tr>
-        <tr><td>nous</td><td>sommes</td><td>ヌ ソム</td><td>avons</td><td>ヌ ザヴォン</td></tr>
-        <tr><td>vous</td><td>êtes</td><td>ヴ ゼット</td><td>avez</td><td>ヴ ザヴェ</td></tr>
-        <tr><td>ils/elles</td><td>sont</td><td>イル ソン</td><td>ont</td><td>イル ゾン</td></tr>
-      </table>
-      <p>使い分けの感覚: <b>êtreは「状態・属性」</b>(Je suis japonais / Elle est grande)、<b>avoirは「所有」</b>— ただしフランス語のavoirは守備範囲が広く、年齢(J'ai six ans)、空腹(J'ai faim)、恐怖(J'ai peur)、正しさ(Tu as raison)まで「持つ」で表します。「状態っぽいのにavoir」の熟語群は初級最大の頻出ポイント。</p>
-      <p>動詞の9割を占める<b>-er動詞</b>は、全部同じパターンで活用します。parler(話す)を代表に:</p>
-      <table class="gtbl">
-        <tr><th>主語</th><th>形</th><th>発音</th><th>ポイント</th></tr>
-        <tr><td>je</td><td>parl<b>e</b></td><td>パルル</td><td rowspan="3">je・tu・il・ils の4つは<b>発音がまったく同じ</b>。違いは綴りだけ!</td></tr>
-        <tr><td>tu</td><td>parl<b>es</b></td><td>パルル</td></tr>
-        <tr><td>il/elle</td><td>parl<b>e</b></td><td>パルル</td></tr>
-        <tr><td>nous</td><td>parl<b>ons</b></td><td>パルロン</td><td>音が変わるのはここと</td></tr>
-        <tr><td>vous</td><td>parl<b>ez</b></td><td>パルレ</td><td>ここの2つだけ</td></tr>
-        <tr><td>ils/elles</td><td>parl<b>ent</b></td><td>パルル</td><td><b>-entは発音しない</b>(最重要!)</td></tr>
-      </table>
-      <p>最後に不規則の代表<b>aller</b>(行く)。頻出なのに原形の面影がない変わり者ですが、体調表現(Ça va ? / Je vais bien)と近接未来(Je vais manger=これから食べる)まで担う働き者です。</p>
-      <table class="gtbl">
-        <tr><th>je</th><th>tu</th><th>il</th><th>nous</th><th>vous</th><th>ils</th></tr>
-        <tr><td>vais<br>ヴェ</td><td>vas<br>ヴァ</td><td>va<br>ヴァ</td><td>allons<br>ザロン</td><td>allez<br>ザレ</td><td>vont<br>ヴォン</td></tr>
-      </table>
-      <p>allerとセットで覚えるのが<b>前置詞の縮約</b>。à(〜へ)と de(〜の・から)は、le・lesとぶつかると必ず合体します。</p>
-      <table class="gtbl">
-        <tr><th></th><th>+ le(男)</th><th>+ la(女)</th><th>+ l'(母音)</th><th>+ les(複数)</th></tr>
-        <tr><td><b>à</b>(〜へ)</td><td><b>au</b> (au parc)</td><td>à la (à la plage)</td><td>à l' (à l'école)</td><td><b>aux</b> (aux toilettes)</td></tr>
-        <tr><td><b>de</b>(〜の/から)</td><td><b>du</b> (du Japon)</td><td>de la</td><td>de l'</td><td><b>des</b></td></tr>
-      </table>
-      <div class="gkey">💡 「男なら au、複数なら aux」。deの縮約(du/des)は、中級の部分冠詞とまったく同じ顔で再登場します — ここで見慣れておくと中級がラクに。</div>
-    </div>
-
-    <div class="gsec">
-      <h3>2b. 初級の土台(後編) — 名詞まわりの「一致」(ぶんぽう1の範囲)</h3>
-      <p><b>名詞の性</b>: すべての名詞が男性か女性に属します(意味とは無関係の文法上の性)。理屈で判別できないので、新しい単語は必ず冠詞ごとセットで暗記(une pomme、un livre)。この性が、これから見る冠詞・所有・形容詞、そして中級の過去分詞まで、一致すべての起点になります。</p>
-      <p><b>冠詞の全体図</b>: フランス語の冠詞は3系統。それぞれ「数える1つ」「特定・種類全体」「数えない量」を担当します。</p>
-      <table class="gtbl">
-        <tr><th>系統</th><th>男性</th><th>女性</th><th>複数</th><th>いつ使う?</th></tr>
-        <tr><td><b>不定冠詞</b><br>(ひとつの)</td><td>un</td><td>une</td><td>des</td><td>数えられる、初登場のもの: un chat(とある1匹の猫)</td></tr>
-        <tr><td><b>定冠詞</b><br>(その/〜というもの)</td><td>le (l')</td><td>la (l')</td><td>les</td><td>特定できるもの・種類全体: le chat(その猫)/ J'aime le chocolat(チョコというもの)</td></tr>
-        <tr><td><b>部分冠詞</b><br>(いくらかの)※中級</td><td>du</td><td>de la (de l')</td><td>—</td><td>数えない量: Je mange du pain(パンをいくらか)</td></tr>
-      </table>
-      <div class="gkey">💡 冠詞の急所は2つ。① J'aime <b>le</b> chocolat(好き嫌い=種類全体→定冠詞)と Je mange <b>du</b> chocolat(飲食=量→部分冠詞)の対比。② <b>否定文では un/une/des/du/de la が全部 de に変わる</b>: Je n'ai pas <b>de</b> chien。「pasの後はde!」— 初級最大の落とし穴です。</div>
-      <p><b>否定と疑問</b>: 否定は ne+動詞+pas のサンドイッチ(Je <b>ne</b> mange <b>pas</b>)。疑問は3段階 — ①語尾を上げるだけ(Tu viens ?) ②Est-ce que を頭に付ける ③倒置(書き言葉)。疑問詞は7兄弟: où(どこ)quand(いつ)qui(誰)que/quoi(何)comment(どう)pourquoi(なぜ)combien(いくつ)。</p>
-      <p><b>所有形容詞</b>: 「私の・きみの…」も後ろの<b>名詞の性・数</b>で形が決まります(持ち主の性別は無関係! 男の子が言っても「ぼくの姉」は ma sœur)。</p>
-      <table class="gtbl">
-        <tr><th>持ち主</th><th>+男性名詞</th><th>+女性名詞</th><th>+複数</th></tr>
-        <tr><td>私の</td><td>mon</td><td>ma</td><td>mes</td></tr>
-        <tr><td>きみの</td><td>ton</td><td>ta</td><td>tes</td></tr>
-        <tr><td>彼の/彼女の</td><td>son</td><td>sa</td><td>ses</td></tr>
-        <tr><td>私たちの</td><td colspan="2">notre</td><td>nos</td></tr>
-        <tr><td>あなたの</td><td colspan="2">votre</td><td>vos</td></tr>
-        <tr><td>彼らの</td><td colspan="2">leur</td><td>leurs</td></tr>
-      </table>
-      <p>特例をひとつ: 女性名詞でも母音始まりの前では mon/ton/son を使います(<b>mon amie</b>、son école)— ma amieが言いにくいから、という発音都合のルールです。</p>
-      <p><b>形容詞の性数一致</b>: 形容詞は名詞に合わせて4つの顔を持ちます。</p>
-      <table class="gtbl">
-        <tr><th></th><th>男性単数</th><th>女性単数</th><th>男性複数</th><th>女性複数</th></tr>
-        <tr><td>小さい</td><td>petit<br>プティ</td><td>petit<b>e</b><br>プティ<b>ット</b>(音が変わる!)</td><td>petit<b>s</b><br>プティ(sは読まない)</td><td>petit<b>es</b><br>プティット</td></tr>
-        <tr><td>美しい(特別変化)</td><td>beau</td><td><b>belle</b></td><td>beau<b>x</b></td><td>belle<b>s</b></td></tr>
-      </table>
-      <p>女性形の-eが付くと「読まなかった子音が復活する」(petit プティ→petite プティット、grand グラン→grande グランド)のが発音の見どころ。ここまでが初級 — 「ひとつ変わればみんな変わる」一致の言語の完成です。</p>
-    </div>
-
-    <div class="gsec">
-      <h3>3. 中級の心臓(前編) — 時間の語り方(ぶんぽう2の範囲)</h3>
-      <p>中級のテーマは「時間」です。フランス語は過去をふたつの視点で語り分けます。</p>
-      <table class="gtbl">
-        <tr><th>時制</th><th>役割</th><th>イメージ</th></tr>
-        <tr><td><b>複合過去</b><br>(avoir/être+過去分詞)</td><td>起きた出来事</td><td>カメラが切り替わる瞬間。「食べた」「着いた」「言った」</td></tr>
-        <tr><td><b>半過去</b><br>(-ais系語尾)</td><td>背景・状態・習慣</td><td>流れている風景。「〜していた」「昔よく〜したものだ」</td></tr>
-        <tr><td><b>大過去</b><br>(半過去のavoir/être+過去分詞)</td><td>過去のさらに前</td><td>「(その時にはもう)〜してしまっていた」</td></tr>
-        <tr><td><b>単純未来</b><br>(-ai/-as/-a…)</td><td>これからのこと</td><td>予測・約束。「〜するだろう」</td></tr>
-      </table>
-      <div class="gkey">💡 名場面: Ils <b>regardaient</b> la télé(背景=半過去) quand je <b>suis arrivé</b>(事件=複合過去).— テレビを見ていたところに、私が着いた。この2時制の共演がフランス語の過去の全てです。</div>
-      <p><b>複合過去の作り方</b>: 「助動詞(avoirまたはêtreの現在形)+過去分詞」の2語セット。まず過去分詞の作り方から。</p>
-      <table class="gtbl">
-        <tr><th>動詞のタイプ</th><th>過去分詞</th><th>例</th></tr>
-        <tr><td>-er動詞</td><td><b>-é</b></td><td>manger→mangé、parler→parlé(例外なし)</td></tr>
-        <tr><td>-ir動詞</td><td><b>-i</b></td><td>finir→fini、choisir→choisi</td></tr>
-        <tr><td>-re動詞</td><td><b>-u</b>が多い</td><td>entendre→entendu、perdre→perdu、vendre→vendu</td></tr>
-        <tr><td>不規則(最重要組)</td><td>個別に暗記</td><td><b>fait</b>(faire)・<b>dit</b>(dire)・<b>pris</b>(prendre)・<b>vu</b>(voir)・<b>lu</b>(lire)・<b>mis</b>(mettre)・<b>été</b>(être)・<b>eu</b>(avoir)・<b>bu</b>(boire)・<b>né</b>(naître)</td></tr>
-      </table>
-      <p><b>助動詞の使い分け</b>: ほとんどの動詞はavoirですが、<b>移動・変化の約15動詞だけがêtre</b>を使います。「家の絵」でペア暗記するのが定番です。</p>
-      <table class="gtbl">
-        <tr><th>être組(ペアで暗記)</th><th>意味</th></tr>
-        <tr><td>aller ⇔ venir</td><td>行く ⇔ 来る</td></tr>
-        <tr><td>entrer ⇔ sortir</td><td>入る ⇔ 出る</td></tr>
-        <tr><td>arriver ⇔ partir</td><td>着く ⇔ 出発する</td></tr>
-        <tr><td>monter ⇔ descendre</td><td>上る ⇔ 下りる</td></tr>
-        <tr><td>naître ⇔ mourir</td><td>生まれる ⇔ 死ぬ</td></tr>
-        <tr><td>rester / rentrer / retourner / tomber / devenir</td><td>とどまる / 帰る / 戻る / 落ちる / 〜になる</td></tr>
-      </table>
-      <div class="gkey">💡 être組は<b>過去分詞が主語に一致</b>します: il est parti / elle est parti<b>e</b> / ils sont parti<b>s</b> / elles sont parti<b>es</b>(発音は全部同じ)。初級の「一致の原則」が過去形でも生きている、というつながりです。avoir組は原則一致しません(j'ai mangé は誰でも同形)。</div>
-      <p><b>半過去の作り方</b>: ①nousの現在形を取る(nous parlons) ②-onsを外す(parl-) ③共通語尾を付ける。例外はêtre(語幹ét-)ただ1つ、という親切設計です。</p>
-      <table class="gtbl">
-        <tr><th>主語</th><th>語尾</th><th>parler→</th><th>être(唯一の例外)</th></tr>
-        <tr><td>je</td><td>-ais</td><td>parlais パルレ</td><td>étais エテ</td></tr>
-        <tr><td>tu</td><td>-ais</td><td>parlais</td><td>étais</td></tr>
-        <tr><td>il/elle/on</td><td>-ait</td><td>parlait</td><td>était</td></tr>
-        <tr><td>nous</td><td>-ions</td><td>parlions パルリオン</td><td>étions</td></tr>
-        <tr><td>vous</td><td>-iez</td><td>parliez パルリエ</td><td>étiez</td></tr>
-        <tr><td>ils/elles</td><td>-aient</td><td>parlaient パルレ</td><td>étaient</td></tr>
-      </table>
-      <p><b>単純未来の作り方</b>: 原形(の r 音)+avoirそっくりの語尾。不規則動詞は語幹だけ特別で、語尾は共通です。</p>
-      <table class="gtbl">
-        <tr><th>語尾(全動詞共通)</th><td>je -ai / tu -as / il -a / nous -ons / vous -ez / ils -ont</td></tr>
-        <tr><th>規則の例</th><td>parler→je parler<b>ai</b>、finir→tu finir<b>as</b></td></tr>
-        <tr><th>特別な語幹</th><td>être→<b>ser-</b>(serai)/ avoir→<b>aur-</b>(aurai)/ aller→<b>ir-</b>(irai)/ faire→<b>fer-</b>(ferai)/ venir→<b>viendr-</b> / pouvoir→<b>pourr-</b> / voir→<b>verr-</b></td></tr>
-      </table>
-      <div class="gkey">💡 時間軸の全体図: 【大過去】もう〜してしまっていた ←【半過去】〜していた(背景)/【複合過去】〜した(出来事) ←【現在】→【近接未来 aller+原形】これから〜する →【単純未来】〜するだろう。大過去=「半過去のavoir/être+過去分詞」なので、部品は全部ここまでに登場済みです。</div>
-    </div>
-
-    <div class="gsec">
-      <h3>3b. 中級の心臓(後編) — 部分冠詞・代名詞・比較(ぶんぽう2の範囲)</h3>
-      <p><b>部分冠詞</b>: 初級の冠詞表で予告した第3の系統。パン・水・勇気のように「数えず量で捉えるもの」に付けます。deの縮約(du=de+le)と同じ顔なのは偶然ではなく、「〜のいくらか」という出自だからです。</p>
-      <table class="gtbl">
-        <tr><th>男性名詞</th><th>女性名詞</th><th>母音の前</th><th>否定文では</th></tr>
-        <tr><td><b>du</b> pain</td><td><b>de la</b> confiture</td><td><b>de l'</b>eau</td><td>すべて<b>de</b>に: pas <b>de</b> pain</td></tr>
-      </table>
-      <p><b>目的語代名詞</b>: フランス語は同じ語の繰り返しを嫌い、代名詞に置き換えて<b>動詞の前</b>に置きます(je <b>le</b> vois=それが見える)。英語と語順が逆なので、表とリズムで体に入れましょう。</p>
-      <table class="gtbl">
-        <tr><th>働き</th><th>形</th><th>例</th></tr>
-        <tr><td>〜を(直接)</td><td>me / te / <b>le・la・les</b> / nous / vous</td><td>Je <b>le</b> vois.(それを見る) Je <b>t'</b>aime.(きみを愛してる)</td></tr>
-        <tr><td>〜に(間接: à+人)</td><td>me / te / <b>lui</b>(単数・男女共通) / nous / vous / <b>leur</b>(複数)</td><td>Je <b>lui</b> parle.(彼・彼女に話す)</td></tr>
-        <tr><td>そこへ・そこに(à+場所)</td><td><b>y</b></td><td>J'<b>y</b> vais.(そこへ行く) On <b>y</b> va ?(行こうか?)</td></tr>
-        <tr><td>それを いくらか(de系・数量)</td><td><b>en</b></td><td>J'<b>en</b> veux.(欲しい) J'<b>en</b> ai deux.(2つある)</td></tr>
-      </table>
-      <div class="gkey">💡 位置のルール: 代名詞は動詞の直前(複合過去では<b>avoirの前</b>: Je <b>l'ai</b> fait=それをやった)。yはà系(そこへ)、enはde系(そこから・いくらか)— 上級のdont(de系の関係代名詞)ともつながる「de系ファミリー」の感覚を持っておくと視界が開けます。</div>
-      <p><b>比較と最上級</b>: 型はシンプル、例外は2語だけ。</p>
-      <table class="gtbl">
-        <tr><th>比較の3点セット</th><td><b>plus</b>(より)/ <b>aussi</b>(同じくらい)/ <b>moins</b>(より〜でない)+形容詞・副詞+<b>que</b> 〜</td></tr>
-        <tr><th>名詞の量</th><td>plus <b>de</b>+名詞+que(J'ai plus de livres que toi)</td></tr>
-        <tr><th>特別な比較級</th><td>bon(良い)→<b>meilleur</b> / bien(上手に)→<b>mieux</b>(×plus bon・×plus bienとは言えない)</td></tr>
-        <tr><th>最上級</th><td>le/la/les+plus+形容詞(le plus fort=いちばん強い)、le meilleur=最高の</td></tr>
-      </table>
-      <p>ここまでが中級。時間を編み、文を圧縮する道具が揃いました。次の上級では、いよいよ「文と文」「現実と心」を編み込みます。</p>
-    </div>
-
-    <div class="gsec">
-      <h3>4. 上級の鍵① — 「法(モード)」がわかれば接続法も条件法も怖くない</h3>
-      <p>ここが本書の核心です。動詞の形を決める軸は2本あります。横軸が<b>時制(いつ)</b>、縦軸が<b>法(どんな心で)</b>。フランス語には4つの法があります。</p>
-      <table class="gtbl">
-        <tr><th>法</th><th>心のモード</th><th>例</th></tr>
-        <tr><td><b>直説法</b></td><td>事実として語る(標準モード)</td><td>Il <b>vient</b>. 彼は来る(事実)</td></tr>
-        <tr><td><b>条件法</b></td><td>想像・仮定として語る<br>=現実から一歩引く</td><td>Il <b>viendrait</b>. (もし〜なら)来るだろうに</td></tr>
-        <tr><td><b>接続法</b></td><td>頭の中の願望・感情・必要を語る<br>(queの後ろ専用)</td><td>Je veux qu'il <b>vienne</b>. 来てほしい</td></tr>
-        <tr><td><b>命令法</b></td><td>相手を動かす</td><td><b>Viens</b> ! 来て!</td></tr>
-      </table>
-      <p><b>条件法の正体</b>: 「現実からの距離」を表す形です(語幹は未来形、語尾は半過去 — 未来の夢を過去の霞がかったフィルターで見る、と覚えると詩的)。用法は2つだけ。①<b>丁寧</b>: Je veux(欲しい!)→Je voudrais(できれば頂きたいのですが)。要求を「仮の話」にすることで押しつけを消す— フランス語の敬語は時制で作るのです。②<b>仮定の帰結</b>: siの文とセットで「〜だったら…するのに」。</p>
-      <table class="gtbl">
-        <tr><th>siの3つの型</th><th>si節</th><th>帰結</th><th>意味</th></tr>
-        <tr><td>型① 現実的な条件</td><td>現在形</td><td>未来形</td><td>晴れたら行こう</td></tr>
-        <tr><td>型② 今と違う空想</td><td>半過去</td><td>条件法現在</td><td>翼があったら飛ぶのに</td></tr>
-        <tr><td>型③ 過去の後悔</td><td>大過去</td><td>条件法過去</td><td>知っていたら来なかったのに</td></tr>
-      </table>
-      <div class="gkey">💡 鉄則: siの節の中に未来形・条件法は入らない(「シの部屋に未来は入室禁止」)。si+半過去と条件法は必ずペアで現れる結婚関係。</div>
-      <p><b>接続法の正体</b>: queの後ろの世界が「事実」ではなく「<b>頭の中</b>(まだ実現していない願望・必要・感情・疑い)」のとき、動詞が接続法に切り替わります。Je sais qu'il <b>vient</b>(来ると知っている=事実→直説法)に対して、Je veux qu'il <b>vienne</b>(来てほしい=願望→接続法)。同じqueでも、中身の現実度で法が変わる— これが全てです。</p>
-      <p>接続法を呼ぶトリガーは決まっています: <b>il faut que</b>(必要)、<b>vouloir/souhaiter que</b>(願望)、<b>être content/avoir peur que</b>(感情)、<b>bien que</b>(〜だけれど)、<b>pour que</b>(〜するために)。逆にpenser que・savoir que(思う・知る=確信)は直説法。「確信は直説法、心の揺れは接続法」。</p>
-      <div class="gkey">💡 条件法と接続法の違いを一言で: <b>条件法は自分の文の動詞</b>を想像モードにする(Je voudrais... / j'irais...)。<b>接続法はqueの中の動詞</b>を頭の中モードにする(...qu'il vienne)。使われる場所がそもそも違うので、混ざらなくなります。</div>
-    </div>
-
-    <div class="gsec">
-      <h3>5. 上級の鍵② — 「2つの文を1つに編む」技術たち</h3>
-      <p>関係代名詞・ジェロンディフ・受動態・間接話法・使役。バラバラに見える上級トピックは、実は全部同じ目的を持っています: <b>複数の文・動作・視点を、1つの文に編み込むこと</b>。</p>
-      <p><b>関係代名詞</b> = 2つの文の接着剤。J'ai un ami. + Il habite à Paris. → J'ai un ami <b>qui</b> habite à Paris.。4人の役割分担だけ覚えれば完成です。</p>
-      <table class="gtbl">
-        <tr><th></th><th>働き</th><th>見分け方</th><th>例</th></tr>
-        <tr><td><b>qui</b></td><td>主語の身代わり</td><td>直後に動詞</td><td>l'ami qui habite...</td></tr>
-        <tr><td><b>que</b></td><td>目的語(〜を)の身代わり</td><td>直後に主語+動詞</td><td>le livre que je lis</td></tr>
-        <tr><td><b>où</b></td><td>場所・時</td><td>「そこで/その時」の関係</td><td>la ville où je suis né</td></tr>
-        <tr><td><b>dont</b></td><td>de系の身代わり</td><td>動詞がdeを連れている</td><td>le livre dont je t'ai parlé (parler <b>de</b>)</td></tr>
-      </table>
-      <p><b>ジェロンディフ(en+現在分詞)</b> = 2つの動作を1人の主語で同時に。Il chante <b>en travaillant</b>(働き<b>ながら</b>歌う)。「〜したらすぐ」「〜することで(手段)」にも広がります。enを外して文頭に置けば理由(Étant malade, ...=病気なので)。</p>
-      <p><b>受動態(être+過去分詞)</b> = 視点の反転。「猫がねずみを食べる」を、ねずみの側から語り直す(La souris est mangée par le chat)。ただしフランス語は堅い受動態をあまり好まず、<b>on</b>(On parle français ici)や<b>se動詞</b>(Le pain se vend ici)で軽やかに言い換える文化があります。「〜してもらう」は<b>se faire</b>+原形(se faire couper les cheveux=髪を切ってもらう)。</p>
-      <p><b>間接話法</b> = 他人のセリフを自分の文に取り込む。Il a dit : « Je viendrai » → Il a dit qu'il <b>viendrait</b>。取り込むときに時制がスライドするのが「時制の一致」: 現在→半過去、未来→<b>条件法</b>、複合過去→大過去。条件法がここで「過去から見た未来」という第3の仕事をしている点に注目 — 法と時制は互いに乗り入れるのです。</p>
-      <p><b>使役(faire/laisser+原形)</b> = 他人の動作を自分の文に。faire=させる・してもらう(Maman me fait manger / faire réparer le vélo)、laisser=させておく・許す(Papa me laisse regarder la télé)。強制のfaire、放任のlaisser。</p>
-      <div class="gkey">🧭 まとめの一枚絵: 初級=<b>一語一語を一致させる</b> → 中級=<b>時間を編む</b>(複合過去×半過去、代名詞で文を圧縮) → 上級=<b>文と文・現実と心を編む</b>(関係詞・ジェロンディフ・受動・話法=文の編み込み/条件法・接続法=心のモード)。フランス語文法は「編み物」が上手になっていく一本道です。</div>
-    </div>
-
-    <div class="gsec">
-      <h3>6. 効率的な進め方</h3>
-      <p>①この読み物を一度通読 → ②ぶんぽう1を「おぼえてないことばだけ」モードで回す(冠詞と一致の反射を作る) → ③ぶんぽう2は複合過去×半過去の使い分け(第3節の表)を横に置いて → ④ぶんぽう3の前に第4節「法」だけ再読。間違えた問題は自動でふくしゅうボックスに入るので、解説を読んでから捕まえ直してください。解説とこの地図を往復するのが最短ルートです。Bon courage !</p>
-    </div>
+  <!-- 文法の読み物。旅行中のクイズとは別に、例文と練習を一単元ずつ読む。 -->
+  <section class="screen" id="scr-grammar" aria-labelledby="reader-title" data-ui-ja-skip>
+    <aside class="reader-contents">
+      <header>
+        <h1 id="reader-title">文法の読み物</h1>
+        <button id="reader-menu" type="button" aria-expanded="false" aria-controls="reader-nav">目次</button>
+      </header>
+      <nav id="reader-nav" aria-label="文法の目次">
+        <input id="reader-search" type="search" placeholder="文法・例文を検索" aria-label="全単元の文法・例文を検索">
+        <div id="reader-levels" role="group" aria-label="段階を選ぶ"></div>
+        <div id="reader-list"></div>
+        <p id="reader-empty" role="status" hidden>該当する単元がありません。別の語で検索してください。</p>
+      </nav>
+    </aside>
+    <article class="reader-page" aria-labelledby="reader-heading">
+      <header>
+        <div id="reader-topic"></div>
+        <h2 tabindex="-1" id="reader-heading"></h2>
+        <p id="reader-lead"></p>
+      </header>
+      <section>
+        <div class="reader-row">
+          <h3>例文を比べる</h3>
+          <button type="button" id="reader-translate" aria-pressed="false">訳を隠す</button>
+        </div>
+        <div id="reader-examples"></div>
+      </section>
+      <section>
+        <h3>文の組み立て方</h3>
+        <p id="reader-rule"></p>
+        <table aria-label="主な形と使い方"><tbody id="reader-forms"></tbody></table>
+        <div class="reader-note"><h4>間違えやすいところ</h4><p id="reader-pitfall"></p></div>
+      </section>
+      <section aria-labelledby="reader-try">
+        <h3 id="reader-try">どちらが入る？</h3>
+        <p id="reader-context"></p>
+        <p id="reader-prompt" lang="fr"></p>
+        <div id="reader-choices"></div>
+        <p id="reader-feedback" role="status"></p>
+      </section>
+      <section>
+        <h3>自分で一文作る</h3>
+        <p id="reader-task"></p>
+        <details id="reader-key">
+          <summary>解答例と考え方</summary>
+          <div id="reader-answer"></div>
+        </details>
+      </section>
+      <div class="reader-practice">
+        <button type="button" id="reader-quiz">この単元のクイズを始める</button>
+        <p>「教材を選ぶ」に切り替えて、今の単元を練習します。</p>
+      </div>
+      <nav class="reader-pager" aria-label="前後の単元">
+        <button type="button" id="reader-prev"></button>
+        <button type="button" id="reader-next"></button>
+      </nav>
+    </article>
   </section>
 
-  <!-- 初回は気球のお話から。ホームからは好きな巻を開ける。 -->
+  <!-- ホームからは好きな巻を開ける。 -->
   <section class="screen" id="scr-tutorial" aria-label="ルモのおはなし" data-ui-ja-skip>
     <div class="story-shell">
       <header class="story-nav">
@@ -989,7 +821,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 </div>
 <div id="toast"></div>
 
-<script src="words.js?v=64"></script>
+<script src="words.js?v=95"></script>
 <script src="world-data.js?v=81"></script>
 <script src="travel-party.js?v=89"></script>
 <script src="adventure.js?v=93"></script>
@@ -1002,6 +834,8 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <script src="postcard-workshop.js?v=88"></script>
 <script src="adventure-view.js?v=90"></script>
 <script src="story-book.js?v=93"></script>
-<script src="app.js?v=94"></script>
+<script src="grammar-lessons.js?v=95"></script>
+<script src="grammar-reader.js?v=95"></script>
+<script src="app.js?v=95"></script>
 </body>
 </html>
