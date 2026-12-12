@@ -1,0 +1,123 @@
+/* The river window and its ticket wallet share the blue enamel and brass trim. */
+#scr-profile.on{align-items:start}
+#scr-profile .profile-cover{
+  padding:clamp(7px,1vw,12px);border:1px solid #253e4a;border-radius:22px;
+  background:linear-gradient(140deg,#426170,#284854 56%,#203e4a);
+  box-shadow:inset 0 0 0 2px #ffffff20,0 12px 26px #2c414322;
+}
+.profile-window{
+  overflow:hidden;border:2px solid #c7ad7f;border-radius:15px 15px 8px 8px;
+  background:#d6bb92;box-shadow:0 0 0 1px #172f3b,0 2px 6px #172f3b70;
+}
+#scr-profile .profile-cover figcaption{
+  align-items:center;gap:3px 12px;padding:12px 5px 2px;border:0;
+}
+#scr-profile .profile-cover h1{color:#fff7e2;font-weight:650;letter-spacing:.025em}
+#scr-profile .profile-cover figcaption p{
+  padding:1px 9px;border:1px solid #ddc69b80;border-radius:5px;color:#fae3b8;font-weight:650;
+}
+#scr-profile .profile-picker{
+  padding:clamp(12px,1.8vw,22px);border:1px solid #c7b9a2;border-radius:19px;
+  background:#fffaf0;box-shadow:inset 0 0 0 3px #fffdf6,0 8px 22px #59473612;
+}
+#scr-profile .profile-picker-heading{
+  align-items:center;margin-bottom:12px;padding:0 1px 10px;
+  border-bottom:3px double #c2ab86;
+}
+#scr-profile .profile-picker-heading h2{color:#2c4856;font-size:clamp(20px,2.4vw,27px)}
+#scr-profile .profile-picker-heading p{color:#705c43;font-size:12px}
+#scr-profile .pgrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,183px),1fr));gap:10px}
+#scr-profile .pslot.profile-ticket{
+  align-self:start;padding:0;overflow:hidden;text-align:start;border:1px solid #c9b797;
+  border-radius:12px;background:#fffcf3;box-shadow:0 3px 0 #e7dbc8;
+}
+#scr-profile .profile-play{
+  display:grid;grid-template-columns:clamp(55px,6.8vw,76px) minmax(0,1fr);
+  align-items:stretch;justify-items:stretch;align-content:stretch;gap:0;min-height:110px;
+  padding:0;text-align:start;border-radius:11px;color:#2d4852;
+}
+#scr-profile .profile-play:focus-visible,
+#scr-profile .profile-tools summary:focus-visible{outline-offset:-3px}
+.profile-landmark{
+  position:relative;display:grid;place-items:center;isolation:isolate;
+  border-inline-end:2px dotted #8f826b;background:#a5bab3;
+}
+.profile-landmark img{
+  position:absolute;z-index:-1;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:center;
+}
+#scr-profile .profile-landmark .pav{
+  width:40px;height:40px;border:2px solid #fdf2d9;border-radius:50%;
+  font-size:26px;
+  background:#faf0dbef;box-shadow:0 0 0 1px #72655299,0 2px 5px #27373755;
+}
+.profile-ticket-main{display:block;min-width:0;padding:4px 8px 8px 10px}
+#scr-profile .profile-ticket .pname{
+  display:flex;align-items:center;min-height:38px;padding-inline-end:31px;
+  margin:0;font-size:16px;line-height:1.35;color:#243f4b;
+}
+.profile-ticket-place{
+  position:relative;display:block;margin:2px 0 5px;padding-inline-start:10px;
+  color:#785136;font-size:12px;font-weight:700;line-height:1.8;overflow-wrap:anywhere;
+}
+.profile-ticket-place::before{
+  content:"";position:absolute;inset-inline-start:0;top:.62em;width:6px;height:8px;
+  border:1px solid currentColor;border-radius:50% 50% 55% 0;transform:rotate(-40deg);
+}
+#scr-profile .pslot .plvl{font-size:11px;line-height:1.65;color:#506572}
+#scr-profile .profile-tools summary{
+  position:absolute;inset:0 0 auto auto;display:grid;place-items:center;width:44px;height:44px;
+  list-style:none;cursor:pointer;color:#546a71;font:700 21px/1 system-ui;
+}
+.profile-tools summary::-webkit-details-marker{display:none}
+.profile-tools summary span{display:grid;place-items:center;width:25px;height:22px;border-radius:6px}
+.profile-tools[open] summary span{background:#e5ebe8}
+.profile-tool-list{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:3px;gap:1px;
+  border-top:1px dashed #c1af8f;background:#f7f1e4;
+}
+#scr-profile .profile-tool-list :is(.pedit,.pmove,.pdel){
+  position:static;display:block;width:100%;min-width:0;height:auto;margin:0;
+  line-height:1.7;font-family:inherit;font-size:12px;font-weight:700;text-align:center;
+}
+#scr-profile .profile-tool-list .pdel{color:#945741}
+#scr-profile .pslot.empty,#scr-profile .pslot.empty:only-child{
+  position:relative;display:flex;flex-flow:row wrap;align-items:center;align-content:center;
+  justify-content:center;gap:3px 6px;min-height:110px;padding:9px 10px;
+  background:linear-gradient(125deg,#fcf8e9,#efe7d2);color:#4b5957;
+  border:1px dashed #a79068;border-radius:12px;box-shadow:none;
+}
+#scr-profile .profile-kit{display:block;width:clamp(54px,7vw,80px);height:auto;max-height:61px;object-fit:contain}
+#scr-profile .pslot.empty:only-child .profile-kit{width:clamp(72px,11vw,120px);max-height:82px}
+#scr-profile .pslot.empty .pname{font-size:15px;margin:0}
+#scr-profile .pslot.empty .profile-plus{width:23px;height:23px;background:#e4d7b8;color:#685233;font-size:18px}
+#scr-profile .profile-ticket.dragover{outline:2px dashed #497184;outline-offset:1px}
+#scr-profile #newpform{padding:14px;background:#fffdf6}
+#scr-profile #pformtitle{margin:0 0 7px;text-align:center;color:#344d55;font-size:17px}
+#scr-profile #newpform .avpick{gap:4px}
+#scr-profile #newpform .avpick button{min-width:44px;min-height:44px;padding:2px 4px;font-size:25px}
+#scr-profile #newpform .avpick button.sel{border-color:#a17242;background:#fcf1d8}
+#scr-profile #verinfo{margin-top:8px}
+@media(hover:hover){
+  #scr-profile .profile-play:hover{background:#fff6e2}
+  #scr-profile .pslot.empty:hover{background:#f6ead1}
+  #scr-profile .profile-tools summary:hover span{background:#e9e9dc}
+}
+@media(max-width:799px){
+  #scr-profile .profile-cover figcaption{padding:7px 3px 1px}
+  #scr-profile .profile-picker{padding:12px}
+  #scr-profile .profile-picker-heading{margin-bottom:9px;padding-bottom:7px}
+}
+@media(max-width:440px){
+  #scr-profile .profile-play{grid-template-columns:80px minmax(0,1fr);min-height:90px}
+  #scr-profile .profile-ticket .pname{font-size:17px}
+  .profile-ticket-main{padding:2px 11px 8px}
+  #scr-profile .profile-ticket .plvl{display:inline-block;margin-inline-end:9px}
+  #scr-profile .pslot.empty{min-height:78px}
+  #scr-profile .pslot.empty:only-child{min-height:88px}
+}
+@media(max-width:350px){
+  #scr-profile .profile-play{grid-template-columns:60px minmax(0,1fr)}
+  #scr-profile .profile-cover h1{font-size:18px}
+  #scr-profile .profile-cover figcaption p{font-size:10px}
+}

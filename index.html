@@ -295,8 +295,11 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <link rel="stylesheet" href="adventure.css?v=73">
 <link rel="stylesheet" href="learning-ui.css?v=61">
 <link rel="stylesheet" href="play-feedback.css?v=59">
-<link rel="stylesheet" href="hub-design.css?v=73">
+<link rel="stylesheet" href="hub-design.css?v=75">
 <link rel="stylesheet" href="postcard-workshop.css?v=73">
+<link rel="stylesheet" href="profile-lobby.css?v=75">
+<link rel="stylesheet" href="home-journey.css?v=75">
+<link rel="stylesheet" href="setup-atelier.css?v=75">
 </head>
 <body>
 <div id="app">
@@ -310,11 +313,13 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
   <!-- だれがあそぶ? -->
   <section class="screen" id="scr-profile">
     <figure class="profile-cover">
-      <img class="profile-paris" src="img/adventure/paris-welcome.webp"
-           srcset="img/adventure/paris-welcome-small.webp 640w, img/adventure/paris-welcome.webp 1280w"
-           sizes="(min-width: 1080px) 520px, (min-width: 800px) 51vw, (min-width: 640px) 600px, 100vw"
-           width="1280" height="854" fetchpriority="high"
-           alt="エッフェル塔が見えるセーヌ川のほとりで、地図を持ったルモが手を振っている">
+      <div class="profile-window">
+        <img class="profile-paris" src="img/adventure/paris-welcome.webp"
+             srcset="img/adventure/paris-welcome-small.webp 640w, img/adventure/paris-welcome.webp 1280w"
+             sizes="(min-width: 1080px) 520px, (min-width: 800px) 51vw, (min-width: 640px) 600px, 100vw"
+             width="1280" height="854" fetchpriority="high"
+             alt="エッフェル塔が見えるセーヌ川のほとりで、地図を持ったルモが手を振っている">
+      </div>
       <figcaption>
         <h1>ルモとフランスめぐり</h1>
         <p>パリ・セーヌ<ruby>川<rt>がわ</rt></ruby></p>
@@ -326,8 +331,8 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
         <p>4<ruby>人<rt>にん</rt></ruby>まで</p>
       </header>
       <div class="pgrid" id="pgrid"></div>
-      <div class="card" id="newpform" style="display:none">
-        <div class="center" style="font-weight:800;font-size:18px;" id="pformtitle">あたらしい おともだち</div>
+      <div class="card" id="newpform" role="group" aria-labelledby="pformtitle" style="display:none">
+        <h3 id="pformtitle">あたらしい おともだち</h3>
         <div class="avpick" id="avpick"></div>
         <input id="nameinput" maxlength="8" aria-label="なまえ" placeholder="なまえを いれてね">
         <div class="row mt14">
@@ -342,10 +347,15 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
   <!-- ホーム -->
   <section class="screen" id="scr-home">
     <div class="home-journey card hub-home-card">
-      <header class="hub-home-header"><div class="journey-eyebrow">BONJOUR, FRANCE</div>
-      <h1>ルモとフランスめぐり</h1></header>
+      <header class="hub-home-header home-ticket">
+        <img class="home-ticket-picture" id="home-ticket-picture" src="img/adventure/travel-kit.webp" width="480" height="320" alt="">
+        <div class="home-ticket-copy">
+          <div class="home-ticket-place" id="home-ticket-place"></div>
+          <h1><span>ルモと</span><wbr><span>フランスめぐり</span></h1>
+          <button type="button" class="btn home-study-start" id="btnquiz">クイズで あそぶ <span aria-hidden="true">→</span></button>
+        </div>
+      </header>
       <div class="hub-home-launch">
-      <button class="btn home-study-start" id="btnquiz">🎮 クイズで あそぶ</button>
       <div class="xp-home">
         <div class="xp-home-line">
           <span class="xp-label">これまでの<ruby>経験値<rt>けいけんち</rt></ruby></span>
@@ -354,17 +364,29 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
         <p class="xp-rule"><span><ruby>一発正解<rt>いっぱつせいかい</rt></ruby> <b>2 XP</b></span><span><span class="xp-rule-separator" aria-hidden="true">/</span><ruby>選<rt>えら</rt></ruby>び<ruby>直<rt>なお</rt></ruby>して<ruby>正解<rt>せいかい</rt></ruby> <b>1 XP</b></span></p>
       </div>
       </div>
+      <nav class="home-journey-actions hub-home-nav" aria-label="旅の地図と図鑑">
+        <button type="button" class="home-atlas-action" id="btnmap">
+          <span class="home-atlas-cover" aria-hidden="true"><img src="img/adventure/france-map.svg" width="800" height="650" alt=""></span>
+          <span class="home-action-label"><ruby>地図<rt>ちず</rt></ruby>から<ruby>出発<rt>しゅっぱつ</rt></ruby></span>
+        </button>
+        <button type="button" class="home-album-action" id="btnjournal" aria-describedby="journal-count">
+          <span class="home-album-cover" aria-hidden="true"><img src="img/adventure/view-mont-saint-michel.webp" width="960" height="300" loading="lazy" alt=""></span>
+          <span class="home-action-label"><ruby>旅<rt>たび</rt></ruby>の<ruby>図鑑<rt>ずかん</rt></ruby>を<ruby>見<rt>み</rt></ruby>る</span>
+        </button>
+      </nav>
+      <p id="journal-count"></p>
       <div class="hub-home-journey">
       <p id="home-journey-status"></p>
       <div id="home-journey-visual"></div>
       </div>
-      <div class="home-journey-actions hub-home-nav"><button class="btn teal" id="btnmap">地図から出発</button><button class="btn ghost" id="btnjournal">旅の図鑑を見る <span id="journal-count"></span></button></div>
     </div>
     <div class="journey-migration card" id="journey-migration" hidden><p id="journey-migration-text"></p><button class="btn ghost small" id="dismiss-migration">わかった</button></div>
     <div class="hub-home-side">
     <div class="lvlcard hub-progress-card">
-      <div class="journey-eyebrow">MON CARNET</div>
-      <h2 class="hub-section-title"><ruby>学<rt>まな</rt></ruby>びの<ruby>足<rt>あし</rt></ruby>あと <span id="homebadges"></span></h2>
+      <div class="home-carnet-heading">
+        <h2 class="hub-section-title"><ruby>学<rt>まな</rt></ruby>びの<ruby>足<rt>あし</rt></ruby>あと <span id="homebadges"></span></h2>
+        <img src="img/adventure/lumo/review.png" width="128" height="172" loading="lazy" alt="">
+      </div>
       <div id="homelvls"></div>
       <div style="font-size:13px;margin-top:8px;opacity:.9" id="homelvlsub"></div>
     </div>
@@ -400,64 +422,69 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
   <section class="screen" id="scr-journal"><div id="adventure-journal"></div></section>
 
   <!-- クイズせってい -->
-  <section class="screen" id="scr-setup">
+  <section class="screen" id="scr-setup" aria-labelledby="atelier-title">
     <div class="setup-launch">
-      <div class="setup-launch-copy"><span class="setup-eyebrow">PRÊT POUR L’AVENTURE</span><div id="setup-selection"></div><p id="question-limit-note" class="study-context"></p></div>
+      <div class="setup-launch-copy"><span class="setup-eyebrow"><ruby>今回<rt>こんかい</rt></ruby>の<ruby>教材<rt>きょうざい</rt></ruby></span><div id="setup-selection" aria-live="polite"></div><p id="question-limit-note" class="study-context"></p></div>
       <button class="btn" id="btnstart"><img src="img/adventure/lumo/run.png" width="128" height="172" alt=""><span>スタート!</span></button>
     </div>
-    <header class="hub-setup-heading"><div class="title">どんな クイズに する?</div>
-    <div id="setup-journey" class="study-context"></div>
-    <p class="study-freedom">どの教材も、初めから自由に選べます。</p>
-    </header>
-    <section class="card phrasebook" aria-labelledby="phrasebook-title">
-      <div class="phrasebook-cover">
-        <h2 id="phrasebook-title"><ruby>旅<rt>たび</rt></ruby>のことば<ruby>帳<rt>ちょう</rt></ruby></h2>
-        <img id="phrasebook-lumo" src="img/adventure/lumo/arrival.png" width="128" height="172" alt="">
-      </div>
-      <div class="phrasebook-page">
-        <label for="phrasebook-topic"><ruby>日常<rt>にちじょう</rt></ruby>で<ruby>使<rt>つか</rt></ruby>うテーマ</label>
-        <select id="phrasebook-topic"></select>
-        <div id="phrasebook-sample" hidden></div>
-      </div>
-    </section>
-    <div id="place-recommendations" class="card place-recommendations"></div>
-    <button class="btn ghost small" id="btnrecommended">文法のおすすめから</button>
-    <section class="card hub-direction-card">
-      <h2 class="hub-section-title"><ruby>問題<rt>もんだい</rt></ruby>の<ruby>向<rt>む</rt></ruby>き</h2>
-      <div class="choicegrid" id="dirchoices">
-        <button class="choice" data-dir="fj">🇫🇷➡️🖼️ フランスごを みて いみを えらぶ</button>
-        <button class="choice" data-dir="jf">🖼️➡️🇫🇷 えを みて フランスごを えらぶ</button>
-        <button class="choice sel" data-dir="mix">🔀 ミックス<span class="sub">どっちも でるよ</span></button>
-      </div>
-    </section>
-    <section class="card hub-curriculum-card">
-      <h2 class="hub-section-title"><ruby>学<rt>まな</rt></ruby>ぶことを<ruby>選<rt>えら</rt></ruby>ぼう</h2>
-      <div class="lvchoices" id="lvchoices">
-        <div class="hub-level-group hub-vocabulary"><h3><ruby>単語<rt>たんご</rt></ruby><small>MOTS</small></h3><div class="hub-level-options">
-        <button class="choice sel" data-lv="A1">たんごA1<span class="sub">はじめて</span></button>
-        <button class="choice" data-lv="A2">たんごA2<span class="sub">なれてきた</span></button>
-        <button class="choice" data-lv="B1">たんごB1<span class="sub">じょうず</span></button>
-        <button class="choice" data-lv="B2">たんごB2<span class="sub">すごい</span></button>
-        <button class="choice" data-lv="C1">たんごC1<span class="sub">たつじん</span></button>
-        <button class="choice" data-lv="C2">たんごC2<span class="sub">マスター</span></button>
-        </div></div>
-        <div class="hub-level-group hub-conversation"><h3><ruby>会話<rt>かいわ</rt></ruby><small>DIALOGUES</small></h3><div class="hub-level-options">
-        <button class="choice wide" data-lv="はなし">💬 はなし<span class="sub">Koto と Kai の かいわ</span></button>
-        <button class="choice wide" data-lv="はなし2">🍼 はなし2<span class="sub">Yo と ママ の かいわ 100</span></button>
-        <button class="choice wide" data-lv="はなし3">🧳 はなし3<span class="sub">おでかけの かいわ 100 (おみせ・でんしゃ・レストラン)</span></button>
-        </div></div>
-        <div class="hub-level-group hub-grammar"><h3><ruby>文法<rt>ぶんぽう</rt></ruby><small>GRAMMAIRE</small></h3><div class="hub-level-options">
-        <button class="choice wide" data-lv="ぶんぽう1">✏️ ぶんぽう しょきゅう<span class="sub">ぶんの あなうめ・<ruby>日常<rt>にちじょう</rt></ruby>の<ruby>言<rt>い</rt></ruby>い<ruby>方<rt>かた</rt></ruby></span></button>
-        <button class="choice wide" data-lv="ぶんぽう2">🖋️ ぶんぽう ちゅうきゅう<span class="sub">かこけい・みらいけい・だいめいし など 100</span></button>
-        <button class="choice wide" data-lv="ぶんぽう3">📜 ぶんぽう じょうきゅう<span class="sub">せつぞくほう・じょうけんほう・かんけいし など 100</span></button>
-        </div></div>
-        <div class="hub-level-group hub-mixed-levels"><h3>ミックス<small>MÉLANGE</small></h3><div class="hub-level-options">
-        <button class="choice" data-lv="abc">まぜまぜ<span class="sub">たんごA1〜B1</span></button>
-        <button class="choice" data-lv="all">すべての教材<span class="sub">単語・会話・文法</span></button>
-        </div></div>
+    <header class="hub-setup-heading"><h1 id="atelier-title" class="title"><ruby>旅支度<rt>たびじたく</rt></ruby></h1><div id="setup-journey" class="study-context"></div></header>
+    <section class="hub-curriculum-card" aria-labelledby="atelier-tools-title">
+      <div class="atelier-section-heading"><h2 class="hub-section-title" id="atelier-tools-title"><ruby>教材<rt>きょうざい</rt></ruby>を<ruby>選<rt>えら</rt></ruby>ぼう</h2><p class="study-freedom">どの教材も、初めから自由に選べます。</p></div>
+      <div id="lvchoices" class="lvchoices">
+        <div class="study-tools" role="group" aria-labelledby="atelier-tools-title">
+          <button type="button" id="tool-vocabulary" class="study-tool" aria-controls="courses-vocabulary" aria-pressed="true"><img src="img/adventure/study-vocabulary.webp" width="300" height="200" alt="" draggable="false"><span><ruby>単語<rt>たんご</rt></ruby></span></button>
+          <button type="button" id="tool-conversation" class="study-tool" aria-controls="courses-conversation" aria-pressed="false"><img src="img/adventure/study-conversation.webp" width="300" height="200" alt="" draggable="false"><span><ruby>会話<rt>かいわ</rt></ruby></span></button>
+          <button type="button" id="tool-grammar" class="study-tool" aria-controls="courses-grammar" aria-pressed="false"><img src="img/adventure/study-grammar.webp" width="300" height="200" alt="" draggable="false"><span><ruby>文法<rt>ぶんぽう</rt></ruby></span></button>
+          <button type="button" id="tool-mixed" class="study-tool" aria-controls="courses-mixed" aria-pressed="false"><img src="img/adventure/study-mixed.webp" width="300" height="200" alt="" draggable="false"><span><ruby>教材<rt>きょうざい</rt></ruby>ミックス</span></button>
+        </div>
+        <div class="study-courses" id="courses-vocabulary" role="group" aria-labelledby="tool-vocabulary">
+            <button type="button" class="choice sel" data-lv="A1"><b>A1</b><span class="sub">はじめて</span></button>
+            <button type="button" class="choice" data-lv="A2"><b>A2</b><span class="sub">なれてきた</span></button>
+            <button type="button" class="choice" data-lv="B1"><b>B1</b><span class="sub">じょうず</span></button>
+            <button type="button" class="choice" data-lv="B2"><b>B2</b><span class="sub">すごい</span></button>
+            <button type="button" class="choice" data-lv="C1"><b>C1</b><span class="sub">たつじん</span></button>
+            <button type="button" class="choice" data-lv="C2"><b>C2</b><span class="sub">マスター</span></button>
+        </div>
+        <div class="study-courses" id="courses-conversation" role="group" aria-labelledby="tool-conversation" hidden>
+            <button type="button" class="choice" data-lv="はなし"><b>Koto と Kai</b><span class="sub">ふたりのおしゃべり</span></button>
+            <button type="button" class="choice" data-lv="はなし2"><b>Yo とママ</b><span class="sub"><ruby>親子<rt>おやこ</rt></ruby>の<ruby>会話<rt>かいわ</rt></ruby> 100</span></button>
+            <button type="button" class="choice" data-lv="はなし3"><b>おでかけ</b><span class="sub"><ruby>店<rt>みせ</rt></ruby>・<ruby>電車<rt>でんしゃ</rt></ruby>・レストラン</span></button>
+        </div>
+        <div class="study-courses" id="courses-grammar" role="group" aria-labelledby="tool-grammar" hidden>
+            <button type="button" class="choice" data-lv="ぶんぽう1"><b><ruby>初級<rt>しょきゅう</rt></ruby></b><span class="sub"><ruby>日常<rt>にちじょう</rt></ruby>の<ruby>言<rt>い</rt></ruby>い<ruby>方<rt>かた</rt></ruby></span></button>
+            <button type="button" class="choice" data-lv="ぶんぽう2"><b><ruby>中級<rt>ちゅうきゅう</rt></ruby></b><span class="sub"><ruby>過去形<rt>かこけい</rt></ruby>・<ruby>未来形<rt>みらいけい</rt></ruby>など</span></button>
+            <button type="button" class="choice" data-lv="ぶんぽう3"><b><ruby>上級<rt>じょうきゅう</rt></ruby></b><span class="sub"><ruby>接続法<rt>せつぞくほう</rt></ruby>・<ruby>条件法<rt>じょうけんほう</rt></ruby>など</span></button>
+        </div>
+        <div class="study-courses" id="courses-mixed" role="group" aria-labelledby="tool-mixed" hidden>
+            <button type="button" class="choice" data-lv="abc"><b><ruby>単語<rt>たんご</rt></ruby>ミックス</b><span class="sub">A1〜B1</span></button>
+            <button type="button" class="choice" data-lv="all"><b>すべての<ruby>教材<rt>きょうざい</rt></ruby></b><span class="sub"><ruby>単語<rt>たんご</rt></ruby>・<ruby>会話<rt>かいわ</rt></ruby>・<ruby>文法<rt>ぶんぽう</rt></ruby></span></button>
+        </div>
       </div>
     </section>
     <div class="card" id="grammar-guide" hidden></div>
+    <section class="card hub-direction-card" aria-labelledby="atelier-direction">
+      <h2 class="hub-section-title" id="atelier-direction"><ruby>問題<rt>もんだい</rt></ruby>の<ruby>向<rt>む</rt></ruby>き</h2>
+      <div class="choicegrid" id="dirchoices" role="group" aria-labelledby="atelier-direction">
+        <button type="button" class="choice" data-dir="fj" aria-label="フランス語を見て意味を選ぶ"><span class="direction-sample" aria-hidden="true"><i lang="fr">chat</i> → 🐈</span><ruby>意味<rt>いみ</rt></ruby>を<ruby>選<rt>えら</rt></ruby>ぶ</button>
+        <button type="button" class="choice" data-dir="jf" aria-label="絵を見てフランス語を選ぶ"><span class="direction-sample" aria-hidden="true">🐈 → <i lang="fr">chat</i></span>フランス<ruby>語<rt>ご</rt></ruby>を<ruby>選<rt>えら</rt></ruby>ぶ</button>
+        <button type="button" class="choice sel" data-dir="mix" aria-label="ミックス（両方の向きで遊ぶ）"><span class="direction-sample" aria-hidden="true">🐈 ⇄ <i lang="fr">chat</i></span>ミックス</button>
+      </div>
+    </section>
+    <div class="atelier-bookshelf">
+      <section class="card phrasebook" aria-labelledby="phrasebook-title">
+        <div class="phrasebook-cover">
+          <h2 id="phrasebook-title"><ruby>旅<rt>たび</rt></ruby>のことば<ruby>帳<rt>ちょう</rt></ruby></h2>
+          <img id="phrasebook-lumo" src="img/adventure/lumo/arrival.png" width="128" height="172" alt="">
+        </div>
+        <div class="phrasebook-page">
+          <label for="phrasebook-topic"><ruby>日常<rt>にちじょう</rt></ruby>で<ruby>使<rt>つか</rt></ruby>うテーマ</label>
+          <select id="phrasebook-topic"></select>
+          <div id="phrasebook-sample" hidden></div>
+        </div>
+      </section>
+      <div id="place-recommendations" class="card place-recommendations"></div>
+    </div>
+    <button class="btn ghost small" id="btnrecommended">文法のおすすめから</button>
   </section>
 
   <!-- クイズ -->
@@ -531,7 +558,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 
   <!-- ぶんぽうの よみもの (おとなむけ・かんじあり) -->
   <section class="screen" id="scr-grammar">
-    <div class="title">📖 フランス語文法の地図</div>
+    <h1 class="title guidebook-heading">フランス語文法の地図</h1>
     <div class="subtitle">クイズの前に読む15分 — 初級から上級まで、トピックのつながりがわかる読み物</div>
 
     <div class="gsec">
@@ -998,6 +1025,6 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <script src="travel-discoveries.js?v=73"></script>
 <script src="postcard-workshop.js?v=73"></script>
 <script src="adventure-view.js?v=73"></script>
-<script src="app.js?v=74"></script>
+<script src="app.js?v=75"></script>
 </body>
 </html>

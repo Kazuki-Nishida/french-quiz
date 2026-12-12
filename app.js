@@ -1,5 +1,5 @@
 "use strict";
-const APP_VER = "v74 · Carnet de voyage";
+const APP_VER = "v75 · Carnet de voyage";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
 // The v63 entries form a fixed prefix within each expanded level. Keep this
@@ -415,19 +415,28 @@ function renderProfiles(){
   g.innerHTML = "";
   DB.profiles.forEach((p, idx) => {
     const cur = currentLevelText(p);
+    const place = WorldData.getNode(p.adventure?.currentNodeId);
+    const landscape = place ? place.postcard + '?v=73' : 'img/adventure/paris-welcome-small.webp';
     const el = document.createElement("div");
-    el.className = "pslot";
-    el.innerHTML = '<button type="button" class="profile-play" aria-label="' + esc(p.name + 'で遊ぶ') + '">' +
-      '<span class="pav" aria-hidden="true">' + esc(p.avatar) + '</span><span class="pname">' + esc(p.name) + '</span>' +
-      '<span class="plvl">レベル: ' + lvName(cur.lv) + " " + cur.pct + "%<br>こたえたかず: " + totalAnswered(p) + '</span></button>' +
-      '<button class="pedit" title="なまえと アイコンを かえる" aria-label="' + esc(p.name + 'の名前とアイコンを変える') + '">✎</button>' +
-      '<button class="pdel" title="けす" aria-label="' + esc(p.name + 'のプロフィールを消す') + '">×</button>' +
-      (idx > 0 ? '<button class="pmove ml" title="まえへ" aria-label="' + esc(p.name + 'を前へ移す') + '">◀</button>' : '') +
-      (idx < DB.profiles.length - 1 ? '<button class="pmove mr" title="うしろへ" aria-label="' + esc(p.name + 'を後ろへ移す') + '">▶</button>' : '');
+    el.className = "pslot profile-ticket";
+    el.innerHTML = '<button type="button" class="profile-play" aria-label="' + esc(p.name + 'で遊ぶ') + '" aria-describedby="profile-facts-' + idx + '">' +
+      '<span class="profile-landmark" aria-hidden="true"><img src="' + esc(landscape) + '" alt="" width="96" height="128" decoding="async"><span class="pav">' + esc(p.avatar) + '</span></span>' +
+      '<span class="profile-ticket-main"><strong class="pname">' + esc(p.name) + '</strong><span id="profile-facts-' + idx + '">' +
+      (place ? '<span class="profile-ticket-place">' + UIJa.ruby(place.name, place.reading) + '</span>' : '') +
+      '<span class="plvl">' + esc(lvName(cur.lv)) + ' · ' + cur.pct + '%</span><span class="plvl">' + UIJa.ruby('答えた数', 'こたえたかず') + ' ' + totalAnswered(p) + '</span></span></span></button>' +
+      '<details class="profile-tools"><summary aria-label="' + esc(p.name + 'のプロフィール設定') + '"><span aria-hidden="true">···</span></summary><div class="profile-tool-list">' +
+      '<button type="button" class="pedit" aria-label="' + esc(p.name + 'の名前とアイコンを変える') + '">' + UIJa.ruby('編集', 'へんしゅう') + '</button>' +
+      (idx > 0 ? '<button type="button" class="pmove ml" aria-label="' + esc(p.name + 'を前へ移す') + '">← ' + UIJa.ruby('前へ', 'まえへ') + '</button>' : '') +
+      (idx < DB.profiles.length - 1 ? '<button type="button" class="pmove mr" aria-label="' + esc(p.name + 'を後ろへ移す') + '">' + UIJa.ruby('後ろへ', 'うしろへ') + ' →</button>' : '') +
+      '<button type="button" class="pdel" aria-label="' + esc(p.name + 'のプロフィールを消す') + '">' + UIJa.ruby('消す', 'けす') + '</button></div></details>';
+    el.querySelector('.profile-tools').addEventListener('click', ev => ev.stopPropagation());
     // ならびかえ: ◀▶ボタン
     const swap = (i, j) => {
       [DB.profiles[i], DB.profiles[j]] = [DB.profiles[j], DB.profiles[i]];
       save(); renderProfiles();
+      const tools = g.children[j].querySelector('.profile-tools');
+      tools.open = true;
+      tools.querySelector('summary').focus();
     };
     const ml = el.querySelector(".ml"), mr = el.querySelector(".mr");
     if(ml) ml.addEventListener("click", ev => { ev.stopPropagation(); swap(idx, idx - 1); });
@@ -482,7 +491,8 @@ function renderProfiles(){
     const add = document.createElement("button");
     add.type = "button";
     add.className = "pslot empty";
-    add.innerHTML = '<span class="profile-plus" aria-hidden="true">＋</span><span class="pname">あたらしく つくる</span>';
+    add.innerHTML = '<img class="profile-kit" src="img/adventure/travel-kit.webp" alt="" width="112" height="78"><span class="pname">' +
+      UIJa.ruby('旅人を追加', 'たびびとをついか') + '</span><span class="profile-plus" aria-hidden="true">＋</span>';
     add.addEventListener("click", () => {
       editingId = null;
       document.getElementById("pformtitle").textContent = "あたらしい おともだち";
@@ -491,6 +501,7 @@ function renderProfiles(){
       buildAvpick();
       document.getElementById("nameinput").value = "";
       UIJa.apply(document.getElementById('newpform'));
+      document.getElementById("nameinput").focus();
     });
     g.appendChild(add);
   }
@@ -551,6 +562,13 @@ function renderHome(){
   const p = prof(); if(!p) return;
   document.getElementById('home-xp-total').textContent = p.xp.toLocaleString('ja-JP');
   const a = Adventure.ensure(p);
+  const homePlace = a && WorldData.getNode(a.currentNodeId);
+  const ticketPicture = document.getElementById('home-ticket-picture');
+  const equipped = a && WorldData.getVehicle(a.vehicleId);
+  ticketPicture.src = equipped ? equipped.mountedAsset + '?v=73' : 'img/adventure/travel-kit.webp';
+  document.getElementById('home-ticket-place').innerHTML = homePlace
+    ? UIJa.ruby('現在地', 'げんざいち') + ' · ' + UIJa.ruby(homePlace.name, homePlace.reading)
+    : '';
   AdventureView.renderHomePreview(document.getElementById('home-journey-visual'), p, {
     onFinaleDetails:showFinaleDetails,
     onJournal:tab=>showJournal(tab),
@@ -684,17 +702,32 @@ document.getElementById("btnstats").addEventListener("click", () => { renderStat
 /* ================= クイズせってい ================= */
 const defaultSetup = { dir:"mix", lv:"A1", unitId:null, recommendationId:null };
 let setup = { ...defaultSetup };
+const recentToolCourses = new Map();
+function markSetupChoice(button, selected){
+  button.classList.toggle('sel', selected);
+  button.setAttribute('aria-pressed', String(selected));
+}
+document.querySelectorAll('#scr-setup .study-tool').forEach(button => {
+  const courses = document.getElementById(button.getAttribute('aria-controls'));
+  button.addEventListener('click', () => {
+    if(!courses.hidden) return;
+    const previous = recentToolCourses.get(courses.id);
+    if(!previous) { courses.querySelector('.choice').click(); return; }
+    Object.assign(setup, previous);
+    renderSetup();
+    readyGesture('correct', 'hop');
+  });
+});
 document.querySelectorAll("#dirchoices .choice").forEach(b => {
   b.addEventListener("click", () => {
-    document.querySelectorAll("#dirchoices .choice").forEach(x => x.classList.remove("sel"));
-    b.classList.add("sel"); setup.dir = b.dataset.dir;
+    setup.dir = b.dataset.dir;
+    document.querySelectorAll("#dirchoices .choice").forEach(x => markSetupChoice(x, x === b));
     readyGesture('look-left', 'look');
   });
 });
 document.querySelectorAll("#lvchoices .choice").forEach(b => {
   b.addEventListener("click", () => {
-    document.querySelectorAll("#lvchoices .choice").forEach(x => x.classList.remove("sel"));
-    b.classList.add("sel"); setup.lv = b.dataset.lv;
+    setup.lv = b.dataset.lv;
     setup.unitId = null;
     setup.recommendationId = null;
     renderSetup();
@@ -1401,6 +1434,7 @@ document.getElementById('recover-export').addEventListener('click', exportRecord
 document.getElementById('recover-original-export')?.addEventListener('click', exportOriginalRecords);
 function resetSetupForProfile(p){
   setup = { ...defaultSetup };
+  recentToolCourses.clear();
   if(ProfileStore.guideAvailable(p)){
     const unit = StudyGuide.getUnit(p.studyGuide.lastGrammarUnitId);
     if(unit){
@@ -1537,6 +1571,10 @@ function renderRecommendations(p){
   const place=state && WorldData.getNode(state.activeLeg?.to || state.currentNodeId);
   panel.innerHTML=''; panel.hidden=!place;
   if(!place) return;
+  const picture=document.createElement('img');
+  picture.className='atelier-place-art'; picture.src=place.postcard + '?v=73';
+  picture.alt=''; picture.loading='lazy'; picture.width=1200; picture.height=400;
+  panel.appendChild(picture);
   const h=document.createElement('h2');
   h.innerHTML=UIJa.ruby(place.name,place.reading)+'で'+UIJa.ruby('学','まな')+'ぶなら'; panel.appendChild(h);
   const caption=document.createElement('p'); caption.className='study-context';
@@ -1647,8 +1685,16 @@ function renderPhrasebook(){
 function renderSetup(){
   const p = prof(); if(!p) return;
   const a = Adventure.ensure(p);
-  document.querySelectorAll('#lvchoices .choice').forEach(b => b.classList.toggle('sel',b.dataset.lv === setup.lv));
-  document.querySelectorAll('#dirchoices .choice').forEach(b => b.classList.toggle('sel',b.dataset.dir === setup.dir));
+  document.querySelectorAll('#lvchoices .choice').forEach(b => markSetupChoice(b, b.dataset.lv === setup.lv));
+  document.querySelectorAll('#dirchoices .choice').forEach(b => markSetupChoice(b, b.dataset.dir === setup.dir));
+  document.querySelectorAll('#scr-setup .study-tool').forEach(button => {
+    const courses = document.getElementById(button.getAttribute('aria-controls'));
+    courses.hidden = !courses.querySelector('.sel');
+    button.setAttribute('aria-pressed', String(!courses.hidden));
+    if(!courses.hidden) recentToolCourses.set(courses.id, {
+      lv: setup.lv, unitId: setup.unitId, recommendationId: setup.recommendationId
+    });
+  });
   document.getElementById('setup-journey').innerHTML = journeyText(p);
   renderRecommendations(p);
   renderPhrasebook();

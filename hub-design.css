@@ -1,7 +1,11 @@
 /* Travel notebook surfaces. Hub layout and the quiz palette are scoped
    separately so the compact question layout keeps its existing dimensions. */
-body:has(:is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,#scr-stats).on){
-  background:radial-gradient(ellipse at 10% 0,#fffdf7 0,transparent 55%),linear-gradient(150deg,#f4f8fb,#eaf1f7);
+body:has(:is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,#scr-stats,#scr-grammar).on){
+  background-color:#f6ead1;
+  background-image:url("img/adventure/travel-atlas.webp");
+  background-position:center top;
+  background-size:100% auto;
+  background-repeat:repeat-y;
 }
 #app:has(> :is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,#scr-stats).on){max-width:1080px;padding:22px 24px 64px}
 #app:has(> :is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,#scr-stats).on)>#topbar{margin-bottom:18px}
@@ -256,7 +260,6 @@ body:has(:is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,
 
 /* Profiles, review, and records use the same paper and control vocabulary. */
 /* Opening spread: the illustration and the profile controls share a baseline. */
-body:has(#scr-profile.on){background:linear-gradient(145deg,#fffaf2,#f4f3ec 55%,#e8f0f3)}
 #app:has(> #scr-profile.on)>#topbar{display:none}
 #scr-profile.on{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:clamp(20px,3vw,38px);align-items:start;margin:clamp(8px,3.8vw,48px) auto 0}
 .profile-cover{margin:0;min-width:0;overflow:hidden;border:1px solid #d5c6ad;border-radius:18px;background:#fffcf4;box-shadow:0 10px 24px #4e443915}
@@ -782,3 +785,30 @@ html:has(#scr-quiz.on){scrollbar-gutter:stable}
 }
 @keyframes av-detour-lift{0%{transform:translateY(4px) rotate(-8deg)}50%{transform:translateY(-3px) rotate(5deg)}100%{transform:none}}
 @keyframes av-detour-imprint{0%{transform:scale(1.16) rotate(9deg)}62%{transform:scale(.94) rotate(-4deg)}100%{transform:none}}
+
+/* Illustrated covers for the books reached from the traveler's home. */
+#scr-stock .study-companion-title, #scr-stats .study-companion-title, #scr-grammar .guidebook-heading {
+  position:relative; isolation:isolate; display:flex; align-items:center;
+  min-height:clamp(82px,10vw,112px); padding:12px clamp(14px,3vw,26px);
+  border:1px solid #ac9771; border-inline-start:6px double #ab8960;
+  border-radius:4px 16px 16px 4px; background:#fff8e9; color:#274854;
+  box-shadow:0 3px 0 #c6b89a; text-align:start;
+}
+#scr-stock .study-companion-title::after, #scr-stats .study-companion-title::after, #scr-grammar .guidebook-heading::after {
+  content:""; flex:none; margin-inline-start:auto; width:clamp(55px,14vw,116px); height:clamp(46px,10vw,80px);
+  background:center / contain no-repeat; transform:rotate(5deg); pointer-events:none;
+}
+#scr-stock .study-companion-title::after{background-image:url("img/adventure/travel-kit.webp")}
+#scr-stats .study-companion-title::after{background-image:url("img/adventure/study-mixed.webp")}
+#scr-grammar .guidebook-heading::after{background-image:url("img/adventure/study-grammar.webp")}
+#scr-grammar .guidebook-heading{gap:10px;font-size:clamp(21px,4vw,32px);line-height:1.55}
+#scr-stock .stockempty,#scr-stats>.card,#scr-grammar .gsec{background:#fffdf6;border-color:#d6cab2}
+#scr-stats .statbar>div{background:linear-gradient(90deg,#34697b,#73a89e)}
+@media(max-width:600px){
+  body:has(:is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,#scr-stats,#scr-grammar).on){
+    background-image:linear-gradient(#fff7e767,#fff7e767),url("img/adventure/travel-atlas.webp");
+    background-size:auto, max(100%,560px) auto;
+  }
+  #scr-grammar .gtbl{display:block;max-width:100%;overflow-x:auto}
+  #scr-grammar .gsec{overflow-wrap:anywhere}
+}

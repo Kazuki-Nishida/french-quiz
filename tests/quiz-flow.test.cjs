@@ -11,8 +11,10 @@ const WorldData = require("../world-data.js");
 const ProfileStore = require("../profile-store.js");
 const StudyGuide = require("../study-guide.js");
 const curriculum = require("../words.js");
-const directionButtons = readFileSync(join(__dirname, "../index.html"), "utf8")
-  .match(/<button\b[^>]*\bdata-dir="[^"]+"[^>]*>/g);
+const page = readFileSync(join(__dirname, "../index.html"), "utf8");
+const directionButtons = page.match(/<button\b[^>]*\bdata-dir="[^"]+"[^>]*>/g);
+const studyTools = [...page.matchAll(/<button type="button" id="(tool-[^"]+)" class="study-tool" aria-controls="([^"]+)"/g)];
+const studyPanels = [...page.matchAll(/<div class="study-courses" id="([^"]+)"[^>]*>([\s\S]+?)<\/div>/g)];
 const KEY = "frquiz-v1";
 const json = value => JSON.parse(JSON.stringify(value));
 let nextHarness = 0;
@@ -43,7 +45,7 @@ class Element {
   querySelector(selector) {
     const child = this.querySelectorAll(selector)[0];
     if (child) return child;
-    if (selector === '.reveal' || selector === '.ospeak') return null;
+    if (selector === '.reveal' || selector === '.ospeak' || selector === '.sel') return null;
     this.selectorNodes ||= new Map();
     if (!this.selectorNodes.has(selector)) {
       const child = new Element("button"); child.ownerDocument = this.ownerDocument;
@@ -110,12 +112,28 @@ function harness(initial, options = {}) {
     querySelectorAll(selector) {
       if (selector === "#opts .opt") return this.getElementById("opts").querySelectorAll('.opt');
       if (selector === "#dirchoices .choice") return this.getElementById("dirchoices").children;
+      if (selector === "#scr-setup .study-tool") return this.getElementById('lvchoices').querySelectorAll('.study-tool');
+      if (selector === "#lvchoices .choice") return this.getElementById('lvchoices').querySelectorAll('.choice');
       if (selector === ".confetti") return this.body.querySelectorAll(selector);
       return [];
     },
     addEventListener(type, callback) { (this.listeners[type] ||= []).push(callback); }
   };
   document.body.ownerDocument = document;
+  const toolShelf = document.getElementById('lvchoices');
+  for (const [, id, panelId] of studyTools) {
+    const tool = document.createElement('button');
+    tool.id = id; tool.className = 'study-tool'; tool.setAttribute('aria-controls', panelId);
+    elements.set(id, tool); toolShelf.appendChild(tool);
+  }
+  for (const [, id, contents] of studyPanels) {
+    const panel = document.getElementById(id);
+    toolShelf.appendChild(panel);
+    for (const [, cls, lv] of contents.matchAll(/<button[^>]*class="([^"]+)" data-lv="([^"]+)"/g)) {
+      const option = document.createElement('button');
+      option.className = cls; option.dataset.lv = lv; panel.appendChild(option);
+    }
+  }
   for (const tag of directionButtons) {
     const button = document.createElement('button');
     button.className = tag.match(/\bclass="([^"]+)"/)[1];
@@ -1770,6 +1788,60 @@ test('a ten-question result retains the completed route and counts retries and s
   h.finish();
   assert.equal(reports.at(-1).kind, 'preview');
   assert.equal(h.inspect('prof().adventure.currentNodeId'), 'eiffel');
+});
+
+test('illustrated tools switch between real courses, remember the level and keep the question direction independent', () => {
+  const h = harness();
+  h.run("go('scr-setup')");
+  const tools = h.document.querySelectorAll('#scr-setup .study-tool');
+  const directions = h.document.querySelectorAll('#dirchoices .choice');
+  function choose(kind) { h.document.getElementById('tool-' + kind).click(); }
+  function active(kind, level) {
+    assert.equal(h.inspect('setup.lv'), level);
+    for (const button of tools) {
+      const selected = button.id === 'tool-' + kind;
+      assert.equal(button.getAttribute('aria-pressed'), String(selected));
+      const panel = h.document.getElementById(button.getAttribute('aria-controls'));
+      assert.equal(panel.hidden, !selected);
+      if (selected) assert.equal(panel.querySelector('.sel').dataset.lv, level);
+    }
+  }
+  assert.equal(tools.length, 4);
+  assert.match(page, /<button[^>]*\bdata-dir="mix"[^>]*aria-label="ミックス（両方の向きで遊ぶ）"[^>]*>[\s\S]*?<\/span>ミックス<\/button>/);
+  assert.match(page, /id="tool-mixed"[^>]+>[\s\S]*?<span><ruby>教材<rt>きょうざい<\/rt><\/ruby>ミックス<\/span><\/button>/);
+  active('vocabulary', 'A1');
+  const courses = h.document.querySelectorAll('#lvchoices .choice');
+  courses.find(option => option.dataset.lv === 'C2').click();
+  directions.find(option => option.dataset.dir === 'jf').click();
+  choose('conversation'); active('conversation', 'はなし');
+  choose('grammar'); active('grammar', 'ぶんぽう1');
+  choose('mixed'); active('mixed', 'abc');
+  assert.equal(h.inspect('setup.dir'), 'jf');
+  directions.find(option => option.dataset.dir === 'mix').click();
+  active('mixed', 'abc');
+  choose('vocabulary'); active('vocabulary', 'C2');
+  assert.equal(h.inspect('setup.dir'), 'mix');
+  const saved = h.state().db;
+  h.run('resetSetupForProfile(prof()); renderSetup()');
+  active('vocabulary', 'A1');
+  choose('grammar'); choose('vocabulary'); active('vocabulary', 'A1');
+  assert.deepEqual(h.state().db, saved);
+});
+
+test('external topics and units select their illustrated group and survive a detour to another tool', () => {
+  const h = harness();
+  h.run("selectRecommendation('carnet-where')");
+  const selected = h.inspect('setup');
+  assert.equal(h.document.getElementById('tool-vocabulary').getAttribute('aria-pressed'), 'true');
+  h.run("selectUnit(StudyGuide.forLevel('ぶんぽう2')[0])");
+  const unitId = h.inspect('setup.unitId');
+  assert.equal(h.document.getElementById('tool-grammar').getAttribute('aria-pressed'), 'true');
+  h.document.getElementById('tool-vocabulary').click();
+  assert.deepEqual(h.inspect('setup'), selected);
+  h.document.getElementById('tool-grammar').click();
+  assert.equal(h.inspect('setup.unitId'), unitId);
+  h.document.getElementById('btnstart').click();
+  assert.equal(h.inspect('quiz.settings.unitId'), unitId);
 });
 
 test('the nine phrasebook choices start full rounds in the advertised curriculum category', () => {
