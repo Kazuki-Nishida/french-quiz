@@ -1,5 +1,5 @@
 "use strict";
-const APP_VER = "v97 · Carnet de voyage";
+const APP_VER = "v98 · Carnet de voyage";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
 const MAX_PROFILES = 6;
@@ -383,7 +383,7 @@ function sndStep(step){
 }
 
 /* ================= がめん いどう ================= */
-const SCREENS = ["scr-profile","scr-opening","scr-home","scr-map","scr-journal","scr-setup","scr-quiz","scr-result","scr-stock","scr-stats","scr-tutorial","scr-grammar"];
+const SCREENS = ["scr-profile","scr-opening","scr-home","scr-map","scr-journal","scr-setup","scr-quiz","scr-result","scr-stock","scr-stats","scr-tutorial","scr-grammar","scr-chat"];
 let current = "scr-profile";
 function go(id){
   if(hintDialog.open) hintDialog.close();
@@ -877,6 +877,26 @@ openingScreen.addEventListener("keydown", event => {
 const storyBook = StoryBook.create({
   document, speak: speakText, stop: clearTransientEffects, sound: () => DB.settings.sound,
   home() { renderHome(); go("scr-home"); }
+});
+const lumoChat = LumoChat.create({
+  document, topics:LumoTopics, shuffle, format:StoryBook.format, frenchHTML,
+  active:() => current === 'scr-chat', top:() => window.scrollTo(0,0),
+  stop:clearTransientEffects, speak:speakText, gesture:guideGesture,
+  picture:id => WorldData.getNode(id)?.postcard,
+});
+// Keep one entrance, in keyboard order next to the journey on a narrow home.
+const chatWidth = window.matchMedia('(max-width:899px)');
+function positionChatEntry(){
+  const slot = document.getElementById(chatWidth.matches ? 'chat-mobile-slot' : 'chat-side-slot');
+  slot.appendChild(document.getElementById('btnchat'));
+}
+chatWidth.addEventListener?.('change',positionChatEntry);
+positionChatEntry();
+document.getElementById('btnchat').addEventListener('click', () => {
+  const p = prof();
+  if(current !== 'scr-home' || !p) return;
+  go('scr-chat');
+  lumoChat.open(p, DB.settings.sound, richEffects());
 });
 function showStoryShelf(){
   const p = prof();

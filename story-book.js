@@ -211,5 +211,5 @@
       }
     };
   }
-  return { books, create };
+  return { books, create, format };
 });

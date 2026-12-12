@@ -1,6 +1,6 @@
 /* Travel notebook surfaces. Hub layout and the quiz palette are scoped
    separately so the compact question layout keeps its existing dimensions. */
-body:has(:is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,#scr-stats,#scr-grammar).on){
+body:has(:is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,#scr-stats,#scr-grammar,#scr-chat).on){
   --travel-paper:#f3e8d2;
   --travel-rule:#cdbfa4;
   --atlas-width:max(100vw,480px);
@@ -13,7 +13,7 @@ body:has(:is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,
 }
 #app:has(> :is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,#scr-stats).on){max-width:1080px;padding:22px 24px 64px}
 #app:has(> :is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,#scr-stats).on)>#topbar{margin-bottom:18px}
-#app:has(> :is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,#scr-stats,#scr-grammar).on)>#topbar :is(.who,.backbtn){min-height:44px;color:#294951;background:#f5ebd8;border:1px solid var(--travel-rule);box-shadow:none}
+#app:has(> :is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,#scr-stats,#scr-grammar,#scr-chat).on)>#topbar :is(.who,.backbtn){min-height:44px;color:#294951;background:#f5ebd8;border:1px solid var(--travel-rule);box-shadow:none}
 
 :is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,#scr-stats){
   --hub-ink:#20394f;--hub-blue:#2f658c;--hub-coral:#c45f4a;--hub-muted:#536772;--hub-line:var(--travel-rule);--hub-paper:var(--travel-paper);

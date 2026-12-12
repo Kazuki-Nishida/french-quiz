@@ -265,7 +265,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <link rel="stylesheet" href="adventure.css?v=97">
 <link rel="stylesheet" href="learning-ui.css?v=97">
 <link rel="stylesheet" href="play-feedback.css?v=59">
-<link rel="stylesheet" href="hub-design.css?v=97">
+<link rel="stylesheet" href="hub-design.css?v=98">
 <link rel="stylesheet" href="grammar-reader.css?v=97">
 <link rel="stylesheet" href="postcard-workshop.css?v=88">
 <link rel="stylesheet" href="profile-lobby.css?v=94">
@@ -274,6 +274,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <link rel="stylesheet" href="route-track.css?v=83">
 <link rel="stylesheet" href="travel-party.css?v=90">
 <link rel="stylesheet" href="story-book.css?v=93">
+<link rel="stylesheet" href="lumo-chat.css?v=98">
 </head>
 <body>
 <div id="app">
@@ -382,6 +383,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
       <div class="hub-home-journey">
         <p id="home-journey-status"></p>
         <div id="home-journey-visual"></div>
+        <div id="chat-mobile-slot"></div>
       </div>
       <nav class="home-journey-actions hub-home-nav" aria-label="旅の地図と図鑑">
         <button type="button" class="home-atlas-action" id="btnmap">
@@ -407,6 +409,13 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
     </div>
     <div class="journey-migration card" id="journey-migration" hidden><p id="journey-migration-text"></p><button class="btn ghost small" id="dismiss-migration">わかった</button></div>
     <div class="hub-home-side">
+    <div id="chat-side-slot">
+    <button type="button" id="btnchat">
+      <span class="chat-sign" aria-hidden="true"><img src="img/adventure/study-conversation.webp" width="480" height="320" alt=""></span>
+      <span>ルモとおしゃべり<small><ruby>返事<rt>へんじ</rt></ruby>をしたり、<ruby>質問<rt>しつもん</rt></ruby>したり</small></span>
+      <span aria-hidden="true">›</span>
+    </button>
+    </div>
     <button type="button" id="btntut">
       <img src="img/adventure/story-balloon.webp" width="622" height="412" alt="">
       <span>ルモのおはなし<small><ruby>選<rt>えら</rt></ruby>んで<ruby>進<rt>すす</rt></ruby>む３つの<ruby>冒険<rt>ぼうけん</rt></ruby>・<ruby>遊<rt>あそ</rt></ruby>び<ruby>方<rt>かた</rt></ruby></small></span>
@@ -595,6 +604,52 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
       <div id="place-recommendations" class="card place-recommendations"></div>
     </div>
     <button class="btn ghost small" id="btnrecommended">文法のおすすめから</button>
+  </section>
+
+  <section class="screen" id="scr-chat" data-ui-ja-skip aria-labelledby="chat-title">
+    <header class="chat-toolbar">
+      <h1 id="chat-title">ルモとおしゃべり</h1>
+      <button type="button" id="chat-auto" aria-pressed="true"></button>
+      <button type="button" id="chat-menu" aria-controls="chat-library" aria-expanded="false"></button>
+    </header>
+    <section id="chat-library" hidden aria-label="話題を選ぶ">
+      <div id="chat-direction" role="group" aria-label="どちらから話すか">
+        <button type="button" id="chat-receive">ルモから</button>
+        <button type="button" id="chat-initiate">きみから<ruby>質問<rt>しつもん</rt></ruby></button>
+      </div>
+      <div id="chat-themes" role="group" aria-label="テーマ"></div>
+      <div id="chat-topics"></div>
+    </section>
+    <div id="chat-table">
+      <div class="chat-left">
+        <div class="chat-view">
+          <img id="chat-scene" alt="">
+          <h2 id="chat-topic"></h2>
+          <button type="button" id="chat-character" aria-label="ルモの声をもう一度聞く">
+            <img id="chat-lumo" width="128" height="172" src="img/adventure/lumo/idle.png" alt="">
+          </button>
+          <img class="chat-cups" src="img/adventure/study-conversation.webp" alt="">
+        </div>
+        <div class="chat-message">
+          <span class="chat-signature">ルモ</span>
+          <div id="chat-line" role="status" aria-atomic="true" tabindex="-1"></div>
+          <button type="button" class="chat-play" id="chat-play" aria-label="ルモのセリフを聞く"></button>
+        </div>
+      </div>
+      <div class="chat-right">
+        <div id="chat-last" hidden></div>
+        <div id="chat-prompt"></div>
+        <div id="chat-replies"></div>
+        <div class="chat-controls">
+          <button type="button" id="chat-undo">ひとつ<ruby>戻<rt>もど</rt></ruby>る</button>
+          <button type="button" id="chat-next"></button>
+        </div>
+      </div>
+      <details id="chat-log" hidden>
+        <summary>ここまでの<ruby>会話<rt>かいわ</rt></ruby>を<ruby>聞<rt>き</rt></ruby>きなおす</summary>
+        <div id="chat-transcript"></div>
+      </details>
+    </div>
   </section>
 
   <!-- クイズ -->
@@ -885,9 +940,11 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <script src="travel-discoveries.js?v=73"></script>
 <script src="postcard-workshop.js?v=88"></script>
 <script src="adventure-view.js?v=90"></script>
-<script src="story-book.js?v=93"></script>
+<script src="story-book.js?v=98"></script>
+<script src="lumo-topics.js?v=98"></script>
+<script src="lumo-chat.js?v=98"></script>
 <script src="grammar-lessons.js?v=97"></script>
 <script src="grammar-reader.js?v=97"></script>
-<script src="app.js?v=97"></script>
+<script src="app.js?v=98"></script>
 </body>
 </html>

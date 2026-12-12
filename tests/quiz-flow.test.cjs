@@ -215,6 +215,7 @@ function harness(initial, options = {}) {
   const context = vm.createContext({
     ...curriculum, Adventure, WorldData, ProfileStore, StudyGuide, VerbPractice, NumberPractice, PostcardWorkshop, TravelParty, document, localStorage,
     StoryBook: require('../story-book.js'),
+    LumoChat: require('../lumo-chat.js'), LumoTopics: require('../lumo-topics.js'),
     GrammarReader: require('../grammar-reader.js'), GrammarLessons: require('../grammar-lessons.js'),
     UIJa: { apply() {}, ruby: (base, reading) => `<ruby>${base}<rt>${reading}</rt></ruby>`, level: value => value },
     AdventureView: { renderMap() {}, renderScene() {}, renderResult() {}, renderRoundTravel() {}, renderJournal() {}, renderHomePreview() {}, renderNextStep() {}, reactLumo() {} },
@@ -274,6 +275,115 @@ function harness(initial, options = {}) {
 function frenchVoice(name, lang = 'fr-FR', extras = {}) {
   return { name, lang, voiceURI: name, localService: true, ...extras };
 }
+
+test('café replies, spoken previews, side questions, transcript and undo preserve the quiz and travel records', () => {
+  const h = harness(), el = id => h.document.getElementById(id);
+  h.run("renderHome();go('scr-home')");
+  const initial = h.inspect('DB'), raw = h.storage.raw, writes = h.storage.writes;
+  const fruit = h.context.LumoTopics.snacks[0], france = h.context.LumoTopics.voyages[0];
+  const option = (i,j=0) => el('chat-replies').children[i].children[j];
+  el('btnchat').click();
+  assert.equal(h.inspect('current'),'scr-chat');
+  assert.equal(h.speech.at(-1),fruit.open[0]);
+  assert.equal(el('chat-replies').children.length,3);
+  assert.ok(el('chat-undo').hidden);
+  const stale = option(1);
+  option(0,1).click();
+  assert.equal(h.speech.at(-1),fruit.branches[0][0][0]);
+  assert.ok(el('chat-line').innerHTML.includes(fruit.open[0].replace(' ?', '\u202f?')));
+  option(0).click();
+  stale.click();
+  assert.equal(h.speech.at(-1),fruit.branches[0][1][0]);
+  option(2).click();
+  assert.equal(h.speech.at(-1),fruit.ask[1][0]);
+  assert.equal(el('chat-replies').children.length,2);
+  el('chat-prompt').children[0].click();
+  assert.equal(h.speech.at(-1),fruit.branches[0][1][0]);
+  option(0).click();
+  assert.equal(h.speech.at(-1),fruit.branches[0][2][0][1][0]);
+  assert.equal(el('chat-transcript').children.length,7);
+  el('chat-transcript').children[1].click();
+  assert.equal(h.speech.at(-1),fruit.branches[0][0][0]);
+  el('chat-undo').click();
+  option(1).click();
+  assert.equal(h.speech.at(-1),fruit.branches[0][2][1][1][0]);
+  option(0).click();
+  assert.equal(h.speech.at(-1),france.ask[1][0]);
+  assert.equal(el('chat-scene').src,WorldData.getNode('marseille').postcard);
+  assert.equal(el('chat-transcript').children.length,3);
+  el('chat-transcript').children[2].click();
+  assert.equal(h.speech.at(-1),france.open[0]);
+  option(0).click();
+  assert.equal(el('chat-scene').src,WorldData.getNode('eiffel').postcard);
+  el('btnback').click();
+  assert.equal(h.inspect('current'),'scr-home');
+  assert.deepEqual(h.inspect('DB'),initial);
+  assert.equal(h.storage.raw,raw);
+  assert.equal(h.storage.writes,writes);
+  el('btntut').click();
+  assert.equal(h.inspect('current'),'scr-tutorial');
+});
+
+test('topic picker returns to the pending turn and can start with the child, with manual playback while muted', () => {
+  const h = harness(), el = id => h.document.getElementById(id);
+  h.run("DB.settings.sound=false;renderHome();go('scr-home')");
+  el('btnchat').click();
+  assert.equal(el('chat-auto').getAttribute('aria-pressed'),'false');
+  assert.equal(h.speech.length,0);
+  const previous = el('chat-line').innerHTML;
+  el('chat-menu').click();
+  assert.ok(el('chat-table').hidden);
+  assert.equal(el('chat-topics').children.length,12);
+  el('chat-themes').children[2].click();
+  el('chat-menu').click();
+  assert.equal(el('chat-line').innerHTML,previous);
+  el('chat-menu').click();
+  el('chat-initiate').click();
+  el('chat-themes').children[1].click();
+  const topics = h.context.LumoTopics.voyages;
+  const caen = topics.find(t => t.id==='caen');
+  const selected = el('chat-topics').children[topics.indexOf(caen)];
+  assert.ok(selected.innerHTML.replaceAll('\u202f',' ').includes(caen.ask[0][0]));
+  selected.click();
+  assert.equal(h.speech.length,0);
+  assert.equal(el('chat-scene').src,WorldData.getNode('caen').postcard);
+  assert.ok(el('chat-line').innerHTML.includes('CHU'));
+  el('chat-play').click();
+  assert.equal(h.speech.at(-1),caen.ask[1][0]);
+  el('chat-auto').click();
+  el('chat-replies').children[0].children[0].click();
+  assert.equal(h.speech.at(-1),caen.branches[0][1][0]);
+  assert.ok(el('chat-scene').classList.contains('castle-side'));
+  const count = h.speech.length;
+  el('chat-auto').click();
+  el('chat-undo').click();
+  assert.equal(h.speech.length,count);
+  assert.ok(!el('chat-scene').classList.contains('castle-side'));
+  assert.equal(h.inspect('DB.settings.sound'),false);
+});
+
+test('automatic conversations cover all 48 without repetition and stay separate for each traveler', () => {
+  const h = harness(JSON.stringify({profiles:[legacyProfile(1),legacyProfile(2)],active:1}));
+  const el = id => h.document.getElementById(id);
+  h.run("renderHome();go('scr-home')");
+  el('btnchat').click();
+  const seen = new Set(), first = el('chat-topic').innerHTML;
+  for(let i=0;i<48;i++){
+    const title = el('chat-topic').innerHTML;
+    assert.ok(!seen.has(title));
+    seen.add(title);
+    el('chat-next').click();
+    assert.notEqual(el('chat-topic').innerHTML,title);
+  }
+  assert.equal(seen.size,48);
+  el('whochip').click();
+  assert.equal(h.inspect('current'),'scr-profile');
+  h.run("DB.active=2;renderHome();go('scr-home')");
+  el('btnchat').click();
+  assert.equal(el('chat-topic').innerHTML,first);
+  assert.ok(el('chat-log').hidden);
+  assert.equal(h.inspect('prof().xp'),0);
+});
 
 test('the v63 badge migration uses exactly the original level keys, including completed laps', () => {
   const baseline = [
