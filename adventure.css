@@ -98,7 +98,91 @@ body{background:radial-gradient(ellipse at 15% 0,#fff9eb 0,transparent 55%),line
 .av-result-tag{position:absolute;top:16px;left:17px;background:#fffaf0e0;border-radius:3px;padding:6px 8px;font:9px Georgia,serif;letter-spacing:.16em;color:#55745f}
 .av-result-copy{padding:21px 22px;text-align:left}.av-result-copy h3{font-size:23px;line-height:1.85;margin:6px 0 4px}.av-result-copy>p:not(.av-eyebrow){font-size:13px;color:#677d66;line-height:2}
 .av-earned{display:flex;align-items:baseline;gap:9px;border-top:1px solid #e6e8d8;margin-top:15px;padding-top:12px}.av-earned strong{font-family:Georgia,serif;font-size:33px;color:#2c745f;font-weight:500}.av-earned span{font-size:12px;line-height:1.9;color:#4d6955}
-.av-result-next{margin-top:8px!important}
+/* The route dial shares the first result card with XP and the next-round button. */
+.av-round-distance{
+  --av-dial-blue:#366682;
+  --av-dial-coral:#ab513b;
+  display:grid;
+  grid-template-columns:clamp(64px,12vw,80px) minmax(0,1fr);
+  gap:4px 15px;
+  align-items:center;
+  padding:12px 15px;
+  margin:12px auto 0;
+  max-width:32rem;
+  border:1px solid #cddce3;
+  border-radius:14px;
+  color:#25465e;
+  background:#f4f8fa;
+  text-align:left;
+}
+.av-distance-ring{
+  position:relative;
+  grid-row:1;
+  aspect-ratio:1;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background:#fffdf9;
+  font-variant-numeric:tabular-nums;
+}
+.av-distance-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.av-distance-ring circle{fill:none;stroke-width:6}
+.av-dial-track{stroke:#dbe5e9}
+.av-dial-prior{stroke:var(--av-dial-blue)}
+.av-dial-fill{stroke:var(--av-dial-coral)}
+.av-dial-reading{display:grid;justify-items:center;gap:2px;line-height:1;color:#465f70}
+.av-dial-reading>span{font-size:12px;font-weight:650;white-space:nowrap}
+.av-dial-reading b{font-size:clamp(19px,4vw,25px);color:#25465e}
+.av-dial-reading small{font-size:9px;line-height:1.55}
+.av-distance-copy{min-width:0}
+.av-round-distance :is(p,h3){margin:0}
+.av-round-distance rt{font-size:.52em;letter-spacing:0}
+.av-distance-label,.av-distance-detail{color:#516a7c;font-size:12px;line-height:1.8}
+.av-distance-label{font-weight:700}
+.av-distance-copy h3{color:#294c65;font-size:clamp(15px,3vw,19px);line-height:1.8}
+.av-distance-status{color:#843e2e;font-size:clamp(15px,3vw,18px);font-weight:800;line-height:1.85}
+.av-distance-map{
+  grid-column:1 / -1;
+  justify-self:stretch;
+  text-align:left;
+  border:0;
+  border-top:1px solid #d5e0e6;
+  padding:7px 1px 2px;
+  margin-top:3px;
+  min-height:36px;
+  color:#315d7b;
+  background:transparent;
+  font-family:inherit;font-size:13px;font-weight:700;line-height:1.95;
+}
+.av-distance-next-count{margin-inline-start:.55em;color:#84422f}
+.av-distance-end{display:block}
+.av-distance-end h3{font-size:17px;line-height:1.9}
+.av-distance-map:hover{color:#85432f}
+@media(max-width:420px){
+  .av-round-distance{padding:10px 11px;gap:3px 11px}
+}
+@media(max-width:380px) and (max-height:680px){
+  #scr-result .xp-summary{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    column-gap:6px;
+    align-items:center;
+    padding:13px 12px 12px;
+  }
+  #scr-result .xp-summary> :nth-child(n+3){grid-column:1 / -1}
+  #scr-result .xp-summary h2{font-size:15px;text-align:left}
+  #scr-result .xp-earned{margin:0;gap:4px;font-size:35px}
+  #scr-result .xp-earned .xp-unit{font-size:15px}
+  #scr-result .xp-breakdown{margin-top:5px;gap:1px;font-size:13px;line-height:1.75}
+  #scr-result .xp-summary-total{margin-top:6px;padding-top:5px}
+  #scr-result .av-round-distance{grid-template-columns:60px minmax(0,1fr);margin-top:7px;gap:2px 9px;padding:8px 9px}
+  #scr-result .av-distance-map{padding-top:4px;font-size:12px}
+  #scr-result #btnagain{margin-top:9px;min-height:44px;padding:9px 10px 7px;font-size:17px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .av-distance-ring.is-filling .av-dial-fill{animation:av-round-trace .48s ease-out both}
+}
+@keyframes av-round-trace{from{stroke-dashoffset:var(--av-ring-start)}to{stroke-dashoffset:var(--av-ring-end)}}
 @keyframes av-cheer{0%{transform:translateY(0) rotate(0)}35%{transform:translateY(-8px) rotate(-4deg)}75%{transform:translateY(0) rotate(2deg)}100%{transform:none}}
 @keyframes av-arrive{0%{transform:translateY(4px) rotate(-4deg)}45%{transform:translateY(-8px) rotate(4deg)}100%{transform:none}}
 @keyframes av-spark{0%{opacity:0;transform:scale(.7)}35%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:translateY(-9px) scale(.7)}}

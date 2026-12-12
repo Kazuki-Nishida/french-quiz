@@ -184,7 +184,7 @@ function harness(initial, options = {}) {
   const context = vm.createContext({
     ...curriculum, Adventure, WorldData, ProfileStore, StudyGuide, document, localStorage,
     UIJa: { apply() {}, ruby: (base, reading) => `<ruby>${base}<rt>${reading}</rt></ruby>`, level: value => value },
-    AdventureView: { renderMap() {}, renderScene() {}, renderResult() {}, renderJournal() {}, renderHomePreview() {}, renderNextStep() {}, reactLumo() {} },
+    AdventureView: { renderMap() {}, renderScene() {}, renderResult() {}, renderRoundTravel() {}, renderJournal() {}, renderHomePreview() {}, renderNextStep() {}, reactLumo() {} },
     crypto: { randomUUID: () => `harness-${id}-round-${++round}` },
     console, Date: HarnessDate, Set, Map, Blob, AudioContext: FakeAudioContext,
     URL: { createObjectURL(blob) { downloads.push(blob); return 'blob:test-' + downloads.length; }, revokeObjectURL() {} },
@@ -1593,6 +1593,31 @@ test('the primary result action starts the next ten directly with the finished s
     assert.equal(h.inspect('quiz.roundId'), newId, 'a repeated tap must not start a second round');
     assert.equal(h.storage.raw, saved);
   }
+});
+
+test('a ten-question result retains the completed route and counts retries and surplus once', () => {
+  const h = harness();
+  const reports = [];
+  h.context.AdventureView.renderRoundTravel = (element, profile, options) => {
+    assert.equal(element, h.document.getElementById('result-travel'));
+    reports.push(Adventure.getRoundTravel(profile, options));
+  };
+  h.run("prof().adventure.introCompleted=true; Adventure.selectPath(prof(),'trocadero--eiffel'); startQuiz(false)");
+  h.finish(i => i !== 0);
+  const saved = h.storage.raw;
+  assert.equal(h.inspect('quiz.xpEarned'), 19);
+  assert.equal(h.inspect('prof().adventure.pendingUnits'), 2);
+  assert.equal(reports.at(-1).kind, 'arrival');
+  assert.equal(reports.at(-1).to, 'eiffel');
+  assert.equal(reports.at(-1).progressUnits, 8);
+  h.run('showResult()');
+  assert.deepEqual(reports.at(-1), reports[0]);
+  assert.equal(h.storage.raw, saved);
+  h.document.getElementById('btnagain').click();
+  assert.equal(h.inspect('quiz.startEdgeId'), null);
+  h.finish();
+  assert.equal(reports.at(-1).kind, 'preview');
+  assert.equal(h.inspect('prof().adventure.currentNodeId'), 'eiffel');
 });
 
 test('the nine phrasebook choices start full rounds in the advertised curriculum category', () => {

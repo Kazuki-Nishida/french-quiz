@@ -181,6 +181,89 @@ test("arrival midway through a round preserves later answers without auto-select
   assert.equal(Object.keys(p.adventure.visited).length, 2);
 });
 
+test("the results show the chosen route's actual before, after and remaining correct answers", () => {
+  const p = { adventure: legacyV38ActiveJourney() };
+  correct(p, 10, "review", { level: "A1", review: true, wordKey: "ici" });
+  assert.equal(Adventure.addCorrect(p, "review:9", NOW).added, false);
+  const saved = JSON.stringify(p);
+  assert.deepEqual(Adventure.getRoundTravel(p, { earned: 10 }), {
+    kind: "travel", from: "eiffel", to: "chambord", requiredUnits: 24,
+    progressUnits: 12, beforeUnits: 2, remainingUnits: 12
+  });
+  assert.equal(JSON.stringify(p), saved);
+});
+
+test("unassigned progress previews a reachable stop without visiting or spending", () => {
+  const p = profile();
+  correct(p, 1, "before");
+  correct(p, 3, "intro");
+  const saved = JSON.stringify(p);
+  assert.deepEqual(Adventure.getRoundTravel(p, { earned: 3 }), {
+    kind: "preview", from: "trocadero", to: "seine", requiredUnits: 3,
+    progressUnits: 3, beforeUnits: 1, remainingUnits: 0
+  });
+  assert.equal(JSON.stringify(p), saved);
+  Adventure.selectPath(p, "trocadero--seine", NOW);
+  const next = Adventure.getRoundTravel(p);
+  assert.equal(next.to, "eiffel", "exclude previously visited Trocadéro even though it is closer");
+  assert.equal(next.remainingUnits, 7);
+});
+
+test("the last unvisited place can be previewed via a free return when no direct route remains", () => {
+  const p = profile();
+  for (const edge of Adventure.edges.filter(edge => edge.from === "trocadero")) {
+    Adventure.returnTo(p, "trocadero");
+    Adventure.selectPath(p, edge.id, NOW);
+    correct(p, edge.cost, edge.to);
+  }
+  Adventure.returnTo(p, "trocadero");
+  correct(p, 3, "saved");
+  const saved = JSON.stringify(p);
+  const candidate = Adventure.getRoundTravel(p, { earned: 3 });
+  assert.deepEqual(candidate, { kind: "preview", from: "eiffel", to: "champ-de-mars",
+    requiredUnits: 8, progressUnits: 3, beforeUnits: 0, remainingUnits: 5 });
+  assert.equal(JSON.stringify(p), saved);
+  assert.equal(Adventure.returnTo(p, candidate.from).changed, true);
+  assert.equal(Adventure.selectPath(p, candidate.from + "--" + candidate.to, NOW).changed, true);
+  assert.equal(p.adventure.activeLeg.progressUnits, candidate.progressUnits);
+});
+
+test("arrival shows a full route and applies only surplus answers toward the suggested next stop", () => {
+  const p = profile(), startEdgeId = "trocadero--seine";
+  Adventure.selectPath(p, startEdgeId, NOW);
+  correct(p, 2, "previous");
+  correct(p, 5, "finish");
+  const saved = JSON.stringify(p), options = { earned: 5, startEdgeId, arrivals: ["seine"] };
+  assert.deepEqual(Adventure.getRoundTravel(p, options), {
+    kind: "arrival", from: "trocadero", to: "seine", requiredUnits: 3,
+    progressUnits: 3, beforeUnits: 2, remainingUnits: 0,
+    nextStop: { kind: "preview", from: "seine", to: "eiffel", requiredUnits: 8,
+      progressUnits: 4, beforeUnits: 0, remainingUnits: 4 }
+  });
+  assert.equal(JSON.stringify(p), saved);
+});
+
+test("the round distance skips unreadable saves, special goals and a fully visited map", () => {
+  assert.equal(Adventure.getRoundTravel({}), null);
+  assert.equal(Adventure.getRoundTravel({ adventure: { schemaVersion: 999 } }), null);
+  const p = readyForFinale();
+  Adventure.startFinale(p, NOW);
+  assert.equal(Adventure.getRoundTravel(p), null);
+  correct(p, 10, "treasure");
+  assert.equal(Adventure.getRoundTravel(p, { finaleCompleted: true }), null);
+  const card = Adventure.getMemoryStatus(p).cards.find(card => card.available);
+  Adventure.startMemory(p, card.id, NOW);
+  assert.equal(Adventure.getRoundTravel(p), null);
+  correct(p, 10, "memory");
+  assert.equal(Adventure.getRoundTravel(p, { memoryCompleted: [card.id] }), null);
+  let preview;
+  while ((preview = Adventure.getRoundTravel(p))) {
+    correct(p, preview.remainingUnits, preview.to);
+    assert.equal(Adventure.selectPath(p, preview.from + "--" + preview.to, NOW).arrived, preview.to);
+  }
+  assert.equal(Object.keys(p.adventure.visited).length, Adventure.nodes.length);
+});
+
 test("changing to a shorter route refunds unfinished progress with its learning attribution", () => {
   const p = profile();
   Adventure.selectPath(p, "trocadero--eiffel", NOW);

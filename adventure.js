@@ -400,6 +400,46 @@
     return profile && profile.adventure && profile.adventure.schemaVersion === 2 && status(profile).ok ? profile.adventure : null;
   }
 
+  function routeDistance(kind, edge, units, priorUnits) {
+    const progressUnits = Math.min(edge.cost, units);
+    return {
+      kind, from: edge.from, to: edge.to, requiredUnits: edge.cost, progressUnits,
+      beforeUnits: Math.max(0, Math.min(progressUnits, priorUnits)), remainingUnits: edge.cost - progressUnits
+    };
+  }
+
+  function previewNextStop(state, earned) {
+    let direct = null, viaVisited = null;
+    for (const edge of edges) {
+      if (owns(state.visited, edge.to) || !owns(state.visited, edge.from)) continue;
+      if (edge.from === state.currentNodeId && (!direct || edge.cost < direct.cost)) direct = edge;
+      if (!viaVisited || edge.cost < viaVisited.cost) viaVisited = edge;
+    }
+    // A learner can return to any visited stop for free when no direct road remains.
+    const nearest = direct || viaVisited;
+    return nearest && routeDistance("preview", nearest, state.pendingUnits, state.pendingUnits - earned);
+  }
+
+  // Only the explicit choice on the map spends saved answers. A result can
+  // preview that choice even when the learner keeps playing at the same stop.
+  function getRoundTravel(profile, options = {}) {
+    const state = readableState(profile);
+    if (!state || state.finale?.active || options.finaleCompleted ||
+        state.postgame?.activeId || options.memoryCompleted?.length) return null;
+    const earned = isCount(options.earned) ? options.earned : 0;
+    const leg = state.activeLeg;
+    if (leg) return routeDistance("travel", edgeById.get(leg.edgeId), leg.progressUnits, leg.progressUnits - earned);
+    const preview = previewNextStop(state, earned);
+    const startEdge = edgeById.get(options.startEdgeId);
+    if (startEdge && startEdge.to === state.currentNodeId && options.arrivals?.includes(startEdge.to)) {
+      // Answers after arrival were banked for a new route. Only those up to
+      // arrival belong in this round's colored segment of the finished route.
+      const applied = Math.max(0, earned - state.pendingUnits);
+      return { ...routeDistance("arrival", startEdge, startEdge.cost, startEdge.cost - applied), nextStop: preview };
+    }
+    return preview;
+  }
+
   function getVehicles(profile) {
     const state = readableState(profile);
     return WorldData.vehicles.map(vehicle => ({ ...vehicle,
@@ -494,7 +534,7 @@
     return { changed: true };
   }
 
-  return Object.freeze({ nodes, edges, ensure, status, addCorrect, selectPath, returnTo, summarizeLearning,
+  return Object.freeze({ nodes, edges, ensure, status, addCorrect, selectPath, returnTo, summarizeLearning, getRoundTravel,
     getVehicles, setVehicle, getFinaleStatus, startFinale, pauseFinale,
     getMemoryStatus, startMemory, pauseMemory, setDisplayedMemory });
 });

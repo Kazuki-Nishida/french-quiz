@@ -1,5 +1,5 @@
 "use strict";
-const APP_VER = "v69 · Les transports de Lumo";
+const APP_VER = "v70 · Prochaine étape";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
 // The v63 entries form a fixed prefix within each expanded level. Keep this
@@ -803,6 +803,7 @@ function startQuiz(review, settings = setup){
   };
   quiz = {
     review, intro, questionLimit, nextStudyCount:Math.min(10, pool.length), profileId:p.id,
+    startEdgeId:adventure?.activeLeg?.edgeId || null,
     roundId:typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Date.now()+'-'+Math.random(),
     settings:{...settings}, earned:0, xpEarned:0, arrivals:[], vehicleUnlocks:[], memoryCompleted:[], finaleCompleted:false, resultEffectsPlayed:false, finished:false,
     qs: words.map(w => {
@@ -1190,10 +1191,18 @@ function showResult(){
     rb.innerHTML = "🏅 <b>バッジ ゲット!</b> " +
       badgeQueue.map(b => BADGE[b.lv] + (b.m > 10 ? "✨" : "") + " " + b.lv + " " + (b.m * 10) + "%").join(" ／ ");
   } else rb.style.display = "none";
-  AdventureView.renderResult(document.getElementById('adventure-result'), prof(), {earned:quiz.earned,arrivals:quiz.arrivals,vehicleUnlocks:quiz.vehicleUnlocks,finaleCompleted:quiz.finaleCompleted,memoryCompleted:quiz.memoryCompleted,onMap:id=>showMap(id),onJournal:tab=>showJournal(tab || 'characters'),onDisplayMemory:displayMemory,wordLabel:memoryWordLabel});
+  const travel = {
+    startEdgeId:quiz.startEdgeId, earned:quiz.earned, arrivals:quiz.arrivals,
+    finaleCompleted:quiz.finaleCompleted, memoryCompleted:quiz.memoryCompleted,
+    onMap:id=>showMap(id)
+  };
+  AdventureView.renderRoundTravel(document.getElementById('result-travel'), prof(), {...travel, animate:firstShow && richEffects()});
+  AdventureView.renderResult(document.getElementById('adventure-result'), prof(), {
+    ...travel, vehicleUnlocks:quiz.vehicleUnlocks, onJournal:tab=>showJournal(tab || 'characters'),
+    onDisplayMemory:displayMemory, wordLabel:memoryWordLabel
+  });
   AdventureView.renderNextStep(document.getElementById('result-next-step'), prof(), {
-    arrivals:quiz.arrivals, finaleCompleted:quiz.finaleCompleted, earned:quiz.earned, memoryCompleted:quiz.memoryCompleted,
-    onStudy:()=>go('scr-setup'), onMap:()=>showMap(),
+    ...travel, onStudy:()=>go('scr-setup'),
     onJournal:tab=>showJournal(tab || 'characters'), onFinaleDetails:showFinaleDetails
   });
   renderResultGuide();

@@ -146,6 +146,112 @@ test("an unfinished ordinary journey continues through the study callback", () =
   assert.equal(p.adventure.activeLeg.progressUnits, 1);
 });
 
+test('the result dial shows the destination, actual road cost and this round’s share', () => {
+  const p = profile(), h = harness(), panel = h.container();
+  Adventure.selectPath(p, 'trocadero--versailles', NOW);
+  correct(p, 3, 'prior-road');
+  correct(p, 10, 'round-road');
+  const saved = JSON.stringify(p);
+  const options = { earned: 10, startEdgeId: 'trocadero--versailles', animate: true };
+  h.view.renderRoundTravel(panel, p, options);
+  const dial = panel.querySelector('[role="progressbar"]');
+  assert.equal(dial.getAttribute('aria-valuenow'), '13');
+  assert.equal(dial.getAttribute('aria-valuemax'), '16');
+  assert.match(dial.getAttribute('aria-label'), /ヴェルサイユ/);
+  assert.match(dial.getAttribute('aria-valuetext'), /あと3問正解で到着/);
+  assert.ok(dial.matches('.is-filling'));
+  assert.equal(panel.querySelector('.av-dial-prior').getAttribute('stroke-dashoffset'), '81.25');
+  assert.match(panel.querySelector('.av-distance-detail').textContent, /今回は 10問分/);
+  assert.equal(panel.querySelector('[data-round-map]'), null);
+  assert.equal(JSON.stringify(p), saved);
+  p.adventure.effectsMode = 'calm';
+  h.view.renderRoundTravel(panel, p, options);
+  assert.equal(panel.querySelector('[role="progressbar"]').matches('.is-filling'), false);
+});
+
+test('a banked route preview never claims arrival or spends the bank, even when travel is fully funded', () => {
+  const p = profile(), h = harness(), panel = h.container(), map = [];
+  correct(p, 10, 'banked-round');
+  const saved = JSON.stringify(p);
+  h.view.renderRoundTravel(panel, p, { earned: 10, onMap: id => map.push(id) });
+  assert.match(panel.querySelector('.av-distance-label').textContent, /候補/);
+  assert.match(panel.querySelector('h3').textContent, /セーヌ川/);
+  assert.equal(panel.querySelector('.av-distance-status').textContent, '地図で選ぶと到着！');
+  assert.match(panel.querySelector('.av-distance-detail').textContent, /持ち越し 10問分.*今回 \+10問分/);
+  assert.equal(panel.querySelector('[role="progressbar"]').getAttribute('aria-valuenow'), '3');
+  assert.deepEqual(map, []);
+  click(panel, '[data-round-map="seine"]');
+  assert.deepEqual(map, ['seine']);
+  assert.equal(JSON.stringify(p), saved);
+});
+
+test('arriving before the last answer fills the chosen route and previews the next candidate', () => {
+  const p = profile(), h = harness(), panel = h.container(), map = [];
+  Adventure.selectPath(p, 'trocadero--seine', NOW);
+  correct(p, 2, 'before-arrival');
+  correct(p, 10, 'through-arrival');
+  const saved = JSON.stringify(p);
+  h.view.renderRoundTravel(panel, p, { earned: 10, arrivals: ['seine'], startEdgeId: 'trocadero--seine', onMap: id => map.push(id) });
+  assert.equal(panel.querySelector('.av-distance-status').textContent, '到着！');
+  assert.equal(panel.querySelector('[role="progressbar"]').getAttribute('aria-valuenow'), '3');
+  assert.match(panel.querySelector('.av-distance-detail').textContent, /今回は 1問分.*次の道へ 9問分/);
+  const next = panel.querySelector('[data-round-map]');
+  assert.match(next.textContent, /次の候補：.+選ぶとすぐ到着/);
+  click(panel, '[data-round-map]');
+  assert.deepEqual(map, [next.dataset.roundMap]);
+  assert.equal(JSON.stringify(p), saved);
+});
+
+test('treasure and memory results use their own goals without suggesting an ordinary stop', () => {
+  const p = readyForFinale(), h = harness(), panel = h.container();
+  Adventure.startFinale(p, NOW);
+  correct(p, 7, 'castle-result');
+  h.view.renderRoundTravel(panel, p, { earned: 7 });
+  assert.equal(panel.querySelector('.av-distance-status').textContent, 'あと3問正解で宝箱へ');
+  correct(p, 3, 'castle-finish');
+  h.view.renderRoundTravel(panel, p, { earned: 3, finaleCompleted: true });
+  assert.equal(panel.querySelector('.av-distance-status').textContent, '宝箱を開けたよ！');
+  Adventure.startMemory(p, 'eiffel--dawn', NOW);
+  correct(p, 4, 'memory-result');
+  h.view.renderRoundTravel(panel, p, { earned: 4 });
+  assert.match(panel.querySelector('h3').textContent, /エッフェル塔の朝の思い出/);
+  assert.equal(panel.querySelector('.av-distance-status').textContent, 'あと6問正解で思い出に');
+  correct(p, 6, 'memory-finish');
+  const saved = JSON.stringify(p);
+  h.view.renderRoundTravel(panel, p, { earned: 6, memoryCompleted: ['eiffel--dawn'] });
+  assert.equal(panel.querySelector('[role="progressbar"]').getAttribute('aria-valuenow'), '10');
+  assert.equal(panel.querySelector('.av-distance-status').textContent, '思い出ができたよ！');
+  assert.equal(panel.querySelector('[data-round-map]'), null);
+  assert.equal(JSON.stringify(p), saved);
+  h.view.renderRoundTravel(panel, { adventure: { schemaVersion: 999 } }, { earned: 10 });
+  assert.equal(panel.innerHTML, '');
+});
+
+test('a candidate reached from another visited place opens that departure; the last visit ends distance estimates', () => {
+  const p = profile(), h = harness(), panel = h.container(), map = [];
+  for (const edge of Adventure.edges.filter(edge => edge.from === 'trocadero')) {
+    Adventure.selectPath(p, edge.id, NOW);
+    correct(p, edge.cost, edge.id);
+    Adventure.returnTo(p, 'trocadero');
+  }
+  const candidate = Adventure.getRoundTravel(p, {});
+  assert.equal(candidate.to, 'champ-de-mars');
+  const originName = WorldData.getNode(candidate.from).name;
+  const options = { onMap: id => map.push(id) };
+  h.view.renderRoundTravel(panel, p, options);
+  assert.ok(panel.querySelector('[data-round-map]').textContent.includes(originName + 'から出発'));
+  click(panel, '[data-round-map]');
+  assert.deepEqual(map, [candidate.from]);
+  assert.equal(p.adventure.currentNodeId, 'trocadero');
+  Adventure.returnTo(p, candidate.from);
+  const edge = Adventure.edges.find(item => item.from === candidate.from && item.to === candidate.to);
+  Adventure.selectPath(p, edge.id, NOW);
+  correct(p, edge.cost, edge.id);
+  h.view.renderRoundTravel(panel, p, options);
+  assert.match(panel.textContent, /すべての名所を訪ねたよ/);
+  assert.equal(panel.querySelector('[role="progressbar"]'), null);
+});
+
 test("arrival and an unselected route lead to the map without choosing a new road", () => {
   const p = profile();
   assert.deepEqual(nextStep(p), [["map"]]);
