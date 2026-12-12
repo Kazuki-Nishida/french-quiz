@@ -3657,12 +3657,180 @@ test('grammar reader starts exactly the selected lesson despite a guided challen
   assert.deepEqual(h.inspect('[current, prof().studyGuide.lastGrammarUnitId, quiz.xpEarned, quiz.earned]'),
     ['scr-result', unit.id, 19, 10]);
   const saved = h.inspect('DB'), raw = h.storage.raw;
-  const links = el('result-guide').querySelectorAll('.reader-return');
-  assert.equal(links.length, 1);
-  links[0].click();
+  assert.equal(el('course-result').hidden, false);
+  el('course-reread').click();
   assert.equal(h.inspect('current'), 'scr-grammar');
   assert.equal(el('reader-heading').textContent, heading);
   assert.equal(el('reader-feedback').textContent, '');
   assert.deepEqual(h.inspect('DB'), saved);
   assert.equal(h.storage.raw, raw);
+});
+
+test('grammar reader moves from the three-question introduction to the next explanation and resumes per profile', () => {
+  const [first, second] = StudyGuide.units;
+  const h = harness(JSON.stringify({profiles:[legacyProfile(),legacyProfile(2)],active:1}));
+  const el = id => h.document.getElementById(id);
+  h.run("renderHome(); go('scr-home')");
+  el('btngrammar').click();
+  el('reader-quiz').click();
+  assert.deepEqual(h.inspect('[quiz.settings.unitId, quiz.qs.length, prof().studyGuide.readerUnitId]'), [first.id, 3, first.id]);
+  h.finish(i => i !== 0);
+  assert.equal(el('course-result').hidden, false);
+  assert.equal(el('btnagain').hidden, true);
+  el('btnagain').click();
+  assert.equal(h.inspect('current'), 'scr-result', 'the hidden ordinary action cannot bypass the next lesson');
+  assert.match(el('course-score').textContent, /2\s*\/\s*3/);
+  assert.equal(el('course-review').hidden, false);
+  const [missed] = el('course-examples').children;
+  assert.equal(el('course-examples').children.length, 1);
+  assert.equal(missed.querySelector('.reader-ja').textContent, h.inspect('quiz.results[0].w.ja'));
+  missed.children.find(child => child.tagName === 'BUTTON').click();
+  assert.equal(h.speech.at(-1), h.inspect('quiz.results[0].w.full'));
+  assert.ok(el('course-next').textContent.includes(second.title));
+  const before = h.inspect('DB');
+  el('course-next').click();
+  assert.deepEqual(h.inspect('[current, quiz]'), ['scr-grammar', null]);
+  assert.equal(el('reader-heading').textContent, h.context.GrammarLessons[1].title);
+  assert.match(el('reader-progress').textContent, /\b0\s*\/\s*32/);
+  // Following the course changes only the bookmark, not ordinary setup, XP or travel.
+  before.profiles[0].studyGuide.readerUnitId = second.id;
+  assert.equal(before.profiles[0].studyGuide.lastGrammarUnitId, first.id);
+  assert.deepEqual(h.inspect('DB'), before);
+  assert.deepEqual(JSON.parse(h.storage.raw).profiles[0].studyGuide, before.profiles[0].studyGuide);
+
+  const resumed = harness(h.storage.raw), get = id => resumed.document.getElementById(id);
+  resumed.run('renderProfiles()');
+  for(const [profile, expected] of [[1, first], [0, second]]){
+    get('pgrid').children[profile].click();
+    get('btngrammar').click();
+    const active = get('reader-list').children.find(b => b.getAttribute('aria-current') === 'page');
+    assert.equal(active.dataset.unit, expected.id);
+    if(profile === 1) get('whochip').click();
+  }
+  get('reader-quiz').click();
+  assert.deepEqual(resumed.inspect('[quiz.settings.unitId, quiz.qs.length]'), [second.id, 10]);
+  const restored = harness(null);
+  restored.importText(h.storage.raw);
+  assert.deepEqual(restored.inspect('DB.profiles.map(p => p.studyGuide)'), before.profiles.map(p => p.studyGuide));
+});
+
+test('grammar reader can repeat the lesson before progressing, without counting one unit twice', () => {
+  const h = harness(), el = id => h.document.getElementById(id);
+  h.run("renderHome(); go('scr-home')");
+  el('btngrammar').click();
+  el('reader-quiz').click();
+  h.finish();
+  for (const [firstTries, totalXP] of [[8, 24], [10, 44]]){
+    const previous = h.inspect('quiz.roundId');
+    el('course-repeat').click();
+    assert.notEqual(h.inspect('quiz.roundId'), previous);
+    assert.deepEqual(h.inspect('[current, quiz.settings.unitId, quiz.qs.length]'), ['scr-quiz', 'grammar-1-etre', 10]);
+    h.finish(i => i < firstTries);
+    assert.equal(el('course-result').hidden, false);
+    assert.ok(el('course-score').textContent.includes(firstTries + ' / 10'));
+    assert.equal(el('course-review').hidden, firstTries === 10);
+    assert.equal(el('course-examples').children.length, 10 - firstTries);
+    if(firstTries < 10) el('course-review').open = true;
+    else assert.equal(el('course-review').open, false);
+    assert.equal(h.inspect('prof().xp'), totalXP);
+    const saved = h.storage.raw;
+    h.run('showResult()');
+    assert.equal(h.storage.raw, saved);
+  }
+  el('course-next').click();
+  assert.match(el('reader-progress').textContent, /\b1\s*\/\s*32/);
+  assert.equal(el('reader-heading').textContent, h.context.GrammarLessons[1].title);
+});
+
+test('grammar reader links all 32 units across levels, then revisits outstanding mistakes and offers a fresh pass', () => {
+  const h = harness(), el = id => h.document.getElementById(id);
+  h.run("prof().adventure.introCompleted=true; renderHome(); go('scr-home')");
+  el('btngrammar').click();
+  const units = StudyGuide.units;
+  for (const [i, unit] of units.entries()){
+    assert.equal(h.inspect('current'), 'scr-grammar');
+    assert.equal(el('reader-heading').textContent, h.context.GrammarLessons[i].title);
+    el('reader-quiz').click();
+    assert.deepEqual(h.inspect('[quiz.settings.unitId,quiz.qs.length]'), [unit.id,10]);
+    h.finish(q => i !== 1 || q !== 0);
+    assert.equal(el('course-result').hidden, false);
+    assert.ok(h.context.GrammarLessons[i].recap);
+    assert.equal(el('course-recap').textContent, h.context.GrammarLessons[i].recap);
+    const target = units[i+1] || units[1];
+    assert.ok(el('course-next').textContent.includes(target.title), unit.id);
+    el('course-next').click();
+    assert.equal(h.inspect('prof().studyGuide.readerUnitId'), target.id);
+  }
+  assert.match(el('reader-progress').textContent, /32\s*\/\s*32/);
+  assert.equal(h.inspect('prof().stock.length'), 1);
+  assert.equal(h.inspect('prof().studyGuide.readerCatchUp'), true);
+  el('reader-quiz').click();
+  h.finish();
+  assert.equal(h.inspect('prof().stock.length'), 0);
+  assert.match(el('course-next').textContent, /最初から読む\s+être/);
+  el('course-reread').click();
+  el('reader-levels').children.find(b => b.dataset.lv === units.at(-1).lv).click();
+  el('reader-list').children.find(b => b.dataset.unit === units.at(-1).id).click();
+  el('reader-quiz').click();
+  h.finish();
+  el('course-next').click();
+  assert.equal(el('reader-heading').textContent, h.context.GrammarLessons[0].title);
+  assert.equal(h.inspect('prof().studyGuide.readerCatchUp === true'), false);
+});
+
+test('after the final chapter the reader fills gaps, then links the remaining review lessons without restarting the syllabus', () => {
+  const h = harness(), units = StudyGuide.units, el = id => h.document.getElementById(id);
+  h.run(`
+    prof().adventure.introCompleted = true;
+    for (const w of WORDS.filter(w => w.pos === 'gram')) {
+      const index = StudyGuide.units.findIndex(u => w.lv === u.lv && w.cat === u.cat);
+      if (index !== 2 && index !== 8) prof().words[wkey(w)] = { c:1, w:0 };
+      if (index === 13 || index === 18) prof().stock.push(wkey(w));
+    }
+    renderHome(); go('scr-home');
+  `);
+  el('btngrammar').click();
+  el('reader-levels').children.find(b => b.dataset.lv === units.at(-1).lv).click();
+  el('reader-list').children.find(b => b.dataset.unit === units.at(-1).id).click();
+  for (const [from,to] of [[31,2],[2,8],[8,13],[13,18],[18,0],[0,1]]){
+    el('reader-quiz').click();
+    assert.equal(h.inspect('quiz.settings.unitId'), units[from].id);
+    h.finish();
+    el('course-next').click();
+    assert.equal(el('reader-heading').textContent, h.context.GrammarLessons[to].title);
+    assert.equal(h.inspect('prof().studyGuide.readerCatchUp === true'), to > 1);
+  }
+});
+
+test('grammar reader wraps to the earliest unfinished unit and leaves ordinary and review rounds alone', () => {
+  const h = harness(), el = id => h.document.getElementById(id);
+  h.run("prof().adventure.introCompleted=true; renderHome(); go('scr-home')");
+  el('btngrammar').click();
+  el('reader-quiz').click();
+  h.finish();
+  el('course-reread').click();
+  const last = StudyGuide.units.at(-1);
+  el('reader-levels').children.find(b => b.dataset.lv === last.lv).click();
+  el('reader-list').children.find(b => b.dataset.unit === last.id).click();
+  el('reader-quiz').click();
+  h.finish(i => i !== 0);
+  assert.ok(el('course-next').textContent.includes(StudyGuide.units[1].title));
+  el('btnresultreview').click();
+  assert.equal(h.inspect('quiz.review'), true);
+  h.finish();
+  assert.equal(el('course-result').hidden, true);
+  assert.equal(el('btnagain').hidden, false);
+  el('course-next').click();
+  assert.equal(h.inspect('current'), 'scr-result', 'old course actions no longer apply');
+  assert.equal(h.inspect('prof().studyGuide.readerUnitId'), last.id);
+  el('btnresultstudy').click();
+  el('btnstart').click();
+  assert.equal(h.inspect('quiz.settings.unitId'), last.id);
+  h.finish();
+  assert.equal(el('course-result').hidden, true);
+  assert.equal(el('btnagain').hidden, false);
+  const links = el('result-guide').querySelectorAll('.reader-return');
+  assert.equal(links.length, 1);
+  links[0].click();
+  assert.equal(el('reader-heading').textContent, h.context.GrammarLessons.at(-1).title);
 });

@@ -7,6 +7,7 @@
   {
     id: "grammar-1-etre",
     title: "「私たちはパリにいます」をどう言う？",
+    recap: "「私たち」を nous で言えば nous sommes。会話で on を使うと、同じ二人でも on est です。",
     lead: "友人との会話なら On est à Paris. が自然です。「私たち」を指す on でも、動詞は il や elle と同じ単数の形にします。",
     examples: [
       ["Je *suis* à Paris.","私はパリにいます。","今いる場所を伝えるときは、être のあとに場所を置きます。"],
@@ -39,6 +40,7 @@
   {
     id: "grammar-1-avoir",
     title: "「寒い」は être と avoir のどちら？",
+    recap: "自分が寒ければ J’ai froid. コーヒーが冷めていたら Le café est froid.",
     lead: "人が感じる寒さは avoir froid、物が冷たいときは être froid。日本語の「寒い・冷たい」を、誰の感覚か、何の性質かに分けてみましょう。",
     examples: [
       ["J’*ai froid*.","私は寒いです。","寒さを感じている本人が主語です。avoir の前では je が j’ になります。"],
@@ -70,6 +72,7 @@
   {
     id: "grammar-1-indefinite",
     title: "初めて話す店には、どの冠詞を付ける？",
+    recap: "初めて話に出すカフェなら un café、パン屋なら une boulangerie。複数ならどちらも des です。",
     lead: "道を歩いて見つけた一軒を話題に出すとき、相手はどの店かまだ知りません。そんなときの「ある一軒」が un や une です。",
     examples: [
       ["J’ai trouvé *une* boulangerie.","パン屋を一軒見つけました。","boulangerie は女性名詞。相手にとって新しい一軒です。"],
@@ -99,6 +102,7 @@
   {
     id: "grammar-1-definite",
     title: "同じカフェが un から le に変わるのはいつ？",
+    recap: "駅前にある一軒の店を un café と紹介したら、次は le café で「その店」と伝えられます。",
     lead: "相手が「どれのことか」を特定できるかが目安です。一度紹介したカフェなら、次の文からは le café で受けられます。",
     examples: [
       ["Il y a *un café* près de la gare.","駅の近くにカフェがあります。","相手が知らない一軒を話題に出します。"],
@@ -128,6 +132,7 @@
   {
     id: "grammar-1-aller",
     title: "「パリへ」「美術館へ」「駅へ」は全部 à？",
+    recap: "美術館へは au musée、駅へは à la gare。à と le は縮まって au になります。",
     lead: "行き先を表す à は、後ろの冠詞によって形が変わります。まず行き先を le musée、la gare のように冠詞付きで思い浮かべましょう。",
     examples: [
       ["Je vais *à Paris*.","パリへ行きます。","Paris は通常、冠詞なしで使う都市名。à をそのまま添えます。"],
@@ -159,6 +164,7 @@
   {
     id: "grammar-1-er-verbs",
     title: "parle と parlent は耳で区別できる？",
+    recap: "je parle と ils parlent は同じ音。書くときは主語が ils なら語尾を -ent にします。",
     lead: "この二つの動詞の発音は同じです。聞くときは主語に、書くときは主語に応じた語尾に注目しましょう。",
     examples: [
       ["Je *parle* français.","私はフランス語を話します。","主語が je なので語尾は -e です。"],
@@ -191,6 +197,7 @@
   {
     id: "grammar-1-negative",
     title: "否定すると、どの冠詞が de になる？",
+    recap: "切符が一枚もなければ pas de billet。探している「その切符」がなければ pas le billet です。",
     lead: "「一つも持っていない」と「それを持っていない」を比べます。数や量をゼロにする否定と、特定のものを指す否定では、冠詞の扱いが違います。",
     examples: [
       ["Je n’ai pas *de billet*.","切符を持っていません。","J’ai un billet. を否定すると、目的語の un が de になります。"],
@@ -220,6 +227,7 @@
   {
     id: "grammar-1-questions",
     title: "列車の「どこ」と「いつ」を聞き分けるには？",
+    recap: "Le train part d’où ? は出発地を聞く質問。d’où を quand に替えれば出発日時を聞けます。",
     lead: "欲しい答えを一度思い浮かべます。「３番線から」なら場所、「９時に」なら時刻。答えにあたる部分を疑問詞に置き換えます。",
     examples: [
       ["Le train part *d’où* ?","列車はどこから出ますか。","出発点には de が必要です。de ＋ où で d’où になります。"],
@@ -250,6 +258,7 @@
   {
     id: "grammar-1-possessive",
     title: "「彼の鍵」と「彼女の鍵」はどう区別する？",
+    recap: "レアのかばんは son sac、ポールの鍵は sa clé。持ち物の名詞の性に合わせて son と sa を選びます。",
     lead: "どちらも sa clé と言えます。son と sa の選択を左右するのは、鍵の持ち主の性別ではなく、鍵を表す名詞 clé の性です。",
     examples: [
       ["Léa cherche *son sac*.","レアは自分のかばんを探しています。","sac は男性単数なので son。"],
@@ -282,6 +291,7 @@
   {
     id: "grammar-1-adjectives",
     title: "形容詞のどこを変え、どこに置く？",
+    recap: "「小さい」は sac に合わせると petit、valise なら petite、valises なら petites です。",
     lead: "「そのかばんは小さい」を「そのスーツケースは小さい」に変えてみましょう。形容詞の語尾を変えると、発音まで変わる場合があります。",
     examples: [
       ["Le sac est *petit*.","そのかばんは小さいです。","sac は男性単数。辞書の基本形を使います。"],
@@ -312,6 +322,7 @@
   {
     id: "grammar-1-adverbs",
     title: "「もう」「まだ」「まだ〜ない」はどう違う？",
+    recap: "開店前なら Ce n’est pas encore ouvert. 閉店後なら Ce n’est plus ouvert.",
     lead: "同じ開館時間でも、予想より早く開いたのか、閉まるはずの時間を過ぎても開いているのかで副詞が変わります。",
     examples: [
       ["Le musée est *déjà* ouvert.","美術館はもう開いています。","予想より早く開いていて、今は中に入れます。"],
@@ -343,6 +354,7 @@
   {
     id: "grammar-1-requests",
     title: "自分がしてもいい？ 相手にしてほしい？",
+    recap: "窓を開ける許可を求めるなら Je peux ouvrir… ? 相手に頼むなら Vous pouvez ouvrir… ?",
     lead: "同じ「窓を開ける」でも、自分が開ける許可を求めるなら je、相手に開けてもらいたいなら vous を主語にします。",
     examples: [
       ["*Je peux* ouvrir la fenêtre ?","窓を開けてもいいですか。","実際に窓を開けるのは自分です。"],
@@ -374,6 +386,7 @@
   {
     id: "grammar-2-past-avoir",
     title: "「写真を撮った」は pris？ それとも prises？",
+    recap: "J’ai pris trois photos. の写真を les で先に示すと、pris は女性複数の prises に。",
     lead: "「撮った」と言うとき、誰が撮ったかで変わるのは avoir の形です。過去分詞の pris を変えるかどうかは、撮ったものを表す語の位置で決まります。",
     examples: [
       ["J’*ai pris* trois photos.","写真を3枚撮りました。","prendre の過去分詞は pris です。撮ったものを表す trois photos は、動詞の後ろにあります。"],
@@ -406,6 +419,7 @@
   {
     id: "grammar-2-past-etre",
     title: "人が上がるときと、荷物を上げるときで何が変わる？",
+    recap: "彼女自身が上がったら Elle est montée. 荷物を上げたら Elle a monté les valises.",
     lead: "monter で「自分が上の階へ行った」と言うときは、ふつう être を使います。「荷物を上の階へ運んだ」と、運んだ物を直接目的語に取るときは avoir を使います。",
     examples: [
       ["Léa *est montée* dans sa chambre.","レアは自分の部屋に上がりました。","上がったのはレア自身です。être を使い、女性単数の Léa に合わせて montée と書きます。"],
@@ -438,6 +452,7 @@
   {
     id: "grammar-2-imperfect",
     title: "「待っていた」と「30分待った」はどう違う？",
+    recap: "待っている最中を描くなら j’attendais、待った時間をひとまとまりで振り返るなら j’ai attendu です。",
     lead: "待っている最中の様子を伝えるなら半過去、待ち始めてから終わるまでをまとめて報告するなら複合過去です。同じ出来事でも、どこに注目するかで時制が変わります。",
     examples: [
       ["J’*attendais* le bus quand il a commencé à pleuvoir.","バスを待っていたら、雨が降り始めました。","雨が降り始めたとき、すでにバスを待っていました。進行中だったことを半過去、そこに起きた出来事を複合過去で表します。"],
@@ -470,6 +485,7 @@
   {
     id: "grammar-2-partitive",
     title: "コーヒーは le café、du café、それとも un café？",
+    recap: "コーヒーが好きなら J’aime le café. 量を決めずに飲むなら du café、一杯注文するなら un café。",
     lead: "コーヒー全般が好きなら le café、飲む量を決めずに話すなら du café、お店で一杯注文するなら un café と使い分けます。",
     examples: [
       ["J’aime *le café*.","コーヒーが好きです。","コーヒーという飲み物全般が好きなので、定冠詞の le を使います。"],
@@ -502,6 +518,7 @@
   {
     id: "grammar-2-reflexive",
     title: "nous nous と同じ語を2回書くのはなぜ？",
+    recap: "Nous nous promenons. の最初の nous は主語、次の nous は se promener の一部です。",
     lead: "Nous nous promenons. の最初の nous は「私たちは」という主語、次の nous は se promener の se が主語に合わせて変わった形です。同じつづりでも役割が違います。",
     examples: [
       ["Je *me promène* dans le parc.","私は公園を散歩します。","一人で散歩する場面です。主語が je なので、se promener の se を me にします。"],
@@ -534,6 +551,7 @@
   {
     id: "grammar-2-pronouns",
     title: "同じ「彼女に電話する」でも l’ と lui があるのはなぜ？",
+    recap: "「彼女に電話する」は Je l’appelle. 動詞を téléphoner à に替えると Je lui téléphone.",
     lead: "appeler Léa と téléphoner à Léa はどちらも「レアに電話する」です。代名詞を選ぶ手がかりは、日本語の「に」よりも、フランス語で人の名前の前に à を置くかどうかです。",
     examples: [
       ["Je *l’appelle* ce soir.","今晩、彼女に電話します。","appeler Léa は名前に直接つながります。女性単数の la を選び、母音で始まる appelle の前で l’ にします。"],
@@ -566,6 +584,7 @@
   {
     id: "grammar-2-future",
     title: "「着いたら」の quand の後も未来形にする？",
+    recap: "未来の「着いたら」は quand tu arriveras。「もし着いたら」と条件を付けるなら si tu arrives です。",
     lead: "これからの予定について話すとき、「〜したら」が時点を示すなら quand の後も未来形にします。「もし〜なら」と条件をつける si の後には、現在形を使います。",
     examples: [
       ["Quand tu *arriveras* à Lyon, on ira au musée.","リヨンに着いたら、一緒に美術館へ行きましょう。","相手がリヨンに来ることを前提に、そのとき何をするかを話しています。quand の後の arriver も、主文の aller も単純未来です。"],
@@ -598,6 +617,7 @@
   {
     id: "grammar-2-comparison",
     title: "「もっといい」は meilleur と mieux のどちら？",
+    recap: "タルトの味なら La tarte est meilleure. 料理の腕なら Elle cuisine mieux.",
     lead: "出来上がった料理のおいしさを比べるなら、名詞の性質を表す bon の比較級 meilleur を使います。料理の腕前を比べるなら、動作を説明する bien の比較級 mieux を使います。",
     examples: [
       ["La tarte de Léa est *meilleure que* la mienne.","レアのタルトは私のよりおいしいです。","比べるのはタルトの味です。tarte は女性単数なので、meilleur に e をつけます。"],
@@ -630,6 +650,7 @@
   {
     id: "grammar-2-y-en",
     title: "同じ市場でも「そこへ」は y、「そこから」は en？",
+    recap: "市場へ行くなら J’y vais. 市場から戻るなら J’en reviens. 行き先は y、出発点は en です。",
     lead: "行き先や居場所なら y、出発点なら en が使えます。市場で買った物について話すときには、量や数を表す別の使い方の en も登場します。",
     examples: [
       ["Le marché ? J’*y vais* le samedi.","市場ですか。土曜日に行きます。","aller au marché の au marché が行き先です。ここを y に換え、vais の前に置きます。"],
@@ -662,6 +683,7 @@
   {
     id: "grammar-2-irregular",
     title: "「乗ります」が「乗れます」になると、どこを変える？",
+    recap: "「乗る」は je prends。「乗れる」は je peux prendre。peux の後ろには原形が続きます。",
     lead: "「乗ります」なら prendre を活用します。「乗れます」「乗らなければなりません」と言うときは、先に来る pouvoir や devoir を活用し、prendre は不定詞のままにします。",
     examples: [
       ["Je *prends* le train de huit heures.","8時の列車に乗ります。","prendre を主語の je に合わせます。単数形は je prends、tu prends、il prend で、どれも d が残ります。"],
@@ -694,6 +716,7 @@
   {
     id: "grammar-3-conditional",
     title: "注文ではなぜ voudrais を使うの？",
+    recap: "Je veux は希望を率直に伝える形。店で注文するときは Je voudrais… と言うと、響きが柔らかくなります。",
     lead: "同じ「欲しい」でも、友人に希望を伝えるときと、店員に頼むときでは言い方が変わります。条件法には、相手の都合に配慮して希望や提案を控えめに伝える働きがあります。",
     examples: [
       ["Moi, je *veux* un chocolat chaud.","私はホットチョコレートがいいです。","何を飲むか友人と相談しています。自分の希望をはっきり伝えるので、現在形を使います。"],
@@ -726,6 +749,7 @@
   {
     id: "grammar-3-subjunctive",
     title: "「君が来る」は viens？ viennes？",
+    recap: "知っている事実なら Je sais que tu viens. 願いなら Je voudrais que tu viennes.",
     lead: "「来る」という動作が同じでも、来ると知っているのか、来てほしいのかで形が変わります。que の前の言葉が、後ろの動詞を選ぶ手がかりです。",
     examples: [
       ["Je sais que tu *viens* demain.","明日来ることは知っています。","知っている予定を伝えるので、直説法の現在形 viens を使います。"],
@@ -758,6 +782,7 @@
   {
     id: "grammar-3-relative",
     title: "「私が乗る列車」は qui？ que？",
+    recap: "列車が着くなら le train qui arrive。私が乗る列車なら le train que je prends です。",
     lead: "日本語では名詞の前に説明を置きますが、フランス語では le train と言ってから列車の説明を続けます。その説明を一度独立した文に戻すと、どの関係代名詞を使うかが分かります。",
     examples: [
       ["Voilà le train *qui* va à Caen.","あれがカーン行きの列車です。","Le train va à Caen. の主語 le train が qui になります。物が主語のときにも qui を使います。"],
@@ -789,6 +814,7 @@
   {
     id: "grammar-3-passive",
     title: "「橋が造られた」の été は何の形？",
+    recap: "La passerelle a été construite. の最後の e は、主語の「橋」が女性名詞だからです。",
     lead: "誰が工事をしたかより、橋にどんなことが起きたかを説明したいときは、橋を主語にできます。受け身の時制を決めるのは être です。",
     examples: [
       ["La ville *a construit* cette passerelle en 2020.","市は2020年にこの歩道橋を造りました。","工事の主体である市から話を始めています。cette passerelle は construire の直接目的語です。"],
@@ -820,6 +846,7 @@
   {
     id: "grammar-3-gerund",
     title: "「〜しながら」の en はいつ必要？",
+    recap: "料理しながらラジオを聞くときは en préparant le dîner。料理する人と聞く人は同じです。",
     lead: "一人が二つのことを同時にするときは、主な動作を普通の文にして、もう一方を en と現在分詞で添えます。文脈によっては「〜することで」「〜したとき」と訳すほうが自然です。",
     examples: [
       ["Lina écoute la radio *en préparant* le dîner.","リナは夕食を作りながらラジオを聞きます。","聞く人も料理する人もリナです。ラジオを聞いている間の動作を添えています。"],
@@ -851,6 +878,7 @@
   {
     id: "grammar-3-pluperfect",
     title: "「着いたら、もう出ていた」はどう言う？",
+    recap: "駅に着いたとき、列車が出るところなら partait、先に出てしまっていたなら était déjà parti です。",
     lead: "過去のある時点を基準に、それより前に済んでいたことを大過去で示します。何年も前か、ほんの数秒前かは関係ありません。",
     examples: [
       ["Quand Léa est arrivée à la gare, le train *partait*.","レアが駅に着いたとき、列車はちょうど出るところでした。","到着した瞬間の様子を描くので、半過去を使います。発車の途中に目を向けています。"],
@@ -882,6 +910,7 @@
   {
     id: "grammar-3-si",
     title: "「時間があったら」は si j’ai？ si j’avais？",
+    recap: "時間が取れそうなら si j’ai le temps、今は難しいと感じるなら si j’avais le temps です。",
     lead: "この先の予定を決めるのか、実現しそうにないことを想像するのか、過去を振り返るのか。日本語の「〜たら」だけでは見えにくい違いを、フランス語では二つの動詞の組み合わせで表せます。",
     examples: [
       ["Si *j’ai* le temps demain, *j’irai* au Louvre.","明日時間があれば、ルーヴルに行きます。","時間が取れる可能性を見込んでいます。明日の話でも、条件を表す si の中は現在形です。"],
@@ -912,6 +941,7 @@
   {
     id: "grammar-3-reported",
     title: "「来ると言っていた」はなぜ viendrait？",
+    recap: "「彼女は来る」は elle viendra。過去の発言時点から見た未来なら elle viendrait です。",
     lead: "人の発言を後から伝えるときは、発言した時点を基準にします。その人にとってこれからの出来事なら、条件法で「過去から見た未来」を表せます。",
     examples: [
       ["Léa dit *qu’elle viendra demain*.","レアは明日来ると言っています。","レアの返事をその場で伝えています。伝える側にとっても明日のことなので、未来形と demain が使えます。"],
@@ -944,6 +974,7 @@
   {
     id: "grammar-3-causative",
     title: "「自転車を直した」のは自分？ 修理店？",
+    recap: "自分で直したら J’ai réparé mon vélo. 修理に出したら J’ai fait réparer mon vélo.",
     lead: "日本語では修理店に頼んだ場合も「自転車を直した」と言えます。フランス語では、誰が実際に作業したのかを考えて、動詞の前に faire を置くかどうかを決めます。",
     examples: [
       ["J’ai *réparé* mon vélo.","自分で自転車を直しました。","話し手が工具を使って修理したので、réparer をそのまま複合過去にします。"],
@@ -975,6 +1006,7 @@
   {
     id: "grammar-3-emphasis",
     title: "「予約したのは私」は qui？ que？",
+    recap: "「予約したのは私」は C’est moi qui ai réservé. qui の後の動詞は moi に合わせて ai です。",
     lead: "「誰が予約したの？」「何を予約したの？」では、同じ出来事でも答えたい部分が違います。フランス語では c’est の直後にその部分を置いて強調できます。",
     examples: [
       ["*C’est moi qui* ai réservé la table.","テーブルを予約したのは私です。","J’ai réservé la table. の主語 je を強調しています。強調するときの形は moi で、その後ろは qui です。"],

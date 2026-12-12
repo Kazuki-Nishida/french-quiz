@@ -59,20 +59,41 @@
   function getUnit(id) { return byId.get(id) || null; }
   function forLevel(lv) { return units.filter(function (unit) { return unit.lv === lv; }); }
 
-  function progress(profile, unit, words) {
+  function progress(profile, unit, words, reviewKeys) {
     const target = getUnit(typeof unit === "string" ? unit : unit && unit.id);
     if (!target || !Array.isArray(words)) return { attempted: 0, total: 0, complete: false };
     const pool = words.filter(function (word) { return word.lv === target.lv && word.cat === target.cat; });
     const history = profile && profile.words || {};
+    let pending = 0;
     const attempted = pool.reduce(function (count, word) {
       // Keep the legacy fr::ja identity exactly, including punctuation and spaces.
       const key = word.fr + "::" + word.ja;
+      if (reviewKeys && reviewKeys.has(key)) pending++;
       const record = Object.prototype.hasOwnProperty.call(history, key) ? history[key] : null;
       const correct = record && Number.isFinite(record.c) && record.c > 0 ? record.c : 0;
       const wrong = record && Number.isFinite(record.w) && record.w > 0 ? record.w : 0;
       return count + (correct + wrong > 0 ? 1 : 0);
     }, 0);
-    return { attempted: attempted, total: pool.length, complete: pool.length > 0 && attempted === pool.length };
+    const state = { attempted, total: pool.length, complete: pool.length > 0 && attempted === pool.length };
+    if (reviewKeys) state.pending = pending;
+    return state;
+  }
+
+  // The reader follows the syllabus, even when starting halfway through.
+  // Coverage and review are derived from existing answers, never a second score.
+  function course(profile, words) {
+    const review = new Set(profile?.stock || []);
+    const states = units.map(unit => progress(profile, unit, words, review));
+    const completed = states.filter(state => state.complete).length;
+    function after(index, catchUp = false) {
+      if (!catchUp && index + 1 < units.length) return { index: index + 1, reason: 'next' };
+      const gap = states.findIndex(state => !state.complete && state.total);
+      if (gap >= 0) return { index: gap, reason: 'unfinished' };
+      const pending = states.findIndex(state => state.pending);
+      if (pending >= 0) return { index: pending, reason: 'review' };
+      return { index: 0, reason: 'restart' };
+    }
+    return { states, completed, after };
   }
 
   function recommended(profile, words) {
@@ -83,5 +104,5 @@
     }) || null;
   }
 
-  return Object.freeze({ units: units, getUnit: getUnit, forLevel: forLevel, progress: progress, recommended: recommended });
+  return Object.freeze({ units, getUnit, forLevel, progress, recommended, course });
 });

@@ -38,8 +38,13 @@
   max-height:calc(100vh - 211px);max-height:max(128px,calc(100svh - 211px));overflow:auto;
   scrollbar-width:thin;scrollbar-color:#ad9876 transparent;
 }
-#reader-list button{display:flex;align-items:center;gap:10px;border-radius:8px;text-align:left;padding:6px 9px}
+#reader-list button{display:flex;align-items:center;gap:7px;border-radius:8px;text-align:left;padding:6px 8px}
 #reader-list button span:first-child{color:#71644f;min-width:24px;font-size:13px;font-variant-numeric:tabular-nums}
+#reader-list .reader-tally{
+  flex:none;margin-left:auto;padding:2px 6px;border-radius:6px;font-size:12px;
+  white-space:nowrap;color:#85421d;background:#f9e4c4;
+}
+#reader-list .reader-tally[data-done=yes]{color:#145552;background:#dcece3}
 #reader-list button[aria-current]{background:#fffaf0;color:var(--red);box-shadow:inset 3px 0 #b45835,0 1px 3px #a5957940}
 #reader-list button[aria-current] span{color:inherit}
 #reader-empty{font-size:14px}
@@ -48,8 +53,16 @@
   border-radius:6px 18px 18px 6px;border:1px solid var(--rule);
   box-shadow:inset 5px 0 #f3e7d0,0 3px 0 -1px #fff8e6,0 4px 0 -1px #d4c09c,0 10px 24px #65492d12;
 }
-#reader-topic{display:flex;align-items:center;gap:14px;font-size:14px;font-weight:750;color:var(--red);line-height:1.55}
-#reader-topic::after{content:"";flex:1;height:1px;background:#d6bd93}
+.reader-track{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;line-height:1.55}
+#reader-topic{font-size:14px;font-weight:750;color:var(--red)}
+#reader-progress{font-size:13px;color:var(--green);font-weight:650;font-variant-numeric:tabular-nums}
+#reader-meter{
+  display:block;appearance:none;width:100%;height:4px;margin-top:8px;
+  border:0;border-radius:4px;overflow:hidden;background:#e8ddc6;accent-color:#278078;
+}
+#reader-meter::-webkit-progress-bar{background:#e8ddc6}
+#reader-meter::-webkit-progress-value{background:#278078;border-radius:4px}
+#reader-meter::-moz-progress-bar{background:#278078}
 #scr-grammar #reader-heading{
   margin:12px 0 14px;outline:0;line-height:1.5;letter-spacing:.015em;text-wrap:pretty;
   font:750 clamp(24px,2.4vw,31px)/1.52 "Hiragino Mincho ProN","Yu Mincho",serif;
@@ -78,7 +91,7 @@
 #scr-grammar .reader-ja{margin-top:5px;font-weight:600;line-height:1.7}
 #scr-grammar .reader-why{font-size:15px;color:#4e625f;line-height:1.73;margin-top:4px}
 .reader-example button{
-  display:grid;place-items:center;width:44px;border-radius:50%;background:#e2eee6;
+  display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#e2eee6;
   color:var(--green);border:1px solid #bad2c9;
 }
 .reader-page table{
@@ -108,6 +121,7 @@
 }
 #reader-key .reader-example{border:0;border-left:3px solid #45817a;padding:4px 0 4px 16px}
 .reader-practice{text-align:center;border-top:1px solid var(--rule);padding:24px 0 16px;margin-top:20px}
+#reader-status{color:var(--green);font-weight:650;font-size:14px;margin-bottom:10px}
 #scr-grammar #reader-quiz{
   padding:13px 20px;min-height:50px;max-width:100%;background:#ae4c2b;box-shadow:0 3px #83351e;
   color:#fff9e9;border-radius:13px;font-size:17px;font-weight:750;
@@ -117,7 +131,87 @@
 .reader-pager button{color:var(--green);padding:5px 0;text-align:left;text-wrap:balance}
 #reader-next{grid-column:2;text-align:right}
 #result-guide .reader-return{margin:10px 0}
+/* A reader round finishes with a page turn, before the travel and XP recap. */
+#course-result[hidden],#course-result [hidden],#scr-result #btnagain[hidden]{display:none}
+#course-result{
+  --green:#165953;--rule:#ddcdb1;
+  border:1px solid var(--rule);border-radius:6px 18px 18px 6px;
+  background:#fffaf0;color:var(--ink);box-shadow:inset 5px 0 #f3e7d0,0 3px 0 -1px #fff8e6,0 4px 0 -1px #d4c09c,0 10px 24px #65492d0b;
+  margin-bottom:18px;padding:20px 24px 16px;line-height:1.65;line-break:strict;overflow-wrap:anywhere;
+}
+#course-result :is(p,h2){margin:0}
+#course-result header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}
+#course-position,#course-signpost{color:#934523;font-size:13px;font-weight:700}
+#course-position,#course-next{word-spacing:.16em}
+#course-heading{font:750 clamp(20px,4vw,25px)/1.5 "Hiragino Mincho ProN","Yu Mincho",serif;outline:none;text-wrap:balance}
+#course-score{
+  border-radius:9px;padding:6px 10px;color:var(--green);background:#e4efe8;
+  font-size:14px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;
+}
+#course-result #course-recap{font-size:16px;margin-top:8px;line-height:1.75;text-wrap:pretty}
+#course-result summary{
+  cursor:pointer;color:var(--green);font-weight:700;padding:10px 0;min-height:44px;font-size:14px;
+}
+#course-examples .reader-example{padding:9px 0}
+#course-examples [lang=fr]{font:500 21px/1.5 Georgia,"Times New Roman",serif}
+#course-examples .reader-ja{font-size:14px;color:#425969}
+.course-turn{
+  margin:14px 0 10px;padding:15px 17px;border-radius:12px;background:#f5ebd7;
+  display:grid;gap:12px;align-items:center;
+}
+#course-review:not([hidden])+.course-turn{margin-top:5px}
+#course-preview{font-weight:700;text-wrap:pretty;font-size:16px}
+#course-next{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:#ac4728;box-shadow:0 3px #80331b;color:#fffaf1;
+  padding:12px 16px;font-weight:750;font-size:17px;border-radius:12px;line-height:1.55;text-wrap:balance;
+}
+#course-next::after{
+  content:"";width:9px;height:9px;flex:none;border:solid currentColor;
+  border-width:2px 2px 0 0;transform:rotate(45deg);margin-right:4px;
+}
+.course-actions{display:flex;gap:10px}
+.course-actions button{
+  flex:1;padding:8px 4px;min-height:44px;border-radius:10px;border:1px solid #bdcfc2;
+  font-weight:650;color:var(--green);font-size:15px;line-height:1.5;
+}
+#course-result :is(summary,button):focus-visible{outline:3px solid #257884;outline-offset:2px}
+@media(max-width:480px){
+  #course-result{padding:14px 13px 12px 16px}
+  #course-result header{grid-template-columns:minmax(0,1fr) auto;gap:4px 6px}
+  #course-result header>div:first-child{display:contents}
+  #course-position{grid-area:1/1;white-space:pre-line;font-size:12px;word-spacing:normal}
+  #course-heading{grid-area:2 / 1 / 3 / -1;font-size:clamp(18px,5.3vw,21px)}
+  #course-score{grid-area:1/2;padding:4px 6px;font-size:13px}
+  #course-result #course-recap,#course-preview{font-size:15px}
+  .course-turn{padding:12px;gap:8px}
+  #course-next{font-size:16px;padding:10px 12px}
+  .course-actions{gap:7px}
+  .course-actions button{font-size:14px}
+}
+@media(max-width:410px), (min-width:560px) and (max-width:780px) and (max-height:500px){
+  #course-next{white-space:pre-line;text-align:left;word-spacing:normal;text-wrap:wrap;font-size:15px;line-height:1.45}
+}
+@media(min-width:560px) and (max-height:500px){
+  #course-result{padding:9px 16px}
+  #course-result #course-recap{font-size:14px;line-height:1.5;margin-top:2px}
+  #course-heading{font-size:18px}
+  .course-turn{grid-template-columns:1fr 1fr;padding:8px 10px;margin:6px 0}
+  #course-next,#course-preview{font-size:14px}
+  #course-next{padding:8px 10px;min-height:44px}
+}
+@media(min-width:560px) and (max-height:360px){
+  #course-result{padding:6px 12px}
+  #course-result header>div:first-child{display:flex;align-items:center;gap:12px}
+  #course-position{flex:none;font-size:12px;word-spacing:normal;white-space:pre-line;line-height:1.35}
+  #course-heading{font-size:16px}
+  #course-score{font-size:13px;padding:3px 6px}
+  .course-turn,#course-review:not([hidden])+.course-turn{margin:0 0 4px;padding:5px 8px}
+}
 @media(hover:hover){
+  #course-next:hover{background:#93381e}
+  .course-actions button:hover{background:#e4efe8}
+  #course-review summary:hover{text-decoration:underline}
   #reader-list button:hover,#reader-levels button:not([aria-pressed=true]):hover{background:#fff6e3}
   .reader-example button:hover{background:#c9e6d7}
   #scr-grammar #reader-quiz:hover{background:#963c21}

@@ -1,5 +1,5 @@
 "use strict";
-const APP_VER = "v95 · Carnet de voyage";
+const APP_VER = "v96 · Carnet de voyage";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
 const MAX_PROFILES = 6;
@@ -734,9 +734,9 @@ document.getElementById("togkana").addEventListener("click", () => { DB.settings
 document.getElementById("btnquiz").addEventListener("click", () => go("scr-setup"));
 document.getElementById("btntut").addEventListener("click", showStoryShelf);
 const grammarReader = GrammarReader.create({
-  document, guide: StudyGuide, lessons: GrammarLessons, speak: speakText, frenchHTML, shuffle,
+  document, guide: StudyGuide, lessons: GrammarLessons, words: WORDS, speak: speakText, frenchHTML, shuffle,
   stop: clearTransientEffects, top: () => window.scrollTo(0,0),
-  practice(unit){ selectUnit(unit); startQuiz(false); }
+  practice(unit){ selectUnit(unit, true); startQuiz(false, setup, true); }
 });
 function openGrammarReader(unitId){
   const p = prof();
@@ -745,6 +745,29 @@ function openGrammarReader(unitId){
   grammarReader.open(p, unitId);
 }
 document.getElementById("btngrammar").addEventListener("click", () => openGrammarReader());
+// A round started from the book keeps its place. Ordinary quizzes and the
+// review box can use the same material without inheriting these controls.
+function courseResultActive(){
+  return current === 'scr-result' && quiz?.finished && quiz.fromReader && quiz.profileId === DB.active;
+}
+document.getElementById('course-next').addEventListener('click', () => {
+  if(!courseResultActive()) return;
+  const p = prof(), {id, catchUp} = quiz.nextLesson;
+  if(!StudyGuide.getUnit(id)) return;
+  if(ProfileStore.guideAvailable(p)){
+    p.studyGuide.readerUnitId = id;
+    if(catchUp) p.studyGuide.readerCatchUp = true;
+    else delete p.studyGuide.readerCatchUp;
+    save();
+  }
+  openGrammarReader(id);
+});
+document.getElementById('course-reread').addEventListener('click', () => {
+  if(courseResultActive()) openGrammarReader(quiz.settings.unitId);
+});
+document.getElementById('course-repeat').addEventListener('click', () => {
+  if(courseResultActive()) startQuiz(false, quiz.settings, true);
+});
 
 /* ================= チュートリアル (おはなし) ================= */
 const BADGE = { "はなし":"💬", "はなし2":"🍼", "はなし3":"🧳", A1:"🥐", A2:"🗼", B1:"🏰", B2:"⛰️", C1:"🎨", C2:"👑", "ぶんぽう1":"✏️", "ぶんぽう2":"🖋️", "ぶんぽう3":"📜" };
@@ -1095,7 +1118,7 @@ function distractorsFor(word, pool, guided=false){
 }
 function firstEmoji(e){ return Array.from(e)[0] || e; }
 
-function startQuiz(review, settings = setup){
+function startQuiz(review, settings = setup, fromReader = false){
   const p = prof(); if(!p) return;
   clearTransientEffects();
   const adventure = Adventure.ensure(p);
@@ -1143,6 +1166,7 @@ function startQuiz(review, settings = setup){
     return d === "mix" ? (Math.random() < .5 ? "jf" : "fj") : d;
   };
   quiz = {
+    fromReader: fromReader && !!unit && unit.lv === settings.lv,
     review, intro, questionLimit, nextStudyCount:Math.min(10, pool.length), profileId:p.id,
     startEdgeId:leg?.edgeId || null, startGuided:!!leg?.guided,
     startProgress:leg?.progressUnits, startRequiredUnits:leg?.requiredUnits,
@@ -1545,6 +1569,11 @@ function showResult(){
   document.getElementById('result-xp-total').textContent = prof().xp.toLocaleString('ja-JP');
   const reviewCount = quiz.review ? Math.min(10, prof().stock.filter(findWord).length) : 0;
   const continueButton = document.getElementById('btnagain');
+  continueButton.hidden = quiz.fromReader;
+  document.getElementById('course-result').hidden = !quiz.fromReader;
+  if(quiz.fromReader){
+    quiz.nextLesson = grammarReader.result(prof(), quiz.settings.unitId, quiz.results, quiz.nextStudyCount, firstShow);
+  }
   const nextCount = quiz.review ? reviewCount : quiz.nextStudyCount;
   const nextPlan = quiz.guided && tourPlan(prof());
   continueButton.innerHTML = (nextCount
@@ -1674,7 +1703,7 @@ function confetti(){
 }
 document.getElementById("btnhome2").addEventListener("click", () => { renderHome(); go("scr-home"); });
 document.getElementById("btnagain").addEventListener("click", () => {
-  if(current !== 'scr-result' || !quiz?.finished || quiz.profileId !== DB.active) return;
+  if(current !== 'scr-result' || !quiz?.finished || quiz.fromReader || quiz.profileId !== DB.active) return;
   startQuiz(quiz.review && prof().stock.some(findWord), quiz.settings);
 });
 /* ================= ふくしゅうボックス ================= */
@@ -2064,11 +2093,18 @@ document.getElementById('dismiss-migration').addEventListener('click',()=>{
 document.getElementById('btnresultstudy').addEventListener('click', () => go('scr-setup'));
 document.getElementById('btnresultreview').addEventListener('click', () => startQuiz(true));
 document.getElementById('quiz-effects').addEventListener('change', ev => setEffects(ev.target.value));
-function selectUnit(unit){
+function selectUnit(unit, fromReader = false){
   const p = prof(); if(!unit || !p) return;
   setTourMode('free');
   setup.lv = unit.lv; setup.unitId = unit.id; setup.recommendationId=null;
-  if(ProfileStore.guideAvailable(p)){ p.studyGuide.lastGrammarUnitId = unit.id; save(); }
+  if(ProfileStore.guideAvailable(p)){
+    p.studyGuide.lastGrammarUnitId = unit.id;
+    if(fromReader){
+      if(p.studyGuide.readerUnitId !== unit.id) delete p.studyGuide.readerCatchUp;
+      p.studyGuide.readerUnitId = unit.id;
+    }
+    save();
+  }
   renderSetup();
   readyGesture('correct', 'hop');
 }
@@ -2217,6 +2253,7 @@ function renderJourneyScene(reaction,message,animate=true){
 }
 function renderResultGuide(){
   const panel=document.getElementById('result-guide'); panel.innerHTML='';
+  if(quiz.fromReader) return;
   const counting = quiz.results.every(r=>r.w.numberKind);
   if(counting || quiz.results.every(r=>r.w.verb)){
     const labels = counting ? {numeral:UIJa.level('numerals'),direct:'もの・'+UIJa.ruby('人','ひと'),

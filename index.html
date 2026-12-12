@@ -270,7 +270,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <link rel="stylesheet" href="learning-ui.css?v=61">
 <link rel="stylesheet" href="play-feedback.css?v=59">
 <link rel="stylesheet" href="hub-design.css?v=95">
-<link rel="stylesheet" href="grammar-reader.css?v=95">
+<link rel="stylesheet" href="grammar-reader.css?v=96">
 <link rel="stylesheet" href="postcard-workshop.css?v=88">
 <link rel="stylesheet" href="profile-lobby.css?v=94">
 <link rel="stylesheet" href="home-journey.css?v=83">
@@ -632,6 +632,31 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 
   <!-- けっか -->
   <section class="screen" id="scr-result">
+    <section id="course-result" aria-labelledby="course-heading" data-ui-ja-skip hidden>
+      <header>
+        <div>
+          <div id="course-position"></div>
+          <h2 tabindex="-1" id="course-heading"></h2>
+        </div>
+        <div id="course-score"></div>
+      </header>
+      <p id="course-recap"></p>
+      <details id="course-review">
+        <summary id="course-review-title"></summary>
+        <div id="course-examples"></div>
+      </details>
+      <div class="course-turn">
+        <div>
+          <div id="course-signpost"></div>
+          <p id="course-preview"></p>
+        </div>
+        <button type="button" id="course-next"></button>
+      </div>
+      <div class="course-actions">
+        <button type="button" id="course-reread">解説を読み直す</button>
+        <button type="button" id="course-repeat">もう一度練習</button>
+      </div>
+    </section>
     <div class="round-recap">
       <div id="result-travel"></div>
       <button type="button" class="btn" id="btnagain"><ruby>次<rt>つぎ</rt></ruby>の10<ruby>問<rt>もん</rt></ruby>へ →</button>
@@ -688,7 +713,11 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
     </aside>
     <article class="reader-page" aria-labelledby="reader-heading">
       <header>
-        <div id="reader-topic"></div>
+        <div class="reader-track">
+          <div id="reader-topic"></div>
+          <span id="reader-progress"></span>
+        </div>
+        <progress id="reader-meter" aria-label="全問練習した単元数"></progress>
         <h2 tabindex="-1" id="reader-heading"></h2>
         <p id="reader-lead"></p>
       </header>
@@ -721,8 +750,9 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
         </details>
       </section>
       <div class="reader-practice">
+        <div id="reader-status"></div>
         <button type="button" id="reader-quiz">この単元のクイズを始める</button>
-        <p>「教材を選ぶ」に切り替えて、今の単元を練習します。</p>
+        <p>「教材を選ぶ」に切り替わります。練習後は次の解説へ進むか、同じ単元を繰り返せます。</p>
       </div>
       <nav class="reader-pager" aria-label="前後の単元">
         <button type="button" id="reader-prev"></button>
@@ -827,15 +857,15 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <script src="adventure.js?v=93"></script>
 <script src="verb-practice.js?v=86"></script>
 <script src="number-practice.js?v=87"></script>
-<script src="study-guide.js?v=64"></script>
+<script src="study-guide.js?v=96"></script>
 <script src="ui-ja.js?v=93"></script>
 <script src="profile-store.js?v=64"></script>
 <script src="travel-discoveries.js?v=73"></script>
 <script src="postcard-workshop.js?v=88"></script>
 <script src="adventure-view.js?v=90"></script>
 <script src="story-book.js?v=93"></script>
-<script src="grammar-lessons.js?v=95"></script>
-<script src="grammar-reader.js?v=95"></script>
-<script src="app.js?v=95"></script>
+<script src="grammar-lessons.js?v=96"></script>
+<script src="grammar-reader.js?v=96"></script>
+<script src="app.js?v=96"></script>
 </body>
 </html>

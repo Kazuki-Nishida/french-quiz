@@ -1,4 +1,4 @@
-/* Adult grammar reader. Only the explicit quiz button enters the saved game. */
+/* Adult grammar reader. Browsing and the inline checks never award progress. */
 (function(root, factory){
   if(typeof module === 'object' && module.exports) module.exports = factory();
   else root.GrammarReader = factory();
@@ -8,8 +8,9 @@
   function normalize(value){
     return value.normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f*’'\s]/g, '');
   }
-  function create({document, guide, lessons, speak, frenchHTML, shuffle, stop, top, practice}){
+  function create({document, guide, lessons, words, speak, frenchHTML, shuffle, stop, top, practice}){
     const el = key => document.getElementById('reader-' + key);
+    const resultEl = key => document.getElementById('course-' + key);
     const levels = [...new Set(guide.units.map(u => u.lv))];
     const label = lv => ['初級','中級','上級'][levels.indexOf(lv)];
     const entries = guide.units.map((unit, index) => {
@@ -19,7 +20,8 @@
         lesson.rule, lesson.forms.flat().join(' '), lesson.pitfall].join(' '));
       return {unit, lesson, index, number, keywords};
     });
-    let selected, level, owner, hideNotes = false;
+    const chapter = entry => label(entry.unit.lv) + ' ' + String(entry.number).padStart(2,'0');
+    let selected, level, owner, course, hideNotes = false;
     const search = el('search'), menu = el('menu');
     const button = (parent, text, action) => {
       const b = document.createElement('button');
@@ -46,6 +48,15 @@
         const name = document.createElement('span');
         name.textContent = unit.title;
         b.appendChild(n); b.appendChild(name);
+        const state = course.states[entry.index];
+        if(state.attempted){
+          const badge = document.createElement('span');
+          badge.className = 'reader-tally';
+          badge.textContent = !state.complete ? state.attempted + '/' + state.total
+            : state.pending ? '復習 ' + state.pending : '済';
+          badge.dataset.done = state.complete && !state.pending ? 'yes' : 'no';
+          b.appendChild(badge);
+        }
         if(entry === selected){
           b.setAttribute('aria-current','page');
           active = b;
@@ -84,9 +95,11 @@
         translation.className = 'reader-ja'; translation.textContent = meaning;
         text.appendChild(translation);
       }
-      const why = document.createElement('p');
-      why.className = 'reader-why'; why.textContent = comment;
-      text.appendChild(why);
+      if(comment){
+        const why = document.createElement('p');
+        why.className = 'reader-why'; why.textContent = comment;
+        text.appendChild(why);
+      }
       row.appendChild(text);
       const spoken = sentence.replace(/\*/g,'');
       const audio = button(row,'',()=>speak(spoken));
@@ -124,11 +137,15 @@
       if(!entry) return;
       stop();
       selected = entry;
-      const {unit,lesson,index,number} = entry;
+      const {unit,lesson,index} = entry;
       level = unit.lv;
       menu.setAttribute('aria-expanded','false');
       search.value = ''; drawIndex();
-      el('topic').textContent = label(level) + '  ' + String(number).padStart(2,'0') + '　' + unit.title;
+      el('topic').textContent = chapter(entry) + '　' + unit.title;
+      const status = course.states[index];
+      const catchUp = owner.studyGuide?.readerCatchUp === true && owner.studyGuide.readerUnitId === unit.id;
+      el('status').textContent = (catchUp ? '仕上げの練習　' : 'この単元の練習　') + status.attempted + ' / ' + status.total + '問' +
+        (status.pending ? '　要復習 ' + status.pending + '問' : '');
       el('heading').textContent = lesson.title;
       el('lead').textContent = lesson.lead;
       el('examples').innerHTML = '';
@@ -154,13 +171,52 @@
     el('next').addEventListener('click',()=>show(entries[selected.index+1]));
     el('quiz').addEventListener('click',()=>practice(selected.unit));
     return {
+      result(profile, unitId, results, repeatCount, firstShow){
+        const current = entries.find(entry => entry.unit.id === unitId);
+        const progress = guide.course(profile, words);
+        const catchUp = profile.studyGuide?.readerCatchUp === true && profile.studyGuide.readerUnitId === unitId;
+        const {index, reason} = progress.after(current.index, catchUp);
+        const next = entries[index], missed = results.filter(r => r.retried);
+        const status = progress.states[current.index];
+        resultEl('position').textContent = chapter(current) + ' の振り返り\n' + (status.complete
+          ? '全問練習済み ' + progress.completed + ' / ' + entries.length + '単元'
+          : 'この単元の練習 ' + status.attempted + ' / ' + status.total + '問');
+        resultEl('heading').textContent = current.unit.title;
+        resultEl('score').textContent = '一発正解 ' + (results.length - missed.length) + ' / ' + results.length;
+        resultEl('recap').textContent = current.lesson.recap;
+        const review = resultEl('review'), examples = resultEl('examples');
+        review.hidden = !missed.length;
+        if(firstShow) review.open = false;
+        resultEl('review-title').textContent = '選び直した' + missed.length + '問を見直す';
+        examples.innerHTML = '';
+        for(const {w} of missed) example(examples, [w.full, w.ja]);
+
+        const transition = current.unit.lv === next.unit.lv ? '次の単元' : '新しい章へ';
+        const signpost = {
+          next: transition, unfinished: 'まだ練習が残っている単元',
+          review: '全単元を一周！　復習へ', restart: '全単元を一周！　もう一度初級から'
+        };
+        const action = {next:'次の解説へ', unfinished:'続きを学ぶ', review:'復習する', restart:'最初から読む'};
+        resultEl('signpost').textContent = signpost[reason] + '　' + chapter(next);
+        resultEl('preview').textContent = next.lesson.title;
+        resultEl('next').textContent = action[reason] + '\n' + next.unit.title;
+        resultEl('reread').hidden = next === current;
+        resultEl('repeat').textContent = status.complete ? 'もう一度 ' + repeatCount + '問' : '全' + repeatCount + '問を練習';
+        if(firstShow) resultEl('heading').focus({preventScroll:true});
+        return {id: next.unit.id, catchUp: reason === 'unfinished' || reason === 'review'};
+      },
       open(profile, requestedId){
         if(owner !== profile){
           owner = profile;
           selected = null;
           if(hideNotes) el('translate').click();
         }
-        const id = requestedId || selected?.unit.id || profile.studyGuide?.lastGrammarUnitId;
+        course = guide.course(profile, words);
+        el('progress').textContent = '全問練習済み ' + course.completed + ' / ' + entries.length + '単元';
+        el('meter').max = entries.length;
+        el('meter').value = course.completed;
+        const bookmark = guide.getUnit(profile.studyGuide?.readerUnitId);
+        const id = requestedId || selected?.unit.id || bookmark?.id || profile.studyGuide?.lastGrammarUnitId;
         show(entries.find(e => e.unit.id === id) || entries[0]);
       }
     };

@@ -18,12 +18,14 @@ const normalize = s => s.replace(/[’']/g, "'").toLowerCase().replace(/\s+/gu,'
 
 test('every grammar quiz unit leads to a distinct chapter with worked examples and an independent writing task',()=>{
   assert.deepEqual(lessons.map(l=>l.id), guide.units.map(unit=>unit.id));
-  const titles = new Set(), tasks = new Set();
+  const titles = new Set(), tasks = new Set(), recaps = new Set();
   for(const chapter of lessons){
     const unit = guide.getUnit(chapter.id);
     assert.ok(WORDS.some(w=>w.pos === 'gram' && w.lv === unit.lv && w.cat === unit.cat));
     const {title, lead, examples, rule, forms, pitfall, task} = chapter;
     [title,lead,rule,pitfall].forEach(text);
+    text(chapter.recap);
+    recaps.add(chapter.recap);
     titles.add(title);
     assert.ok(examples.length >= 2 && forms.length >= 2, chapter.id);
     for(const [sentence,ja,reason] of examples){
@@ -36,6 +38,7 @@ test('every grammar quiz unit leads to a distinct chapter with worked examples a
   }
   assert.equal(titles.size,lessons.length);
   assert.equal(tasks.size,lessons.length);
+  assert.equal(recaps.size,lessons.length);
 });
 
 test('each in-page check has one gap, two distinct options and a reason, independent of the graded questions',()=>{
