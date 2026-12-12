@@ -216,6 +216,8 @@ function harness(initial, options = {}) {
     ...curriculum, Adventure, WorldData, ProfileStore, StudyGuide, VerbPractice, NumberPractice, PostcardWorkshop, TravelParty, document, localStorage,
     StoryBook: require('../story-book.js'),
     LumoChat: require('../lumo-chat.js'), LumoTopics: require('../lumo-topics.js'),
+    Crossword: require('../crossword.js'), CrosswordClues: require('../crossword-clues.js'),
+    CrosswordBoards: require('../crossword-boards.js'),
     GrammarReader: require('../grammar-reader.js'), GrammarLessons: require('../grammar-lessons.js'),
     UIJa: { apply() {}, ruby: (base, reading) => `<ruby>${base}<rt>${reading}</rt></ruby>`, level: value => value },
     AdventureView: { renderMap() {}, renderScene() {}, renderResult() {}, renderRoundTravel() {}, renderJournal() {}, renderHomePreview() {}, renderNextStep() {}, reactLumo() {} },
@@ -434,6 +436,98 @@ test('only reply buttons are needed for two full laps, including detours and cha
   assert.equal(new Set(seen.slice(all.length)).size,all.length);
   assert.deepEqual(h.inspect('DB'),initial);
   assert.equal(h.storage.writes,writes);
+});
+
+test('mini crossword: selecting clues, hinting and retrying through completion leaves quiz data intact',()=>{
+  const h=harness(), get=id=>h.document.getElementById(id);
+  h.run("renderHome();go('scr-home');Math.random=()=>0.99999");
+  const before=h.inspect("DB"), raw=h.storage.raw, writes=h.storage.writes;
+  get('btncrossword').click();
+  assert.equal(h.inspect('current'),'scr-crossword');
+  const grid=()=>get('cw-grid').children, choices=()=>get('cw-choices').children;
+  const progress=()=>get('cw-progress').textContent;
+  const first=get('cw-clue').innerHTML;
+  assert.equal(get('cw-level').value,'A1');
+  assert.equal(progress(),'0 / 5');
+  get('cw-next').click();
+  assert.notEqual(get('cw-clue').innerHTML,first);
+  get('cw-prev').click();
+  assert.equal(get('cw-clue').innerHTML,first);
+  const shared=grid().findIndex(tile=>tile['aria-label'].includes('、'));
+  grid()[shared].click();
+  const axis=get('cw-direction').textContent;
+  grid()[shared].click();
+  assert.notEqual(get('cw-direction').textContent,axis);
+  get('cw-hint').click();
+  assert.equal(grid().filter(tile=>tile.classList.contains('hint')).length,1);
+  const miss=choices()[1];
+  miss.click();
+  assert.equal(progress(),'0 / 5');
+  assert.ok(choices()[1].disabled);
+  assert.ok(get('cw-message').children[0].innerHTML.includes('もういちど'));
+  assert.equal(h.speech.length,1);
+  for(let i=1;i<=5;i++){
+    const correct=choices()[0];
+    correct.click();
+    correct.click();
+    h.flushTimers();
+    assert.equal(progress(),i+' / 5');
+    assert.equal(h.speech.length,i+1);
+  }
+  assert.ok(get('cw-play').hidden && !get('cw-finish').hidden);
+  assert.ok(grid().every(tile=>tile.classList.contains('set')));
+  const list=get('cw-list').children;
+  assert.equal(list.length,5);
+  list[0].click();
+  assert.equal(h.speech.length,7);
+  const completed=grid().map(t=>t.innerHTML);
+  get('cw-again').click();
+  assert.equal(progress(),'0 / 5');
+  assert.notDeepEqual(grid().map(t=>t.innerHTML),completed);
+  assert.ok(get('cw-finish').hidden);
+  get('btnback').click();
+  assert.equal(h.inspect('current'),'scr-home');
+  assert.deepEqual(h.inspect("DB"),before);
+  assert.equal(h.storage.raw,raw);
+  assert.equal(h.storage.writes,writes);
+});
+
+test('crossword levels resume independently in this visit, profiles remain separate, reload starts fresh',()=>{
+  const initial=JSON.stringify({profiles:[legacyProfile(1),legacyProfile(2)],active:1});
+  const h=harness(initial), get=id=>h.document.getElementById(id);
+  const open=id=>{
+    h.run("DB.active="+id+";renderHome();go('scr-home');Math.random=()=>0.99999");
+    get('btncrossword').click();
+  };
+  open(1);
+  const selector=get('cw-level');
+  const change=level=>{selector.value=level;selector.listeners.change[0]();};
+  for(const level of ['C2','A2','B1','B2','C1','A1']){
+    change(level);
+    assert.equal(get('cw-progress').textContent,'0 / 5');
+    get('cw-choices').children[0].click();
+    assert.equal(get('cw-progress').textContent,'1 / 5');
+  }
+  change('C2');
+  assert.equal(get('cw-progress').textContent,'1 / 5');
+  get('cw-choices').children[0].click();
+  const clue=get('cw-clue').innerHTML;
+  get('whochip').click();
+  h.flushTimers();
+  assert.equal(h.speech.length,0);
+  open(2);
+  assert.equal(selector.value,'A1');
+  change('C2');
+  assert.equal(get('cw-progress').textContent,'0 / 5');
+  get('whochip').click();
+  open(1);
+  assert.equal(selector.value,'C2');
+  assert.equal(get('cw-progress').textContent,'2 / 5');
+  assert.equal(get('cw-clue').innerHTML,clue);
+  const fresh=harness(h.storage.raw);
+  fresh.run("renderHome();go('scr-home')");
+  fresh.document.getElementById('btncrossword').click();
+  assert.equal(fresh.document.getElementById('cw-progress').textContent,'0 / 5');
 });
 
 test('the v63 badge migration uses exactly the original level keys, including completed laps', () => {

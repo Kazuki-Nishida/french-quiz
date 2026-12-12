@@ -265,7 +265,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <link rel="stylesheet" href="adventure.css?v=97">
 <link rel="stylesheet" href="learning-ui.css?v=97">
 <link rel="stylesheet" href="play-feedback.css?v=59">
-<link rel="stylesheet" href="hub-design.css?v=98">
+<link rel="stylesheet" href="hub-design.css?v=100">
 <link rel="stylesheet" href="grammar-reader.css?v=97">
 <link rel="stylesheet" href="postcard-workshop.css?v=88">
 <link rel="stylesheet" href="profile-lobby.css?v=94">
@@ -275,6 +275,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <link rel="stylesheet" href="travel-party.css?v=90">
 <link rel="stylesheet" href="story-book.css?v=93">
 <link rel="stylesheet" href="lumo-chat.css?v=99">
+<link rel="stylesheet" href="crossword.css?v=100">
 </head>
 <body>
 <div id="app">
@@ -413,6 +414,11 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
     <button type="button" id="btnchat">
       <span class="chat-sign" aria-hidden="true"><img src="img/adventure/study-conversation.webp" width="480" height="320" alt=""></span>
       <span>ルモとおしゃべり<small><ruby>返事<rt>へんじ</rt></ruby>をしたり、<ruby>質問<rt>しつもん</rt></ruby>したり</small></span>
+      <span aria-hidden="true">›</span>
+    </button>
+    <button type="button" id="btncrossword">
+      <span class="cw-cover" aria-hidden="true"><i>C</i><i>H</i><i>A</i><i>T</i><i>L</i><i>É</i></span>
+      <span>ミニクロスワード<small>タテとヨコにことばを<ruby>入<rt>い</rt></ruby>れよう</small></span>
       <span aria-hidden="true">›</span>
     </button>
     </div>
@@ -639,6 +645,45 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
         <summary>さっきの<ruby>会話<rt>かいわ</rt></ruby>を<ruby>聞<rt>き</rt></ruby>きなおす</summary>
         <div id="chat-transcript"></div>
       </details>
+    </div>
+  </section>
+
+  <section class="screen" id="scr-crossword" aria-labelledby="cw-title" data-ui-ja-skip>
+    <header class="cw-head">
+      <h1 id="cw-title">ミニクロスワード</h1>
+      <span id="cw-progress" aria-live="polite"></span>
+      <select id="cw-level" aria-label="単語のレベル">
+        <option>A1</option><option>A2</option><option>B1</option><option>B2</option><option>C1</option><option>C2</option>
+      </select>
+    </header>
+    <div id="cw-area">
+      <div class="cw-frame">
+        <div class="cw-inset"><div id="cw-grid" role="group" aria-label="クロスワードのマス"></div></div>
+      </div>
+      <div class="cw-book">
+        <div id="cw-play">
+          <div class="cw-nav">
+            <button type="button" id="cw-prev" aria-label="前のことば">‹</button>
+            <strong id="cw-direction"></strong>
+            <button type="button" id="cw-next" aria-label="次のことば">›</button>
+            <button type="button" id="cw-hint" aria-label="ヒントを使って1文字見る">ヒント</button>
+          </div>
+          <div class="cw-bubble">
+            <img id="cw-lumo" src="img/adventure/lumo/look-up.png" width="128" height="172" alt="ルモ">
+            <p id="cw-clue" tabindex="-1" aria-live="polite"></p>
+          </div>
+          <div id="cw-choices" role="group" aria-label="入ることばを選ぶ"></div>
+          <div id="cw-message" role="status"></div>
+        </div>
+        <div id="cw-finish" hidden>
+          <div class="cw-congrats">
+            <img src="img/adventure/lumo/arrival.png" width="128" height="172" alt="ルモ">
+            <h2><span lang="fr">Bravo !</span>ぜんぶつながった！</h2>
+          </div>
+          <button type="button" id="cw-again"><ruby>次<rt>つぎ</rt></ruby>のパズルへ　→</button>
+          <div id="cw-list" role="group" aria-label="できたことばの発音を聞く"></div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -935,6 +980,9 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <script src="lumo-chat.js?v=99"></script>
 <script src="grammar-lessons.js?v=97"></script>
 <script src="grammar-reader.js?v=97"></script>
-<script src="app.js?v=99"></script>
+<script src="crossword-clues.js?v=100"></script>
+<script src="crossword-boards.js?v=100"></script>
+<script src="crossword.js?v=100"></script>
+<script src="app.js?v=100"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 "use strict";
-const APP_VER = "v99 · Carnet de voyage";
+const APP_VER = "v100 · Carnet de voyage";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
 const MAX_PROFILES = 6;
@@ -383,7 +383,7 @@ function sndStep(step){
 }
 
 /* ================= がめん いどう ================= */
-const SCREENS = ["scr-profile","scr-opening","scr-home","scr-map","scr-journal","scr-setup","scr-quiz","scr-result","scr-stock","scr-stats","scr-tutorial","scr-grammar","scr-chat"];
+const SCREENS = ["scr-profile","scr-opening","scr-home","scr-map","scr-journal","scr-setup","scr-quiz","scr-result","scr-stock","scr-stats","scr-tutorial","scr-grammar","scr-chat","scr-crossword"];
 let current = "scr-profile";
 function go(id){
   if(hintDialog.open) hintDialog.close();
@@ -884,11 +884,12 @@ const lumoChat = LumoChat.create({
   stop:clearTransientEffects, speak:speakText, gesture:guideGesture,
   picture:id => WorldData.getNode(id)?.postcard,
 });
-// Keep one entrance, in keyboard order next to the journey on a narrow home.
+// Keep both games in keyboard order next to the journey on a narrow home.
 const chatWidth = window.matchMedia('(max-width:899px)');
 function positionChatEntry(){
   const slot = document.getElementById(chatWidth.matches ? 'chat-mobile-slot' : 'chat-side-slot');
   slot.appendChild(document.getElementById('btnchat'));
+  slot.appendChild(document.getElementById('btncrossword'));
 }
 chatWidth.addEventListener?.('change',positionChatEntry);
 positionChatEntry();
@@ -897,6 +898,23 @@ document.getElementById('btnchat').addEventListener('click', () => {
   if(current !== 'scr-home' || !p) return;
   go('scr-chat');
   lumoChat.open(p, DB.settings.sound, richEffects());
+});
+const crossword = Crossword.create({
+  document, words:WORDS, clues:CrosswordClues, boards:CrosswordBoards, shuffle, format:StoryBook.format,
+  frenchHTML, display:frDisplay, active:()=>current==='scr-crossword', gesture:guideGesture,
+  speak, stop:clearTransientEffects, rich:richEffects, top:()=>window.scrollTo(0,0),
+  feedback(word, result){
+    if(!DB.settings.sound) return;
+    if(result==='retry'){ speak(word); return; }
+    sndOK(result==='complete'?'stars':'normal');
+    speakAfterAnswerCue(word);
+  }
+});
+document.getElementById('btncrossword').addEventListener('click',()=>{
+  const p=prof();
+  if(current!=='scr-home' || !p) return;
+  go('scr-crossword');
+  crossword.open(p);
 });
 function showStoryShelf(){
   const p = prof();
