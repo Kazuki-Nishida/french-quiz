@@ -164,15 +164,15 @@
   function progressLabel(party) {
     const next = party.next;
     if (!next) return ruby('衣装が全部そろったよ！', 'いしょうがぜんぶそろったよ！');
-    return ja('あと' + (next.required - party.units) + '問正解で') + ruby(next.name, next.reading);
+    return '<span>' + ja('あと' + (next.required - party.units) + '問正解で') + '</span><span>' + ruby(next.name, next.reading) + '</span>';
   }
   function partyEntry(party, handlers) {
     if (!party || !handlers.onParty) return '';
     const last = party.outfits[party.level - 1].required;
     const percent = party.next ? (party.units - last) * 100 / (party.next.required - last) : 100;
     return '<button type="button" class="party-entry" data-party-open data-av-focus="party" aria-haspopup="dialog">' +
-      '<img src="' + escape(party.outfit.asset) + '" alt=""><span class="party-growth"><b>ルモ <em>Lv.' + party.level + '</em>' +
-      (party.friend ? ' ＋ ' + escape(party.friend.name) : '') + '</b><span class="party-meter"><i style="width:' + percent + '%"></i></span>' +
+      '<img src="' + escape(party.outfit.asset) + '" alt=""><span class="party-growth"><b><span>ルモ <em>Lv.' + party.level + '</em></span>' +
+      (party.friend ? '<span> ＋ ' + escape(party.friend.name) + '</span>' : '') + '</b><span class="party-meter"><i style="width:' + percent + '%"></i></span>' +
       '<small>' + progressLabel(party) + '</small></span><strong>' + ruby('着替え・仲間', 'きがえ・なかま') + ' ›</strong></button>' +
       '<dialog class="party-dialog" aria-label="ルモの着替えと旅の仲間"></dialog>';
   }
@@ -183,16 +183,11 @@
       const locked = item && !item.unlocked;
       return '<button type="button" class="' + (item ? 'party-tile' : 'party-option') + '" data-party-choice="' + kind +
         '" data-pick="' + escape(id) + '" data-av-focus="party-' + kind + '-' + escape(id) + '" aria-pressed="' + current + '"' +
-        (locked ? ' disabled' : '') + '>' + (item ? '<img src="' + escape(item.asset) + '" alt="">' : '') + label +
+        (locked ? ' disabled' : '') + '>' + (item ? '<img src="' + escape(item.asset) + '" alt="">' : '') + '<span>' + label + '</span>' +
         (hint ? '<small>' + hint + '</small>' : '') + '</button>';
     }
-    const shortNames = { classic: 'いつもの', beret: '旅の', lantern: '森の', starlight: '星空の' };
-    const outfits = party.outfits.map(item => {
-      const prefix = shortNames[item.id];
-      const label = '<span class="party-title">' + ja(prefix) + '</span>' + ja(item.name.slice(prefix.length));
-      return choice('outfit', item.id, label, item,
-        item.unlocked ? '' : ja('あと' + (item.required - party.units) + '問正解'));
-    }).join('');
+    const outfits = party.outfits.map(item => choice('outfit', item.id, ruby(item.name, item.reading), item,
+      item.unlocked ? '' : ja('あと' + (item.required - party.units) + '問正解'))).join('');
     const friends = party.friends.map(item => choice('friend', item.id, item.unlocked ? escape(item.name) : '？？？', item,
       item.unlocked ? '' : nodeLabel(node(item.placeId)))).join('');
     return '<div class="party-head"><strong>ルモ <em>Lv.' + level + '</em></strong>' +
@@ -200,13 +195,13 @@
       (friend ? '<img src="' + escape(friend.asset) + '" alt="">' : '') + '</span>' +
       '<button type="button" autofocus data-party-close>とじる ×</button></div><div class="party-content"><div class="party-stage">' +
       '<img class="party-backdrop" src="' + escape(art(place)) + '" alt=""><img class="party-hero" src="' + escape(outfit.asset) + '" alt="ルモ">' +
-      friendSprite(friend) + '</div><div class="party-caption" role="status">' + ruby(outfit.name, outfit.reading) +
-      (friend ? ' · ' + escape(friend.name) + 'といっしょ' : ' · ' + ja('ひとり旅')) + '</div>' +
+      friendSprite(friend) + '</div><div class="party-caption" role="status"><span>' + ruby(outfit.name, outfit.reading) +
+      '</span><span>' + (friend ? escape(friend.name) + 'といっしょ' : ja('ひとり旅')) + '</span></div>' +
       '<div class="party-row"><h3>' + ruby('ルモの着替え', 'ルモのきがえ') + '</h3>' + choice('outfit', 'auto', ja('新しい服をおまかせ')) + '</div>' +
-      '<div class="party-grid">' + outfits + '</div><p>' + ja('旅で' + party.units + '問正解') + ' · ' + progressLabel(party) + '</p>' +
+      '<div class="party-grid">' + outfits + '</div><p class="party-tally"><span>' + ja('旅で' + party.units + '問正解') + '</span><span>' + progressLabel(party) + '</span></p>' +
       (mounted ? '<p>' + ruby('乗り物を降りると、選んだ服になるよ。','のりものをおりると、えらんだふくになるよ。') + '</p>' : '') +
       '<div class="party-row"><h3>' + ja('旅の仲間') + '</h3>' + choice('friend', 'auto', ja('新しい仲間と')) +
-      choice('friend', 'solo', ja('ひとり旅')) + '</div><div class="party-grid">' + friends + '</div>' +
+      choice('friend', 'solo', ja('ひとり旅')) + '</div><div class="party-grid party-friends">' + friends + '</div>' +
       '<p>' + ruby('ホームの景色で、仲間をタップして話そう！','ホームのけしきで、なかまをタップしてはなそう！') + '</p></div>';
   }
   function bindParty(container, profile, handlers, place, refresh) {

@@ -1622,6 +1622,143 @@ test('retrying a postcard stamp after a storage failure saves it exactly once', 
   assert.deepEqual(harness(h.storage.raw).inspect('prof()'), {...before, postcardStamps:{trocadero:'heart'}});
 });
 
+const animalPortraits = [
+  ['🦊', 'fox', 'キツネ'], ['🐰', 'rabbit', 'ウサギ'],
+  ['🐻', 'bear', 'クマ'], ['🐼', 'panda', 'パンダ'],
+  ['🐸', 'frog', 'カエル'], ['🦁', 'lion', 'ライオン'],
+  ['🐱', 'cat', 'ネコ'], ['🐶', 'dog', 'イヌ'],
+  ['🦄', 'unicorn', 'ユニコーン'], ['🐧', 'penguin', 'ペンギン'],
+  ['🐹', 'hamster', 'ハムスター'], ['🐨', 'koala', 'コアラ']
+];
+
+function assertPortrait(element, animal) {
+  const images = element.innerHTML.match(/<img\b[^>]*\bclass="animal-portrait"[^>]*>/g) || [];
+  assert.equal(images.length, 1, 'one animal portrait per traveler');
+  assert.equal(images[0].match(/\bsrc="([^"]+)"/)[1].split('?')[0], 'img/animals/' + animal + '.webp');
+}
+
+test('all twelve legacy avatar keys keep the same animal on tickets, active profile and records', () => {
+  for (const batch of [animalPortraits.slice(0, 6), animalPortraits.slice(6)]) {
+    const profiles = batch.map(([avatar], index) => ({...legacyProfile(index + 1), avatar}));
+    const h = harness(JSON.stringify({profiles, active:1}));
+    const before = h.inspect('DB.profiles');
+    assert.deepEqual(h.inspect('AVATARS'), animalPortraits.map(([key]) => key));
+    h.run('renderProfiles(); renderStats()');
+    assert.equal(h.storage.writes, 0, 'displaying a legacy avatar does not migrate the saved profile');
+    const tickets = h.document.getElementById('pgrid').children;
+    const rows = h.document.getElementById('ptable').children;
+    batch.forEach(([key, animal], i) => {
+      assertPortrait(tickets[i], animal);
+      assertPortrait(rows[i], animal);
+      tickets[i].click();
+      assert.equal(h.inspect('prof().avatar'), key);
+      assertPortrait(h.document.getElementById('whoav'), animal);
+    });
+    assert.deepEqual(h.inspect('DB.profiles'), before);
+  }
+});
+
+test('animal picker labels and pressed state follow selection, edits and backup restore without changing learning', async () => {
+  const h = harness(), get = id => h.document.getElementById(id);
+  h.run('startQuiz(false)');
+  h.finish(i => i !== 0);
+  const original = h.inspect('prof()');
+  assert.equal(original.xp, 5);
+  h.run("go('scr-profile'); renderProfiles()");
+  const grid = get('pgrid'), picker = get('avpick');
+  function checkPicker(selected) {
+    assert.equal(picker.children.length, animalPortraits.length);
+    animalPortraits.forEach(([key, animal, label], index) => {
+      const button = picker.children[index];
+      assert.equal(button.tagName, 'BUTTON');
+      assertPortrait(button, animal);
+      assert.equal(button.getAttribute('aria-label'), label);
+      assert.equal(button.getAttribute('aria-pressed'), String(selected === key));
+      assert.equal(button.classList.contains('sel'), selected === key);
+      if (selected === key) assert.equal(get('animal-name').textContent, label);
+    });
+  }
+  grid.children[0].querySelector('.pedit').click();
+  checkPicker('🦊');
+  picker.children[8].click();
+  checkPicker('🦄');
+  get('btnpcancel').click();
+  assert.deepEqual(h.inspect('prof()'), original);
+  grid.children[0].querySelector('.pedit').click();
+  checkPicker('🦊');
+  picker.children[9].click();
+  checkPicker('🐧');
+  get('btnpcreate').click();
+  assert.deepEqual(h.inspect('prof()'), {...original, avatar:'🐧'});
+  assertPortrait(grid.children[0], 'penguin');
+  grid.querySelector('.empty').click();
+  checkPicker('🦊');
+  picker.children[11].click();
+  checkPicker('🐨');
+  get('nameinput').value = 'ふたりめ';
+  get('btnpcreate').click();
+  assertPortrait(get('whoav'), 'koala');
+  const saved = h.inspect('DB.profiles');
+  assert.deepEqual(saved.map(p => p.avatar), ['🐧', '🐨']);
+  assert.deepEqual(saved[0], {...original, avatar:'🐧'});
+  get('btnexport').click();
+  const receiver = harness(null);
+  receiver.importText(await h.downloads[0].text());
+  assert.deepEqual(receiver.alerts, []);
+  const restored = harness(receiver.storage.raw);
+  assert.deepEqual(restored.inspect('DB.profiles'), saved);
+  restored.run("renderProfiles(); go('scr-home'); renderStats()");
+  assertPortrait(restored.document.getElementById('whoav'), 'koala');
+  for (const [index, animal] of ['penguin', 'koala'].entries()) {
+    assertPortrait(restored.document.getElementById('pgrid').children[index], animal);
+    assertPortrait(restored.document.getElementById('ptable').children[index], animal);
+  }
+});
+
+test('a new traveler starts on the first unused animal but may share one with an existing traveler', () => {
+  const profiles = ['🐰','🦊','🐼'].map((avatar, index) => ({...legacyProfile(index + 1), avatar}));
+  const h = harness(JSON.stringify({profiles, active:1}));
+  h.run('window.matchMedia = query => ({matches:query === "(pointer:coarse)"}); renderProfiles()');
+  h.document.getElementById('pgrid').querySelector('.empty').click();
+  const buttons = h.document.getElementById('avpick').children;
+  assert.equal(h.document.activeElement, buttons[2], 'focus starts on the bear before opening the keyboard');
+  assert.equal(buttons[2].getAttribute('aria-pressed'), 'true');
+  assert.equal(h.storage.writes, 0);
+  buttons[1].click();
+  h.document.getElementById('nameinput').value = 'もうひとり';
+  h.document.getElementById('btnpcreate').click();
+  assert.deepEqual(h.inspect('DB.profiles.map(p => p.avatar)'), ['🐰','🦊','🐼','🐰']);
+  assertPortrait(h.document.getElementById('whoav'), 'rabbit');
+});
+
+test('unknown imported avatar values only display the fox and never supply markup or a path', () => {
+  const keys = ['🦝', '__proto__', 'constructor', '../not-an-animal.webp', '"><span data-untrusted="1">'];
+  const profiles = keys.map((avatar, index) => ({...legacyProfile(index + 1), avatar}));
+  const h = harness(null);
+  h.importText(JSON.stringify({profiles, active:1}));
+  assert.deepEqual(h.alerts, []);
+  h.run('renderProfiles(); renderStats()');
+  const grid = h.document.getElementById('pgrid');
+  keys.forEach((key, index) => {
+    const ticket = grid.children[index];
+    ticket.click();
+    assert.equal(h.run('avatarImage(prof().avatar)'), h.run('avatarImage(AVATARS[0])'));
+    for (const surface of [ticket, h.document.getElementById('whoav'), h.document.getElementById('ptable').children[index]]) {
+      assertPortrait(surface, 'fox');
+      assert.ok(!surface.innerHTML.includes(key));
+      assert.doesNotMatch(surface.innerHTML, /data-untrusted|not-an-animal/);
+    }
+  });
+  h.run("go('scr-profile'); renderProfiles()");
+  grid.children[0].querySelector('.pedit').click();
+  const fallback = h.document.getElementById('avpick').children[0];
+  assertPortrait(fallback, 'fox');
+  assert.equal(fallback.getAttribute('aria-pressed'), 'true');
+  h.document.getElementById('nameinput').value = '改名';
+  h.document.getElementById('btnpcreate').click();
+  assert.deepEqual(JSON.parse(h.storage.raw).profiles.map(p => p.avatar), keys, 'renaming preserves even an unknown key');
+});
+
 test('four existing travellers can add a fifth and sixth, edit at capacity, and restore all six from backup', async () => {
   const profiles = [1, 2, 3, 4].map(id => ({ ...legacyProfile(id), xp: id * 10 }));
   const h = harness(JSON.stringify({profiles, active: 2, settings: {sound: false}}));

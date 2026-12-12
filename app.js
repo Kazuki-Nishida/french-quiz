@@ -1,12 +1,25 @@
 "use strict";
-const APP_VER = "v89 · Carnet de voyage";
+const APP_VER = "v90 · Carnet de voyage";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
 const MAX_PROFILES = 6;
 // The v63 entries form a fixed prefix within each expanded level. Keep this
 // boundary frozen so old backups can recover the badges shown before v64.
 const V63_LEVEL_SIZES = Object.freeze({ A1:350, A2:268, "はなし":101, "ぶんぽう1":100 });
-const AVATARS = ["🦊","🐰","🐻","🐼","🐸","🦁","🐱","🐶","🦄","🐧","🐹","🐨"];
+// Keep the original save keys. Only this catalogue supplies image paths.
+const ANIMAL_PORTRAITS = new Map([
+  ["🦊", ["fox","キツネ"]], ["🐰", ["rabbit","ウサギ"]],
+  ["🐻", ["bear","クマ"]], ["🐼", ["panda","パンダ"]],
+  ["🐸", ["frog","カエル"]], ["🦁", ["lion","ライオン"]],
+  ["🐱", ["cat","ネコ"]], ["🐶", ["dog","イヌ"]],
+  ["🦄", ["unicorn","ユニコーン"]], ["🐧", ["penguin","ペンギン"]],
+  ["🐹", ["hamster","ハムスター"]], ["🐨", ["koala","コアラ"]]
+]);
+const AVATARS = [...ANIMAL_PORTRAITS.keys()];
+function avatarImage(key){
+  const [file] = ANIMAL_PORTRAITS.get(key) || ANIMAL_PORTRAITS.get(AVATARS[0]);
+  return '<img class="animal-portrait" src="img/animals/' + file + '.webp" width="160" height="160" alt="" draggable="false">';
+}
 let storageProblem = null, storageLocked = false, unreadableBackup = null;
 let storageBaseline = null;
 const effectTimers = new Set();
@@ -382,7 +395,7 @@ function go(id){
   back.style.visibility = (id === "scr-profile" || id === "scr-home") ? "hidden" : "visible";
   who.style.visibility = (id === "scr-profile") ? "hidden" : "visible";
   const p = prof();
-  if(p){ document.getElementById("whoav").textContent = p.avatar; document.getElementById("whoname").textContent = p.name; }
+  if(p){ document.getElementById("whoav").innerHTML = avatarImage(p.avatar); document.getElementById("whoname").textContent = p.name; }
   UIJa.apply(document.getElementById(id));
   UIJa.apply(document.getElementById('topbar'));
   window.scrollTo(0,0);
@@ -441,7 +454,7 @@ function renderProfiles(){
     const el = document.createElement("div");
     el.className = "pslot profile-ticket";
     el.innerHTML = '<button type="button" class="profile-play" aria-label="' + esc(p.name + 'で遊ぶ') + '" aria-describedby="profile-facts-' + idx + '">' +
-      '<span class="profile-landmark" aria-hidden="true"><img src="' + esc(landscape) + '" alt="" width="96" height="128" decoding="async"><span class="pav">' + esc(p.avatar) + '</span></span>' +
+      '<span class="profile-landmark" aria-hidden="true"><img src="' + esc(landscape) + '" alt="" width="96" height="128" decoding="async"><span class="pav">' + avatarImage(p.avatar) + '</span></span>' +
       '<span class="profile-ticket-main"><strong class="pname">' + esc(p.name) + '</strong><span id="profile-facts-' + idx + '">' +
       (place ? '<span class="profile-ticket-place">' + UIJa.ruby(place.name, place.reading) + '</span>' : '') +
       '<span class="plvl">' + esc(lvName(cur.lv)) + ' · ' + cur.pct + '%</span><span class="plvl">' + UIJa.ruby('答えた数', 'こたえたかず') + ' ' + totalAnswered(p) + '</span></span></span></button>' +
@@ -497,8 +510,8 @@ function renderProfiles(){
       document.getElementById("newpform").style.display = "block";
       buildAvpick();
       document.getElementById("nameinput").value = p.name;
-      document.getElementById("nameinput").focus();
       UIJa.apply(document.getElementById("newpform"));
+      focusProfileForm();
     });
     el.addEventListener("click", () => {
       DB.active = p.id; save();
@@ -512,17 +525,21 @@ function renderProfiles(){
     const add = document.createElement("button");
     add.type = "button";
     add.className = "pslot empty";
-    add.innerHTML = '<img class="profile-kit" src="img/adventure/travel-kit.webp" alt="" width="112" height="78"><span class="pname">' +
+    const welcome = DB.profiles.length
+      ? '<img class="profile-kit" src="img/adventure/travel-kit.webp" alt="" width="112" height="78">'
+      : '<span class="animal-welcome" aria-hidden="true">' + ['🐰','🦊','🐧'].map(avatarImage).join('') + '</span>';
+    add.innerHTML = welcome + '<span class="pname">' +
       UIJa.ruby('旅人を追加', 'たびびとをついか') + '</span><span class="profile-plus" aria-hidden="true">＋</span>';
     add.addEventListener("click", () => {
       editingId = null;
+      selAv = AVATARS.find(key => !DB.profiles.some(p => p.avatar === key)) || AVATARS[0];
       document.getElementById("pformtitle").textContent = "あたらしい おともだち";
       document.getElementById("btnpcreate").textContent = "とうろく!";
       document.getElementById("newpform").style.display = "block";
       buildAvpick();
       document.getElementById("nameinput").value = "";
       UIJa.apply(document.getElementById('newpform'));
-      document.getElementById("nameinput").focus();
+      focusProfileForm();
     });
     g.appendChild(add);
   }
@@ -530,16 +547,36 @@ function renderProfiles(){
 }
 let selAv = AVATARS[0];
 let editingId = null; // へんしゅうちゅうの プロフィールID (null = しんき)
+function focusProfileForm(){
+  const form = document.getElementById("newpform");
+  // Keep the keyboard from covering the animals before a name is requested.
+  const target = window.matchMedia?.('(pointer:coarse)').matches
+    ? document.getElementById('avpick').querySelector('.sel')
+    : document.getElementById("nameinput");
+  target?.focus({preventScroll:true});
+  form.scrollIntoView?.({block:'nearest'});
+}
 function buildAvpick(){
   const w = document.getElementById("avpick");
   w.innerHTML = "";
-  AVATARS.forEach(a => {
+  const markSelection = () => {
+    const active = ANIMAL_PORTRAITS.has(selAv) ? selAv : AVATARS[0];
+    Array.from(w.children).forEach((button, index) => {
+      const selected = AVATARS[index] === active;
+      button.classList.toggle("sel", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    });
+    document.getElementById("animal-name").textContent = ANIMAL_PORTRAITS.get(active)[1];
+  };
+  ANIMAL_PORTRAITS.forEach(([, name], key) => {
     const b = document.createElement("button");
-    b.textContent = a;
-    if(a === selAv) b.classList.add("sel");
-    b.addEventListener("click", () => { selAv = a; buildAvpick(); });
+    b.type = "button";
+    b.innerHTML = avatarImage(key);
+    b.setAttribute("aria-label", name);
+    b.addEventListener("click", () => { selAv = key; markSelection(); });
     w.appendChild(b);
   });
+  markSelection();
 }
 document.getElementById("btnpcancel").addEventListener("click", () => {
   document.getElementById("newpform").style.display = "none";
@@ -1687,7 +1724,7 @@ function renderStats(){
     lvs.map(lv => '<td>' + lv + '</td>').join('') + '<td>こたえた</td></tr>';
   DB.profiles.forEach(pp => {
     const tr = document.createElement("tr");
-    tr.innerHTML = '<td>' + pp.avatar + " " + esc(pp.name) + '</td>' +
+    tr.innerHTML = '<td>' + avatarImage(pp.avatar) + " " + esc(pp.name) + '</td>' +
       lvs.map(lv => '<td class="pc">' + lvlProgress(pp, lv) + '%</td>').join('') +
       '<td>' + totalAnswered(pp) + '</td>';
     tbl.appendChild(tr);

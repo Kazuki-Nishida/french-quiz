@@ -297,11 +297,11 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <link rel="stylesheet" href="play-feedback.css?v=59">
 <link rel="stylesheet" href="hub-design.css?v=87">
 <link rel="stylesheet" href="postcard-workshop.css?v=88">
-<link rel="stylesheet" href="profile-lobby.css?v=80">
+<link rel="stylesheet" href="profile-lobby.css?v=90">
 <link rel="stylesheet" href="home-journey.css?v=83">
 <link rel="stylesheet" href="setup-atelier.css?v=87">
 <link rel="stylesheet" href="route-track.css?v=83">
-<link rel="stylesheet" href="travel-party.css?v=89">
+<link rel="stylesheet" href="travel-party.css?v=90">
 </head>
 <body>
 <div id="app">
@@ -309,7 +309,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
   <div id="topbar">
     <button class="backbtn" id="btnback" style="visibility:hidden">◀ もどる</button>
     <div id="quiz-route-chip" hidden></div>
-    <button class="who" id="whochip" style="visibility:hidden"><span class="av" id="whoav">🦊</span><span id="whoname"></span></button>
+    <button class="who" id="whochip" style="visibility:hidden"><span class="av" id="whoav" aria-hidden="true"></span><span id="whoname"></span></button>
   </div>
 
   <!-- だれがあそぶ? -->
@@ -335,7 +335,8 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
       <div class="pgrid" id="pgrid"></div>
       <div class="card" id="newpform" role="group" aria-labelledby="pformtitle" style="display:none">
         <h3 id="pformtitle">あたらしい おともだち</h3>
-        <div class="avpick" id="avpick"></div>
+        <div class="animal-heading"><span id="animal-label"><ruby>動物<rt>どうぶつ</rt></ruby>を<ruby>選<rt>えら</rt></ruby>ぼう</span><strong id="animal-name" aria-live="polite"></strong></div>
+        <div class="avpick" id="avpick" role="group" aria-labelledby="animal-label"></div>
         <input id="nameinput" maxlength="8" aria-label="なまえ" placeholder="なまえを いれてね">
         <div class="row mt14">
           <button class="btn ghost" id="btnpcancel">やめる</button>
@@ -1113,7 +1114,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <script src="profile-store.js?v=64"></script>
 <script src="travel-discoveries.js?v=73"></script>
 <script src="postcard-workshop.js?v=88"></script>
-<script src="adventure-view.js?v=89"></script>
-<script src="app.js?v=89"></script>
+<script src="adventure-view.js?v=90"></script>
+<script src="app.js?v=90"></script>
 </body>
 </html>
