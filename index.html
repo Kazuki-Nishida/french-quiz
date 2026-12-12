@@ -295,12 +295,12 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 <link rel="stylesheet" href="adventure.css?v=81">
 <link rel="stylesheet" href="learning-ui.css?v=61">
 <link rel="stylesheet" href="play-feedback.css?v=59">
-<link rel="stylesheet" href="hub-design.css?v=81">
+<link rel="stylesheet" href="hub-design.css?v=82">
 <link rel="stylesheet" href="postcard-workshop.css?v=79">
 <link rel="stylesheet" href="profile-lobby.css?v=80">
 <link rel="stylesheet" href="home-journey.css?v=79">
-<link rel="stylesheet" href="setup-atelier.css?v=79">
-<link rel="stylesheet" href="route-track.css?v=81">
+<link rel="stylesheet" href="setup-atelier.css?v=82">
+<link rel="stylesheet" href="route-track.css?v=82">
 </head>
 <body>
 <div id="app">
@@ -430,6 +430,15 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
     </div>
     <header class="hub-setup-heading">
       <h1 id="atelier-title" class="title"><ruby>旅支度<rt>たびじたく</rt></ruby></h1>
+      <div id="tour" hidden>
+        <div class="tour-modes" role="group" aria-labelledby="tour-title">
+          <strong id="tour-title">ルモとすごろく</strong>
+          <button type="button" id="tour-easy">かんたん</button>
+          <button type="button" id="tour-normal">ふつう</button>
+          <button type="button" id="tour-free"><ruby>自由<rt>じゆう</rt></ruby>に<ruby>選<rt>えら</rt></ruby>ぶ</button>
+        </div>
+        <div id="tour-note" aria-live="polite"></div>
+      </div>
       <div id="setup-journey" class="study-context" aria-live="polite"></div>
       <details id="setup-departure" hidden>
         <summary><ruby>行<rt>い</rt></ruby>き<ruby>先<rt>さき</rt></ruby>を<ruby>選<rt>えら</rt></ruby>ぶ</summary>
@@ -1029,13 +1038,13 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:n
 
 <script src="words.js?v=64"></script>
 <script src="world-data.js?v=81"></script>
-<script src="adventure.js?v=70"></script>
+<script src="adventure.js?v=82"></script>
 <script src="study-guide.js?v=64"></script>
 <script src="ui-ja.js?v=80"></script>
 <script src="profile-store.js?v=64"></script>
 <script src="travel-discoveries.js?v=73"></script>
 <script src="postcard-workshop.js?v=73"></script>
-<script src="adventure-view.js?v=81"></script>
-<script src="app.js?v=81"></script>
+<script src="adventure-view.js?v=82"></script>
+<script src="app.js?v=82"></script>
 </body>
 </html>

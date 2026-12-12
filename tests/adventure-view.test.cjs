@@ -167,14 +167,22 @@ test('a perfect ten-answer round marks only the actual stretch of the selected r
   assert.equal(strip.getAttribute('style'), '--av-before:18.75%;--av-now:81.25%');
   assert.match(panel.querySelector('.av-route-stops').textContent, /出発地トロカデロ.*行き先ヴェルサイユ/);
   assert.equal(panel.querySelector('.av-route-key').textContent, '今回進んだ道');
+  assert.equal(panel.querySelector('.av-hop-total').getAttribute('aria-label'), '10マス');
+  assert.match(panel.querySelector('.av-in-transit').textContent, /到着まで あと 3 マス/);
+  assert.match(panel.querySelector('.av-arrival-view').getAttribute('src'), /versailles/);
+  assert.equal(panel.querySelectorAll('.av-hop-stone').length, 10);
+  assert.deepEqual(panel.querySelector('.av-hop-digits').children.map(n => Number(n.textContent)), [0,1,2,3,4,5,6,7,8,9,10]);
+  assert.equal(panel.querySelector('.av-welcome'), null);
   assert.doesNotMatch(panel.textContent, /問|XP/);
   assert.equal(panel.querySelector('[data-round-map]'), null);
   assert.equal(JSON.stringify(p), saved);
   p.adventure.effectsMode = 'calm';
   h.view.renderRoundTravel(panel, p, options);
   assert.equal(panel.querySelector('.av-route-strip').matches('.is-advancing'), false);
+  assert.equal(panel.querySelector('[data-replay-road]'), null);
   h.view.renderRoundTravel(panel, p, { ...options, earned: 0 });
   assert.equal(panel.querySelector('.av-route-key'), null, 'no new travel is claimed during a parked round');
+  assert.equal(panel.querySelectorAll('.av-hop-stone').length, 0);
 });
 
 test('unspent learning leaves the traveler at the actual stop and offers a route on the map', () => {
@@ -203,7 +211,12 @@ test('arriving partway through a round fills only the chosen road and does not s
   const saved = JSON.stringify(p);
   h.view.renderRoundTravel(panel, p, { earned: 10, arrivals: ['seine'], startEdgeId: 'trocadero--seine', onMap: id => map.push(id) });
   assert.ok(panel.querySelector('[data-journey="arrival"]'));
-  assert.equal(panel.querySelector('h3').textContent, '到着！');
+  assert.equal(panel.querySelector('h3').textContent, 'おめでとう！' + WorldData.getNode('seine').name + 'に到着！');
+  assert.equal(panel.querySelector('.av-welcome').querySelector('img').getAttribute('src'), 'img/adventure/lumo/arrival.png');
+  assert.match(panel.querySelector('.av-arrival-view').getAttribute('src'), /seine/);
+  assert.equal(panel.querySelector('.av-hop-total').getAttribute('aria-label'), '1マス');
+  assert.equal(panel.querySelectorAll('.av-hop-stone').length, 1);
+  assert.match(panel.querySelector('.av-distance-status').textContent, /9 マス持ち越し/);
   const track = panel.querySelector('[role="progressbar"]');
   assert.equal(track.getAttribute('aria-valuenow'), '100');
   assert.match(track.getAttribute('aria-valuetext'), /セーヌ川.*に到着/);
@@ -215,6 +228,132 @@ test('arriving partway through a round fills only the chosen road and does not s
   click(panel, '[data-round-map]');
   assert.deepEqual(map, [next.dataset.roundMap]);
   assert.equal(JSON.stringify(p), saved);
+});
+
+test('each landing cues one sound, arrival waits for Lumo, and replay cannot award or play sounds again', () => {
+  const p = profile(), h = harness(), panel = h.container(), sounds = [], map = [];
+  Adventure.selectPath(p, 'trocadero--seine', NOW);
+  correct(p, 3, 'welcome');
+  const saved = JSON.stringify(p);
+  const options = { startEdgeId: 'trocadero--seine', earned: 3, arrivals: ['seine'], guided: true, animate: true,
+    onStep: (n, total) => sounds.push(n + '/' + total), onArrival: () => sounds.push('arrived'), onMap: id => map.push(id) };
+  h.view.renderRoundTravel(panel, p, options);
+  function start(el, animationName) {
+    for (const listener of el.listeners.animationstart || []) listener({ target: el, animationName });
+  }
+  const welcome = panel.querySelector('.av-welcome');
+  assert.deepEqual(sounds, []);
+  panel.querySelectorAll('.av-hop-stone').forEach(stone => start(stone, 'av-hop-land'));
+  assert.deepEqual(sounds, ['1/3', '2/3', '3/3']);
+  start(welcome, 'av-welcome-pop');
+  assert.deepEqual(sounds, ['1/3', '2/3', '3/3', 'arrived']);
+  click(panel, '[data-replay-road]');
+  assert.ok(panel.querySelector('.is-walking'));
+  assert.equal(h.document.activeElement, panel.querySelector('[data-replay-road]'));
+  assert.notEqual(welcome, panel.querySelector('.av-welcome'));
+  panel.querySelectorAll('.av-hop-stone').forEach(stone => start(stone, 'av-hop-land'));
+  start(panel.querySelector('.av-welcome'), 'av-welcome-pop');
+  assert.equal(sounds.length, 4);
+  click(panel, '[data-round-map]');
+  assert.deepEqual(map, [Adventure.getGuidedRoad(p).to]);
+  assert.equal(JSON.stringify(p), saved);
+});
+
+test('guided previews, map steps, quiz and recap use the ten-space road without spending free travel', () => {
+  const p = profile(), h = harness(), panel = h.container(), map = [];
+  p.adventure.introCompleted = true;
+  correct(p, 3, 'banked-for-free');
+  const guidedRoad = Adventure.getGuidedRoad(p);
+  const calls = [];
+  const handlers = { guidedRoad, onStudy: () => calls.push('study'), onChoose: () => calls.push('free') };
+  const before = JSON.stringify(p);
+  h.view.renderHomePreview(panel, p, handlers);
+  assert.match(panel.querySelector('[data-guided-depart]').textContent, /セーヌ川.*10マス/);
+  click(panel, '[data-guided-depart]');
+  h.view.renderMap(panel, p, handlers);
+  const ticket = panel.querySelector('.av-map-ticket');
+  assert.match(ticket.textContent, /すごろく.*セーヌ川.*10 マス/);
+  const road = () => panel.querySelector('[data-board-edge="trocadero--seine"]');
+  const dots = road().querySelectorAll('[data-board-step]').map(space => Number(space.dataset.boardStep));
+  assert.ok(dots.some(n => n > 3 && n < 10), 'the preview is longer than the original three-space road');
+  click(ticket, '[data-action="study"]');
+  assert.deepEqual(calls, ['study', 'study']);
+  assert.equal(JSON.stringify(p), before, 'a preview does not depart or allocate saved steps');
+  Adventure.startGuidedRoad(p, NOW);
+  const reached = dots.at(-1);
+  correct(p, reached, 'guided-prefix');
+  h.view.renderMap(panel, p, handlers);
+  const dot = road().querySelector('[data-board-step="' + reached + '"]');
+  assert.ok(dot.matches('.is-passed'));
+  const position = /left:([\d.]+)%;top:([\d.]+)%/.exec(panel.querySelector('.av-traveler').getAttribute('style'));
+  assert.equal(Number(position[1]), Number(dot.getAttribute('cx')));
+  assert.equal(Number(position[2]), Number(dot.getAttribute('cy')));
+  h.view.renderScene(panel, p, { reaction: 'idle' });
+  assert.doesNotMatch(panel.textContent, /持ち越し/);
+  correct(p, 10 - reached, 'guided-rest');
+  const saved = JSON.stringify(p);
+  const options = { startEdgeId: guidedRoad.id, earned: 10, arrivals: ['seine'], startGuided: true, startRequiredUnits: 10, startProgress: 0,
+    guided: true, animate: true, onMap: id => map.push(id) };
+  h.view.renderRoundTravel(panel, p, options);
+  assert.equal(panel.querySelector('.av-hop-total').getAttribute('aria-label'), '10マス');
+  assert.doesNotMatch(panel.textContent, /持ち越し/);
+  assert.equal(panel.querySelectorAll('.av-hop-stone').length, 10);
+  h.view.renderNextStep(panel, p, options);
+  assert.match(panel.querySelector('.av-next-message').textContent, /次の10問へ.*次の道/);
+  click(panel, '[data-next-action="map"]');
+  assert.deepEqual(map, [Adventure.getGuidedRoad(p).to]);
+  assert.equal(JSON.stringify(p), saved);
+});
+
+test('guided revisits welcome Lumo back without issuing the original stamp, encounter or learning record', () => {
+  const p = profile(), h = harness(), panel = h.container();
+  p.adventure.introCompleted = true;
+  for (let i = 0; i < WorldData.nodes.length; i++) {
+    const road = Adventure.getGuidedRoad(p);
+    Adventure.startGuidedRoad(p, NOW);
+    correct(p, road.cost, 'tour-' + i);
+  }
+  assert.deepEqual(nextStep(p, { guided: true }), [['finale-details']], 'the loop cannot hide the unlocked treasure');
+  Adventure.returnTo(p, 'seine');
+  const road = Adventure.getGuidedRoad(p);
+  assert.equal(road.to, 'eiffel');
+  assert.ok(p.adventure.characters.lumie);
+  const previous = JSON.stringify(p.adventure.visited.eiffel);
+  Adventure.startGuidedRoad(p, NOW);
+  h.view.renderScene(panel, p, { reaction: 'idle' });
+  correct(p, road.cost, 'repeat-visit');
+  h.view.renderScene(panel, p, { reaction: 'arrival' });
+  assert.equal(panel.querySelector('.av-place-seal'), null);
+  const options = { startEdgeId: road.id, earned: 10, arrivals: [road.to], startGuided: true, startRequiredUnits: road.cost,
+    startProgress: 0, guided: true, revisit: true };
+  h.view.renderRoundTravel(panel, p, options);
+  assert.match(panel.querySelector('.av-welcome').textContent, /おかえり.*エッフェル塔/);
+  h.view.renderResult(panel, p, options);
+  assert.match(panel.textContent, /BON RETOUR.*再訪/);
+  for (const selector of ['.av-place-seal', '.av-result-encounters', '.av-learning-trail']) {
+    assert.equal(panel.querySelector(selector), null);
+  }
+  assert.equal(JSON.stringify(p.adventure.visited.eiffel), previous);
+});
+
+test('reduced motion, calm mode and restored results show a static welcome with no automatic sound', () => {
+  const p = profile();
+  Adventure.selectPath(p, 'trocadero--seine', NOW);
+  correct(p, 3, 'calm');
+  for (const mode of ['reduce', 'calm', 'restore']) {
+    const h = harness({ matchMedia: () => ({ matches: mode === 'reduce' }) }), panel = h.container();
+    p.adventure.effectsMode = mode === 'calm' ? 'calm' : 'rich';
+    const before = JSON.stringify(p);
+    h.view.renderRoundTravel(panel, p, { startEdgeId: 'trocadero--seine', earned: 3, arrivals: ['seine'],
+      animate: mode !== 'restore', onStep: assert.fail, onArrival: assert.fail });
+    assert.ok(panel.querySelector('.av-welcome'));
+    assert.equal(panel.querySelector('.is-walking'), null);
+    assert.equal(panel.querySelector('.is-advancing'), null);
+    assert.equal(panel.querySelector('.av-welcome').listeners.animationstart, undefined);
+    assert.equal(panel.querySelector('.av-hop-stone').listeners.animationstart, undefined);
+    assert.equal(!!panel.querySelector('[data-replay-road]'), mode === 'restore');
+    assert.equal(JSON.stringify(p), before);
+  }
 });
 
 test('treasure and memories show the scene and activity, without treating learning as a physical route', () => {

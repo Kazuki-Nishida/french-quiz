@@ -1,5 +1,5 @@
 "use strict";
-const APP_VER = "v81 · Carnet de voyage";
+const APP_VER = "v82 · Carnet de voyage";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
 const MAX_PROFILES = 6;
@@ -341,11 +341,25 @@ function sndNG(){ // ブブー
     tone(140, 0, .22, "square", .12); tone(110, .24, .32, "square", .12);
   }catch(e){}
 }
-function sndTada(){
+function sndTada(arrived=false){
   if(!DB.settings.sound) return;
   try{
     AC = AC || new (window.AudioContext||window.webkitAudioContext)();
-    [523,659,784,1047].forEach((f,i)=>tone(f, i*.12, .3, "sine", .2));
+    if(arrived){
+      // Resolve the rising footsteps into a short, bright major chord.
+      [784,988,1175].forEach((f,i)=>tone(f, i*.085, .2, 'triangle', .17, true));
+      [784,988,1568].forEach(f=>tone(f, .28, .53, 'sine', .13, true));
+    }else{
+      [523,659,784,1047].forEach((f,i)=>tone(f, i*.12, .3, "sine", .2, true));
+    }
+  }catch(e){}
+}
+function sndStep(step){
+  if(!DB.settings.sound) return;
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    const notes = [392,440,523,587,659,784,880,1047,1175,1319];
+    tone(notes[(step-1)%notes.length], 0, .13, 'sine', .085, true);
   }catch(e){}
 }
 
@@ -383,6 +397,7 @@ document.getElementById("whochip").addEventListener("click", () => {
 /* ================= プロフィール ================= */
 function newProfile(name, avatar){
   const p = { id: Date.now(), name, avatar, xp:0, daily:{}, words:{}, stock:[], badgeFloorV63:{}, studyGuide:{schemaVersion:1,lastGrammarUnitId:null} };
+  p.tour = {mode:'normal', stage:0};
   Adventure.ensure(p); return p;
 }
 function activeLevels(){ return LEVELS.filter(lv => WORDS.some(w => w.lv === lv)); }
@@ -579,6 +594,7 @@ function renderHome(){
     ? UIJa.ruby('現在地', 'げんざいち') + ' · ' + UIJa.ruby(homePlace.name, homePlace.reading)
     : '';
   AdventureView.renderHomePreview(document.getElementById('home-journey-visual'), p, {
+    guidedRoad:tourPlan(p)?.road, onStudy:()=>go('scr-setup'),
     onFinaleDetails:showFinaleDetails,
     onJournal:tab=>showJournal(tab),
     onMap:id=>showMap(id),
@@ -590,7 +606,7 @@ function renderHome(){
     },
     onChoose:edgeId=>chooseTravelPath(edgeId, renderHome)
   });
-  document.getElementById('home-journey-status').innerHTML = a ? journeyText(p) : '旅の記録はそのまま保管中です。教材は引き続き使えます。';
+  document.getElementById('home-journey-status').innerHTML = a ? journeyText(p,tourPlan(p)) : '旅の記録はそのまま保管中です。教材は引き続き使えます。';
   const places=a ? WorldData.nodes.filter(n=>a.visited[n.id]).length : 0;
   const characters=a ? WorldData.characters.filter(c=>a.characters?.[c.id]).length : 0;
   document.getElementById('journal-count').innerHTML=UIJa.ruby('名所','めいしょ')+' '+places+'/'+WorldData.nodes.length+' · キャラ '+characters+'/'+WorldData.characters.length+' · '+UIJa.ruby('乗り物','のりもの')+' '+Adventure.getVehicles(p).filter(v=>v.unlocked).length+'/'+WorldData.vehicles.length;
@@ -712,6 +728,56 @@ document.getElementById("btnstats").addEventListener("click", () => { renderStat
 const defaultSetup = { dir:"mix", lv:"A1", unitId:null, recommendationId:null };
 let setup = { ...defaultSetup };
 const recentToolCourses = new Map();
+// The route and the lesson are previewed without spending any saved steps.
+// Old profiles keep their chosen courses until the player opts in.
+const tourModes = ['easy','normal','free'];
+const tourBonus = 2;
+function tourState(p){
+  const t = p?.tour;
+  return t && tourModes.includes(t.mode) && [0,1,2].includes(t.stage) ? t : {mode:'free',stage:0};
+}
+function setTourMode(mode){
+  const p = prof();
+  if(!p || tourState(p).mode === mode) return;
+  p.tour = {mode, stage:tourState(p).stage};
+  save();
+}
+function tourPlan(p){
+  const {mode, stage} = tourState(p);
+  if(mode === 'free') return null;
+  const road = Adventure.getGuidedRoad(p);
+  if(!road) return null;
+  const intro = !p.adventure.introCompleted;
+  const challenge = !intro && mode === 'normal' && stage === 2;
+  const conversation = !intro && stage === 1;
+  const lv = conversation ? 'はなし' : 'A1';
+  const title = conversation ? UIJa.ruby('会話','かいわ')+' · Koto と Kai'
+    : challenge ? 'A1・A2 ＋ B1 <b>★ +'+tourBonus+' XP</b>' : UIJa.level(lv);
+  return {mode, stage, road, challenge, lv, title};
+}
+function renderTour(p, plan){
+  const panel = document.getElementById('tour');
+  panel.hidden = !plan && !Adventure.getGuidedRoad(p);
+  if(panel.hidden) return;
+  for(const mode of tourModes) markSetupChoice(document.getElementById('tour-'+mode), tourState(p).mode === mode);
+  const note = document.getElementById('tour-note');
+  if(!plan){
+    note.innerHTML = '「かんたん」「ふつう」は、'+UIJa.ruby('道','みち')+'と'+UIJa.ruby('教材','きょうざい')+'をルモにおまかせ。';
+    return;
+  }
+  const steps = ['A1', UIJa.ruby('会話','かいわ'), plan.mode === 'normal' ? 'A1・A2 ＋ B1 ★' : 'A1'];
+  note.innerHTML = '<div class="tour-line">'+steps.map((s,i)=>
+    '<span'+(i===plan.stage?' aria-current="step"':'')+'>'+s+'</span>').join('')+'</div><span>'+
+    (plan.challenge ? '10'+UIJa.ruby('問目','もんめ')+'のB1で、ボーナス +'+tourBonus+' XP！' :
+      UIJa.ruby('次','つぎ')+'の'+UIJa.ruby('道','みち')+'もルモが'+UIJa.ruby('案内','あんない')+'するよ。')+'</span>';
+}
+for(const mode of tourModes){
+  document.getElementById('tour-'+mode).addEventListener('click', () => {
+    setTourMode(mode);
+    renderSetup();
+    readyGesture('correct','hop');
+  });
+}
 function markSetupChoice(button, selected){
   button.classList.toggle('sel', selected);
   button.setAttribute('aria-pressed', String(selected));
@@ -720,6 +786,7 @@ document.querySelectorAll('#scr-setup .study-tool').forEach(button => {
   const courses = document.getElementById(button.getAttribute('aria-controls'));
   button.addEventListener('click', () => {
     if(!courses.hidden) return;
+    setTourMode('free');
     const previous = recentToolCourses.get(courses.id);
     if(!previous) { courses.querySelector('.choice').click(); return; }
     Object.assign(setup, previous);
@@ -736,6 +803,7 @@ document.querySelectorAll("#dirchoices .choice").forEach(b => {
 });
 document.querySelectorAll("#lvchoices .choice").forEach(b => {
   b.addEventListener("click", () => {
+    setTourMode('free');
     setup.lv = b.dataset.lv;
     setup.unitId = null;
     setup.recommendationId = null;
@@ -790,7 +858,7 @@ function convAlign(w, name){ // せんたくしの なまえを もんだいと 
     kana: w.kana.split(CONV_KANA[cur]).join(CONV_KANA[name])
   });
 }
-function distractorsFor(word, pool){
+function distractorsFor(word, pool, guided=false){
   const used = new Set([word.fr + "|" + word.ja]);
   const usedJa = new Set([word.ja]);
   const usedE = new Set([firstEmoji(word.e)]);
@@ -811,6 +879,10 @@ function distractorsFor(word, pool){
   shuffle(pool.filter(w => w.pos === word.pos && w.cat === word.cat)).forEach(tryAdd);
   // 2) おなじ品詞
   if(out.length < 3) shuffle(pool.filter(w => w.pos === word.pos)).forEach(tryAdd);
+  // A1 has only three "time" nouns. Keep the guided round within its
+  // advertised level by borrowing from the same theme before other levels.
+  if(guided && out.length < 3) shuffle(pool.filter(w => w.cat === word.cat)).forEach(tryAdd);
+  if(guided && out.length < 3) shuffle(pool).forEach(tryAdd);
   // 3) ぜんたいから おなじ品詞
   if(out.length < 3) shuffle(WORDS.filter(w => w.pos === word.pos)).forEach(tryAdd);
   // 4) さいご: なんでも
@@ -823,6 +895,8 @@ function startQuiz(review, settings = setup){
   const p = prof(); if(!p) return;
   clearTransientEffects();
   const adventure = Adventure.ensure(p);
+  const plan = review ? null : tourPlan(p);
+  if(plan) settings = {...settings, lv:plan.lv, unitId:null, recommendationId:null};
   const intro = !review && !!adventure && !adventure.introCompleted && !Adventure.getFinaleStatus(p).active;
   const unit = !review && StudyGuide.getUnit(settings.unitId);
   const recommendation = !review && WorldData.getRecommendation(settings.recommendationId);
@@ -840,14 +914,27 @@ function startQuiz(review, settings = setup){
   if(!pool.length){ toast('この教材には問題がありません。別の教材を選んでください。'); return; }
   const questionLimit = intro ? 3 : 10;
   const n = Math.min(questionLimit, pool.length);
-  const words = review ? shuffle(pool).slice(0, n) : pickQuestions(pool, n);
+  const words = review ? shuffle(pool).slice(0, n) : pickQuestions(pool, plan?.challenge ? 7 : n);
+  const extraPools = new Map();
+  if(plan?.challenge){
+    for(const level of ['A2','B1']){
+      const extra = WORDS.filter(w => w.lv === level);
+      extraPools.set(level, extra);
+      words.push(...pickQuestions(extra, level === 'A2' ? 2 : 1));
+    }
+  }
+  if(plan && !adventure.activeLeg && Adventure.startGuidedRoad(p).changed) save();
+  const leg = adventure?.activeLeg;
   const dirOf = () => {
     const d = review ? "mix" : settings.dir;
     return d === "mix" ? (Math.random() < .5 ? "jf" : "fj") : d;
   };
   quiz = {
     review, intro, questionLimit, nextStudyCount:Math.min(10, pool.length), profileId:p.id,
-    startEdgeId:adventure?.activeLeg?.edgeId || null,
+    startEdgeId:leg?.edgeId || null, startGuided:!!leg?.guided,
+    startProgress:leg?.progressUnits, startRequiredUnits:leg?.requiredUnits,
+    revisit:!!(leg && adventure.visited[leg.to]),
+    guided:!!plan, challenge:!!plan?.challenge, bonusXP:0,
     roundId:typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Date.now()+'-'+Math.random(),
     settings:{...settings}, earned:0, xpEarned:0, arrivals:[], vehicleUnlocks:[], memoryCompleted:[], finaleCompleted:false, resultEffectsPlayed:false, finished:false,
     qs: words.map(w => {
@@ -856,7 +943,7 @@ function startQuiz(review, settings = setup){
         return { w, dir: "gram", opts, ansIdx: opts.indexOf(w) };
       }
       const dir = dirOf();
-      let ds = distractorsFor(w, pool);
+      let ds = distractorsFor(w, extraPools.get(w.lv) || pool, !!plan);
       if(w.pos === "conv") ds = ds.map(d => convAlign(d, convName(w))); // なまえを そろえる
       const opts = shuffle([w, ...ds]);
       return { w, dir, opts, ansIdx: opts.indexOf(w) };
@@ -896,6 +983,11 @@ function renderQ(){
     const s = document.createElement("span");
     if(i < quiz.results.length) s.textContent = "⭐";
     else if(i === quiz.i){ s.textContent = "🐣"; s.classList.add("cur"); }
+    if(quiz.challenge && i === quiz.qs.length-1){
+      s.classList.add('bonus-space');
+      if(i > quiz.i) s.textContent = '★';
+      s.setAttribute('aria-label','10問目はB1ボーナス ＋'+tourBonus+' XP');
+    }
     prog.appendChild(s);
   });
   // もんだい
@@ -1071,7 +1163,12 @@ function answer(idx){
     const hint = document.getElementById('qarea').querySelector('.qhint');
     delete hint.dataset.retry;
   }
-  const gainedXP = retried ? 1 : 2;
+  const last = quiz.i === quiz.qs.length-1;
+  if(quiz.guided && !quiz.intro && last){
+    p.tour.stage = (p.tour.stage+1)%3;
+    if(quiz.challenge) quiz.bonusXP = tourBonus;
+  }
+  const gainedXP = (retried ? 1 : 2) + quiz.bonusXP;
   // Award on completion, once, alongside the saved learning and travel record.
   // Result rendering never awards XP; leaving a round keeps completed answers.
   p.xp = Math.min(Number.MAX_SAFE_INTEGER, p.xp + gainedXP);
@@ -1128,6 +1225,7 @@ function answer(idx){
   let message = retried ? 'できたね！ 選び直して正解！' : ['すごい！','いいね！','その調子！'][quiz.i % 3];
   if(move.finaleCompleted) message = '宝を発見！ ことばの王冠を手に入れた！';
   else if(move.memoryCompleted) message = '思い出カードができた！ 図鑑で見てみよう。';
+  else if(quiz.bonusXP) message = 'B1クリア！ ボーナス +'+quiz.bonusXP+' XP！';
   else if(move.arrived) message = '到着！ 続きも自分のペースで。';
   else if(n === 10 && answered === 5) message = 'すごい！ 半分まで来たよ。';
   else if(n > 1 && answered === n-1) message = 'あと1問！ ゆっくりで大丈夫。';
@@ -1182,12 +1280,15 @@ function showResult(){
   const reviewCount = quiz.review ? Math.min(10, prof().stock.filter(findWord).length) : 0;
   const continueButton = document.getElementById('btnagain');
   const nextCount = quiz.review ? reviewCount : quiz.nextStudyCount;
+  const nextPlan = quiz.guided && tourPlan(prof());
   continueButton.innerHTML = (nextCount
     ? (quiz.review ? UIJa.ruby('復習','ふくしゅう')+'の' : '') + UIJa.ruby('次','つぎ')+'の'+nextCount+UIJa.ruby('問','もん')+'へ'
     : UIJa.ruby('通常','つうじょう')+'クイズへ') + ' <span aria-hidden="true">→</span>';
+  if(nextPlan) continueButton.innerHTML += '<small class="tour-next">'+nextPlan.title+'</small>';
   document.getElementById('result-xp-breakdown').innerHTML =
     '<span>'+UIJa.ruby('一発正解','いっぱつせいかい')+' '+firstCorrect+UIJa.ruby('問','もん')+' × 2 XP</span>'+
-    '<span>'+UIJa.ruby('選','えら')+'び'+UIJa.ruby('直','なお')+'して'+UIJa.ruby('正解','せいかい')+' '+nRetried+UIJa.ruby('問','もん')+' × 1 XP</span>';
+    '<span>'+UIJa.ruby('選','えら')+'び'+UIJa.ruby('直','なお')+'して'+UIJa.ruby('正解','せいかい')+' '+nRetried+UIJa.ruby('問','もん')+' × 1 XP</span>'+
+    (quiz.bonusXP ? '<span class="tour-earned">★ B1 ボーナス +'+quiz.bonusXP+' XP</span>' : '');
   document.getElementById("rscore").innerHTML = c + ' <small>/ ' + n + ' '+UIJa.ruby('問','もん')+'クリア</small>';
   document.getElementById('rscore-detail').innerHTML =
     'はじめに'+UIJa.ruby('正解','せいかい')+' '+firstCorrect+UIJa.ruby('問','もん')+' · '+
@@ -1250,11 +1351,24 @@ function showResult(){
       badgeQueue.map(b => BADGE[b.lv] + (b.m > 10 ? "✨" : "") + " " + b.lv + " " + (b.m * 10) + "%").join(" ／ ");
   } else rb.style.display = "none";
   const travel = {
-    startEdgeId:quiz.startEdgeId, earned:quiz.earned, arrivals:quiz.arrivals,
+    startEdgeId:quiz.startEdgeId, earned:quiz.earned, arrivals:quiz.arrivals, guided:quiz.guided,
+    startGuided:quiz.startGuided, startRequiredUnits:quiz.startRequiredUnits, startProgress:quiz.startProgress,
+    revisit:quiz.revisit,
     finaleCompleted:quiz.finaleCompleted, memoryCompleted:quiz.memoryCompleted,
     onMap:id=>showMap(id)
   };
-  AdventureView.renderRoundTravel(document.getElementById('result-travel'), prof(), {...travel, animate:firstShow && richEffects()});
+  const animate = firstShow && richEffects();
+  const resultRound = quiz;
+  const stillHere = () => current === 'scr-result' && quiz === resultRound && DB.active === resultRound.profileId;
+  const celebrate = () => {
+    if(!stillHere()) return;
+    sndTada(quiz.arrivals.length > 0);
+    if(richEffects()) confetti();
+  };
+  AdventureView.renderRoundTravel(document.getElementById('result-travel'), prof(), {
+    ...travel, animate, onArrival:celebrate,
+    onStep(step){ if(stillHere()) sndStep(step); }
+  });
   AdventureView.renderResult(document.getElementById('adventure-result'), prof(), {
     ...travel, vehicleUnlocks:quiz.vehicleUnlocks, onJournal:tab=>showJournal(tab || 'characters'),
     onDisplayMemory:displayMemory, wordLabel:memoryWordLabel
@@ -1265,7 +1379,8 @@ function showResult(){
   });
   renderResultGuide();
   document.getElementById('btnresultreview').hidden = prof().stock.length === 0;
-  if(firstShow && (c === n || badgeQueue.length || quiz.finaleCompleted || quiz.vehicleUnlocks.length || quiz.memoryCompleted.length)){ sndTada(); if(richEffects()) confetti(); }
+  if(firstShow && !(animate && quiz.arrivals.length) &&
+      (c === n || badgeQueue.length || quiz.finaleCompleted || quiz.vehicleUnlocks.length || quiz.memoryCompleted.length)) celebrate();
   quiz.resultEffectsPlayed = true;
   UIJa.apply(document.getElementById('scr-result'));
 }
@@ -1452,7 +1567,7 @@ function resetSetupForProfile(p){
     }
   }
 }
-function journeyText(p){
+function journeyText(p, plan){
   const a = Adventure.ensure(p);
   if(!a) return '旅の記録を保管しています。教材は自由に選べます。';
   const finale = Adventure.getFinaleStatus(p);
@@ -1462,6 +1577,10 @@ function journeyText(p){
   if(memory) return UIJa.ruby('思い出','おもいで')+'めぐり · '+UIJa.ruby(WorldData.getNode(memory.placeId).name,WorldData.getNode(memory.placeId).reading)+' · あと <b>'+(memory.requiredCorrect-memory.progress)+'</b> '+UIJa.ruby('問','もん');
   const node = Adventure.nodes.find(n => n.id === a.currentNodeId);
   const label = n => UIJa.ruby(n.name,n.reading);
+  if(plan && !a.activeLeg){
+    return label(WorldData.getNode(plan.road.from))+' → '+label(WorldData.getNode(plan.road.to))+
+      ' · <b>'+plan.road.cost+'</b> マス';
+  }
   if(a.activeLeg){
     const destination = Adventure.nodes.find(n => n.id === a.activeLeg.to);
     return label(destination)+'へ · あと <b>'+(a.activeLeg.requiredUnits-a.activeLeg.progressUnits)+'</b> '+UIJa.ruby('問','もん')+UIJa.ruby('正解','せいかい');
@@ -1487,15 +1606,16 @@ function chooseTravelPath(edgeId, repaint){
   if(!p) return;
   const move = Adventure.selectPath(p, edgeId);
   if(!move.changed) return;
+  setTourMode('free');
   save();
   repaint();
   if(move.arrived) toast(WorldData.getNode(move.arrived).name+'に到着！ 図鑑に記録したよ。');
 }
-function renderSetupRoads(state){
+function renderSetupRoads(state, plan){
   const picker = document.getElementById('setup-departure');
   const list = document.getElementById('setup-roads');
   list.innerHTML = '';
-  const parked = state && !state.activeLeg && !state.finale?.active && !state.postgame?.activeId;
+  const parked = !plan && state && !state.activeLeg && !state.finale?.active && !state.postgame?.activeId;
   const roads = parked ? Adventure.edges.filter(road => road.from === state.currentNodeId && !state.visited[road.to])
     .sort((a, b) => a.cost - b.cost) : [];
   picker.hidden = !roads.length;
@@ -1519,6 +1639,7 @@ function renderSetupRoads(state){
 function renderMap(focusFinale=false){
   const p = prof(); if(!p) return;
   AdventureView.renderMap(document.getElementById('adventure-map'), p, {
+    guidedRoad:tourPlan(p)?.road,
     focusPlaceId:mapFocusPlaceId,
     focusFinale,
     onFinaleDetails:showFinaleDetails,
@@ -1596,6 +1717,7 @@ function displayMemory(id){
 }
 function selectRecommendation(id){
   const item=WorldData.getRecommendation(id); if(!item || !prof()) return;
+  setTourMode('free');
   setup={...setup,lv:item.lv,unitId:null,recommendationId:item.id};
   go('scr-setup');
 }
@@ -1656,6 +1778,7 @@ document.getElementById('btnresultreview').addEventListener('click', () => start
 document.getElementById('quiz-effects').addEventListener('change', ev => setEffects(ev.target.value));
 function selectUnit(unit){
   const p = prof(); if(!unit || !p) return;
+  setTourMode('free');
   setup.lv = unit.lv; setup.unitId = unit.id; setup.recommendationId=null;
   if(ProfileStore.guideAvailable(p)){ p.studyGuide.lastGrammarUnitId = unit.id; save(); }
   renderSetup();
@@ -1691,6 +1814,7 @@ phrasebookSelect.innerHTML = '<option value="">テーマをえらぶ</option>' +
     '</optgroup>').join('');
 
 phrasebookSelect.addEventListener('change', () => {
+  setTourMode('free');
   const unit = StudyGuide.getUnit(phrasebookSelect.value);
   if(unit){
     selectUnit(unit);
@@ -1719,6 +1843,9 @@ function renderPhrasebook(){
 function renderSetup(){
   const p = prof(); if(!p) return;
   const a = Adventure.ensure(p);
+  const plan = tourPlan(p);
+  if(plan) Object.assign(setup, {lv:plan.lv, unitId:null, recommendationId:null});
+  renderTour(p,plan);
   document.querySelectorAll('#lvchoices .choice').forEach(b => markSetupChoice(b, b.dataset.lv === setup.lv));
   document.querySelectorAll('#dirchoices .choice').forEach(b => markSetupChoice(b, b.dataset.dir === setup.dir));
   document.querySelectorAll('#scr-setup .study-tool').forEach(button => {
@@ -1729,13 +1856,13 @@ function renderSetup(){
       lv: setup.lv, unitId: setup.unitId, recommendationId: setup.recommendationId
     });
   });
-  document.getElementById('setup-journey').innerHTML = journeyText(p);
-  renderSetupRoads(a);
+  document.getElementById('setup-journey').innerHTML = journeyText(p, plan);
+  renderSetupRoads(a, plan);
   renderRecommendations(p);
   renderPhrasebook();
   const unitLabel = StudyGuide.getUnit(setup.unitId);
   const recLabel = WorldData.getRecommendation(setup.recommendationId);
-  document.getElementById('setup-selection').innerHTML = UIJa.level(setup.lv)+(unitLabel?' · '+UIJa.ruby(unitLabel.title,unitLabel.reading):recLabel?' · '+UIJa.ruby(recLabel.label,recLabel.labelReading):'');
+  document.getElementById('setup-selection').innerHTML = plan ? plan.title : UIJa.level(setup.lv)+(unitLabel?' · '+UIJa.ruby(unitLabel.title,unitLabel.reading):recLabel?' · '+UIJa.ruby(recLabel.label,recLabel.labelReading):'');
   document.getElementById('question-limit-note').innerHTML = a && !a.introCompleted && !Adventure.getFinaleStatus(p).active
     ? 'はじめの'+UIJa.ruby('旅','たび')+'は <b>3'+UIJa.ruby('問','もん')+'</b>。'+UIJa.ruby('次','つぎ')+'からは10'+UIJa.ruby('問','もん')+'です。'
     : UIJa.ruby('今回','こんかい')+'は <b>10'+UIJa.ruby('問','もん')+'</b>。'+UIJa.ruby('時間制限','じかんせいげん')+'はありません。';
@@ -1767,7 +1894,7 @@ function renderSetup(){
 document.getElementById('btnrecommended').addEventListener('click',()=>{
   const unit = StudyGuide.recommended(prof(),WORDS);
   if(unit) selectUnit(unit);
-  else { setup.lv='ぶんぽう1'; setup.unitId=null; setup.recommendationId=null; renderSetup(); toast('一通り取り組みました。好きな単元や復習を選ぼう。'); }
+  else { setTourMode('free'); setup.lv='ぶんぽう1'; setup.unitId=null; setup.recommendationId=null; renderSetup(); toast('一通り取り組みました。好きな単元や復習を選ぼう。'); }
   document.getElementById('grammar-guide').scrollIntoView({block:'start'});
 });
 function renderQuizContext(){
@@ -1780,6 +1907,7 @@ function renderQuizContext(){
   const unit=!quiz.review && StudyGuide.getUnit(quiz.settings.unitId);
   const recommendation=!quiz.review && WorldData.getRecommendation(quiz.settings.recommendationId);
   document.getElementById('quiz-subject').innerHTML=(Adventure.getFinaleStatus(prof()).active ? '👑 '+UIJa.ruby('宝探し','たからさがし')+' · ' : '')+(quiz.review?UIJa.ruby('復習','ふくしゅう')+' · ':'')+UIJa.level(q.w.lv)+(unit?' · '+UIJa.ruby(unit.title,unit.reading):'')+(recommendation?' · '+UIJa.ruby(recommendation.label,recommendation.labelReading):'')+' <span>'+(quiz.i+1)+' / '+quiz.qs.length+'</span>';
+  if(quiz.challenge && q.w.lv === 'B1') document.getElementById('quiz-subject').innerHTML += ' <b class="tour-star">★ +'+tourBonus+' XP</b>';
   document.getElementById('quiz-effects').value=Adventure.status(prof()).ok ? (prof().adventure?.effectsMode || 'rich') : 'calm';
   const screen = document.getElementById('scr-quiz');
   screen.dataset.effects=richEffects() ? 'rich' : 'calm';

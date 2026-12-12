@@ -58,6 +58,135 @@
   to { left: var(--stone-now); transform: translateX(-50%) }
 }
 
+/* Results. The full stretch is readable even when animations are disabled.
+   The marker, stamps and tally share one beat, with a pause on each stone. */
+.av-hop-summary {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 0 7px;
+  min-height: 44px; margin-block: -5px 1px;
+}
+.av-hop-summary .av-route-key::before { width: 10px; height: 10px; box-shadow: inset 0 -2px #773d29 }
+.av-hop-total {
+  display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;
+  font-size: 13px; font-weight: 750; color: #933f29;
+}
+.av-hop-window {
+  display: block; overflow: hidden; height: 1.4em; font: 800 21px/1.4 system-ui;
+  font-variant-numeric: tabular-nums; text-align: right;
+}
+.av-hop-digits { display: block; transform: translateY(calc(-1.4em * var(--av-hops))) }
+.av-hop-digits span { display: block; height: 1.4em }
+.av-hop-replay {
+  display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+  margin-left: auto; min-width: 44px; min-height: 44px; padding: 0 3px;
+  background: transparent; border: 0; border-radius: 12px; color: #365e60;
+  font-family: inherit; font-size: 12px; font-weight: 700; line-height: 1.5;
+}
+.av-hop-replay span { font: 700 21px/1 system-ui }
+.av-hop-replay:focus-visible { outline: 2px solid #416b7a }
+@media (hover: hover) {
+  .av-hop-replay:hover { color: #8e402a; background-color: #fae9ce }
+}
+.av-arrival-banner {
+  position: relative; isolation: isolate; overflow: hidden;
+  border: 1px solid #d5b584; border-radius: 12px; background: #fff3d3;
+}
+.av-arrival-view {
+  position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: center;
+}
+.av-in-transit > div {
+  padding: 8px 12px; color: #355a60; font-size: 13px; font-weight: 700; line-height: 1.8;
+  background: linear-gradient(90deg, #fff4d8 10%, #fff4d8eb max(54%, 165px), #fff4d820);
+}
+.av-in-transit h3 b { color:#923e26; font: 800 1.18em/1.3 system-ui }
+.av-round-distance .av-route-stops > span { text-wrap: balance }
+.av-welcome {
+  display: flex; align-items: center; gap: 10px; padding: 6px 12px;
+  background: linear-gradient(90deg, #fff4d8 10%, #fff4d8eb 66%, #fff4d836);
+  transform-origin: 12% center;
+}
+.av-welcome img {
+  flex: none; width: 54px; height: 66px; object-fit: contain;
+  filter: drop-shadow(0 2px 1px #7f502743);
+}
+.av-welcome h3 {
+  font-size: clamp(16px, 2.5vw, 21px); text-shadow: 0 0 4px #fff9e8, 0 0 2px #fff9e8;
+  text-wrap: pretty; line-height: 1.7;
+}
+.av-welcome h3 span:first-child { display: block; color: #993e26; font-size: .87em; letter-spacing: .05em }
+.av-welcome h3 span:last-child { white-space: nowrap }
+.av-arrival-banner + .av-distance-status { margin-top: 5px; font-size: 13px }
+.av-round-distance .av-route-strip { padding-top: 48px }
+.av-round-distance .av-route-pin { width: 34px; height: 42px; background-size: auto 35px }
+.av-hop-stone {
+  position: absolute; top: 50%; left: calc(var(--av-before) + var(--hop-index) * var(--step-width));
+  width: min(12px, calc(var(--step-width) * .8)); height: 10px;
+  border-radius: 35%; transform: translate(-50%, -50%);
+  background-color: var(--route-gain); box-shadow: 0 2px #763723;
+}
+@media (max-width: 380px), (max-height: 500px) {
+  .av-hop-summary { gap: 0 4px }
+  .av-hop-summary .av-route-key { font-size: 11px }
+  .av-hop-summary .av-route-key::before { display: none }
+  .av-hop-replay { padding-inline: 1px; font-size: 11px }
+  .av-welcome { padding: 5px 7px; gap: 6px }
+  .av-welcome img { width: 40px; height: 55px }
+  .av-welcome h3 { font-size: 15px }
+  .av-in-transit > div { padding: 6px 9px; font-size: 11px }
+  .av-round-distance .av-route-strip { padding-top: 41px }
+  .av-round-distance .av-route-pin { height: 36px; background-size: auto 30px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .av-round-distance.is-walking {
+    --av-beat: 410ms;
+    --av-duration: calc(var(--av-beat) * var(--av-hops));
+    --av-start: 450ms;
+    --av-land: calc(var(--av-start) - var(--av-beat) * .28);
+  }
+  .av-route-strip.is-advancing .av-route-pin {
+    /* A whole-step baseline with a one-square arc on top. At each new beat
+       the baseline catches up exactly as the arc resets to zero. */
+    --av-stride: calc((var(--av-now) - var(--av-before)) / var(--av-hops));
+    animation: av-route-walk var(--av-duration) steps(var(--av-hops)) var(--av-start) both,
+      av-hop-arc var(--av-beat) linear var(--av-start) var(--av-hops) backwards;
+  }
+  .av-route-strip.is-advancing .av-route-gain {
+    animation: av-route-extend var(--av-duration) steps(var(--av-hops)) var(--av-land) both;
+  }
+  .is-walking .av-hop-stone {
+    animation: av-hop-land .28s ease-out calc(var(--av-land) + var(--av-beat) * var(--hop-index)) backwards;
+  }
+  .is-walking .av-hop-digits {
+    animation: av-hop-count var(--av-duration) steps(var(--av-hops)) var(--av-land) both;
+  }
+  .is-walking .av-welcome {
+    animation: av-welcome-pop .55s ease-out calc(var(--av-land) + var(--av-duration) + 140ms) backwards;
+  }
+}
+@keyframes av-hop-arc {
+  0%, 100% { background-image: url("img/adventure/lumo/run.png") }
+  0%, 8% { margin-left: 0; transform: translateX(-50%) }
+  40% { margin-left: calc(var(--av-stride) / 2); transform: translate(-50%, -9px) rotate(5deg) }
+  72%, 100% { margin-left: var(--av-stride) }
+  72% { transform: translate(-50%, 1px) scale(1.05, .94) }
+  88%, 100% { transform: translateX(-50%) }
+}
+@keyframes av-hop-land {
+  from { transform: translate(-50%, -50%) scale(.6); background-color: #f0dfc0; box-shadow: 0 1px #997853 }
+  35% { transform: translate(-50%, -50%) scale(1.25); background-color: #f3b945; box-shadow: 0 0 0 5px #f4c76766 }
+}
+@keyframes av-hop-count {
+  from { transform: translateY(0) }
+  to { transform: translateY(calc(-1.4em * var(--av-hops))) }
+}
+@keyframes av-welcome-pop {
+  0% { opacity: 0; transform: translateY(15px) scale(.8) }
+  54% { opacity: 1; transform: scale(1.035) }
+  78% { transform: scale(.98) }
+  100% { transform: none }
+}
+
+.av-departure-choice[data-guided-depart] { width: 100% }
 #setup-departure { margin-top: 4px; color: #355657 }
 #setup-departure summary {
   display: list-item; width: fit-content; min-height: 44px; align-content: center;

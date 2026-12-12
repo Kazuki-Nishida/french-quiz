@@ -47,6 +47,16 @@
   ]));
   const nodeById = new Map(nodes.map(node => [node.id, node]));
   const edgeById = new Map(edges.map(edge => [edge.id, edge]));
+  // The guided journey crosses Paris first, then visits the two Normandy
+  // stops together. Its position comes from the same visits as the free map.
+  const guidedStops = [
+    "trocadero", "seine", "eiffel", "champ-de-mars", "arc-de-triomphe", "louvre", "notre-dame",
+    "versailles", "caen", "mont-saint-michel", "chambord", "strasbourg", "marseille"
+  ];
+  const guidedOrder = new Map(guidedStops.map((id, index) => [id, index]));
+  // Distances on the guide are whole rounds. The free map keeps its original
+  // prices so earlier saves, unfinished roads and banked answers still match.
+  const guidedCost = edge => edge.cost <= 8 ? 10 : edge.cost <= 24 ? 20 : 30;
   const vehicleById = new Map(WorldData.vehicles.map(vehicle => [vehicle.id, vehicle]));
   const memoryById = new Map(WorldData.memories.map(memory => [memory.id, memory]));
   const legacyNodeIds = new Set(["paris-start", "riverside", "park"]);
@@ -167,9 +177,11 @@
       const leg = state.activeLeg;
       if (!isRecord(leg)) return invalid("移動中の道を読み取れません。");
       const edge = routeById.get(leg.edgeId);
-      if (!edge || edge.from !== leg.from || edge.to !== leg.to || edge.cost !== leg.requiredUnits) return invalid("移動中の道の情報に対応していません。");
-      if (leg.from !== state.currentNodeId || owns(state.visited, leg.to)) return invalid("現在地と移動中の道が一致しません。");
-      if (!isCount(leg.progressUnits) || leg.progressUnits >= edge.cost || state.pendingUnits !== 0) return invalid("移動中の道の進みを確認できません。");
+      const guided = state.schemaVersion === 2 && leg.guided === true;
+      if (!edge || edge.from !== leg.from || edge.to !== leg.to ||
+          (guided ? leg.requiredUnits !== 3 && leg.requiredUnits !== guidedCost(edge) : edge.cost !== leg.requiredUnits)) return invalid("移動中の道の情報に対応していません。");
+      if (leg.from !== state.currentNodeId || (!guided && owns(state.visited, leg.to))) return invalid("現在地と移動中の道が一致しません。");
+      if (!isCount(leg.progressUnits) || leg.progressUnits >= leg.requiredUnits || (!guided && state.pendingUnits !== 0)) return invalid("移動中の道の進みを確認できません。");
       progress = leg.progressUnits;
     }
     const accounted = state.spentUnits + state.pendingUnits + progress;
@@ -234,8 +246,14 @@
     let visitedUnits = 0;
     for (const [id, visit] of Object.entries(state.visited)) {
       const total = learningTotal(visit.learning);
-      if (total === null || (id === "trocadero" ? total !== 0 : !edges.some(edge => edge.to === id && edge.cost === total))) return invalid("訪問に含まれる学習の記録を確認できません。");
+      const validCost = id === "trocadero" ? total === 0 : edges.some(edge =>
+        edge.to === id && (visit.guided === true ? total === 3 || guidedCost(edge) === total : edge.cost === total));
+      if (!validCost) return invalid("訪問に含まれる学習の記録を確認できません。");
       visitedUnits += total;
+    }
+    if (owns(state, "repeatLearning") || owns(state, "repeatUnits")) {
+      if (!isCount(state.repeatUnits) || learningTotal(state.repeatLearning) !== state.repeatUnits) return invalid("再訪に含まれる学習の記録が一致しません。");
+      visitedUnits += state.repeatUnits;
     }
     if (!Number.isSafeInteger(visitedUnits) || visitedUnits !== state.spentUnits) return invalid("訪問に使った進みと学習の記録が一致しません。");
     if (!isRecord(state.characters)) return invalid("出会った仲間の記録を読み取れません。");
@@ -291,6 +309,8 @@
       delete migrated.vehicleId;
       delete migrated.finale;
       delete migrated.postgame;
+      delete migrated.repeatUnits;
+      delete migrated.repeatLearning;
       profile.adventure = migrated;
     }
     return profile.adventure;
@@ -304,12 +324,25 @@
     moveLearning(state.pendingLearning, leg.learning, amount);
     leg.progressUnits += amount;
     state.pendingUnits -= amount;
+    return finishLeg(state, at);
+  }
+
+  function finishLeg(state, at) {
+    const leg = state.activeLeg;
     if (leg.progressUnits < leg.requiredUnits) return null;
     state.spentUnits += leg.requiredUnits;
     state.currentNodeId = leg.to;
-    state.visited[leg.to] = { firstVisitedAt: at, learning: leg.learning };
-    for (const character of WorldData.characters) {
-      if (character.placeId === leg.to && !owns(state.characters, character.id)) state.characters[character.id] = { metAt: at, placeId: leg.to };
+    if (owns(state.visited, leg.to)) {
+      // Repeated tours never replace the first visit or the first encounter.
+      state.repeatUnits = (state.repeatUnits || 0) + leg.requiredUnits;
+      if (!state.repeatLearning) state.repeatLearning = emptyLearning();
+      moveLearning(leg.learning, state.repeatLearning, leg.requiredUnits);
+    } else {
+      state.visited[leg.to] = { firstVisitedAt: at, learning: leg.learning };
+      if (leg.guided === true) state.visited[leg.to].guided = true;
+      for (const character of WorldData.characters) {
+        if (character.placeId === leg.to && !owns(state.characters, character.id)) state.characters[character.id] = { metAt: at, placeId: leg.to };
+      }
     }
     state.activeLeg = null;
     return leg.to;
@@ -332,9 +365,18 @@
     const state = ensure(profile, now);
     if (!state || eventId === state.lastProgressEventId || state.earnedUnits === Number.MAX_SAFE_INTEGER) return unchanged;
     state.earnedUnits += 1;
-    state.pendingUnits += 1;
-    addLearning(state.pendingLearning, context);
-    const arrived = allocatePending(state, at);
+    let arrived;
+    if (state.activeLeg?.guided === true) {
+      // Only answers given on this road move the guide. Never mix in the
+      // learner's previous free-map balance or its learning attribution.
+      state.activeLeg.progressUnits += 1;
+      addLearning(state.activeLeg.learning, context);
+      arrived = finishLeg(state, at);
+    } else {
+      state.pendingUnits += 1;
+      addLearning(state.pendingLearning, context);
+      arrived = allocatePending(state, at);
+    }
     let finaleCompleted = false;
     if (state.finale && state.finale.active) {
       state.finale.correctCount += 1;
@@ -408,36 +450,75 @@
     };
   }
 
-  function previewNextStop(state, earned) {
+  function nextRoad(state, guided) {
+    const priority = edge => guided ? guidedOrder.get(edge.to) ?? Infinity : edge.cost;
     let direct = null, viaVisited = null;
     for (const edge of edges) {
       if (owns(state.visited, edge.to) || !owns(state.visited, edge.from)) continue;
-      if (edge.from === state.currentNodeId && (!direct || edge.cost < direct.cost)) direct = edge;
-      if (!viaVisited || edge.cost < viaVisited.cost) viaVisited = edge;
+      if (edge.from === state.currentNodeId && (!direct || priority(edge) < priority(direct))) direct = edge;
+      if (!viaVisited || priority(edge) < priority(viaVisited)) viaVisited = edge;
     }
     // A learner can return to any visited stop for free when no direct road remains.
-    const nearest = direct || viaVisited;
-    return nearest && routeDistance("preview", nearest, state.pendingUnits, state.pendingUnits - earned);
+    let road = direct || viaVisited;
+    if (!guided) return road;
+    if (!road) {
+      // Once every stop has been seen the same board remains playable.
+      const next = (guidedOrder.get(state.currentNodeId) + 1) % guidedStops.length;
+      road = edgeById.get(state.currentNodeId + "--" + guidedStops[next]);
+    }
+    return road && Object.freeze({ ...road, cost: state.introCompleted ? guidedCost(road) : 3 });
   }
 
-  // Only the explicit choice on the map spends saved answers. A result can
-  // preview that choice even when the learner keeps playing at the same stop.
+  function activeRoad(leg) {
+    const edge = edgeById.get(leg.edgeId);
+    return leg.guided === true ? Object.freeze({ ...edge, cost: leg.requiredUnits }) : edge;
+  }
+
+  // Merely opening the guide never starts a route or spends saved answers.
+  function getGuidedRoad(profile) {
+    const state = readableState(profile);
+    if (!state || state.finale?.active || state.postgame?.activeId) return null;
+    return state.activeLeg ? activeRoad(state.activeLeg) : nextRoad(state, true);
+  }
+
+  function startGuidedRoad(profile, now = Date.now()) {
+    const state = ensure(profile, now);
+    if (!state || state.activeLeg || state.finale?.active || state.postgame?.activeId) return { changed: false };
+    const road = nextRoad(state, true);
+    if (!road) return { changed: false };
+    state.currentNodeId = road.from;
+    state.activeLeg = { edgeId: road.id, from: road.from, to: road.to, guided: true,
+      requiredUnits: road.cost, progressUnits: 0, learning: emptyLearning() };
+    return { changed: true };
+  }
+
   function getRoundTravel(profile, options = {}) {
     const state = readableState(profile);
     if (!state || state.finale?.active || options.finaleCompleted ||
         state.postgame?.activeId || options.memoryCompleted?.length) return null;
     const earned = isCount(options.earned) ? options.earned : 0;
     const leg = state.activeLeg;
-    if (leg) return routeDistance("travel", edgeById.get(leg.edgeId), leg.progressUnits, leg.progressUnits - earned);
-    const preview = previewNextStop(state, earned);
+    if (leg) return routeDistance("travel", activeRoad(leg), leg.progressUnits, leg.progressUnits - earned);
+    const road = nextRoad(state, options.guided);
+    const preview = (banked = earned) => road && (options.guided
+      ? routeDistance("preview", road, 0, 0)
+      : routeDistance("preview", road, state.pendingUnits, state.pendingUnits - banked));
     const startEdge = edgeById.get(options.startEdgeId);
     if (startEdge && startEdge.to === state.currentNodeId && options.arrivals?.includes(startEdge.to)) {
+      if (options.startGuided) {
+        const cost = options.startRequiredUnits === 3 ? 3 : guidedCost(startEdge);
+        const before = isCount(options.startProgress) ? options.startProgress : Math.max(0, cost - earned);
+        // If a guided road was finished in free mode, only the answers after
+        // arrival were added to the old balance shown on the free map.
+        const surplus = Math.max(0, earned - (cost - before));
+        return { ...routeDistance("arrival", { ...startEdge, cost }, cost, before), nextStop: preview(surplus) };
+      }
       // Answers after arrival were banked for a new route. Only those up to
       // arrival belong in this round's colored segment of the finished route.
       const applied = Math.max(0, earned - state.pendingUnits);
-      return { ...routeDistance("arrival", startEdge, startEdge.cost, startEdge.cost - applied), nextStop: preview };
+      return { ...routeDistance("arrival", startEdge, startEdge.cost, startEdge.cost - applied), nextStop: preview() };
     }
-    return preview;
+    return preview();
   }
 
   function getVehicles(profile) {
@@ -534,7 +615,7 @@
     return { changed: true };
   }
 
-  return Object.freeze({ nodes, edges, ensure, status, addCorrect, selectPath, returnTo, summarizeLearning, getRoundTravel,
+  return Object.freeze({ nodes, edges, ensure, status, addCorrect, selectPath, returnTo, summarizeLearning, getRoundTravel, getGuidedRoad, startGuidedRoad,
     getVehicles, setVehicle, getFinaleStatus, startFinale, pauseFinale,
     getMemoryStatus, startMemory, pauseMemory, setDisplayedMemory });
 });

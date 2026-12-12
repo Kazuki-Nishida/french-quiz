@@ -1820,6 +1820,150 @@ test('a fresh profile starts in mixed mode and a resumed grammar profile keeps i
   assert.ok(h.inspect("quiz.qs.every(q => q.dir === 'gram')"));
 });
 
+test('guided trip starts with three, then advances A1, conversation, bonus and the next A1 without banking Paris answers', () => {
+  const h = harness(null);
+  const el = id => h.document.getElementById(id);
+  el('nameinput').value = 'ルモと旅';
+  el('btnpcreate').click();
+  h.run("go('scr-setup')");
+  assert.equal(el('tour-normal').getAttribute('aria-pressed'),'true');
+  assert.equal(h.inspect('prof().adventure.activeLeg'),null);
+  assert.match(visibleMarkup(el('setup-journey').innerHTML),/セーヌ川.*3.*マス/);
+  el('btnstart').click();
+  const levelList = () => h.inspect('quiz.qs.map(q=>q.w.lv)');
+  for(const [to, n, lv, next] of [
+    ['seine',3,'A1',/A1/], ['eiffel',10,'A1',/会話/], ['champ-de-mars',10,'はなし',/B1.*\+2 XP/]
+  ]){
+    assert.deepEqual(levelList(),Array(n).fill(lv));
+    assert.deepEqual(h.inspect('[quiz.startGuided,quiz.startRequiredUnits,quiz.startProgress]'),[true,n,0]);
+    h.finish();
+    assert.deepEqual(h.inspect('[quiz.arrivals,prof().adventure.pendingUnits]'),[[to],0]);
+    assert.match(visibleMarkup(el('btnagain').innerHTML),next);
+    el('btnagain').click();
+  }
+  assert.deepEqual(levelList(),[...Array(7).fill('A1'),'A2','A2','B1']);
+  assert.equal(el('qprog').children[9].textContent,'★');
+  assert.ok(h.inspect('quiz.qs.every(q=>q.opts.length===4 && q.opts.every(w=>w.lv===q.w.lv))'));
+  for(let i=0;i<9;i++){h.answer(); h.run('nextQ()');}
+  assert.match(visibleMarkup(el('quiz-subject').innerHTML),/B1.*★ \+2 XP/);
+  h.answer(false);
+  assert.deepEqual(h.inspect('[quiz.xpEarned,prof().tour.stage,quiz.arrivals]'),[18,2,[]]);
+  h.answer(); h.answer();
+  const raw = h.storage.raw;
+  assert.deepEqual(h.inspect('[quiz.xpEarned,quiz.bonusXP,prof().xp,prof().tour.stage,quiz.arrivals]'),[21,2,67,0,['arc-de-triomphe']]);
+  h.run('nextQ();showResult()');
+  assert.match(visibleMarkup(el('result-xp-breakdown').innerHTML),/B1 ボーナス \+2 XP/);
+  assert.equal(el('result-xp-earned').textContent,'+21');
+  assert.equal(h.storage.raw,raw);
+  const restored = harness(raw);
+  restored.run("go('scr-setup');startQuiz(false)");
+  assert.deepEqual(restored.inspect('[quiz.startEdgeId,prof().xp,quiz.qs.every(q=>q.w.lv==="A1")]'),['arc-de-triomphe--louvre',67,true]);
+});
+
+test('guided A1 time questions can fill four choices without borrowing A2 words', () => {
+  const h = harness();
+  const choices = h.inspect(`WORDS.filter(w=>w.lv==='A1' && w.pos==='time').map(w=>
+    [w,...distractorsFor(w,WORDS.filter(o=>o.lv==='A1'),true)])`);
+  assert.ok(choices.length);
+  for(const options of choices){
+    assert.equal(new Set(options.map(w=>w.ja)).size,4);
+    assert.ok(options.every(w=>w.lv==='A1' && w.cat===options[0].cat));
+  }
+});
+
+test('easy never escalates, and manually choosing a course or review leaves the guided sequence alone', () => {
+  const h = harness();
+  const el = id => h.document.getElementById(id);
+  h.run("prof().adventure.introCompleted=true; go('scr-setup')");
+  assert.equal(el('tour-free').getAttribute('aria-pressed'),'true');
+  el('tour-easy').click();
+  el('btnstart').click();
+  for(const level of ['A1','はなし','A1']){
+    assert.ok(h.inspect('quiz.qs.every(q=>q.w.lv==='+JSON.stringify(level)+')'));
+    h.finish();
+    assert.equal(h.inspect('quiz.xpEarned'),20);
+    el('btnagain').click();
+  }
+  h.run("go('scr-setup'); prof().stock=[wkey(WORDS.find(w=>w.lv==='C2'))]; startQuiz(true)");
+  assert.equal(h.inspect('quiz.guided'),false);
+  h.finish();
+  assert.deepEqual(h.inspect('prof().tour'),{mode:'easy',stage:0});
+  h.run("go('scr-setup')");
+  h.document.querySelectorAll('#lvchoices .choice').find(c=>c.dataset.lv==='B2').click();
+  el('btnstart').click();
+  assert.deepEqual(h.inspect('[prof().tour.mode,quiz.guided,quiz.qs.every(q=>q.w.lv==="B2")]'),['free',false,true]);
+  h.run("go('scr-setup')");
+  el('tour-normal').click();
+  h.run("selectUnit(StudyGuide.getUnit('grammar-3-subjunctive')); startQuiz(false)");
+  assert.ok(h.inspect('!quiz.guided && quiz.qs.every(q=>q.dir==="gram")'));
+});
+
+test('guided travel does not spend the free map balance or replace a special destination', () => {
+  const h = harness();
+  h.run("prof().adventure.introCompleted=true; for(let n=0;n<18;n++)Adventure.addCorrect(prof(),'saved-'+n); go('scr-setup')");
+  h.document.getElementById('tour-normal').click();
+  const saved = h.inspect('prof().adventure.pendingLearning');
+  h.run("startQuiz(false)");
+  assert.deepEqual(h.inspect('[quiz.startProgress,quiz.startRequiredUnits,quiz.arrivals]'),[0,10,[]]);
+  h.finish();
+  assert.deepEqual(h.inspect('prof().adventure.pendingLearning'),saved);
+  assert.equal(h.inspect('prof().adventure.pendingUnits'),18);
+  const special = harness();
+  readyForTreasure(special);
+  special.run("prof().tour={mode:'normal',stage:2}; Adventure.startFinale(prof()); go('scr-setup'); startQuiz(false)");
+  assert.equal(special.document.getElementById('tour').hidden,true);
+  assert.equal(special.inspect('quiz.guided'),false);
+  special.finish();
+  assert.deepEqual(special.inspect('[quiz.finaleCompleted,quiz.xpEarned,prof().tour.stage]'),[true,20,2]);
+  special.run("startMemory('eiffel--dawn'); startQuiz(false)");
+  assert.deepEqual(special.inspect('[quiz.guided,quiz.challenge,Adventure.getMemoryStatus(prof()).activeId]'),[false,false,'eiffel--dawn']);
+});
+
+test('guided course choices, a road in progress, and the next lesson survive export and switching travelers', async () => {
+  const h = harness(JSON.stringify({profiles:[legacyProfile(1),legacyProfile(2)],active:1}));
+  h.run("prof().adventure.introCompleted=true; go('scr-setup')");
+  h.document.getElementById('tour-normal').click();
+  h.document.getElementById('btnstart').click();
+  h.finish();
+  h.document.getElementById('btnagain').click();
+  h.answer(); h.run("go('scr-profile'); renderProfiles()");
+  const first = h.inspect('prof()');
+  assert.deepEqual(first.tour,{mode:'normal', stage:1});
+  assert.equal(first.adventure.activeLeg.progressUnits,1);
+  h.document.getElementById('pgrid').children[1].click();
+  h.run("go('scr-setup')");
+  assert.equal(h.document.getElementById('tour-free').getAttribute('aria-pressed'),'true');
+  h.document.getElementById('tour-easy').click();
+  h.document.getElementById('btnexport').click();
+  const restored = harness(null);
+  restored.importText(await h.downloads.at(-1).text());
+  assert.deepEqual(restored.inspect('DB.profiles[0]'),first);
+  assert.deepEqual(restored.inspect('DB.profiles[1].tour'),{mode:'easy',stage:0});
+  restored.run('renderProfiles()');
+  restored.document.getElementById('pgrid').children[0].click();
+  restored.run("go('scr-setup');startQuiz(false)");
+  assert.deepEqual(restored.inspect('[quiz.startProgress,quiz.startRequiredUnits,quiz.qs[0].w.lv]'),[1,10,'はなし']);
+});
+
+test('arrival fanfare waits for the greeting, and leaving early cancels landing sounds', () => {
+  const h = harness();
+  h.run("AdventureView.renderRoundTravel=(el,p,travel)=>window.trip=travel; setTourMode('normal'); startQuiz(false)");
+  h.finish();
+  assert.equal(h.inspect("trip.animate"),true);
+  const atFinish = h.audio.oscillators.length;
+  assert.equal(h.document.querySelectorAll('.confetti').length,0);
+  h.run("trip.onStep(1); trip.onStep(2)");
+  assert.equal(h.audio.oscillators.length,atFinish+2);
+  h.run('trip.onArrival()');
+  assert.equal(h.audio.oscillators.length,atFinish+8);
+  assert.equal(h.document.querySelectorAll('.confetti').length,18);
+  h.document.getElementById('btnagain').click();
+  const left = h.audio.oscillators.length;
+  h.run('trip.onStep(3); trip.onArrival()');
+  assert.equal(h.audio.oscillators.length,left);
+  assert.equal(h.document.querySelectorAll('.confetti').length,0);
+});
+
 test('either one-way choice applies to every question in the current and next set', () => {
   for (const direction of ['jf', 'fj']) {
     const h = harness();

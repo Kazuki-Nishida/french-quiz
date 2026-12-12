@@ -82,7 +82,8 @@ function check(value) {
   const s = value.adventure;
   assert.equal(s.earnedUnits, s.spentUnits + s.pendingUnits + (s.activeLeg ? s.activeLeg.progressUnits : 0));
   assert.equal(summary(s.pendingLearning).total, s.pendingUnits);
-  let recorded = 0;
+  let recorded = s.repeatUnits || 0;
+  if (s.repeatLearning) assert.equal(summary(s.repeatLearning).total, s.repeatUnits);
   for (const visit of Object.values(s.visited)) recorded += summary(visit.learning).total;
   assert.equal(recorded, s.spentUnits);
   if (s.activeLeg) {
@@ -102,6 +103,7 @@ function bucketTotals(value) {
   const s = value.adventure;
   const totals = {};
   const all = [s.pendingLearning, ...Object.values(s.visited).map(v => v.learning)];
+  if (s.repeatLearning) all.push(s.repeatLearning);
   if (s.activeLeg) all.push(s.activeLeg.learning);
   for (const learning of all) for (const [key, count] of Object.entries(learning.buckets)) totals[key] = (totals[key] || 0) + count;
   return totals;
@@ -209,6 +211,137 @@ test("unassigned progress previews a reachable stop without visiting or spending
   assert.equal(next.remainingUnits, 7);
 });
 
+test("the guided journey rounds each road to whole quizzes then loops without replacing first visits", () => {
+  const p = profile();
+  const stops = ["seine", "eiffel", "champ-de-mars", "arc-de-triomphe", "louvre", "notre-dame",
+    "versailles", "caen", "mont-saint-michel", "chambord", "strasbourg", "marseille"];
+  const costs = [3, 10, 10, 10, 10, 10, 20, 20, 20, 30, 30, 30];
+  for (const [index, to] of stops.entries()) {
+    const saved = JSON.stringify(p);
+    const road = Adventure.getGuidedRoad(p);
+    assert.ok(Object.isFrozen(road));
+    assert.equal(road.from, p.adventure.currentNodeId);
+    assert.equal(road.to, to);
+    assert.equal(road.cost, costs[index]);
+    assert.equal(Adventure.getRoundTravel(p, { guided: true }).to, to);
+    assert.equal(JSON.stringify(p), saved);
+    assert.equal(Adventure.startGuidedRoad(p, NOW).changed, true);
+    assert.equal(p.adventure.activeLeg.guided, true);
+    assert.deepEqual(Adventure.getGuidedRoad(p), road);
+    correct(p, road.cost, to);
+    p.adventure.introCompleted = true;
+    assert.equal(p.adventure.currentNodeId, to);
+    const result = Adventure.getRoundTravel(p, {
+      guided: true, startGuided: true, startEdgeId: road.id, startRequiredUnits: road.cost,
+      earned: Math.min(road.cost, 10), startProgress: Math.max(0, road.cost - 10), arrivals: [to]
+    });
+    assert.equal(result.kind, "arrival");
+    assert.equal(result.requiredUnits, road.cost);
+    assert.equal(result.beforeUnits, Math.max(0, road.cost - 10));
+    assert.equal(result.nextStop.progressUnits, 0);
+    assert.equal(result.nextStop.to, stops[index + 1] || "trocadero");
+  }
+  assert.equal(Adventure.getRoundTravel(p), null, "free travel has no unvisited stops");
+  assert.equal(Object.keys(p.adventure.visited).length, Adventure.nodes.length);
+  const visits = clone(p.adventure.visited), characters = clone(p.adventure.characters);
+  let repeats = 0;
+  for (const to of ["trocadero", ...stops]) {
+    const road = Adventure.getGuidedRoad(p);
+    assert.equal(road.to, to);
+    assert.ok([10, 20, 30].includes(road.cost));
+    Adventure.startGuidedRoad(p, NOW);
+    correct(p, road.cost, "repeat-" + to, { level: "A1", review: true, wordKey: to });
+    repeats += road.cost;
+    assert.equal(p.adventure.repeatUnits, repeats);
+    assert.equal(p.adventure.currentNodeId, to);
+  }
+  assert.equal(bucketTotals(p)["A1|review"], repeats);
+  assert.deepEqual(p.adventure.visited, visits);
+  assert.deepEqual(p.adventure.characters, characters);
+  assert.equal(Adventure.status(clone(p)).ok, true);
+  p.adventure.repeatUnits++;
+  assert.equal(Adventure.status(p).ok, false);
+});
+
+test("the guide retains an existing journey and leaves saved free-map answers untouched", () => {
+  const existing = { adventure: legacyV38ActiveJourney() };
+  const original = JSON.stringify(existing);
+  assert.equal(Adventure.getGuidedRoad(existing).id, "eiffel--chambord");
+  assert.equal(Adventure.getGuidedRoad(existing).cost, 24);
+  assert.equal(Adventure.startGuidedRoad(existing, NOW).changed, false);
+  assert.equal(JSON.stringify(existing), original);
+
+  const p = profile();
+  p.adventure.introCompleted = true;
+  correct(p, 13, "banked", { level: "A1", review: true, wordKey: "hier" });
+  const bank = clone(p.adventure.pendingLearning);
+  const saved = JSON.stringify(p);
+  const road = Adventure.getGuidedRoad(p);
+  assert.equal(road.id, "trocadero--seine");
+  assert.equal(road.cost, 10);
+  assert.equal(JSON.stringify(p), saved);
+  assert.equal(Adventure.startGuidedRoad(p, NOW).changed, true);
+  assert.equal(p.adventure.activeLeg.progressUnits, 0);
+  correct(p, 4, "guided", { level: "A2", review: false, wordKey: "ici" });
+  const resumed = clone(p);
+  assert.equal(Adventure.startGuidedRoad(resumed, NOW).changed, false);
+  assert.deepEqual(Adventure.getRoundTravel(resumed, { guided: true, earned: 4 }), {
+    kind: "travel", from: "trocadero", to: "seine", requiredUnits: 10,
+    progressUnits: 4, beforeUnits: 0, remainingUnits: 6
+  });
+  correct(resumed, 6, "finish", { level: "A2", review: false, wordKey: "ici" });
+  const result = Adventure.getRoundTravel(resumed, {
+    guided: true, startGuided: true, startEdgeId: road.id, startRequiredUnits: 10,
+    startProgress: 4, earned: 6, arrivals: ["seine"]
+  });
+  assert.equal(result.kind, "arrival");
+  assert.equal(result.beforeUnits, 4);
+  assert.equal(result.nextStop.to, "eiffel");
+  assert.equal(result.nextStop.remainingUnits, 10);
+  assert.equal(resumed.adventure.pendingUnits, 13);
+  assert.deepEqual(resumed.adventure.pendingLearning, bank);
+  assert.deepEqual(summary(resumed.adventure.visited.seine.learning).countsByLevel, { A2: 10 });
+  assert.equal(Adventure.selectPath(resumed, "seine--eiffel", NOW).arrived, "eiffel");
+  assert.equal(resumed.adventure.pendingUnits, 5);
+  check(resumed);
+
+  // Switching away before arrival refunds only that road's progress.
+  assert.equal(Adventure.selectPath(p, "trocadero--chambord", NOW).changed, true);
+  assert.equal(p.adventure.activeLeg.progressUnits, 17);
+  assert.deepEqual(bucketTotals(p), { "A1|review": 13, "A2|regular": 4 });
+  check(p);
+});
+
+test("resuming a guided road in free mode credits only answers after arrival to the free preview", () => {
+  const p = profile();
+  p.adventure.introCompleted = true;
+  correct(p, 2, "bank");
+  Adventure.startGuidedRoad(p, NOW);
+  correct(p, 4, "guided");
+  correct(p, 10, "free");
+  const result = Adventure.getRoundTravel(p, {
+    guided: false, startGuided: true, startEdgeId: "trocadero--seine", startRequiredUnits: 10,
+    startProgress: 4, earned: 10, arrivals: ["seine"]
+  });
+  assert.equal(result.beforeUnits, 4);
+  assert.equal(result.progressUnits, 10);
+  assert.equal(result.nextStop.beforeUnits, 2);
+  assert.equal(result.nextStop.progressUnits, 6);
+  assert.equal(p.adventure.pendingUnits, 6);
+});
+
+test("the guide prefers a direct road even when a higher-priority stop is reachable via a free return", () => {
+  const p = profile();
+  for (const to of ["seine", "eiffel"]) {
+    const road = Adventure.getGuidedRoad(p);
+    Adventure.startGuidedRoad(p, NOW);
+    correct(p, road.cost, to);
+    p.adventure.introCompleted = true;
+  }
+  Adventure.returnTo(p, "trocadero");
+  assert.equal(Adventure.getGuidedRoad(p).id, "trocadero--arc-de-triomphe");
+});
+
 test("the last unvisited place can be previewed via a free return when no direct route remains", () => {
   const p = profile();
   for (const edge of Adventure.edges.filter(edge => edge.from === "trocadero")) {
@@ -220,9 +353,16 @@ test("the last unvisited place can be previewed via a free return when no direct
   correct(p, 3, "saved");
   const saved = JSON.stringify(p);
   const candidate = Adventure.getRoundTravel(p, { earned: 3 });
+  assert.equal(Adventure.getGuidedRoad(p).id, "eiffel--champ-de-mars");
   assert.deepEqual(candidate, { kind: "preview", from: "eiffel", to: "champ-de-mars",
     requiredUnits: 8, progressUnits: 3, beforeUnits: 0, remainingUnits: 5 });
   assert.equal(JSON.stringify(p), saved);
+  const guided = clone(p);
+  assert.equal(Adventure.startGuidedRoad(guided, NOW).changed, true);
+  assert.equal(guided.adventure.currentNodeId, "eiffel");
+  assert.equal(guided.adventure.activeLeg.to, "champ-de-mars");
+  assert.equal(guided.adventure.pendingUnits, 3);
+  check(guided);
   assert.equal(Adventure.returnTo(p, candidate.from).changed, true);
   assert.equal(Adventure.selectPath(p, candidate.from + "--" + candidate.to, NOW).changed, true);
   assert.equal(p.adventure.activeLeg.progressUnits, candidate.progressUnits);
@@ -244,15 +384,21 @@ test("arrival shows a full route and applies only surplus answers toward the sug
 });
 
 test("the round distance skips unreadable saves, special goals and a fully visited map", () => {
+  assert.equal(Adventure.getGuidedRoad({}), null);
+  assert.equal(Adventure.getGuidedRoad({ adventure: { schemaVersion: 999 } }), null);
   assert.equal(Adventure.getRoundTravel({}), null);
   assert.equal(Adventure.getRoundTravel({ adventure: { schemaVersion: 999 } }), null);
   const p = readyForFinale();
   Adventure.startFinale(p, NOW);
+  assert.equal(Adventure.getGuidedRoad(p), null);
+  assert.equal(Adventure.startGuidedRoad(p, NOW).changed, false);
   assert.equal(Adventure.getRoundTravel(p), null);
   correct(p, 10, "treasure");
   assert.equal(Adventure.getRoundTravel(p, { finaleCompleted: true }), null);
   const card = Adventure.getMemoryStatus(p).cards.find(card => card.available);
   Adventure.startMemory(p, card.id, NOW);
+  assert.equal(Adventure.getGuidedRoad(p), null);
+  assert.equal(Adventure.startGuidedRoad(p, NOW).changed, false);
   assert.equal(Adventure.getRoundTravel(p), null);
   correct(p, 10, "memory");
   assert.equal(Adventure.getRoundTravel(p, { memoryCompleted: [card.id] }), null);

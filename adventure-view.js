@@ -192,7 +192,15 @@
     if (memory) return memoryProgress(memory);
     return progressBar(finale.active ? { activeLeg: { progressUnits: finale.progress, requiredUnits: finale.requiredCorrect } } : stateOf(profile));
   }
-  function pendingText(state) { return state && count(state.pendingUnits) ? '<p class="av-pending">' + ja('次の道へ ' + count(state.pendingUnits) + ' 正解分を持ち越し') + '</p>' : ''; }
+  function pendingText(state) { return state && count(state.pendingUnits) ? '<p class="av-pending">' + ja('自由な旅へ ' + count(state.pendingUnits) + ' 正解分を持ち越し') + '</p>' : ''; }
+  function guidedDeparture(road) {
+    const place = node(road.to);
+    return '<section class="av-departures"><h3>' + ja('ルモとすごろく') + '</h3>' +
+      '<button type="button" class="av-departure-choice" data-guided-depart>' +
+      '<img src="' + escape(art(place)) + '" alt="" width="480" height="72">' +
+      '<span class="av-departure-name">' + nodeLabel(node(road.from)) + ' → ' + nodeLabel(place) + '</span>' +
+      '<small>' + road.cost + ja('マス · 学習を始める') + '<span aria-hidden="true">→</span></small></button></section>';
+  }
   function departureBoard(state) {
     const available = edges().filter(edge => edge.from === state.currentNodeId && !visited(state, edge.to))
       .sort((a, b) => a.cost - b.cost);
@@ -325,6 +333,7 @@
     let itinerary = '';
     if (state && !finale.active && !active) {
       if (state.activeLeg) itinerary = routeStrip(state.activeLeg);
+      else if (handlers.guidedRoad && handlers.onStudy) itinerary = guidedDeparture(handlers.guidedRoad);
       else if (handlers.onChoose) itinerary = departureBoard(state);
     }
     const lines = catalog().sceneryLines?.[place.id] || [];
@@ -351,6 +360,7 @@
     });
     connect(container, '[data-lumo-speak]', () => handlers.onSpeak(line[0]));
     connect(container, '[data-depart]', data => handlers.onChoose(data.depart));
+    connect(container, '[data-guided-depart]', () => handlers.onStudy());
     connect(container, '[data-home-vehicles]', () => { if (handlers.onJournal) handlers.onJournal('vehicles'); });
     connect(container, '[data-finale-details]', () => { if (handlers.onFinaleDetails) handlers.onFinaleDetails(); });
     connect(container, '[data-home-memories]', () => { if (handlers.onJournal) handlers.onJournal('memories'); });
@@ -359,12 +369,13 @@
   function renderNextStep(container, profile, options) {
     if (!container) return;
     options = options || {};
-    let heading, message, label, action;
+    let heading, message, label, action, mapPlace;
     if (!health(profile).ok) {
       heading = '学習を続けよう'; message = '教材は自由に選べます。'; label = '教材を選んで学習する'; action = 'study';
     } else {
       const state = stateOf(profile), finale = finaleStatus(profile), active = activeMemory(profile), arrived = Array.isArray(options.arrivals) && options.arrivals.length > 0;
       const memories = memoryStatus(profile), completed = Array.isArray(options.memoryCompleted) && options.memoryCompleted.some(id => memories.cards.some(card => card.id === id && card.collected));
+      const guidedRoad = options.guided && window.Adventure.getGuidedRoad(profile);
       if (options.finaleCompleted && finale.completed) {
         heading = '宝探し、達成！'; message = '仲間と、各地の新しい景色を集めよう。'; label = '思い出めぐりを見てみる'; action = 'memories';
       } else if (completed) {
@@ -375,6 +386,11 @@
         heading = '宝探しを続けよう'; message = '選んだ教材で、宝探しの続きを進めよう。'; label = '教材を選んで宝探しを続ける'; action = 'study';
       } else if (finale.unlocked && !finale.completed) {
         heading = '最後の宝探しに出発できるよ'; message = '仲間と乗り物がそろった。城への旅を見てみよう。'; label = '宝探しの紹介を見る'; action = 'finale-details';
+      } else if (guidedRoad) {
+        heading = nodeName(guidedRoad.to) + 'へ';
+        message = '「次の10問へ」で、ルモと' + (state.activeLeg ? 'この道を進もう。' : '次の道に出発しよう。');
+        mapPlace = state.currentNodeId === guidedRoad.from ? guidedRoad.to : guidedRoad.from;
+        label = '地図で道を見る'; action = 'map';
       } else if (finale.completed && (!state || !state.activeLeg)) {
         heading = '次は、どんな景色に会おう？'; message = '集めた思い出 ' + memories.collectedCount + ' / ' + memories.total + ' 枚。好きな場所と時間の色を選ぼう。'; label = '次の思い出を選ぶ'; action = 'memories';
       } else if (arrived || !state || !state.activeLeg) {
@@ -386,7 +402,7 @@
     paint(container, '<section class="av-next-step" aria-label="次の一歩"><p class="av-eyebrow">' + ja('次の一歩') + '</p><h2>' + ja(heading) + '</h2><p class="av-next-message">' + ja(message) + '</p><button type="button" class="av-next-action" data-next-action="' + action + '" data-av-focus="next-step">' + ja(label) + ' <span aria-hidden="true">→</span></button></section>');
     connect(container, '[data-next-action]', data => {
       if (data.nextAction === 'study' && options.onStudy) options.onStudy();
-      else if (data.nextAction === 'map' && options.onMap) options.onMap();
+      else if (data.nextAction === 'map' && options.onMap) options.onMap(mapPlace);
       else if (data.nextAction === 'journal' && options.onJournal) options.onJournal('characters');
       else if (data.nextAction === 'memories' && options.onJournal) options.onJournal('memories');
       else if (data.nextAction === 'finale-details' && options.onFinaleDetails) options.onFinaleDetails();
@@ -471,10 +487,11 @@
     }
     return marks;
   }
-  function routeLines(state, scope, previewId) {
+  function routeLines(state, scope, choice) {
+    const previewId = choice?.id;
     const unique = new Map();
     const priority = edge => state?.activeLeg?.edgeId === edge.id ? 3 : edge.id === previewId ? 2 : 1;
-    edges().filter(edge => edge.from === state?.currentNodeId && routeMatches(edge, scope)).forEach(edge => {
+    edges().filter(edge => (edge.from === state?.currentNodeId || edge.id === previewId) && routeMatches(edge, scope)).forEach(edge => {
       const pair = [edge.from, edge.to].map(id => scope === 'france' && node(id).regionId === 'paris' ? 'paris' : id);
       const key = pair.sort().join('::'), previous = unique.get(key);
       if (!previous || priority(edge) > priority(previous)) unique.set(key, edge);
@@ -488,7 +505,8 @@
       const length = active ? Math.min(100, 100 * count(state.activeLeg.progressUnits) / Math.max(1, count(state.activeLeg.requiredUnits))) : 0;
       const traveled = length ? '<path class="av-path-traveled" d="' + path.d + '" pathLength="100" stroke-dasharray="' + length + ' 100"/>' : '';
       const style = active ? ' is-selected' : preview ? ' is-preview' : suggested ? ' is-suggested' : '';
-      const spaces = active || preview || suggested ? boardSpaces(path, edge.cost, active ? state.activeLeg.progressUnits : 0) : '';
+      const cost = active ? state.activeLeg.requiredUnits : preview ? choice.cost : edge.cost;
+      const spaces = active || preview || suggested ? boardSpaces(path, cost, active ? state.activeLeg.progressUnits : 0) : '';
       return '<g class="av-board-road' + style + '" data-board-edge="' + escape(edge.id) + '"><path class="av-path-shadow" d="' + path.d + '"/><path class="av-path' + style + (visited(state, edge.to) ? ' is-visited' : '') + '" d="' + path.d + '"/>' + traveled + spaces + '</g>';
     }).join('');
   }
@@ -703,14 +721,15 @@
     const cover = status.completed ? '宝探しを達成' : status.active ? '宝探しの途中' : progress ? '宝探しを中断中' : status.unlocked ? '出発の準備ができた' : '雲の向こうの城';
     return '<section id="av-finale-details" tabindex="-1" class="av-finale-card' + (status.completed ? ' is-complete' : status.active ? ' is-active' : !status.unlocked ? ' is-chart' : '') + '" aria-label="最後の宝探し"><div class="av-finale-landscape"><img src="' + escape(art(definition)) + '" alt="' + escape(definition.name + 'のイラスト') + '" width="960" height="300">' + castleChart(status, definition) + '<span>' + (status.unlocked || status.completed ? ja(cover) : ruby(cover, 'くものむこうのしろ')) + '</span></div><div class="av-finale-copy"><p class="av-eyebrow">' + ja('最後の宝探し · 空想の物語') + '</p><h3>' + ruby(definition.name, definition.reading) + '</h3>' + body + '</div></section>';
   }
-  function detailCard(place, profile) {
+  function detailCard(place, profile, guidedRoad) {
     const state = stateOf(profile), status = health(profile), isVisited = visited(state, place.id), here = state && state.currentNodeId === place.id;
     const active = state && state.activeLeg && state.activeLeg.to === place.id;
     const edge = edges().find(item => item.from === (state && state.currentNodeId) && item.to === place.id);
     const person = characters().find(item => item.placeId === place.id);
     const met = person && state && state.characters && state.characters[person.id];
     let action = '';
-    if (here && !state.activeLeg || active) action = '<button type="button" class="av-detail-primary" data-action="study">' + ja('この旅で学習する') + ' <span aria-hidden="true">→</span></button>';
+    if (guidedRoad?.to === place.id) action = '<button type="button" class="av-detail-primary" data-action="study">' + ja('ルモとすごろく') + '<span>' + count(guidedRoad.cost) + ' マス</span></button>';
+    else if (here && !state.activeLeg || active) action = '<button type="button" class="av-detail-primary" data-action="study">' + ja('この旅で学習する') + ' <span aria-hidden="true">→</span></button>';
     else if (isVisited) action = '<button type="button" class="av-detail-primary" data-action="return" data-node="' + escape(place.id) + '"' + (status.ok ? '' : ' disabled') + '>' + ja('この場所へ戻る') + '</button>';
     else if (edge) action = '<button type="button" class="av-detail-primary" data-action="choose" data-edge="' + escape(edge.id) + '"' + (status.ok ? '' : ' disabled') + '>' + ja('この道へ進む') + '<span>' + count(edge.cost) + ja(' 正解分') + '</span></button>';
     else action = '<p class="av-connected-note">' + ja('地図でつながる場所から、この道へ進めます。') + '</p>';
@@ -728,8 +747,12 @@
     if (arrived) {
       status = ja('到着！');
       detail = ja('旅の図鑑に記録');
+    } else if (choice?.guided) {
+      status = ja('ルモとすごろく');
+      detail = ja((visitedTarget ? '再訪 · ' : '') + choice.cost + ' マス');
+      action = '<button type="button" data-action="study" data-av-focus="map-ticket">' + ja('学習する') + ' →</button>';
     } else if (choice) {
-      status = ja('行き先の') + ruby('候補', 'こうほ');
+      status = ja('自由な旅');
       const available = count(state.pendingUnits) + count(leg?.progressUnits);
       const remaining = Math.max(0, choice.cost - available);
       detail = ja(visitedTarget ? '訪問済み' : remaining ? 'あと' + remaining + '問正解で到着' : 'すぐ到着');
@@ -737,7 +760,7 @@
         ? '<button type="button" data-action="return" data-node="' + escape(target.id) + '" data-av-focus="map-ticket">' + ja('ここへ戻る') + '</button>'
         : '<button type="button" data-action="choose" data-edge="' + escape(choice.id) + '" data-av-focus="map-ticket">' + ja('ここへ出発') + ' →</button>';
     } else {
-      status = ja(departure ? '出発！' : '移動中');
+      status = ja(departure ? '出発！' : leg.guided ? 'ルモとすごろく' : '移動中');
       detail = ja((replay ? count(leg.progressUnits) + '問分を進んだ · ' : '') + remainingText(state));
       if (leg.progressUnits > 0 || !routeMatches(leg, scope)) {
         action = '<button type="button" data-map-replay data-av-focus="map-ticket">' + ja(leg.progressUnits > 0 ? 'ここまでをたどる' : '道を地図で見る') + '</button>';
@@ -756,20 +779,26 @@
     if (!container) return;
     handlers = handlers || {};
     const state = stateOf(profile), status = health(profile), mode = modeOf(state), current = node(state && state.currentNodeId);
+    const guided = !state?.activeLeg && handlers.guidedRoad;
+    const road = state?.activeLeg || guided;
     let ui = mapMemory.get(container);
     const requested = ui?.profileId === profile?.id ? ui?.departure : null;
-    const trip = state?.activeLeg?.edgeId || state?.currentNodeId;
+    const trip = guided ? 'guide-' + guided.id : state?.activeLeg?.edgeId || state?.currentNodeId;
     if (!ui || ui.profileId !== (profile && profile.id) || ui.trip !== trip) {
-      const initialPlace = safePlace(state);
-      const local = state?.activeLeg ? routeMatches(state.activeLeg, 'paris') : initialPlace.regionId === 'paris';
+      const initialPlace = guided ? node(guided.to) : safePlace(state);
+      const local = road ? routeMatches(road, 'paris') : initialPlace.regionId === 'paris';
       ui = { profileId: profile && profile.id, trip, scope: local ? 'paris' : 'france', placeId: initialPlace.id, regionId: initialPlace.regionId };
     }
     if (handlers.focusPlaceId) {
-      const focus = node(handlers.focusPlaceId); ui.placeId = focus.id; ui.regionId = focus.regionId; ui.scope = focus.regionId === 'paris' ? 'paris' : 'france';
+      const focus = node(handlers.focusPlaceId); ui.placeId = focus.id; ui.regionId = focus.regionId;
+      const local = road && (focus.id === road.from || focus.id === road.to) ? routeMatches(road, 'paris') : focus.regionId === 'paris';
+      ui.scope = local ? 'paris' : 'france';
     }
     mapMemory.set(container, ui);
     const selected = node(ui.placeId), selectedRegion = region(ui.regionId), planned = ui.scope === 'france' && selectedRegion.status === 'planned';
-    const choice = !planned && selected.id !== state?.activeLeg?.to && edges().find(edge => edge.from === state?.currentNodeId && edge.to === selected.id);
+    const choice = !planned && selected.id !== state?.activeLeg?.to &&
+      (guided && (selected.id === guided.to || selected.id === guided.from) ? { ...guided, guided: true } :
+        edges().find(edge => edge.from === state?.currentNodeId && edge.to === selected.id));
     const departure = requested && (requested.id === state?.activeLeg?.edgeId || requested.to === state?.currentNodeId) ? requested : null;
     const regionDescription = ui.scope === 'france' ? '<div class="av-region-summary"><p class="av-eyebrow">FRANCE · ' + escape(selectedRegion.id || '').toUpperCase() + '</p><h3>' + nodeLabel(selectedRegion) + '</h3><p>' + ja(selectedRegion.description || '') + '</p>' + regionPlacePicker(selectedRegion.id, selected.id) + '</div>' : '';
     const header = '<header class="av-map-heading"><div><h2>' + ja('フランスの旅地図') + '</h2><p>' + ja('行き先を選ぼう。1問正解で、ルモが1マス進むよ。') + '</p></div><button type="button" class="av-journal-shortcut" data-journal data-av-focus="journal">' + glyph('chambord') + '<span>' + ja('旅の図鑑') + '</span></button></header>';
@@ -779,7 +808,7 @@
       '<img class="av-map-art" src="' + ASSETS + (national ? 'board-france.webp' : 'board-paris.webp') + '" alt="' +
       (national ? '北を上にしたフランスの絵地図。全国の名所を結ぶ旅の道' : '北を上にしたパリの絵地図。セーヌ川の両岸に広がる街と名所') + '" width="800" height="650">' +
       '<svg class="av-map-routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
-      routeLines(state, ui.scope, choice?.id) + (national ? regionLeaders() : placeLeaders(state, ui.placeId)) + '</svg>' +
+      routeLines(state, ui.scope, choice) + (national ? regionLeaders() : placeLeaders(state, ui.placeId)) + '</svg>' +
       mapNodes(state, ui.scope, national ? ui.regionId : ui.placeId, ui.placeId) + traveler(profile, ui.scope, handlers.replay) +
       '<span class="av-board-north" aria-hidden="true">N</span></div>';
     const outskirts = ui.scope === 'paris' && nodes().some(place => place.id === 'versailles') ? '<button type="button" class="av-map-outskirts" data-outside-place="versailles" data-av-focus="outside-versailles"><span aria-hidden="true">←</span><span><strong>' + ja('西へ：ヴェルサイユ宮殿') + '</strong><small>' + ja('パリ市内の外へ。全国の地図で場所を見る') + '</small></span></button>' : '';
@@ -788,7 +817,7 @@
     const transportSummary = '<div class="av-transport-summary"><div><span>' + ja('旅の乗り物') + '</span><strong>' + (transport ? ruby(transport.name, transport.reading) : ja('徒歩')) + '</strong></div><button type="button" class="av-inline-button" data-journal="vehicles" data-av-focus="change-vehicle">' + ja('乗りかえる') + ' →</button></div>';
     const startButton = '<button type="button" class="av-study-button av-map-start" data-action="study" data-av-focus="study-top">' + ja('学習して旅を進める') + '<span aria-hidden="true">→</span></button>';
     const modes = ['rich', 'calm'].map(value => '<button type="button" class="av-effect-button" data-mode="' + value + '" data-av-focus="effects-' + value + '" aria-pressed="' + (mode === value) + '">' + (value === 'rich' ? 'たっぷり' : 'ひかえめ') + '</button>').join('');
-    paint(container, '<div class="av-map-panel av-mode-' + mode + '">' + header + startButton + tabs + canvas + (mapTicket(profile, choice, departure, ui.scope, handlers.replay) || '<p class="av-map-instruction">' + ja(ui.scope === 'france' ? '地域の名前を選んで、旅先を見つけよう。' : '名所の名前を選んで、旅の道を見てみよう。') + '</p>') + outskirts + (state?.activeLeg && !choice && status.ok ? '' : travel) + transportSummary + goalSummary(profile) + (!status.ok ? '<p class="av-unavailable" role="status">' + escape(status.reason || '旅の記録を確認してください。') + '</p>' : '') + regionDescription + (planned ? '<div class="av-planned-card"><span>À BIENTÔT</span><h3>' + ja('この旅先は制作中') + '</h3><p>' + ja('次に訪ねる場所を、少しずつ増やしていきます。') + '</p></div>' : detailCard(selected, profile)) + finaleCard(profile) + '<button type="button" class="av-study-button" data-action="study" data-av-focus="study">' + ja('好きな教材で学習する') + '<span aria-hidden="true">→</span></button><fieldset class="av-effects"><legend>' + ja('応援の多さ') + '</legend><div>' + modes + '</div></fieldset></div>');
+    paint(container, '<div class="av-map-panel av-mode-' + mode + '">' + header + startButton + tabs + canvas + (mapTicket(profile, choice, departure, ui.scope, handlers.replay) || '<p class="av-map-instruction">' + ja(ui.scope === 'france' ? '地域の名前を選んで、旅先を見つけよう。' : '名所の名前を選んで、旅の道を見てみよう。') + '</p>') + outskirts + ((choice?.guided || state?.activeLeg && !choice) && status.ok ? '' : travel) + transportSummary + goalSummary(profile) + (!status.ok ? '<p class="av-unavailable" role="status">' + escape(status.reason || '旅の記録を確認してください。') + '</p>' : '') + regionDescription + (planned ? '<div class="av-planned-card"><span>À BIENTÔT</span><h3>' + ja('この旅先は制作中') + '</h3><p>' + ja('次に訪ねる場所を、少しずつ増やしていきます。') + '</p></div>' : detailCard(selected, profile, guided)) + finaleCard(profile) + '<button type="button" class="av-study-button" data-action="study" data-av-focus="study">' + ja('好きな教材で学習する') + '<span aria-hidden="true">→</span></button><fieldset class="av-effects"><legend>' + ja('応援の多さ') + '</legend><div>' + modes + '</div></fieldset></div>');
     if (!planned) bindDetour(container, selected, handlers);
     const redraw = (replay = false) => renderMap(container, profile, Object.assign({}, handlers, { focusPlaceId: null, focusFinale: false, replay }));
     connect(container, '[data-map-replay]', () => {
@@ -873,13 +902,14 @@
     const advance = leg && (reaction === 'correct' || reaction === 'arrival') && options.animate !== false && mode === 'rich';
     const fromUnits = advance ? lastUnits : leg?.progressUnits;
     sceneMemory.set(container, { profileId: profile && profile.id, placeId: place.id, memoryId: memory && memory.id,
-      leg: leg && { edgeId: leg.edgeId, from: leg.from, to: leg.to, requiredUnits: leg.requiredUnits, progressUnits: leg.progressUnits } });
+      leg: leg && { edgeId: leg.edgeId, from: leg.from, to: leg.to, requiredUnits: leg.requiredUnits, progressUnits: leg.progressUnits,
+        guided: leg.guided, revisit: visited(state, leg.to) } });
     const departureInView = leg && place.id === leg.to && leg.progressUnits < leg.requiredUnits / 2;
     const label = memory ? memory.name : departureInView ? '出発地 · ' + nodeName(leg.from) :
       (inStory ? '空想の物語 · ' : preview ? 'この先の景色 · ' : '現在地 · ') + place.name;
     const message = options.message || (reaction === 'correct' ? 'いいね！' : reaction === 'wrong' ? '答えを見てみよう' : reaction === 'arrival' ? '到着！' : '一歩ずつ、旅をしよう');
     const footer = finishedLeg ? '到着！' : memory && completedMemory && memory.id === completedMemory.id ? '思い出ができた！' : inStory && finale.completed ? '宝箱を開けたよ！' : journeyRemaining(profile);
-    const progress = memory ? '<span>' + (completedMemory && completedMemory.id === memory.id ? count(memory.requiredCorrect) : count(memory.progress)) + ' / ' + count(memory.requiredCorrect) + '</span>' : !finale.active && state && count(state.pendingUnits) ? '<span>' + ja('持ち越し ' + count(state.pendingUnits)) + 'マス</span>' : '';
+    const progress = memory ? '<span>' + (completedMemory && completedMemory.id === memory.id ? count(memory.requiredCorrect) : count(memory.progress)) + ' / ' + count(memory.requiredCorrect) + '</span>' : !leg?.guided && !finale.active && state && count(state.pendingUnits) ? '<span>' + ja('持ち越し ' + count(state.pendingUnits)) + 'マス</span>' : '';
     let scenery = '<img class="av-scene-art" src="' + escape(art(place)) + '" alt="" width="960" height="300">';
     if (leg && leg.to === place.id) {
       const position = units => (-50 * units / leg.requiredUnits) + '%';
@@ -888,7 +918,7 @@
         '<img src="' + escape(art(node(leg.from))) + '" alt="" width="960" height="300">' + scenery + '</div>';
     }
     const route = leg ? routeStrip(leg, fromUnits) : '';
-    const stamp = finishedLeg ? placeSeal(place) : '';
+    const stamp = finishedLeg && !previous.leg.revisit ? placeSeal(place) : '';
     pocketRoute(options.pocket, profile, leg, fromUnits, memory, inStory);
     paint(container, '<div class="av-scene-panel av-mode-' + mode + ' av-reaction-' + reaction + (options.animate === false ? ' av-static-render' : '') + '">' + (options.showHeading ? '<div class="av-study-heading"><span class="av-subject">' + ja(options.subject || 'フランス語') + '</span><span class="av-question-count"><b>' + count(options.questionIndex) + '</b> / ' + count(options.questionCount) + '</span></div>' : '') +
       '<div class="av-scene av-landmark-scene' + memoryClass(memory) + (selectedVehicle(profile) ? ' av-mounted-scene' : '') + (changed ? ' av-scenery-change' : '') + '">' + scenery + memorySky(memory) + '<span class="av-scene-location">' + (memory ? memoryLabel(memory) : ja(label)) + '</span><div class="av-speech" role="status" aria-live="polite">' + ja(message) + '</div>' + ride(profile, reaction) + '<span class="av-spark av-spark-one" aria-hidden="true">✦</span><span class="av-spark av-spark-two" aria-hidden="true">✧</span></div>' +
@@ -1029,6 +1059,8 @@
   function roundRoad(route, animate) {
     const from = node(route.from), to = node(route.to);
     const before = 100 * route.beforeUnits / route.requiredUnits, now = 100 * route.progressUnits / route.requiredUnits;
+    const stones = Array.from({ length: route.progressUnits - route.beforeUnits }, (_, index) =>
+      '<i class="av-hop-stone" style="--hop-index:' + (index + 1) + '"></i>').join('');
     const label = from.name + 'から' + to.name + 'までの道のり';
     const progress = Math.round(now);
     const valueText = route.kind === 'arrival' ? to.name + 'に到着' : '道のりの' + progress + '％';
@@ -1037,12 +1069,36 @@
       '<div class="av-route-track" role="progressbar" aria-label="' + escape(label) +
       '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + progress + '" aria-valuetext="' + escape(valueText) + '">' +
       '<i class="av-route-prior" aria-hidden="true"></i><i class="av-route-gain" aria-hidden="true"></i>' +
-      '<i class="av-road-ticks" style="--step-width:' + (100 / route.requiredUnits) + '%" aria-hidden="true"></i><i class="av-route-pin" aria-hidden="true"></i></div>' +
+      '<i class="av-road-ticks" style="--step-width:' + (100 / route.requiredUnits) + '%" aria-hidden="true">' + stones + '</i><i class="av-route-pin" aria-hidden="true"></i></div>' +
       '<div class="av-route-stops"><span><small>' + ja('出発地') + '</small>' + nodeLabel(from) + '</span>' +
       '<span><small>' + ja(route.kind === 'arrival' ? '到着地' : '行き先') + '</small>' + nodeLabel(to) + '</span></div></div>';
   }
+  function roadCounter(steps, replay) {
+    // One static total for assistive technology; the visual tally stops on each landing.
+    const digits = Array.from({ length: steps + 1 }, (_, step) => '<span>' + step + '</span>').join('');
+    return '<div class="av-hop-summary"><span class="av-route-key">' + ja('今回進んだ道') + '</span>' +
+      '<strong class="av-hop-total" role="img" aria-label="' + steps + 'マス"><span class="av-hop-window" aria-hidden="true">' +
+      '<span class="av-hop-digits">' + digits + '</span></span>マス</strong>' +
+      (replay ? '<button type="button" class="av-hop-replay" data-replay-road data-av-focus="replay-road" aria-label="ルモの移動をもう一度見る">' +
+        '<span aria-hidden="true">↻</span>もういちど</button>' : '') + '</div>';
+  }
+  function arrivalGreeting(place, revisit) {
+    return '<div class="av-arrival-banner"><img class="av-arrival-view" src="' + escape(art(place)) + '" alt="">' +
+      '<div class="av-welcome"><img src="' + ASSETS + 'lumo/arrival.png" alt="ルモ">' +
+      '<h3><span>' + (revisit ? 'おかえり！' : 'おめでとう！') + '</span>' + nodeLabel(place) + '<span>' + ja('に到着！') + '</span></h3></div></div>';
+  }
+  function landingSounds(container, options, steps) {
+    // CSS owns the timing. A canceled animation (e.g. next round) has no outstanding timers.
+    function onLanding(element, animationName, play) {
+      element?.addEventListener('animationstart', event => {
+        if (event.animationName === animationName && container.contains(element)) play();
+      }, { once: true });
+    }
+    if (options.onStep) container.querySelectorAll('.av-hop-stone').forEach((stone, index) =>
+      onLanding(stone, 'av-hop-land', () => options.onStep(index + 1, steps)));
+    if (options.onArrival) onLanding(container.querySelector('.av-welcome'), 'av-welcome-pop', options.onArrival);
+  }
   function roundRoadStatus(route) {
-    if (route.kind === 'arrival') return '到着！';
     const portion = route.progressUnits / route.requiredUnits;
     if (portion === 0) return 'ここから出発';
     if (portion >= 0.75) return 'もうすぐ到着！';
@@ -1061,14 +1117,19 @@
     if (!container) return;
     if (!health(profile).ok || !window.Adventure?.getRoundTravel) return paint(container, '');
     const state = stateOf(profile), route = window.Adventure.getRoundTravel(profile, options);
-    let kind, caption, heading, status = '', scene, strip = '', key = '', link = '';
+    const motion = modeOf(state) === 'rich' && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    let kind, caption, heading, status = '', scene, strip = '', link = '', steps = 0, animate = false;
     if (route && route.kind !== 'preview') {
       kind = route.kind;
+      steps = route.progressUnits - route.beforeUnits;
+      animate = motion && options.animate && (steps > 0 || kind === 'arrival');
       caption = '今回の道のり';
-      heading = ja(roundRoadStatus(route));
-      if (kind === 'arrival' && state.pendingUnits) status = '次の道へ ' + state.pendingUnits + ' マス持ち越し。';
-      if (route.progressUnits > route.beforeUnits) key = '<span class="av-route-key">' + ja('今回進んだ道') + '</span>';
-      strip = roundRoad(route, options.animate && modeOf(state) === 'rich');
+      if (kind === 'arrival') {
+        if (!options.guided && route.nextStop && state.pendingUnits) status = '次の道へ ' + state.pendingUnits + ' マス持ち越し。';
+      } else {
+        heading = ja(roundRoadStatus(route));
+      }
+      strip = roundRoad(route, animate);
       if (route.nextStop) link = candidateLink(route.nextStop, route.to);
     } else if (route) {
       // Banked learning opens routes on the map. The traveler stays at this stop until one is chosen.
@@ -1076,7 +1137,8 @@
       scene = node(state.currentNodeId);
       caption = '現在地';
       heading = nodeLabel(scene);
-      status = state.pendingUnits ? '次の道に使えるのは ' + state.pendingUnits + ' マス。' : '次に進む道を選ぼう。';
+      status = options.guided ? '次の10問で新しい道に出発！' :
+        state.pendingUnits ? '次の道に使えるのは ' + state.pendingUnits + ' マス。' : '次に進む道を選ぼう。';
       link = candidateLink(route, scene.id);
     } else {
       const memories = memoryStatus(profile);
@@ -1109,9 +1171,21 @@
       }
     }
     const picture = scene ? '<img class="av-distance-scene" src="' + escape(art(scene)) + '" alt="" width="160" height="96">' : '';
-    paint(container, '<section class="av-round-distance" data-journey="' + kind + '" aria-label="旅の道のり">' + picture +
-      '<div class="av-distance-copy"><p class="av-distance-label">' + ja(caption) + '</p><h3>' + heading + '</h3>' +
-      (status ? '<p class="av-distance-status">' + ja(status) + '</p>' : '') + key + '</div>' + strip + link + '</section>');
+    const summary = steps ? roadCounter(steps, motion) : '<p class="av-distance-label">' + ja(caption) + '</p>';
+    let title = '<h3>' + heading + '</h3>';
+    if (kind === 'arrival') title = arrivalGreeting(node(route.to), options.revisit);
+    if (kind === 'travel') {
+      title = '<div class="av-arrival-banner av-in-transit">' +
+        '<img class="av-arrival-view" src="' + escape(art(node(route.to))) + '" alt="">' +
+        '<div><p>' + heading + '</p><h3>' + ja('到着まで あと') + ' <b>' + route.remainingUnits + '</b> マス</h3></div></div>';
+    }
+    paint(container, '<section class="av-round-distance' + (animate ? ' is-walking' : '') + '" data-journey="' + kind +
+      '" style="--av-hops:' + steps + '" aria-label="旅の道のり">' + picture +
+      '<div class="av-distance-copy">' + summary + title +
+      (status ? '<p class="av-distance-status">' + ja(status) + '</p>' : '') + '</div>' + strip + link + '</section>');
+    if (animate) landingSounds(container, options, steps);
+    connect(container, '[data-replay-road]', () =>
+      renderRoundTravel(container, profile, { ...options, animate: true, onStep: null, onArrival: null }));
     connect(container, '[data-round-map]', data => { if (options.onMap) options.onMap(data.roundMap); });
   }
   function renderResult(container, profile, options) {
@@ -1122,14 +1196,15 @@
     const memoryRewards = Array.from(new Set(Array.isArray(options.memoryCompleted) ? options.memoryCompleted : [])).map(id => memories.cards.find(card => card.id === id && card.collected)).filter(Boolean);
     const memory = memoryRewards.at(-1) || activeMemory(profile);
     const arrived = arrivals.length > 0, place = memory ? node(memory.placeId) : (finaleCompleted || finale.active) && definition ? definition : arrived ? node(arrivals[arrivals.length - 1]) : safePlace(state);
-    const encounters = characters().filter(person => arrivals.includes(person.placeId) && state && state.characters && state.characters[person.id]);
+    const revisit = arrived && options.revisit, firstVisit = arrived && !revisit;
+    const encounters = characters().filter(person => firstVisit && arrivals.includes(person.placeId) && state && state.characters && state.characters[person.id]);
     const newVehicles = vehicleList(profile).filter(vehicle => vehicle.unlocked && Array.isArray(options.vehicleUnlocks) && options.vehicleUnlocks.includes(vehicle.id));
-    const heading = memoryRewards.length ? '仲間との思い出ができた！' : memory ? memory.name : finaleCompleted ? '宝箱を開けた！' : arrived ? nodeName(place.id) + 'に到着！' : finale.active ? '空の城へ、一歩ずつ' : state?.activeLeg ? nodeName(state.activeLeg.to) + 'へ移動中' : '次の旅への準備';
+    const heading = memoryRewards.length ? '仲間との思い出ができた！' : memory ? memory.name : finaleCompleted ? '宝箱を開けた！' : arrived ? nodeName(place.id) + (revisit ? 'を再訪！' : 'に到着！') : finale.active ? '空の城へ、一歩ずつ' : state?.activeLeg ? nodeName(state.activeLeg.to) + 'へ移動中' : '次の旅への準備';
     const treasure = finaleCompleted ? '<div class="av-treasure-display av-result-treasure"><img src="' + escape((definition.treasureAsset || ASSETS + 'treasure-crown.svg') + '?v=66') + '" alt="' + escape(definition.treasureName || 'ことばの王冠') + '" width="320" height="220"><div><p class="av-eyebrow">' + ja('最後の宝探しを達成') + '</p><h3>' + ruby(definition.treasureName || 'ことばの王冠', definition.treasureReading) + '</h3><p>' + ja('出会った仲間、乗り物、集めた言葉。全部がこの宝箱につながったよ。') + '</p></div></div>' : '';
     const vehicleRewards = newVehicles.length ? '<section class="av-vehicle-rewards"><h3>' + ja('新しい乗り物を手に入れた！') + '</h3><div>' + newVehicles.map(vehicleRewardCard).join('') + '</div><button type="button" class="av-detail-primary" data-result-vehicles>' + ja('乗り物を選ぶ') + ' →</button></section>' : '';
     const summary = memoryRewards.length ? '集めた景色をホームに飾ろう。また同じ場所へ訪ねることもできるよ。' : memory ? '思い出の続きを、好きな教材で。' : finaleCompleted ? '宝探しの記録は、地図にいつでも残っているよ。' : arrived ? place.description || '' : earned > 0 ? '旅の進みを記録したよ' : '答えを確かめて、また次へ';
     const rewards = memoryRewards.length ? '<section class="av-memory-rewards" aria-label="今回の思い出">' + memoryRewards.map(card => memoryCard(card, profile, true, options.wordLabel)).join('') + '<button type="button" class="av-memory-primary" data-result-memories>' + ja('次の思い出を選ぶ') + ' →</button></section>' : '';
-    paint(container, '<section class="av-result av-mode-' + mode + (arrived || finaleCompleted || memoryRewards.length ? ' av-reaction-arrival' : '') + '" aria-label="旅の記録"><div class="av-result-landscape' + memoryClass(memory) + '"><img class="av-scene-art" src="' + escape(art(place)) + '" alt="' + escape(place.name) + '" width="960" height="300">' + memorySky(memory) + ride(profile, arrived || finaleCompleted || memoryRewards.length ? 'arrival' : 'idle') + (arrived && !memory && !finale.active && !finaleCompleted && visited(state, place.id) ? placeSeal(place) : '') + '<span class="av-result-tag">' + (memory ? 'SOUVENIRS DE VOYAGE' : finaleCompleted ? 'TRÉSOR DÉCOUVERT' : finale.active ? 'LE DERNIER TRÉSOR' : arrived ? 'NOUVELLE ESCALE' : 'EN CHEMIN') + '</span></div><div class="av-result-copy"><p class="av-eyebrow">' + ja(memory ? '仲間との思い出めぐり' : finaleCompleted ? '空想の物語' : '今回の旅') + '</p><h3>' + ja(heading) + '</h3><p>' + ja(summary) + '</p>' + treasure + (arrived && !finaleCompleted && state && state.visited[place.id] ? learningCard(state.visited[place.id].learning) : '') + '</div></section>' + rewards + (encounters.length ? '<section class="av-result-encounters"><h3>' + ja('旅先で、新しい出会い') + '</h3>' + encounters.map(person => characterCard(person, state, true)).join('') + '</section>' : '') + vehicleRewards);
+    paint(container, '<section class="av-result av-mode-' + mode + (arrived || finaleCompleted || memoryRewards.length ? ' av-reaction-arrival' : '') + '" aria-label="旅の記録"><div class="av-result-landscape' + memoryClass(memory) + '"><img class="av-scene-art" src="' + escape(art(place)) + '" alt="' + escape(place.name) + '" width="960" height="300">' + memorySky(memory) + ride(profile, arrived || finaleCompleted || memoryRewards.length ? 'arrival' : 'idle') + (firstVisit && !memory && !finale.active && !finaleCompleted && visited(state, place.id) ? placeSeal(place) : '') + '<span class="av-result-tag">' + (memory ? 'SOUVENIRS DE VOYAGE' : finaleCompleted ? 'TRÉSOR DÉCOUVERT' : finale.active ? 'LE DERNIER TRÉSOR' : revisit ? 'BON RETOUR' : arrived ? 'NOUVELLE ESCALE' : 'EN CHEMIN') + '</span></div><div class="av-result-copy"><p class="av-eyebrow">' + ja(memory ? '仲間との思い出めぐり' : finaleCompleted ? '空想の物語' : '今回の旅') + '</p><h3>' + ja(heading) + '</h3><p>' + ja(summary) + '</p>' + treasure + (firstVisit && !finaleCompleted && state && state.visited[place.id] ? learningCard(state.visited[place.id].learning) : '') + '</div></section>' + rewards + (encounters.length ? '<section class="av-result-encounters"><h3>' + ja('旅先で、新しい出会い') + '</h3>' + encounters.map(person => characterCard(person, state, true)).join('') + '</section>' : '') + vehicleRewards);
     connect(container, '[data-open-place]', data => { if (options.onMap) options.onMap(data.openPlace); });
     connect(container, '[data-result-vehicles]', () => { if (options.onJournal) options.onJournal('vehicles'); });
     connect(container, '[data-result-memories]', () => { if (options.onJournal) options.onJournal('memories'); });
