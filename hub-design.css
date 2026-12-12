@@ -935,15 +935,27 @@ html:has(#scr-quiz.on){scrollbar-gutter:stable}
   font-weight:800;line-height:1.4
 }
 #scr-quiz #qarea[data-kind="verb"] .qfr{font-size:clamp(20px,3vw,27px);line-height:1.36;text-wrap:balance}
-#scr-quiz .verb-line{display:grid;align-items:center}
+#scr-quiz .verb-line{display:grid;align-items:center;min-height:1.75em}
 #scr-quiz .verb-line>*{grid-area:1 / 1}
+#scr-quiz #qarea[data-kind="verb"]{container:verb-question / inline-size}
+.verb-translation{
+  color:#344f61;font-weight:650;line-height:1.85;text-wrap:balance;
+  word-break:keep-all;overflow-wrap:anywhere;line-break:strict
+}
+#scr-quiz .verb-translation{font-size:clamp(15px,1.65vw,18px);margin-top:5px}
+#scr-quiz #qarea[data-kind="verb"] .qhint{margin-top:2px}
+/* Reserve space for the completed French sentence on narrow cards. */
+@container verb-question (max-width:400px){
+  #scr-quiz .verb-line{min-height:46px}
+  #scr-quiz .verb-translation{margin-top:2px;font-size:15px}
+}
 #scr-quiz .verb-filled{
   font-size:clamp(18px,2.4vw,23px);line-height:1.26;font-weight:700;text-wrap:balance;
   overflow-wrap:anywhere
 }
 #scr-quiz .verb-filled strong{color:#245b4a;background:#dfedda;border-radius:4px}
 #scr-quiz #qarea[data-kind="verb"]+#retry-feedback{text-align:center;text-wrap:balance}
-#scr-quiz[data-answered="true"] .verb-prompt{visibility:hidden}
+#scr-quiz[data-answered="true"] #qarea[data-kind="verb"] :is(.verb-prompt,.qhint){visibility:hidden}
 #scr-quiz:has(.verb-line) #answer-detail .speakbtn{margin:0}
 #scr-quiz .verb-blank{
   display:inline-block;vertical-align:baseline;line-height:1;color:transparent;

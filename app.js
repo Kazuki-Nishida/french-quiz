@@ -1,5 +1,5 @@
 "use strict";
-const APP_VER = "v85 · Carnet de voyage";
+const APP_VER = "v86 · Carnet de voyage";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
 const MAX_PROFILES = 6;
@@ -578,6 +578,14 @@ function tenseLabel(tense){
 function verbLabel(w){
   return '<b lang="fr">'+frenchHTML(w.verb)+'</b>（'+esc(w.ja)+'）';
 }
+function verbTranslationHTML(w){
+  // Allow line breaks at phrase boundaries, keeping e.g. ストラスブール together.
+  const translation = esc(w.jaSentence)
+    .replace(/^.+?(?:は|なら)|これから|このあとも|そのとき|そのころ|いつも|よく|もうすぐ|を|へ|ジュースが|ブールで|しなければ/gu, '$&<wbr>')
+    .replace(/[一-龠々]+/gu, (word, index, text) =>
+      UIJa.ruby(word, VerbPractice.reading(word, text[index + word.length])));
+  return '<div class="verb-translation" lang="ja">'+translation+'</div>';
+}
 // かいせつ用の表 (w.tbl: {t,h,r,f,hi}) を HTML に (おとな向けなので漢字OK)
 function tblHTML(tb){
   let s = "";
@@ -1069,9 +1077,9 @@ function renderQ(){
     '<span class="retry-remaining">'+(q.opts.length - 1)+'</span>つから'+UIJa.ruby('選','えら')+'ぼう</span></div>';
   if(q.w.verb){
     qa.innerHTML = '<div class="verb-target"><span class="tense">'+tenseLabel(q.w.tense)+'</span>'+
-      '<span>'+verbLabel(q.w)+'</span></div><div class="verb-line"><div class="verb-prompt">'+
-      '<div class="qfr" lang="fr">'+frenchHTML(q.w.q).replace('___','<span class="verb-blank">___</span>')+
-      '</div>'+hint+'</div><div class="verb-filled" lang="fr"></div></div>';
+      '<span>'+verbLabel(q.w)+'</span></div><div class="verb-line">'+
+      '<div class="qfr verb-prompt" lang="fr">'+frenchHTML(q.w.q).replace('___','<span class="verb-blank">___</span>')+
+      '</div><div class="verb-filled" lang="fr"></div></div>'+verbTranslationHTML(q.w)+hint;
   } else if(q.dir === "gram"){
     qa.innerHTML = '<div class="qfr small" lang="fr">' + frenchHTML(q.w.q) + '</div>' +
       '<div class="qja" style="font-size:19px;color:var(--sub)">' + esc(q.w.ja) + '</div>' +
@@ -1501,7 +1509,7 @@ document.getElementById("btnagain").addEventListener("click", () => {
 /* ================= ふくしゅうボックス ================= */
 function reviewCaption(w){
   const kana = DB.settings.kana && w.kana ? '<span class="word-reading">'+esc(w.kana)+'</span>' : '';
-  const meaning = w.verb ? verbLabel(w)+' · '+tenseLabel(w.tense) : esc(w.ja);
+  const meaning = w.verb ? verbTranslationHTML(w)+verbLabel(w)+' · '+tenseLabel(w.tense) : esc(w.ja);
   return kana+'</div><div class="ja">'+meaning+'</div></div>';
 }
 function renderStock(){

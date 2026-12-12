@@ -93,6 +93,110 @@
     ["conditional", "条件法現在", "ぶんぽう3", "「もし〜なら」の話や、やわらかいお願いに使います。"]
   ];
 
+  // Translate the sentence in context, separately from the infinitive's gloss.
+  // Each pair of past forms contrasts an event with a state, habit or action in progress.
+  function meaning(present, perfect, imperfect, future = "これから" + present, conditional) {
+    return {present, perfect, imperfect, future, conditional};
+  }
+  const meanings = {
+    être: meaning("パリにいます", "パリで過ごしました", "そのときパリにいました", "そのころパリにいるでしょう"),
+    avoir: meaning("自転車を持っています", "自転車を手に入れました", "自転車を持っていました", "自転車を持つようになるでしょう"),
+    aller: meaning("学校へ行きます", "学校へ行きました", "学校へ通っていました"),
+    faire: meaning("ケーキを作ります", "ケーキを作りました", "ケーキを作っていました"),
+    venir: meaning("パーティーに来ます", "パーティーに来ました", "よくパーティーに来ていました"),
+    partir: meaning("電車で出発します", "電車で出発しました", "いつも電車で出発していました"),
+    sortir: meaning("美術館を出ます", "美術館を出ました", "美術館を出るところでした"),
+    arriver: meaning("駅に着きます", "駅に着きました", "駅に着くところでした", "もうすぐ駅に着きます"),
+    rester: meaning("ここに残ります", "ここに残りました", "ここに残っていました", "このあともここに残ります"),
+    rentrer: meaning("家に帰ります", "家に帰りました", "家に帰るところでした"),
+    aimer: meaning("絵を描くのが好きです", "絵を描くのが楽しかったです", "絵を描くのが好きでした",
+      "絵を描くのが好きになるでしょう", "絵を描きたいです"),
+    manger: meaning("りんごを食べます", "りんごを食べました", "りんごを食べていました"),
+    commencer: meaning("ゲームを始めます", "ゲームを始めました", "ゲームを始めるところでした"),
+    acheter: meaning("パンを買います", "パンを買いました", "パンを買っていました"),
+    appeler: meaning("マリーを呼びます", "マリーを呼びました", "マリーを呼んでいました"),
+    jouer: meaning("ボールで遊びます", "ボールで遊びました", "ボールで遊んでいました"),
+    écouter: meaning("ラジオを聞きます", "ラジオを聞きました", "ラジオを聞いていました"),
+    regarder: meaning("海を眺めます", "海を眺めました", "海を眺めていました"),
+    parler: meaning("フランス語を話します", "フランス語を話しました", "フランス語を話していました"),
+    chercher: meaning("かぎを探します", "かぎを探しました", "かぎを探していました"),
+    trouver: meaning("答えを見つけます", "答えを見つけました", "よく答えを見つけていました", "答えを見つけるでしょう"),
+    donner: meaning("プレゼントをあげます", "プレゼントをあげました", "プレゼントをあげていました"),
+    porter: meaning("かばんを持っています", "かばんを持ちました", "かばんを持っていました", "これからかばんを持ちます"),
+    marcher: meaning("公園を歩きます", "公園を歩きました", "公園を歩いていました"),
+    habiter: meaning("カーンに住んでいます", "カーンに住みました", "カーンに住んでいました", "これからカーンに住みます"),
+    travailler: meaning("ここで働きます", "ここで働きました", "ここで働いていました"),
+    finir: meaning("パズルを完成させます", "パズルを完成させました", "パズルを仕上げていました"),
+    choisir: meaning("本を選びます", "本を選びました", "本を選んでいました"),
+    réussir: meaning("テストに合格します", "テストに合格しました", "いつもテストに合格していました", "テストに合格するでしょう"),
+    prendre: meaning("電車に乗ります", "電車に乗りました", "よく電車に乗っていました"),
+    apprendre: meaning("フランス語を学びます", "フランス語を学びました", "フランス語を学んでいました"),
+    comprendre: meaning("質問の意味がわかります", "質問の意味がわかりました", "質問の意味がわかっていました", "質問の意味がわかるでしょう"),
+    boire: meaning("水を飲みます", "水を飲みました", "水を飲んでいました"),
+    lire: meaning("物語を読みます", "物語を読みました", "物語を読んでいました"),
+    dire: meaning("「こんにちは」と言います", "「こんにちは」と言いました", "「こんにちは」と言っていました"),
+    écrire: meaning("手紙を書きます", "手紙を書きました", "手紙を書いていました"),
+    voir: meaning("海が見えます", "海が見えました", "海が見えていました", "もうすぐ海が見えます"),
+    savoir: meaning("答えを知っています", "答えがわかりました", "答えを知っていました", "やがて答えがわかります"),
+    pouvoir: meaning("来られます", "来ることができました", "来られる状況でした", "これからは来られます", "来られるかもしれません"),
+    vouloir: meaning("りんごジュースがほしいです", "りんごジュースがほしくなりました", "りんごジュースがほしかったです",
+      "りんごジュースがほしくなるでしょう", "りんごジュースをいただきたいです"),
+    devoir: meaning("出発しなければなりません", "出発しなければなりませんでした", "出発することになっていました",
+      "これから出発する必要があります", "出発したほうがいいです"),
+    mettre: meaning("セーターを着ます", "セーターを着ました", "セーターを着るところでした"),
+    ouvrir: meaning("ドアを開けます", "ドアを開けました", "ドアを開けていました"),
+    dormir: meaning("ここで寝ます", "ここで寝ました", "ここで寝ていました"),
+    courir: meaning("公園で走ります", "公園で走りました", "公園で走っていました"),
+    attendre: meaning("バスを待ちます", "バスを待ちました", "バスを待っていました"),
+    répondre: meaning("電話に出ます", "電話に出ました", "電話に出るところでした"),
+    envoyer: meaning("はがきを送ります", "はがきを送りました", "よくはがきを送っていました"),
+    connaître: meaning("このあたりを知っています", "このあたりを知るようになりました", "このあたりを知っていました",
+      "このあたりに詳しくなるでしょう"),
+    vivre: meaning("ストラスブールで暮らしています", "ストラスブールで暮らしました", "ストラスブールで暮らしていました",
+      "これからストラスブールで暮らします")
+  };
+  const japaneseSubjects = {
+    je:"私", tu:"きみ", il:"彼", elle:"彼女", nous:"私たち", vous:"あなたたち", ils:"彼ら", elles:"彼女たち"
+  };
+  const thirdPersonWants = {
+    present:"りんごジュースをほしがっています", perfect:"りんごジュースをほしがりました",
+    imperfect:"りんごジュースをほしがっていました"
+  };
+  function translate(verb, id, subject) {
+    const forms = meanings[verb];
+    const who = japaneseSubjects[subject];
+    const third = ["il","elle","ils","elles"].includes(subject);
+    if (id === "conditional" && !forms.conditional) {
+      const actions = {habiter:"カーンに住みます", vivre:"ストラスブールで暮らします", porter:"かばんを持ちます"};
+      return who + "なら" + (actions[verb] || forms.present) + "。";
+    }
+    let predicate = forms[id];
+    if (third && verb === "vouloir" && thirdPersonWants[id]) predicate = thirdPersonWants[id];
+    if (verb === "vouloir" && id === "conditional" && subject !== "je" && subject !== "nous")
+      predicate = "りんごジュースを希望しています";
+    if (third && verb === "aimer" && id === "conditional") predicate = "絵を描きたがっています";
+    return who + (verb === "voir" ? "には" : "は") + predicate + "。";
+  }
+
+  // Read only the kanji in the translation. A following kana can change
+  // the reading, as in 来ます / 来る / 来られる and 着きます / 着ます.
+  const readings = {
+    私:"わたし", 彼:"かれ", 彼女:"かのじょ", 過:"す", 自転車:"じてんしゃ", 持:"も", 手:"て", 入:"い",
+    学校:"がっこう", 行:"い", 通:"かよ", 作:"つく", 電車:"でんしゃ", 出発:"しゅっぱつ", 美術館:"びじゅつかん",
+    出:"で", 駅:"えき", 残:"のこ", 家:"いえ", 帰:"かえ", 絵:"え", 描:"か", 好:"す", 楽:"たの",
+    食:"た", 始:"はじ", 買:"か", 呼:"よ", 遊:"あそ", 聞:"き", 海:"うみ", 眺:"なが", 語:"ご",
+    話:"はな", 探:"さが", 答:"こた", 見:"み", 公園:"こうえん", 歩:"ある", 住:"す", 働:"はたら",
+    完成:"かんせい", 仕上:"しあ", 本:"ほん", 選:"えら", 合格:"ごうかく", 乗:"の", 学:"まな",
+    質問:"しつもん", 意味:"いみ", 水:"みず", 飲:"の", 物語:"ものがたり", 読:"よ", 言:"い", 手紙:"てがみ",
+    書:"か", 知:"し", 状況:"じょうきょう", 希望:"きぼう", 必要:"ひつよう", 開:"あ", 寝:"ね",
+    走:"はし", 待:"ま", 電話:"でんわ", 送:"おく", 詳:"くわ", 暮:"く"
+  };
+  function reading(kanji, next) {
+    if (kanji === "来") return next === "ら" ? "こ" : next === "る" ? "く" : "き";
+    if (kanji === "着") return next === "き" || next === "く" ? "つ" : "き";
+    return readings[kanji];
+  }
+
   function imperfectStem(entry, person) {
     if (entry.verb === "être") return "ét";
     const stem = entry.present[3].slice(0, -3);
@@ -171,7 +275,8 @@
         questions.push({
           key: "verb:" + verb + ":" + id + ":" + person,
           pos: "gram", lv, verb, tense, person, e, ja, fr, kana: "",
-          q, full: q.replace("___", fr), d: alternatives(forms, id, person),
+          q, full: q.replace("___", fr), jaSentence: translate(verb, id, subjects[person]),
+          d: alternatives(forms, id, person),
           subjectHint: agreement && person < 2 ? "おとこのひと" :
             agreement && (person === 3 || person === 4) ? "おとこのひとをふくむグループ" : "",
           note: explanation(entry, id, person, pronoun, fr),
@@ -181,5 +286,5 @@
     }
   }
   const byKey = new Map(questions.map(item => [item.key, item]));
-  return Object.freeze({questions, get: key => byKey.get(key)});
+  return Object.freeze({questions, get: key => byKey.get(key), reading});
 });

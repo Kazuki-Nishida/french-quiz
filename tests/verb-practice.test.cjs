@@ -4,7 +4,43 @@ const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
 const vm = require("node:vm");
-const { questions, get } = require("../verb-practice.js");
+const { questions, get, reading } = require("../verb-practice.js");
+
+test("all verb prompts include a complete Japanese sentence with the correct subject and readings", () => {
+  const subjects = {
+    "Je":"私", "J'":"私", Tu:"きみ", Il:"彼", Elle:"彼女",
+    Nous:"私たち", Vous:"あなたたち", Ils:"彼ら", Elles:"彼女たち"
+  };
+  for (const w of questions) {
+    const text = w.jaSentence;
+    const subject = subjects[w.q.split("___")[0].trim()];
+    assert.ok(subject && text.startsWith(subject), w.key);
+    assert.match(text.slice(subject.length), /^(は|には|なら).+。$/, w.key);
+    assert.doesNotMatch(text, /[a-zA-Z_<>]/, w.key);
+    for (const hit of text.matchAll(/[一-龠々]+/gu)) {
+      assert.match(reading(hit[0], text[hit.index + hit[0].length]), /^[ぁ-ん]+$/, w.key + " " + hit[0]);
+    }
+  }
+  assert.equal(reading("着", "き"), "つ");
+  assert.equal(reading("着", "ま"), "き");
+  assert.deepEqual(["ま","る","ら"].map(kana => reading("来", kana)), ["き","く","こ"]);
+});
+
+test("Japanese translations reflect the entire sentence, including habitual past and polite requests", () => {
+  for (const [id, text] of [
+    ["prendre:perfect:2", "彼は電車に乗りました。"],
+    ["prendre:imperfect:2", "彼はよく電車に乗っていました。"],
+    ["aller:future:0", "私はこれから学校へ行きます。"],
+    ["aller:perfect:5", "彼女たちは学校へ行きました。"],
+    ["parler:present:3", "私たちはフランス語を話します。"],
+    ["savoir:perfect:4", "あなたたちは答えがわかりました。"],
+    ["savoir:imperfect:4", "あなたたちは答えを知っていました。"],
+    ["voir:present:1", "きみには海が見えます。"],
+    ["faire:conditional:0", "私ならケーキを作ります。"],
+    ["vouloir:conditional:0", "私はりんごジュースをいただきたいです。"],
+    ["devoir:conditional:3", "私たちは出発したほうがいいです。"]
+  ]) assert.equal(get("verb:" + id).jaSentence, text, id);
+});
 
 test("verb practice covers six persons in each tense independently of course levels", () => {
   const verbs = new Set(questions.map(q => q.verb));

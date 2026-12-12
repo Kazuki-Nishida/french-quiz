@@ -2249,12 +2249,21 @@ for (const course of ['verbs', 'grammar-mix', 'vocab-mix']) {
   });
 }
 
+function assertVerbTranslation(h, w) {
+  const html = h.document.getElementById('qarea').innerHTML;
+  assert.match(w.jaSentence, /。$/, w.key);
+  assert.match(html, /class="verb-translation"/);
+  assert.ok(visibleMarkup(html).includes(w.jaSentence), w.key);
+}
+
 function assertVerbPrompt(h, w) {
   const area = h.document.getElementById('qarea');
   assert.equal(area.dataset.kind, 'verb');
   assert.match(area.innerHTML, new RegExp('<ruby>' + w.tense + '<rt>[ぁ-ん]+</rt>'));
-  const text = visibleMarkup(area.innerHTML).replaceAll('&#39;', "'");
-  for (const part of [w.verb, w.ja, w.q]) assert.ok(text.includes(part), part);
+  assertVerbTranslation(h, w);
+  // The full sentence may itself contain the verb gloss. Both labels must remain.
+  const prompt = visibleMarkup(area.innerHTML).replace(w.jaSentence, '').replaceAll('&#39;', "'");
+  for (const part of [w.verb, w.ja, w.q]) assert.ok(prompt.includes(part), part);
   assert.equal(h.document.querySelectorAll('#opts .opt').length, 4);
 }
 
@@ -2288,6 +2297,7 @@ test('verb retries speak the chosen form and keep the exact verb, tense and pers
   const filled = h.document.getElementById('qarea').querySelector('.verb-filled');
   choices[wrong].click();
   h.flushTimers();
+  assertVerbTranslation(h, w);
   assert.equal(filled.innerHTML, '');
   assert.ok(h.document.getElementById('retry-feedback').innerHTML.includes(opts[wrong].fr));
   assert.deepEqual(h.speech, [opts[wrong].fr]);
@@ -2295,6 +2305,7 @@ test('verb retries speak the chosen form and keep the exact verb, tense and pers
   assert.deepEqual(JSON.parse(h.storage.raw).profiles[0].stock, [w.key]);
   choices[ansIdx].click();
   h.flushTimers();
+  assertVerbTranslation(h, w);
   assert.equal(visibleMarkup(filled.innerHTML).replaceAll('&#39;', "'"), w.full);
   assert.equal(h.speech.at(-1), w.full);
   h.document.getElementById('answer-detail').querySelector('.speakbtn').click();
@@ -2308,6 +2319,11 @@ test('verb retries speak the chosen form and keep the exact verb, tense and pers
     h.run('nextQ()');
   }
   assert.deepEqual(h.inspect('[quiz.xpEarned, quiz.earned, prof().stock]'), [19, 10, [w.key]]);
+  const results = h.document.getElementById('rlist').children;
+  assert.equal(results.length, 10);
+  h.inspect('quiz.qs').forEach(({ w: word }, i) => {
+    assert.ok(visibleMarkup(results[i].innerHTML).includes(word.jaSentence), word.key);
+  });
   const recap = visibleMarkup(h.document.getElementById('result-guide').innerHTML);
   for (const tense of practiceTenses) {
     assert.ok(recap.includes(tense + (tense === w.tense ? ' 1 / 2' : ' 2 / 2')), recap);
@@ -2323,11 +2339,13 @@ test('verb retries speak the chosen form and keep the exact verb, tense and pers
   const rows = restored.document.getElementById('stocklist').children;
   assert.equal(rows.length, 1);
   const caption = visibleMarkup(rows[0].innerHTML);
-  for (const part of [w.verb, w.ja, w.tense]) assert.ok(caption.includes(part), part);
+  for (const part of [w.verb, w.ja, w.tense, w.jaSentence]) assert.ok(caption.includes(part), part);
   restored.document.getElementById('btnreview').click();
   assert.deepEqual(restored.inspect('[quiz.review, quiz.qs.length, quiz.qs[0].w]'), [true, 1, w]);
   assertVerbPrompt(restored, w);
   restored.finish();
+  const reviewed = restored.document.getElementById('rlist').children[0];
+  assert.ok(visibleMarkup(reviewed.innerHTML).includes(w.jaSentence), w.key);
   const saved = JSON.parse(restored.storage.raw).profiles[0];
   assert.deepEqual(saved.stock, []);
   assert.deepEqual(saved.words[w.key], { c: 1, w: 1 });
