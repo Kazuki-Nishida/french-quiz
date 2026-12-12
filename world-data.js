@@ -34,6 +34,7 @@
     louvre: "https://www.louvre.fr/en/explore/the-palace/a-pyramid-for-a-symbol",
     notreDame: "https://parisjetaime.com/article/balade-decouverte-autour-de-la-cathedrale-notre-dame-de-paris-a1798",
     caen: "https://www.caenlamer-tourisme.fr/patrimoine-culturel/le-chateau-de-caen/",
+    caenHospitalTower: "https://www.chu-caen.fr/batiments/tour/",
     caenCoordinates: "https://www.musees-normandie.fr/musees-normandie/musee-de-normandie-chateau-de-caen",
     strasbourg: "https://www.strasbourg.eu/lieu/-/entity/sig/961_CUL_112",
     strasbourgCoordinates: "https://www.visit.alsace/sit/223007616-la-petite-france/"
@@ -44,7 +45,7 @@
     { id: "paris", name: "パリ", reading: "パリ", markerName: "パリ", markerReading: "パリ", lat: 48.8584, lon: 2.2945, status: "ready",
       description: "セーヌ川のそばから、パリを歩こう。", descriptionReading: "セーヌがわのそばから、パリをあるこう。", source: sources.eiffel },
     { id: "normandy", name: "ノルマンディー", reading: "ノルマンディー", markerName: "カーン／モン・サン・ミシェル", markerReading: "カーン／モン・サン・ミシェル", lat: 48.6361, lon: -1.5115, status: "ready",
-      description: "岩山の修道院と、カーンの町を見守る古城へ。", descriptionReading: "いわやまのしゅうどういんと、カーンのまちをみまもるこじょうへ。", source: sources.mont },
+      description: "岩山の修道院へ。カーンでは古城と大学病院の白い塔を探そう。", descriptionReading: "いわやまのしゅうどういんへ。カーンではこじょうとだいがくびょういんのしろいとうをさがそう。", source: sources.mont },
     { id: "loire", name: "ロワール地方", reading: "ロワールちほう", markerName: "シャンボール城", markerReading: "シャンボールじょう", lat: 47.6161, lon: 1.5163, status: "ready",
       description: "ロワール地方の城を訪ねよう。", descriptionReading: "ロワールちほうのしろをたずねよう。", source: sources.chambord },
     { id: "provence", name: "プロヴァンス", reading: "プロヴァンス", markerName: "マルセイユ", markerReading: "マルセイユ", lat: 43.2965, lon: 5.3698, status: "ready",
@@ -95,7 +96,7 @@
     },
     {
       id: "eiffel", name: "エッフェル塔", reading: "エッフェルとう", french: "La tour Eiffel", regionId: "paris",
-      lat: 48.8584, lon: 2.2945, x: 22.16, y: 67.5, scene: "city", illustration: "img/adventure/eiffel.svg",
+      lat: 48.8584, lon: 2.2945, x: 22.16, y: 67.5, scene: "city", illustration: "img/adventure/eiffel.svg", postcard: "img/adventure/postcard-eiffel.webp",
       description: "パリのシャン・ド・マルスに立つ塔。近くをセーヌ川が流れています。",
       descriptionReading: "パリのシャン・ド・マルスにたつとう。ちかくをセーヌがわがながれています。", source: sources.eiffel,
       recommendations: [
@@ -106,7 +107,7 @@
     },
     {
       id: "champ-de-mars", name: "シャン・ド・マルス公園", reading: "シャン・ド・マルスこうえん", french: "Le Champ-de-Mars", regionId: "paris",
-      lat: 48.8555, lon: 2.2985, x: 26.7, y: 76.56, scene: "park", illustration: "img/adventure/champ-de-mars.svg",
+      lat: 48.8555, lon: 2.2985, x: 26.7, y: 76.56, scene: "park", illustration: "img/adventure/champ-de-mars.svg", postcard: "img/adventure/postcard-champ-de-mars.webp",
       description: "エッフェル塔のそばに広がる公園。中央には大きな芝生があります。",
       descriptionReading: "エッフェルとうのそばにひろがるこうえん。ちゅうおうにはおおきなしばふがあります。", source: sources.champ,
       recommendations: [
@@ -117,7 +118,7 @@
     },
     {
       id: "mont-saint-michel", name: "モン・サン・ミシェル", reading: "モン・サン・ミシェル", french: "Le Mont-Saint-Michel", regionId: "normandy",
-      lat: 48.6361, lon: -1.5115, x: 50, y: 50, scene: "riverside", illustration: "img/adventure/mont-saint-michel.svg", fieldArt: "img/adventure/view-mont-saint-michel.webp",
+      lat: 48.6361, lon: -1.5115, x: 50, y: 50, scene: "riverside", illustration: "img/adventure/mont-saint-michel.svg", postcard: "img/adventure/view-mont-saint-michel.webp",
       description: "岩山の村の頂上に、修道院がそびえています。",
       descriptionReading: "いわやまのむらのちょうじょうに、しゅうどういんがそびえています。", source: sources.mont,
       recommendations: [
@@ -128,7 +129,7 @@
     },
     {
       id: "chambord", name: "シャンボール城", reading: "シャンボールじょう", french: "Le château de Chambord", regionId: "loire",
-      lat: 47.6161, lon: 1.5163, x: 50, y: 50, scene: "park", illustration: "img/adventure/chambord.svg", fieldArt: "img/adventure/view-chambord.webp",
+      lat: 47.6161, lon: 1.5163, x: 50, y: 50, scene: "park", illustration: "img/adventure/chambord.svg", postcard: "img/adventure/view-chambord.webp",
       description: "ルネサンス時代の城。中心には、2つのらせんが重なる階段があります。",
       descriptionReading: "ルネサンスじだいのしろ。ちゅうしんには、ふたつのらせんがかさなるかいだんがあります。", source: sources.chambord,
       recommendations: [
@@ -140,7 +141,7 @@
     {
       id: "marseille", name: "マルセイユ旧港", reading: "マルセイユきゅうこう", french: "Le Vieux-Port de Marseille", regionId: "provence",
       // Keep the existing regional marker: this is an approximate Old Port location, not an entrance or a walking waypoint.
-      lat: 43.2965, lon: 5.3698, x: 50, y: 50, scene: "riverside", illustration: "img/adventure/marseille.svg", fieldArt: "img/adventure/view-marseille.webp",
+      lat: 43.2965, lon: 5.3698, x: 50, y: 50, scene: "riverside", illustration: "img/adventure/marseille.svg", postcard: "img/adventure/view-marseille.webp",
       description: "地中海につながる港。水辺に船が並び、入口を2つの砦が見守ります。",
       descriptionReading: "ちちゅうかいにつながるみなと。みずべにふねがならび、いりぐちをふたつのとりでがみまもります。", source: sources.marseille,
       recommendations: [
@@ -151,7 +152,7 @@
     },
     {
       id: "versailles", name: "ヴェルサイユ宮殿", reading: "ヴェルサイユきゅうでん", french: "Le château de Versailles", regionId: "versailles",
-      lat: 48.804328, lon: 2.120936, x: 50, y: 50, scene: "park", illustration: "img/adventure/versailles.svg", fieldArt: "img/adventure/view-versailles.webp",
+      lat: 48.804328, lon: 2.120936, x: 50, y: 50, scene: "park", illustration: "img/adventure/versailles.svg", postcard: "img/adventure/view-versailles.webp",
       description: "庭園と「鏡の回廊」がある宮殿。回廊では窓の向かいに鏡が並びます。",
       descriptionReading: "ていえんと「かがみのかいろう」があるきゅうでん。かいろうではまどのむかいにかがみがならびます。", source: sources.versailles,
       coordinateSource: sources.versaillesCoordinates,
@@ -163,7 +164,7 @@
     },
     {
       id: "arc-de-triomphe", name: "凱旋門", reading: "がいせんもん", french: "L’Arc de triomphe", regionId: "paris",
-      lat: 48.8738, lon: 2.295, x: 22.73, y: 19.38, scene: "city", illustration: "img/adventure/arc-de-triomphe.svg",
+      lat: 48.8738, lon: 2.295, x: 22.73, y: 19.38, scene: "city", illustration: "img/adventure/arc-de-triomphe.svg", postcard: "img/adventure/postcard-arc-de-triomphe.webp",
       description: "エトワール広場に立つ大きな門。1836年に完成し、パリの歴史を伝えています。",
       descriptionReading: "エトワールひろばにたつおおきなもん。1836ねんにかんせいし、パリのれきしをつたえています。", source: sources.arc,
       recommendations: [
@@ -174,7 +175,7 @@
     },
     {
       id: "louvre", name: "ルーヴル美術館", reading: "ルーヴルびじゅつかん", french: "Le musée du Louvre", regionId: "paris",
-      lat: 48.8606, lon: 2.3376, x: 71.14, y: 60.63, scene: "city", illustration: "img/adventure/louvre.svg",
+      lat: 48.8606, lon: 2.3376, x: 71.14, y: 60.63, scene: "city", illustration: "img/adventure/louvre.svg", postcard: "img/adventure/postcard-louvre.webp",
       description: "かつての宮殿を使った美術館。中庭にはガラスのピラミッドがあります。",
       descriptionReading: "かつてのきゅうでんをつかったびじゅつかん。なかにわにはガラスのピラミッドがあります。", source: sources.louvre,
       recommendations: [
@@ -185,7 +186,7 @@
     },
     {
       id: "notre-dame", name: "ノートルダム大聖堂", reading: "ノートルダムだいせいどう", french: "La cathédrale Notre-Dame de Paris", regionId: "paris",
-      lat: 48.853, lon: 2.3499, x: 85.11, y: 84.38, scene: "riverside", illustration: "img/adventure/notre-dame.svg",
+      lat: 48.853, lon: 2.3499, x: 85.11, y: 84.38, scene: "riverside", illustration: "img/adventure/notre-dame.svg", postcard: "img/adventure/postcard-notre-dame.webp",
       description: "セーヌ川に浮かぶシテ島の大聖堂。2つの塔と、丸いステンドグラスの窓が目印です。",
       descriptionReading: "セーヌがわにうかぶシテとうのだいせいどう。ふたつのとうと、まるいステンドグラスのまどがめじるしです。", source: sources.notreDame,
       recommendations: [
@@ -195,10 +196,10 @@
       ]
     },
     {
-      id: "caen", name: "カーン城", reading: "カーンじょう", french: "Le château de Caen", regionId: "normandy",
+      id: "caen", name: "カーン城と大学病院", reading: "カーンじょうとだいがくびょういん", french: "Le château de Caen et la tour du CHU", regionId: "normandy",
       lat: 49.186497, lon: -0.362672, x: 50, y: 50, scene: "city", illustration: "img/adventure/caen.svg", postcard: "img/adventure/postcard-caen.webp",
-      description: "ノルマンディー公ギヨームが1060年ごろに築いた城。今も長い城壁が町を見下ろしています。",
-      descriptionReading: "ノルマンディーこうギヨームが1060ねんごろにきずいたしろ。いまもながいじょうへきがまちをみおろしています。", source: sources.caen, coordinateSource: sources.caenCoordinates,
+      description: "カーン城は、ノルマンディー公ギヨームが1060年ごろに築いた城。町の北には、カーン大学病院の白い高層棟「コート・ド・ナクル」がそびえます。",
+      descriptionReading: "カーンじょうは、ノルマンディーこうギヨームが1060ねんごろにきずいたしろ。まちのきたには、カーンだいがくびょういんのしろいこうそうとう「コート・ド・ナクル」がそびえます。", source: sources.caen, towerSource: sources.caenHospitalTower, coordinateSource: sources.caenCoordinates,
       recommendations: [
         recommendation("caen", "directions", "場所と方向の言葉", "ばしょとほうこうのことば", "A1", "ばしょとほうこう"),
         recommendation("caen", "meet", "待ち合わせの会話", "まちあわせのかいわ", "はなし", "まちあわせ"),
@@ -238,15 +239,15 @@
   ]);
 
   // Prototype thresholds use cumulative learning units, not level, speed, or currency.
-  // Artwork uses a 320:220 frame with no rider. The companion's bottom center is anchored in percentages.
+  // The garage and the travelling pair have separate artwork. Older views use the rider anchors.
   const vehicles = freeze([
-    { id: "bicycle", name: "自転車", reading: "じてんしゃ", requiredUnits: 3, asset: "img/adventure/vehicle-bicycle.webp", rider: { x: 77.8, y: 44 },
+    { id: "bicycle", name: "自転車", reading: "じてんしゃ", requiredUnits: 3, asset: "img/adventure/vehicle-bicycle.webp", mountedAsset: "img/adventure/mounted-bicycle.webp", rider: { x: 77.8, y: 44 },
       french: "un vélo", description: "ルモは前のカゴにちょこん。風をきって、すいすい！" },
-    { id: "car", name: "車", reading: "くるま", requiredUnits: 24, asset: "img/adventure/vehicle-car.webp", rider: { x: 40, y: 54.6 },
+    { id: "car", name: "車", reading: "くるま", requiredUnits: 24, asset: "img/adventure/vehicle-car.webp", mountedAsset: "img/adventure/mounted-car.webp", rider: { x: 40, y: 54.6 },
       french: "une voiture", description: "青い車が走りだす。ルモは丸い窓から街をのぞくよ。" },
-    { id: "balloon", name: "気球", reading: "ききゅう", requiredUnits: 72, asset: "img/adventure/vehicle-balloon.webp", rider: { x: 48.5, y: 90.5 },
+    { id: "balloon", name: "気球", reading: "ききゅう", requiredUnits: 72, asset: "img/adventure/vehicle-balloon.webp", mountedAsset: "img/adventure/mounted-balloon.webp", rider: { x: 48.5, y: 90.5 },
       french: "une montgolfière", description: "カゴがふわりと浮かぶ。ルモと空から街を眺めよう。" },
-    { id: "dragon", name: "ドラゴン", reading: "ドラゴン", requiredUnits: 120, asset: "img/adventure/vehicle-dragon.webp", fictional: true, rider: { x: 55, y: 57.4 },
+    { id: "dragon", name: "ドラゴン", reading: "ドラゴン", requiredUnits: 120, asset: "img/adventure/vehicle-dragon.webp", mountedAsset: "img/adventure/mounted-dragon.webp", fictional: true, rider: { x: 55, y: 57.4 },
       french: "un dragon", description: "ドラゴンの背中に乗って、ルモといっしょに空へ！" }
   ]);
 
@@ -480,7 +481,7 @@
     caen: [
       ["On passe la porte ?", "門をくぐってみる？", "もんをくぐってみる？"],
       ["Regarde les remparts !", "お城の壁を見て！", "おしろのかべをみて！"],
-      ["D’ici, on voit les toits de Caen.", "ここからカーンの町の屋根が見えるよ。", "ここからカーンのまちのやねがみえるよ。"],
+      ["Tu vois la tour blanche de l’hôpital ?", "病院の白い塔が見える？", "びょういんのしろいとうがみえる？"],
       ["Cette pierre est toute claire.", "この石、明るい色だね。", "このいし、あかるいいろだね。"],
       ["Tu me montres la cour sur le plan ?", "中庭がどこか、地図で教えてくれる？", "なかにわがどこか、ちずでおしえてくれる？"],
       ["J’ai failli tourner à gauche !", "うっかり左に曲がるところだった！", "うっかりひだりにまがるところだった！"],

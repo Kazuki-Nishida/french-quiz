@@ -1249,6 +1249,79 @@ test('talking saves only the current profile’s place-specific conversation and
   assert.equal(restored.run("newProfile('別の旅人','🐰').lumoTalk"), undefined);
 });
 
+function openStampWorkshop(h) {
+  h.context.PostcardWorkshop = require('../postcard-workshop.js');
+  let onStamp;
+  h.context.AdventureView.renderJournal = (_container, _profile, actions) => { onStamp = actions.onStamp; };
+  h.run("showJournal('places')");
+  return onStamp;
+}
+
+test('postcard stamps stay with the right traveler through switching, backup, import and reload', async () => {
+  const h = harness(JSON.stringify({profiles:[legacyProfile(), legacyProfile(2)], active:1}));
+  h.run("prof().adventure.introCompleted=true; Adventure.selectPath(prof(),'trocadero--seine'); startQuiz(false)");
+  h.answer();
+  const before = h.inspect('DB.profiles');
+  const first = openStampWorkshop(h);
+  for (const [place, stamp] of [['sky-castle','sun'], ['__proto__','heart'], ['seine','unknown']]) {
+    assert.equal(first(place, stamp), false);
+  }
+  assert.deepEqual(h.inspect('DB.profiles'), before);
+  assert.equal(first('seine', 'sun'), true);
+  assert.equal(first('eiffel', 'heart'), true);
+  assert.equal(first('seine', 'star'), true);
+  const expectedFirst = {...before[0], postcardStamps:{seine:'star', eiffel:'heart'}};
+  assert.deepEqual(h.inspect('DB.profiles'), [expectedFirst, before[1]]);
+
+  h.run("go('scr-profile'); renderProfiles()");
+  h.document.getElementById('pgrid').children[1].click();
+  const second = openStampWorkshop(h);
+  const raw = h.storage.raw;
+  assert.equal(first('seine', 'heart'), false);
+  assert.equal(h.storage.raw, raw);
+  assert.equal(second('seine', 'sun'), true);
+  const expected = [expectedFirst, {...before[1], postcardStamps:{seine:'sun'}}];
+  assert.deepEqual(h.inspect('DB.profiles'), expected);
+  h.document.getElementById('btnexport').click();
+  const backup = await h.downloads[0].text();
+  assert.deepEqual(JSON.parse(backup).profiles, expected);
+  const receiver = harness(null);
+  receiver.importText(backup);
+  assert.deepEqual(receiver.alerts, []);
+  const reloaded = harness(receiver.storage.raw);
+  assert.deepEqual(reloaded.inspect('DB.profiles'), expected);
+  assert.equal(reloaded.inspect('prof().id'), 2);
+});
+
+test('retrying a postcard stamp after a storage failure saves it exactly once', () => {
+  const h = harness();
+  const stamp = openStampWorkshop(h);
+  h.storage.fail = true;
+  assert.equal(stamp('trocadero', 'sun'), false);
+  assert.equal(h.run("Object.hasOwn(prof(), 'postcardStamps')"), false);
+  h.storage.fail = false;
+  assert.equal(stamp('trocadero', 'sun'), true);
+  const raw = h.storage.raw, writes = h.storage.writes;
+  const savedStamps = h.run('prof().postcardStamps');
+  h.storage.fail = true;
+  h.run('startQuiz(false)');
+  h.answer();
+  const before = h.inspect('prof()');
+  assert.equal(before.xp, 2);
+  assert.equal(stamp('trocadero', 'heart'), false);
+  assert.equal(h.storage.raw, raw);
+  assert.ok(h.inspect('storageProblem'));
+  const reopened = openStampWorkshop(h);
+  assert.strictEqual(h.run('prof().postcardStamps'), savedStamps);
+  assert.deepEqual(h.inspect('prof()'), before);
+  h.storage.fail = false;
+  assert.equal(reopened('trocadero', 'heart'), true);
+  assert.equal(reopened('trocadero', 'heart'), true);
+  assert.equal(h.storage.writes, writes + 1);
+  assert.equal(h.inspect('storageProblem'), null);
+  assert.deepEqual(harness(h.storage.raw).inspect('prof()'), {...before, postcardStamps:{trocadero:'heart'}});
+});
+
 test('the real export and import controls preserve XP with every profile and the existing records', async () => {
   const data = { profiles: [legacyProfile(1), { ...legacyProfile(2), xp: 1234 }], active: 1, settings: { voiceName: 'Thomas', sound: false } };
   const h = harness(JSON.stringify(data));

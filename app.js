@@ -1,5 +1,5 @@
 "use strict";
-const APP_VER = "v71 · Le quiz en poche";
+const APP_VER = "v73 · Carnet de voyage";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
 // The v63 entries form a fixed prefix within each expanded level. Keep this
@@ -556,6 +556,7 @@ function renderHome(){
     onJournal:tab=>showJournal(tab),
     onMap:id=>showMap(id),
     onSpeak:speak,
+    onPostcard:openPlacePostcard,
     onTalk(placeId, index) {
       p.lumoTalk = { ...p.lumoTalk, [placeId]: index };
       save();
@@ -1449,6 +1450,8 @@ function renderMap(focusFinale=false){
     focusPlaceId:mapFocusPlaceId,
     focusFinale,
     onFinaleDetails:showFinaleDetails,
+    onSpeak:speak,
+    onPostcard:openPlacePostcard,
     onChoose:edgeId=>chooseTravelPath(edgeId, renderMap),
     onReturn(nodeId){ Adventure.returnTo(p,nodeId); save(); renderMap(); },
     onStudy(){ go('scr-setup'); },
@@ -1467,12 +1470,34 @@ function showJournal(tab='places'){
   journalTab=['places','characters','vehicles','memories'].includes(tab) ? tab : 'places';
   renderJournal(); go('scr-journal');
 }
+function openPlacePostcard(placeId){
+  if(!prof() || !WorldData.getNode(placeId)) return;
+  showJournal('places');
+  const journal = document.getElementById('adventure-journal');
+  const opener = journal.querySelector('[data-postcard="'+placeId+'"],[data-preview-place="'+placeId+'"]');
+  if(opener){
+    opener.scrollIntoView({block:'center'});
+    opener.click();
+  }
+}
 function renderJournal(){
   const p=prof(); if(!p) return;
   AdventureView.renderJournal(document.getElementById('adventure-journal'),p,{
     tab:journalTab,
     onTab(tab){ journalTab=tab; renderJournal(); },
     onMap(placeId){ showMap(placeId); },
+    onSpeak:speak,
+    onStamp(placeId, stampId){
+      if(prof() !== p || !WorldData.getNode(placeId) || !PostcardWorkshop.isStamp(stampId)) return false;
+      const previous = p.postcardStamps;
+      if(previous != null && (typeof previous !== 'object' || Array.isArray(previous))) return false;
+      const hadStamps = Object.hasOwn(p, 'postcardStamps');
+      p.postcardStamps = {...previous, [placeId]:stampId};
+      if(save()) return true;
+      if(hadStamps) p.postcardStamps = previous;
+      else delete p.postcardStamps;
+      return false;
+    },
     onVehicle(id){ Adventure.setVehicle(p,id); save(); renderJournal(); },
     onMemory:startMemory,
     onPauseMemory(){ Adventure.pauseMemory(p); save(); renderJournal(); },

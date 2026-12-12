@@ -37,6 +37,10 @@ test("thirteen real places retain the original eleven identities in order and co
     for (const field of ["name", "reading", "french", "description", "descriptionReading"]) assert.ok(node[field], node.id + " missing " + field);
     assert.ok(["city", "riverside", "park"].includes(node.scene));
     assert.equal(node.illustration, "img/adventure/" + node.id + ".svg");
+    assert.match(node.postcard, new RegExp("^img/adventure/(postcard|view)-" + node.id + "\\.webp$"));
+    const art = fs.readFileSync(path.join(__dirname, "..", node.postcard));
+    assert.equal(art.toString("ascii", 0, 4), "RIFF", node.name);
+    assert.equal(art.toString("ascii", 8, 12), "WEBP", node.name);
     assert.equal(Object.hasOwn(node, "locked"), false);
     assert.equal(Object.hasOwn(node, "requiredLevel"), false);
   }
@@ -117,7 +121,12 @@ test("real-place descriptions have official references and every region has a vi
   const caen = World.getNode("caen"), strasbourg = World.getNode("strasbourg");
   assert.deepEqual([caen.lat, caen.lon], [49.186497, -0.362672]);
   assert.deepEqual([strasbourg.lat, strasbourg.lon], [48.581349, 7.740855]);
-  assert.equal(caen.name, "カーン城");
+  assert.equal(caen.name, "カーン城と大学病院");
+  assert.match(caen.description, /大学病院の白い高層棟「コート・ド・ナクル」/);
+  assert.equal(caen.towerSource, "https://www.chu-caen.fr/batiments/tour/");
+  for (const [label, reading] of [[caen.name, caen.reading], [caen.description, caen.descriptionReading]]) {
+    assert.equal((UIJa.ruby(label, reading).match(/<ruby>/g) || []).length, label.match(/[\u3400-\u9fff々〆〇]+/gu).length);
+  }
   assert.ok(caen.lon < World.getNode("eiffel").lon && World.getNode("eiffel").lon < strasbourg.lon);
 });
 
@@ -239,14 +248,18 @@ test("four vehicles have stable acquisition milestones and valid independent art
     assert.equal(World.getVehicle(vehicle.id), vehicle);
     assert.ok(vehicle.name && vehicle.reading);
     assert.equal(vehicle.asset, "img/adventure/vehicle-" + vehicle.id + ".webp");
-    const artwork = fs.readFileSync(path.join(__dirname, "..", vehicle.asset));
-    assert.equal(artwork.toString("ascii", 0, 4), "RIFF");
-    assert.equal(artwork.readUInt32LE(4) + 8, artwork.length);
-    assert.equal(artwork.toString("ascii", 8, 12), "WEBP");
-    const header = artwork.toString("ascii", 12, 16);
-    const hasAlpha = (header === "VP8X" && (artwork[20] & 0x10)) ||
-      (header === "VP8L" && artwork[20] === 0x2f && (artwork.readUInt32LE(21) & 0x10000000));
-    assert.ok(hasAlpha, vehicle.id + " must have transparency to show scenery and Lumo");
+    assert.equal(vehicle.mountedAsset, "img/adventure/mounted-" + vehicle.id + ".webp");
+    const pictures = [vehicle.asset, vehicle.mountedAsset].map(asset => fs.readFileSync(path.join(__dirname, "..", asset)));
+    assert.ok(!pictures[0].equals(pictures[1]), "the travelling illustration includes the passenger");
+    for (const artwork of pictures) {
+      assert.equal(artwork.toString("ascii", 0, 4), "RIFF");
+      assert.equal(artwork.readUInt32LE(4) + 8, artwork.length);
+      assert.equal(artwork.toString("ascii", 8, 12), "WEBP");
+      const header = artwork.toString("ascii", 12, 16);
+      const hasAlpha = (header === "VP8X" && (artwork[20] & 0x10)) ||
+        (header === "VP8L" && artwork[20] === 0x2f && (artwork.readUInt32LE(21) & 0x10000000));
+      assert.ok(hasAlpha, vehicle.id + " must let the scenery show through");
+    }
     for (const axis of ["x", "y"]) assert.ok(Number.isFinite(vehicle.rider[axis]) && vehicle.rider[axis] >= 0 && vehicle.rider[axis] <= 100);
     for (const field of ["requiredLevel", "timeLimit", "cost", "placeId"]) assert.equal(Object.hasOwn(vehicle, field), false);
   }

@@ -246,7 +246,7 @@ body{background:radial-gradient(ellipse at 15% 0,#fff9eb 0,transparent 55%),line
 .av-learning-trail{margin-top:18px;padding-top:14px;border-top:1px solid #e6e8d8}.av-learning-chips{display:flex;flex-wrap:wrap;gap:6px}.av-learning-chips>span{font-size:10px;line-height:1.9;padding:6px 7px 3px;background:#edf3e6;border-radius:6px;color:#526c50}.av-learning-chips b{font-variant-numeric:tabular-nums;color:#367358;margin-left:3px}.av-learning-trail p{font-size:10px;line-height:2;margin-top:7px!important;color:#687c61}
 .av-word-samples{display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:11px}.av-word-samples>span{font-family:Georgia,serif;font-size:13px;font-style:italic;color:#718167;border-bottom:1px solid #cbd9c1}
 .av-planned-card{padding:30px 25px;margin:0 18px 22px;border:1px dashed #cfc9a7;border-radius:15px;text-align:center;background:#f6f2e3}.av-planned-card>span{font-family:Georgia,serif;color:#a49c75;font-size:10px;letter-spacing:.18em}.av-planned-card h3{font-size:21px;line-height:2;margin:10px 0}.av-planned-card p{font-size:12px;line-height:2.2;color:#7c8268}
-.av-landmark-scene{background:#dce8dc}.av-landmark-scene .av-scene-art{object-fit:contain;object-position:right center}.av-landmark-scene .av-scene-location{max-width:calc(100% - 20px);font-size:9px;background:#fffaf0f5;line-height:1.9}
+.av-landmark-scene{background:#dce8dc}.av-landmark-scene .av-scene-art{object-fit:cover;object-position:center}.av-landmark-scene .av-scene-location{max-width:calc(100% - 20px);font-size:9px;background:#fffaf0f5;line-height:1.9}
 .av-landmark-scene .av-speech{font-size:14px;max-width:calc(100% - 140px)}
 .av-journal{color:var(--av-ink);background:#f6f3e7;border:1px solid #e0dfc9;border-radius:25px;overflow:hidden;box-shadow:var(--av-shadow)}
 .av-journal>header{padding:28px 25px 18px}.av-journal h2{font-size:27px;line-height:1.9;margin:8px 0}.av-journal>header>p:not(.av-eyebrow){font-size:12px;line-height:2.3;color:#6b7a63;margin:0}
@@ -277,16 +277,8 @@ body{background:radial-gradient(ellipse at 15% 0,#fff9eb 0,transparent 55%),line
 .av-map-start{margin-bottom:18px}
 .av-transport-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-7px 24px 22px;padding:0 2px 13px;border-bottom:1px solid #e1e5d3}
 .av-transport-summary>div{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.av-transport-summary>div>span{font-size:10px;color:#78846b;line-height:2}.av-transport-summary strong{font-size:13px;line-height:2;color:#42654c}.av-transport-summary .av-inline-button{flex-shrink:0;padding:4px 0}
-.av-mounted{display:block;position:relative;width:140px;height:96px;flex-shrink:0;isolation:isolate;pointer-events:none;transform-origin:50% 85%;filter:drop-shadow(0 -1px 0 #fff8eacc) drop-shadow(0 1px 0 #fff8eadd) drop-shadow(0 2px 2px #302c4178)}
-.av-mounted .av-vehicle-art{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;z-index:2}
-.av-mounted .av-rider{position:absolute;display:block;aspect-ratio:128/144;transform:translate(-50%,-100%);z-index:1}
-.av-mounted .av-companion{position:static;display:block;width:100%;height:100%;animation:none!important;filter:none}
-/* The window and the space above each basket are transparent in the artwork. */
-.av-vehicle-bicycle>.av-vehicle-art{inset:auto 6.5% 0;width:87%;height:87%}
-.av-vehicle-bicycle .av-rider{width:22%;aspect-ratio:128/172}
-.av-vehicle-car .av-rider{width:17.5%}
-.av-vehicle-balloon .av-rider{width:12.4%}
-.av-vehicle-dragon .av-rider{width:21.5%;z-index:3;clip-path:inset(0 0 14.5% 0)}
+.av-mounted{display:block;position:relative;width:140px;height:96px;flex-shrink:0;pointer-events:none;transform-origin:50% 85%;filter:drop-shadow(0 1.5px 1.5px #30333b5c)}
+.av-mounted .av-vehicle-art{display:block;width:100%;height:100%;object-fit:contain}
 .av-mounted.av-summary-buddy{width:112px;height:77px;flex:0 0 112px}
 .av-traveler>.av-mounted.av-marker-ride{position:absolute;bottom:8px;left:50%;width:61px;height:42px;transform:translateX(-50%);z-index:1}
 .av-scene>.av-mounted{position:absolute;right:6px;bottom:0;width:172px;height:118px}
@@ -451,6 +443,7 @@ body{background:radial-gradient(ellipse at 15% 0,#fff9eb 0,transparent 55%),line
 .av-scene-footer>.av-place-seal>b{font-size:6px}.av-scene-footer>.av-place-seal>svg{width:21px;height:21px}
 .av-result-landscape>.av-place-seal,#scr-journal .av-postcard-art>.av-place-seal{position:absolute;z-index:2;inset:auto auto 9px 11px;padding:0;border-radius:50%;background:#fffaf0f2;color:#96442e}
 #scr-journal .av-postcard-art>.av-place-seal{inset:9px 11px auto auto}
+#scr-journal .av-postcard-art[data-landmark="caen"]>.av-place-seal{right:42%}
 @media(prefers-reduced-motion:no-preference){
   .av-mode-rich .av-itinerary.is-advancing .av-itinerary-pointer{animation:av-follow-route .46s ease-out both}
   .av-mode-rich .av-itinerary.is-advancing .av-itinerary-ink{animation:av-trace-route .46s ease-out both}

@@ -25,6 +25,7 @@ class Element {
     }
   }
   getAttribute(name) { return Object.hasOwn(this.attributes, name) ? this.attributes[name] : null; }
+  setAttribute(name, value) { this.attributes[name] = String(value); }
   set innerHTML(html) {
     this.html = String(html);
     this.children = [];
@@ -324,7 +325,7 @@ test("Lumo talks about each postcard without altering the journey and speaks onl
     const saved = JSON.stringify(p);
     h.view.renderHomePreview(home, p, {onSpeak: line => spoken.push(line)});
     const picture = home.querySelector('.av-scene-art').getAttribute('src').split('?')[0];
-    assert.equal(picture, p.adventure.activeLeg ? place.illustration : place.postcard);
+    assert.equal(picture, place.postcard);
     const expected = WorldData.sceneryLines[place.id];
     for (const line of [...expected, expected[0]]) {
       const before = spoken.length;
@@ -336,6 +337,49 @@ test("Lumo talks about each postcard without altering the journey and speaks onl
     }
     assert.equal(JSON.stringify(p), saved);
   }
+});
+
+test("a landscape detour can be explored at home and in unvisited places without choosing a route", () => {
+  const TravelDiscoveries = require('../travel-discoveries'), scenes = TravelDiscoveries.get;
+  const h = harness({TravelDiscoveries}), home = h.container(), map = h.container(), p = profile();
+  const spoken = [], cards = [], before = JSON.stringify(p);
+  const handlers = {onSpeak: fr => spoken.push(fr), onPostcard: id => cards.push(id), onChoose: () => assert.fail('preview must not choose a route')};
+  h.view.renderHomePreview(home, p, handlers);
+  assert.equal(home.querySelector('[data-detour-place]').tagName, 'DETAILS');
+  assert.equal(home.querySelector('[data-detour-place]').getAttribute('open'), null);
+  assert.equal(home.querySelector('[data-detour-postcard]'), null);
+  h.view.renderMap(map, p, {...handlers, focusPlaceId: 'caen'});
+  for (const [container, id] of [[home, 'trocadero'], [map, 'caen']]) {
+    assert.ok(container.querySelector('[data-detour-place="' + id + '"]'));
+    for (const index of [0, 1, 0]) {
+      const current = '[data-detour-action="' + index + '"]';
+      click(container, current);
+      assert.equal(container.querySelector(current).getAttribute('aria-pressed'), 'true');
+      assert.equal(container.querySelector('[data-detour-action="' + (1 - index) + '"]').getAttribute('aria-pressed'), 'false');
+      const note = container.querySelector('[data-detour-reveal]');
+      assert.equal(note.querySelector('p').textContent, scenes(id)[index].story);
+      assert.equal(note.querySelector('strong').textContent, scenes(id)[index].fr);
+      assert.equal(note.querySelector('small').textContent, scenes(id)[index].meaning);
+    }
+    assert.equal(spoken.length, cards.length);
+    click(container, '[data-detour-speak]');
+    assert.equal(spoken.at(-1), scenes(id)[0].fr);
+    click(container, '[data-detour-postcard]');
+    assert.equal(cards.at(-1), id);
+  }
+  h.view.renderMap(map, p, {...handlers, focusPlaceId: 'louvre'});
+  assert.ok(map.querySelector('[data-detour-place="louvre"]'));
+  assert.equal(map.querySelector('[data-detour-reveal]').textContent, '');
+  assert.equal(map.querySelector('[data-detour-speak]'), null);
+  assert.deepEqual(spoken, [scenes('trocadero')[0].fr, scenes('caen')[0].fr]);
+  assert.deepEqual(cards, ['trocadero', 'caen']);
+  assert.equal(JSON.stringify(p), before);
+  const unlocked = readyForFinale();
+  Adventure.startFinale(unlocked, NOW);
+  h.view.renderHomePreview(home, unlocked, handlers);
+  click(home, '[data-detour-action="1"]');
+  assert.ok(home.querySelector('[data-detour-place="sky-castle"]'));
+  assert.equal(home.querySelector('[data-detour-postcard]'), null);
 });
 
 test("Lumo resumes the right place's line, including its French audio, without advancing on redraw", () => {
@@ -386,7 +430,7 @@ test("home preview follows the chosen destination and the active imaginary final
   Adventure.selectPath(p, "trocadero--versailles", NOW);
   let before = JSON.stringify(p);
   h.view.renderHomePreview(container, p);
-  assert.equal(container.querySelector(".av-scene-art").getAttribute("src").split('?')[0], WorldData.getNode("versailles").fieldArt);
+  assert.equal(container.querySelector(".av-scene-art").getAttribute("src").split('?')[0], WorldData.getNode("versailles").postcard);
   assert.equal(JSON.stringify(p), before);
   const ready = readyForFinale();
   Adventure.startFinale(ready, NOW);
@@ -454,7 +498,15 @@ test("an explicit map details callback takes precedence over local focus and doe
   assert.equal(JSON.stringify(p), before);
 });
 
-test("the bicycle carries the matching Lumo pose in its front basket for all four reactions", () => {
+function assertMountedPicture(mount, id) {
+  assert.ok(mount, id + ' is mounted');
+  assert.match(mount.getAttribute('aria-label'), /ルモ/);
+  assert.equal(mount.querySelectorAll('img').length, 1, 'the passenger and the vehicle are painted together');
+  assert.equal(mount.querySelector('.av-vehicle-art').getAttribute('src').split('?')[0], WorldData.getVehicle(id).mountedAsset);
+  assert.equal(mount.querySelector('.av-rider'), null);
+}
+
+test("the integrated bicycle illustration stays intact throughout every quiz reaction and home gesture", () => {
   const p = profile(), h = harness(), container = h.container();
   correct(p, 3);
   Adventure.setVehicle(p, "bicycle");
@@ -464,21 +516,17 @@ test("the bicycle carries the matching Lumo pose in its front basket for all fou
   const before = JSON.stringify(p);
   for (const reaction of ["idle", "correct", "wrong", "arrival"]) {
     h.view.renderScene(container, p, { reaction });
-    const bike = container.querySelector(".av-vehicle-bicycle");
-    assert.equal(bike.querySelectorAll(".av-companion").length, 1);
-    const rider = bike.querySelector(".av-rider"), pose = rider.querySelector(".av-companion");
-    const basket = WorldData.getVehicle("bicycle").rider;
-    assert.equal(rider.getAttribute("style"), "left:" + basket.x + "%;top:" + basket.y + "%", "Lumo uses the front basket anchor");
-    const posePath = pose.getAttribute("src");
-    assert.equal(posePath, "img/adventure/lumo/" + reaction + ".png");
-    const png = readFileSync(join(__dirname, "..", posePath));
-    assert.equal(png.subarray(1, 4).toString(), "PNG");
-    assert.equal(Number(pose.getAttribute("width")), png.readUInt32BE(16));
-    assert.equal(Number(pose.getAttribute("height")), png.readUInt32BE(20));
-    const vehiclePath = bike.querySelector(".av-vehicle-art").getAttribute("src").split("?")[0];
-    assert.equal(vehiclePath, WorldData.getVehicle("bicycle").asset);
+    assertMountedPicture(container.querySelector('.av-vehicle-bicycle'), 'bicycle');
     assert.equal(JSON.stringify(p), before, "posing never changes learning or the selected vehicle");
   }
+  h.view.renderHomePreview(container, p);
+  const mount = container.querySelector('.av-home-hello').querySelector('.av-mounted');
+  let gestures = 0;
+  mount.animate = () => { gestures++; };
+  click(container, '[data-lumo-hello]');
+  assert.equal(gestures, 1);
+  assertMountedPicture(mount, 'bicycle');
+  assert.equal(JSON.stringify(p), before);
 });
 
 test("a new learner can inspect every vehicle in color without changing equipment or unlocking anything", () => {
@@ -500,14 +548,14 @@ test("a new learner can inspect every vehicle in color without changing equipmen
     assert.ok(detail.querySelector(".av-transport-unlock").textContent.includes("あと" + vehicle.requiredUnits + "問正解"));
     descriptions.add(detail.querySelector("p").textContent);
     assert.equal(container.querySelector("[data-vehicle]"), null, "locked artwork has no equip action");
-    assert.equal(container.querySelector(".av-rider"), null, "looking at a locked ride never places Lumo on it");
+    assert.equal(container.querySelector(".av-mounted"), null, "looking at a locked ride never places Lumo on it");
   }
   assert.equal(descriptions.size, WorldData.vehicles.length);
   click(container, '[data-inspect-vehicle="walk"]');
   assert.deepEqual(calls, []);
   const currentPlace = WorldData.getNode(p.adventure.currentNodeId);
   assert.match(container.querySelector(".av-home-location").textContent, new RegExp(currentPlace.name));
-  assert.equal(container.querySelector(".av-scene-art").getAttribute("src").split("?")[0], currentPlace.postcard || currentPlace.illustration);
+  assert.equal(container.querySelector(".av-scene-art").getAttribute("src").split("?")[0], currentPlace.postcard);
   assert.equal(container.querySelector(".is-boarding"), null);
   assert.equal(JSON.stringify(p), saved);
   correct(p, 2);
@@ -549,9 +597,10 @@ test("vehicle portraits open on demand before and after earning or equipping a r
       assert.equal(dialog.querySelector("h2").textContent, vehicle.name);
       assert.equal(dialog.querySelector('[lang="fr"]').textContent, frenchNames[index]);
       assert.equal(dialog.querySelector("figcaption").textContent, book.querySelector("#av-transport-detail").querySelector("p").textContent);
-      assert.equal(dialog.querySelectorAll("img").length, 1, "the portrait shows just the vehicle");
+      assert.equal(dialog.querySelectorAll("img").length, 1, "the enlarged picture uses the same single illustration as the scene");
       const thumbnail = book.querySelector('[data-inspect-vehicle="' + vehicle.id + '"]').querySelector("img");
-      assert.equal(dialog.querySelector("img").getAttribute("src"), thumbnail.getAttribute("src"));
+      const expected = phase === 'equipped' ? book.querySelector('.av-vehicle-art') : thumbnail;
+      assert.equal(dialog.querySelector("img").getAttribute("src"), expected.getAttribute("src"));
       assert.equal(h.document.activeElement, dialog.querySelector(".av-postcard-close"));
       if (index % 2 === 0) click(dialog, ".av-postcard-close");
       else dialog.close(); // native Escape issues the same close event
@@ -580,15 +629,8 @@ test("boarding animates each actual change once, preserves the passenger artwork
     click(container, '[data-vehicle="' + id + '"]');
     const scene = container.querySelector(".is-boarding");
     assert.ok(scene.matches(".av-boarding-" + id));
-    assert.ok(scene.querySelector(".av-companion"));
-    if (id !== "walk") {
-      const mount = scene.querySelector(".av-vehicle-" + id);
-      const { asset, rider } = WorldData.getVehicle(id);
-      const passenger = mount.querySelector(".av-rider");
-      assert.ok(passenger.querySelector(".av-companion"));
-      assert.equal(passenger.getAttribute("style"), "left:" + rider.x + "%;top:" + rider.y + "%");
-      assert.equal(mount.querySelector(".av-vehicle-art").getAttribute("src").split("?")[0], asset);
-    }
+    if (id === 'walk') assert.ok(scene.querySelector(".av-companion"));
+    else assertMountedPicture(scene.querySelector(".av-vehicle-" + id), id);
     assert.equal(container.querySelector(selector).getAttribute("aria-pressed"), "true");
     click(container, selector);
     h.view.renderJournal(container, p, handlers);
@@ -600,7 +642,7 @@ test("boarding animates each actual change once, preserves the passenger artwork
   p.adventure.effectsMode = "calm";
   click(container, '[data-inspect-vehicle="bicycle"]');
   click(container, '[data-vehicle="bicycle"]');
-  assert.ok(container.querySelector(".av-boarding-bicycle").querySelector(".av-rider"));
+  assertMountedPicture(container.querySelector(".av-boarding-bicycle").querySelector(".av-mounted"), 'bicycle');
   assert.equal(container.querySelector(".is-boarding"), null);
   const persisted = JSON.parse(JSON.stringify(p)), otherScreen = h.container();
   h.view.renderJournal(otherScreen, persisted, { tab: "vehicles" });
@@ -629,14 +671,14 @@ test("switching from the bicycle removes its basket passenger from every shared 
       const before = JSON.stringify(p);
       for (const { render, container } of screens) {
         render(container);
-        if (vehicleId === "bicycle") {
-          assert.ok(container.querySelector(".av-vehicle-bicycle").querySelector(".av-companion"));
-        } else {
-          assert.equal(container.querySelector(".av-vehicle-bicycle"), null, "the previous mount is removed");
+        if (vehicleId === "walk") {
+          assert.equal(container.querySelector(".av-mounted"), null);
           const sprite = container.querySelector(".av-companion").getAttribute("src");
-          assert.match(sprite, /^img\/adventure\/lumo\/(idle|arrival)\.png$/, "Lumo accompanies every mode of travel");
-          if (vehicleId === "walk") assert.equal(container.querySelector(".av-mounted"), null);
-          else assert.ok(container.querySelector(".av-vehicle-" + vehicleId));
+          assert.match(sprite, /^img\/adventure\/lumo\/(idle|arrival)\.png$/, "walking restores Lumo's full-body pose");
+        } else {
+          const mounts = container.querySelectorAll(".av-mounted");
+          assert.ok(mounts.length);
+          for (const mount of mounts) assertMountedPicture(mount, vehicleId);
         }
         assert.equal(JSON.stringify(p), before, "redrawing does not change the saved profile");
       }
@@ -675,8 +717,8 @@ test('each added Paris landmark is selectable before earning progress and expose
     assert.deepEqual(markers.filter(button => button.getAttribute('aria-pressed') === 'true').map(button => button.dataset.place), [id]);
     const detail = container.querySelector('.av-place-detail');
     assert.equal(detail.querySelector('h3').textContent, place.name);
-    assert.equal(detail.querySelector('img').getAttribute('src').split('?')[0], place.illustration);
-    assert.match(detail.querySelector('.av-discovery-status').textContent, /予告/);
+    assert.equal(detail.querySelector('img').getAttribute('src').split('?')[0], place.postcard);
+    assert.match(detail.querySelector('.av-discovery-status').textContent, /訪問.*スタンプ/);
     const choose = detail.querySelector('[data-action="choose"]');
     assert.ok(choose, 'an unvisited landmark remains available without level or vehicle requirements');
     assert.equal(choose.getAttribute('disabled'), null);
@@ -733,7 +775,7 @@ test('unvisited journal cards include every catalog place and repeatedly open th
   for (const id of newParisPlaceIds) {
     const place = WorldData.getNode(id), card = postcard(journal, id);
     assert.ok(card.matches('.is-unfound'));
-    assert.equal(card.querySelector('img').getAttribute('src').split('?')[0], place.fieldArt || place.illustration);
+    assert.equal(card.querySelector('img').getAttribute('src').split('?')[0], place.postcard);
     assert.ok(card.querySelector('[data-preview-place]'));
     assert.equal(card.querySelector('.av-place-seal'), null);
     assert.equal(card.querySelector('.av-learning-trail'), null);
@@ -759,13 +801,13 @@ test('travel to each new landmark previews its own scene and awards its postcard
     assert.equal(Adventure.selectPath(p, edge.id, NOW).changed, true);
     let before = JSON.stringify(p);
     h.view.renderScene(scene, p, { reaction: 'correct' });
-    assert.equal(scene.querySelector('.av-scene-art').getAttribute('src').split('?')[0], start.postcard || start.illustration, 'answer feedback keeps the existing scenery until the next idle question');
+    assert.equal(scene.querySelector('.av-scene-art').getAttribute('src').split('?')[0], start.postcard, 'answer feedback keeps the existing scenery until the next idle question');
     h.view.renderScene(scene, p, { reaction: 'idle' });
-    assert.equal(scene.querySelector('.av-scene-art').getAttribute('src').split('?')[0], place.illustration);
+    assert.equal(scene.querySelector('.av-scene-art').getAttribute('src').split('?')[0], place.postcard);
     assert.match(scene.querySelector('.av-scene-location').textContent, /出発地/);
-    assert.equal(scene.querySelector('.av-route-panorama').querySelector('img').getAttribute('src').split('?')[0], start.postcard || start.illustration);
+    assert.equal(scene.querySelector('.av-route-panorama').querySelector('img').getAttribute('src').split('?')[0], start.postcard);
     h.view.renderScene(scene, p, { reaction: 'wrong' });
-    assert.equal(scene.querySelector('.av-scene-art').getAttribute('src').split('?')[0], place.illustration);
+    assert.equal(scene.querySelector('.av-scene-art').getAttribute('src').split('?')[0], place.postcard);
     h.view.renderJournal(journal, p, { tab: 'places' });
     assert.ok(postcard(journal, id).matches('.is-unfound'));
     assert.equal(JSON.stringify(p), before);
@@ -773,19 +815,19 @@ test('travel to each new landmark previews its own scene and awards its postcard
     assert.equal(p.adventure.currentNodeId, id);
     before = JSON.stringify(p);
     h.view.renderScene(scene, p, { reaction: 'arrival' });
-    assert.equal(scene.querySelector('.av-scene-art').getAttribute('src').split('?')[0], place.illustration);
+    assert.equal(scene.querySelector('.av-scene-art').getAttribute('src').split('?')[0], place.postcard);
     assert.match(scene.querySelector('.av-scene-location').textContent, /現在地/);
     h.view.renderJournal(journal, p, { tab: 'places' });
     const card = postcard(journal, id);
     assert.ok(card.matches('.is-found'));
-    assert.equal(card.querySelector('img').getAttribute('src').split('?')[0], place.illustration);
+    assert.equal(card.querySelector('img').getAttribute('src').split('?')[0], place.postcard);
     assert.equal(card.querySelector('.av-landmark-silhouette'), null);
     assert.ok(card.querySelector('.av-learning-trail'), 'the place retains the learning footprint used to arrive');
     assert.match(journal.querySelector('[data-tab="places"]').textContent, new RegExp('2 / ' + WorldData.nodes.length + '$'));
     h.view.renderResult(result, p, { earned: edge.cost, arrivals: [id] });
-    assert.equal(result.querySelector('.av-scene-art').getAttribute('src').split('?')[0], place.illustration);
+    assert.equal(result.querySelector('.av-scene-art').getAttribute('src').split('?')[0], place.postcard);
     assert.ok(result.textContent.includes(place.name + 'に到着'));
-    assert.match(readFileSync(join(__dirname, '..', place.illustration), 'utf8'), /<svg\b/, 'the new scene refers to an existing SVG asset');
+    assert.equal(readFileSync(join(__dirname, '..', place.postcard)).toString('ascii', 8, 12), 'WEBP');
     assert.equal(JSON.stringify(p), before, 'scene, journal and result rendering never modify the saved arrival');
   }
 });
@@ -924,7 +966,7 @@ test('collected memories reveal their own story and learning, then offer display
   assert.deepEqual(calls, [['display', definition.id], ['display', definition.id], ['journal', 'memories']]);
   assert.deepEqual(nextStep(p, { memoryCompleted: [definition.id] }), [['journal', 'memories']]);
   h.view.renderHomePreview(home, p, handlers);
-  assert.equal(home.querySelector('.av-home-memory').querySelector('.av-memory-art').getAttribute('src').split('?')[0], WorldData.getNode('eiffel').illustration, 'a later reward does not replace the existing displayed memory');
+  assert.equal(home.querySelector('.av-home-memory').querySelector('.av-memory-art').getAttribute('src').split('?')[0], WorldData.getNode('eiffel').postcard, 'a later reward does not replace the existing displayed memory');
   click(home, '[data-home-memories]');
   h.view.renderMap(map, p, handlers);
   click(map, '[data-home-memories]');
@@ -945,7 +987,7 @@ test('memory scene keeps its theme through retries and completion without leakin
   for (const reaction of ['idle', 'wrong', 'correct']) {
     h.view.renderScene(scene, p, { reaction, animate: false });
     assert.ok(scene.querySelector('.av-theme-starlight'));
-    assert.equal(scene.querySelector('.av-scene-art').getAttribute('src').split('?')[0], WorldData.getNode('eiffel').illustration);
+    assert.equal(scene.querySelector('.av-scene-art').getAttribute('src').split('?')[0], WorldData.getNode('eiffel').postcard);
     assert.match(scene.querySelector('.av-scene-footer').textContent, /あと7問正解/);
     assert.match(scene.querySelector('.av-scene-footer').textContent, /3 \/ 10/);
     assert.equal(scene.querySelector('.av-memory-sky').getAttribute('aria-hidden'), 'true');
@@ -998,6 +1040,10 @@ test('home departures quote real routes and carryover, and require an explicit c
   h.view.renderHomePreview(home, p, options);
   const offered = home.querySelectorAll('[data-depart]');
   assert.equal(offered.length, 2);
+  for (const offer of offered) {
+    const edge = Adventure.edges.find(item => item.id === offer.dataset.depart);
+    assert.equal(offer.querySelector('img').getAttribute('src').split('?')[0], WorldData.getNode(edge.to).postcard);
+  }
   assert.deepEqual(choices, []);
   assert.match(offered[0].textContent, /すぐ到着/);
   assert.match(offered[1].textContent, /あと13問正解/);
@@ -1117,7 +1163,7 @@ test('all unvisited scenery can be inspected without collecting a postcard or ch
   dialog.close = () => { dialog.open = false; dialog.listeners.close.forEach(listener => listener()); };
   for (const place of WorldData.nodes.filter(place => !p.adventure.visited[place.id])) {
     const card = postcard(journal, place.id);
-    const imagePath = place.fieldArt || place.illustration;
+    const imagePath = place.postcard;
     assert.ok(readFileSync(join(__dirname, '..', imagePath)).length > 1000);
     assert.equal(card.querySelector('img').getAttribute('src').split('?')[0], imagePath);
     assert.ok(card.textContent.includes(place.description));
@@ -1155,7 +1201,7 @@ test('collected panoramas open on demand and a native close returns focus to the
     click(card, '[data-postcard]');
     assert.ok(dialog.open);
     const url = dialog.querySelector('.av-postcard-panorama').getAttribute('src');
-    assert.equal(url.split('?')[0], place.postcard || place.illustration);
+    assert.equal(url.split('?')[0], place.postcard);
     assert.equal(card.querySelector('img').getAttribute('src'), url);
     assert.equal(dialog.querySelector('h2').textContent, place.name);
     assert.equal(dialog.querySelector('figcaption').querySelector('[lang="fr"]').textContent, WorldData.sceneryLines[id][0][0]);

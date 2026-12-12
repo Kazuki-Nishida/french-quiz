@@ -218,13 +218,14 @@ body:has(:is(#scr-home,#scr-setup,#scr-map,#scr-journal,#scr-profile,#scr-stock,
 #scr-journal :is(.av-journal-cards,.av-memory-content){padding:0 23px 25px}
 #scr-journal :is(.av-journal-cards,.av-memory-grid){gap:20px}
 #scr-journal :is(.av-postcard,.av-character-card,.av-vehicle-card,.av-memory-card,.av-walking-card){background:#fff;border-color:#dbe5ed;box-shadow:0 4px 15px #325a7708;border-radius:15px}
-#scr-journal .av-postcard-art{background:#e5eff5;aspect-ratio:2.3}
+#scr-journal .av-postcard-art{background:#e5eff5;aspect-ratio:3}
 #scr-journal .av-postcard-art>span{background:#fffffff0;color:#56768c}
 #scr-journal .av-postcard.is-unfound{background:#fffcf4}
 #scr-journal .av-postcard.is-unfound .av-postcard-art::after{content:"";position:absolute;inset:5px;border:1px solid #fff9e0a6;pointer-events:none}
 #scr-journal .av-postcard.is-unfound .av-field-status{color:#5e412d;background:#fff3d9;border:1px solid #dec8a4}
 #scr-journal .av-postcard-copy>.av-field-location{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 .45em;margin:0;color:#526b79;font-size:12px;line-height:1.75}
 .av-field-location [lang="fr"]{font-family:Georgia,serif;font-style:italic}
+.av-field-location .av-my-stamp{padding:0 .55em;border:1px dashed #aa6b54;border-radius:.45em;background:#fff2e5;color:#83452f;font-weight:700}
 #scr-journal .av-field-caption{padding:.8rem 1rem .1rem;text-align:center;color:#344e62}
 #scr-journal .av-character-card.is-unmet{background:#f7f9fb}
 #scr-journal :is(.av-postcard-copy h3,.av-character-copy h3,.av-vehicle-copy h3,.av-memory-copy h3){color:#355c77}
@@ -749,3 +750,35 @@ html:has(#scr-quiz.on){scrollbar-gutter:stable}
   .av-home-hello>.av-mounted{width:149px;height:102px}
   .av-home-quote{gap:6px;padding-inline:8px}
 }
+
+/* A fold-out field note below the scene. The quiz and travel buttons stay in place. */
+.av-detour{color:#2c485c;background:#f8f6ec;border-block-end:1px solid #dad7c7}
+.av-detail-copy .av-detour{margin-top:15px;border:1px solid #d5d9cd;border-radius:12px}
+.av-detour summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px;box-sizing:border-box;font-size:13px;font-weight:750;line-height:1.75;cursor:pointer;list-style:none}
+.av-detour summary::-webkit-details-marker{display:none}
+.av-detour-compass{width:26px;height:26px;flex:none;color:#405c65}
+.av-detour-chevron{margin-inline-start:auto;width:24px;text-align:center;font:700 18px/1 Georgia,serif}
+.av-detour[open] .av-detour-chevron{transform:rotate(180deg)}
+.av-detour :is(summary,button):focus-visible{outline:2px solid #24618b;outline-offset:-3px}
+.av-detour-inside{padding:0 12px 10px}
+.av-detour-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.av-detour-choice{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:44px;padding:6px;border:1px solid #c5cfc6;border-radius:9px;color:#294a55;background:#fffdf6;font-size:13px;line-height:1.7;font-weight:700}
+.av-detour-choice>span[aria-hidden]{flex:none;font-size:18px}
+.av-detour-choice[aria-pressed=true]{border-color:#537a7c;background:#e6eeea;box-shadow:inset 0 0 0 1px #537a7c}
+.av-detour-note{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:10px;margin-top:8px;padding:11px 8px 0;border-top:1px dashed #c8caba}
+.av-detour-print{display:grid;place-items:center;width:34px;height:34px;border:1px solid #b6c5bd;border-radius:48% 52% 47% 53%;font-size:20px;line-height:1;background:#e6eee6}
+.av-detour-note-1 .av-detour-print{border-color:#d6bea6;background:#f7e7d4}
+.av-detour-note p{font-size:14px;line-height:1.95;margin:0 0 5px}
+.av-detour-note strong{color:#315d73;font:600 16px/1.5 Georgia,serif;overflow-wrap:anywhere}
+.av-detour-note small{display:inline-block;color:#465964;font-size:12px;line-height:1.7}
+.av-detour-links{display:flex;align-items:center;flex-wrap:wrap;gap:0 9px}
+.av-detour-links button{min-height:44px;padding:3px 8px;color:#345a6a;font-weight:700;font-size:12px;line-height:1.8;text-decoration:underline;text-underline-offset:3px}
+@media(hover:hover){
+  .av-detour :is(summary,.av-detour-choice):hover{background-color:#eaf0e7}
+}
+@media(prefers-reduced-motion:no-preference){
+  .av-mode-rich .av-detour-note-0 .av-detour-print{animation:av-detour-lift .55s ease-out}
+  .av-mode-rich .av-detour-note-1 .av-detour-print{animation:av-detour-imprint .46s ease-out}
+}
+@keyframes av-detour-lift{0%{transform:translateY(4px) rotate(-8deg)}50%{transform:translateY(-3px) rotate(5deg)}100%{transform:none}}
+@keyframes av-detour-imprint{0%{transform:scale(1.16) rotate(9deg)}62%{transform:scale(.94) rotate(-4deg)}100%{transform:none}}
