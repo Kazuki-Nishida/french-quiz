@@ -1,8 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300">
   <title>5つのアーチを持つイエナ橋と、穏やかなセーヌ川</title>
   <defs>
-    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#a7d1ef"/><stop offset="1" stop-color="#edf7ff"/></linearGradient>
-    <linearGradient id="water" x2="0" y2="1"><stop stop-color="#69b4df"/><stop offset="1" stop-color="#368ac2"/></linearGradient>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#a2cde5"/><stop offset=".76" stop-color="#fcf1d8"/><stop offset="1" stop-color="#f8e0b7"/></linearGradient>
+    <linearGradient id="water" x2=".18" y2="1"><stop stop-color="#a8d1d1"/><stop offset=".4" stop-color="#79b8c8"/><stop offset="1" stop-color="#407fa1"/></linearGradient>
+    <linearGradient id="pierReflection" x2="0" y2="1"><stop stop-color="#648d98" stop-opacity=".85"/><stop offset="1" stop-color="#456f88" stop-opacity="0"/></linearGradient>
+    <g id="cutwater"><path d="m-9-5 9-5 9 5v38l-9 5-9-5Z" fill="#c6ab89"/><path d="m0-10 9 5v38l-9 5Z" fill="#eed8b4"/><path d="m-10 31 10 5 10-5v7L0 43l-10-5Z" fill="#b5a28b"/></g>
+    <g id="pierWake"><path d="m-10 0 19 1-3 6 8 3-13 3 2 6-14 3 5-9-8-4 9-4Z" fill="url(#pierReflection)"/></g>
     <pattern id="paper" width="43" height="27" patternUnits="userSpaceOnUse"><path d="M5 6h5m19 16h5" stroke="#ffffff" stroke-width="1" opacity=".12"/></pattern>
     <g id="tree"><path d="M0 4v30" stroke="#856d59" stroke-width="4"/><path d="M-24 5c-12-15 0-34 12-33 8-13 30-9 34 6 19 10 13 31-5 31-10 4-29 5-41-4Z" fill="#648d71"/><path d="M-15-5c0-8 5-13 10-15" fill="none" stroke="#a7bf89" stroke-width="4" stroke-linecap="round"/></g>
     <g id="lamp"><path d="M0 0v-34m-5 1h10l-2-12h-6Z" fill="#ffe1a0" stroke="#3d5267" stroke-width="2"/><path d="m-6-46 6-5 6 5" fill="#3d5267"/></g>
@@ -13,20 +16,33 @@
   <g fill="#75889b"><path d="m73 108 9-9h27l10 9m0-17 11-11h35l10 11m51 20 9-9h30l10 9m443-13 8-9h19l8 9m23 17 12-10h48l12 10m31-10 9-9h25l9 9"/></g>
   <path d="M90 114v11m13-11v11m28-27v15m16-15v15m16-15v15m77-5v12m17-12v12m467-22v14m21-14v14m44 2v11m18-11v11m86-14v14" stroke="#647d94" stroke-width="4"/>
   <path d="M125 118h43m613 10h56" stroke="#fdf2df" stroke-width="2"/>
+  <g fill="#e1c4a8"><path d="M136 83v-9h3v9m15-3v-8h4v8m641 27v-10h4v9m17-2v-8h3v8"/></g>
+  <g fill="#f3e5d1" stroke="#71818a" stroke-width="1.5"><path d="m82 105 3-5 3 5v3h-6Zm15 0 3-5 3 5v3h-6ZM135 88l4-6 4 6v3h-8Zm17 0 4-6 4 6v3h-8Z"/></g>
   <path d="M0 183c161-19 269-5 481-6s309-18 479 5v118H0Z" fill="url(#water)"/>
   <path d="M0 148c111-18 212-12 318 2h349c116-17 195-17 293-7v32c-167-6-259 6-401 8-215 2-378-8-559-1Z" fill="#9fb3b0"/>
   <path d="M0 170c107-5 158-2 209 6m514 1c94-11 173-7 237-5" stroke="#e6ceb0" stroke-width="12" fill="none"/>
+  <path d="m0 176 163-4v7L0 188Zm858-9 102 2v8l-102-5Z" fill="#c1ae95"/>
+  <g fill="none" stroke="#f8e1ae" stroke-linecap="round"><path d="M13 203q66-6 128-4m-99 11 67-3m-88 12 53-2m785-26 78 1m-56 4 44 1" stroke-width="3"/><path d="M180 248q136 17 264 4m192-32q81-8 165-4m-12 40 77 2" stroke-width="2" opacity=".8"/></g>
   <use href="#tree" x="61" y="134"/><use href="#tree" x="134" y="137"/><use href="#tree" x="294" y="124"/><use href="#tree" x="752" y="121"/><use href="#tree" x="828" y="133"/><use href="#tree" x="912" y="138"/>
   <!-- A single stone silhouette with five open, shallow bridge arches. -->
-  <path fill="#efdab7" fill-rule="evenodd" d="M162 153h696v77h-29v-4H193v4h-31ZM205 220v-15q0-31 52-31t52 31v15Zm124 0v-15q0-31 52-31t52 31v15Zm124 0v-15q0-31 52-31t52 31v15Zm124 0v-15q0-31 52-31t52 31v15Zm124 0v-15q0-31 52-31t52 31v15Z"/>
+  <path fill="#efdab7" d="M162 153h696v77h-53v-25c0-41-104-41-104 0v21h-20v-21c0-41-104-41-104 0v21h-20v-21c0-41-104-41-104 0v21h-20v-21c0-41-104-41-104 0v21h-20v-21c0-41-104-41-104 0v25h-43Z"/>
   <path d="M205 219v-14q0-31 52-31t52 31v14m20 0v-14q0-31 52-31t52 31v14m20 0v-14q0-31 52-31t52 31v14m20 0v-14q0-31 52-31t52 31v14m20 0v-14q0-31 52-31t52 31v14" fill="none" stroke="#b89d79" stroke-width="4"/>
   <path d="M160 147h700v10H160Z" fill="#fff1d9"/><path d="M162 158h696M171 167h678" stroke="#c3a580" stroke-width="2"/>
   <path d="M171 135h678v10H171Z" fill="#dec5a0"/><path d="M171 134h678" stroke="#fff5e4" stroke-width="4"/>
-  <path d="M177 221h24v12h-24m132-12h24v12h-24m100-12h24v12h-24m100-12h24v12h-24m100-12h24v12h-24m100-12h24v12h-24" fill="#d4b991"/>
+  <g><use href="#cutwater" x="319" y="188"/><use href="#cutwater" x="443" y="188"/><use href="#cutwater" x="567" y="188"/><use href="#cutwater" x="691" y="188"/></g>
+  <g><use href="#pierWake" x="319" y="231"/><use href="#pierWake" x="443" y="231"/><use href="#pierWake" x="567" y="231"/><use href="#pierWake" x="691" y="231"/></g>
   <path d="m215 171 5 6m31-12v9m36-3-4 6m56-6 5 6m31-12v9m36-3-4 6m56-6 5 6m31-12v9m36-3-4 6m56-6 5 6m31-12v9m36-3-4 6m56-6 5 6m31-12v9m36-3-4 6" stroke="#b89b78" stroke-width="2"/>
   <use href="#lamp" x="220" y="134"/><use href="#lamp" x="368" y="134"/><use href="#lamp" x="516" y="134"/><use href="#lamp" x="664" y="134"/><use href="#lamp" x="812" y="134"/>
   <path d="M80 228h74m219 6h80m112-8h39m109 12h59m108-7h90M44 273h83m88-15h120m56 27h113m51-28h120m30 23h80m63-21h65" fill="none" stroke="#bde6fa" stroke-width="3" stroke-linecap="round" opacity=".8"/>
-  <g transform="translate(474 252)"><path d="M0 0h106l-16 15H18Z" fill="#b96c52"/><path d="M21-19h57V0H14Z" fill="#fff0d6"/><path d="M29-14h10v10H29m18-10h10v10H47m18-10h9v10h-9" fill="#3c6584"/><path d="M16-21h65" stroke="#42596b" stroke-width="3"/><path d="M0 0h106" stroke="#f6eac6" stroke-width="3"/><path d="M-10 20h119" stroke="#a5d7f0" stroke-width="2" stroke-linecap="round"/></g>
+  <g transform="translate(453 255)">
+    <path d="M-96 15q45-8 93-4m-71 12q81-9 130-4m21-1 67-8" fill="none" stroke="#cae1d9" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M1 0h147q-9 14-26 16H17Z" fill="#3b6877"/><path d="m5 5 135-1-5 5-123 3Z" fill="#c77757"/>
+    <path d="M8-3h126l10-4 5 6-141 4Z" fill="#fff0d1"/>
+    <path d="m25-3 7-14h53l13 13Zm73 0 1-20h15l14 19Z" fill="#fff1d7" stroke="#5b7c85" stroke-width="1.5"/>
+    <path d="m30-5 4-9h9l-2 9Zm15 0 2-9h10v9Zm16 0v-9h10l2 9Zm16 0-2-9h9l9 9Zm25-2 1-12h9l12 12Z" fill="#78a8b7"/>
+    <path d="M33-18h51m14-6h17M5-5v-6h17v6" fill="none" stroke="#765c54" stroke-width="2"/>
+    <path d="M9 17q43-2 84 1l34-2-10 5H30Z" fill="#497f91" opacity=".55"/>
+  </g>
   <path d="M0 284c50-31 96-20 135 16H0m841 0c27-21 80-26 119-8v8" fill="#668a71"/>
   <path d="M178 137v9m24-9v9m24-9v9m24-9v9m24-9v9m24-9v9m24-9v9m24-9v9m24-9v9m24-9v9m24-9v9m24-9v9m24-9v9m24-9v9m24-9v9m24-9v9m24-9v9m24-9v9m24-9v9m24-9v9m24-9v9m24-9v9m24-9v9m24-9v9m24-9v9m24-9v9m24-9v9m24-9v9" stroke="#a99579" stroke-width="2"/>
   <path d="M177 161h665m-635 27 8-10m91 10-8-10m34 10 8-10m91 10-8-10m34 10 8-10m91 10-8-10m34 10 8-10m91 10-8-10m34 10 8-10m91 10-8-10" fill="none" stroke="#fff0d8" stroke-width="1.5"/>

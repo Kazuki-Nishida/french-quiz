@@ -73,7 +73,7 @@
   const nodes = freeze([
     {
       id: "trocadero", name: "トロカデロ", reading: "トロカデロ", french: "Trocadéro", regionId: "paris",
-      lat: 48.86297, lon: 2.287, x: 13.64, y: 53.22, scene: "city", illustration: "img/adventure/trocadero.svg",
+      lat: 48.86297, lon: 2.287, x: 13.64, y: 53.22, scene: "city", illustration: "img/adventure/trocadero.svg", postcard: "img/adventure/postcard-trocadero.webp",
       description: "エッフェル塔を見渡せる庭園のある、パリの出発地点。",
       descriptionReading: "エッフェルとうをみわたせるていえんのある、パリのしゅっぱつちてん。", source: sources.trocadero,
       recommendations: [
@@ -84,7 +84,7 @@
     },
     {
       id: "seine", name: "セーヌ川（イエナ橋）", reading: "セーヌがわ（イエナばし）", french: "La Seine, près du pont d’Iéna", regionId: "paris",
-      lat: 48.8609, lon: 2.2934, x: 20.91, y: 59.69, scene: "riverside", illustration: "img/adventure/seine.svg",
+      lat: 48.8609, lon: 2.2934, x: 20.91, y: 59.69, scene: "riverside", illustration: "img/adventure/seine.svg", postcard: "img/adventure/postcard-seine.webp",
       description: "トロカデロとエッフェル塔をつなぐイエナ橋の近くで、セーヌ川を眺める場所。",
       descriptionReading: "トロカデロとエッフェルとうをつなぐイエナばしのちかくで、セーヌがわをながめるばしょ。", source: sources.seine,
       recommendations: [
@@ -196,7 +196,7 @@
     },
     {
       id: "caen", name: "カーン城", reading: "カーンじょう", french: "Le château de Caen", regionId: "normandy",
-      lat: 49.186497, lon: -0.362672, x: 50, y: 50, scene: "city", illustration: "img/adventure/caen.svg",
+      lat: 49.186497, lon: -0.362672, x: 50, y: 50, scene: "city", illustration: "img/adventure/caen.svg", postcard: "img/adventure/postcard-caen.webp",
       description: "ノルマンディー公ギヨームが1060年ごろに築いた城。今も長い城壁が町を見下ろしています。",
       descriptionReading: "ノルマンディーこうギヨームが1060ねんごろにきずいたしろ。いまもながいじょうへきがまちをみおろしています。", source: sources.caen, coordinateSource: sources.caenCoordinates,
       recommendations: [
@@ -207,7 +207,7 @@
     },
     {
       id: "strasbourg", name: "ストラスブールの水辺", reading: "ストラスブールのみずべ", french: "La Petite France à Strasbourg", regionId: "alsace",
-      lat: 48.581349, lon: 7.740855, x: 50, y: 50, scene: "riverside", illustration: "img/adventure/strasbourg.svg",
+      lat: 48.581349, lon: 7.740855, x: 50, y: 50, scene: "riverside", illustration: "img/adventure/strasbourg.svg", postcard: "img/adventure/postcard-strasbourg.webp",
       description: "プティット・フランス地区では、イル川がいくつもの流れに分かれます。水辺に並ぶ家には、壁に木の柱や梁が見えます。",
       descriptionReading: "プティット・フランスちくでは、イルがわがいくつものながれにわかれます。みずべにならぶいえには、かべにきのはしらやはりがみえます。", source: sources.strasbourg, coordinateSource: sources.strasbourgCoordinates,
       recommendations: [
@@ -240,10 +240,14 @@
   // Prototype thresholds use cumulative learning units, not level, speed, or currency.
   // Artwork is 320 × 220 with no rider. rider is a percentage anchor for the companion's bottom center.
   const vehicles = freeze([
-    { id: "bicycle", name: "自転車", reading: "じてんしゃ", requiredUnits: 3, asset: "img/adventure/vehicle-bicycle.svg", rider: { x: 78, y: 58 } },
-    { id: "car", name: "車", reading: "くるま", requiredUnits: 24, asset: "img/adventure/vehicle-car.svg", rider: { x: 58, y: 56 } },
-    { id: "balloon", name: "気球", reading: "ききゅう", requiredUnits: 72, asset: "img/adventure/vehicle-balloon.svg", rider: { x: 50, y: 87 } },
-    { id: "dragon", name: "ドラゴン", reading: "ドラゴン", requiredUnits: 120, asset: "img/adventure/vehicle-dragon.svg", fictional: true, rider: { x: 50, y: 61 } }
+    { id: "bicycle", name: "自転車", reading: "じてんしゃ", requiredUnits: 3, asset: "img/adventure/vehicle-bicycle.svg", rider: { x: 78, y: 58 },
+      description: "ルモは前のカゴにちょこん。風をきって、すいすい！" },
+    { id: "car", name: "車", reading: "くるま", requiredUnits: 24, asset: "img/adventure/vehicle-car.svg", rider: { x: 58, y: 56 },
+      description: "青い車が走りだす。ルモは丸い窓から街をのぞくよ。" },
+    { id: "balloon", name: "気球", reading: "ききゅう", requiredUnits: 72, asset: "img/adventure/vehicle-balloon.svg", rider: { x: 50, y: 87 },
+      description: "カゴがふわりと浮かぶ。ルモと空から街を眺めよう。" },
+    { id: "dragon", name: "ドラゴン", reading: "ドラゴン", requiredUnits: 120, asset: "img/adventure/vehicle-dragon.svg", fictional: true, rider: { x: 50, y: 61 },
+      description: "ドラゴンの背中に乗って、ルモといっしょに空へ！" }
   ]);
 
   // An imaginary closing adventure, separate from every real place and geographic coordinate.
@@ -361,6 +365,23 @@
 
   function getNode(id) { return nodes.find(function (node) { return node.id === id; }) || null; }
   function getCharacter(id) { return characters.find(function (character) { return character.id === id; }) || null; }
+  // Lumo's observations are tied to the view on the postcard, including route previews.
+  const sceneryLines = freeze({
+    trocadero: [["Tu vois la tour Eiffel ?", "エッフェル塔が見える？", "エッフェルとうがみえる？"], ["Quelle vue !", "いい眺めだね！", "いいながめだね！"]],
+    seine: [["On traverse le pont ?", "橋を渡ってみる？", "はしをわたってみる？"], ["Regarde la Seine !", "セーヌ川を見て！", "セーヌがわをみて！"]],
+    eiffel: [["Qu’elle est haute !", "高い塔だね！", "たかいとうだね！"], ["On lève la tête ?", "見上げてみる？", "みあげてみる？"]],
+    "champ-de-mars": [["On s’assoit dans l’herbe ?", "芝生に座ってみる？", "しばふにすわってみる？"], ["J’aime ce parc.", "この公園が好き。", "このこうえんがすき。"]],
+    "mont-saint-michel": [["Regarde, tout en haut !", "ほら、てっぺんを見て！", "ほら、てっぺんをみて！"], ["On monte au village ?", "村まで登ってみる？", "むらまでのぼってみる？"]],
+    chambord: [["Combien de cheminées vois-tu ?", "煙突がいくつ見える？", "えんとつがいくつみえる？"], ["Quel grand château !", "大きなお城だね！", "おおきなおしろだね！"]],
+    marseille: [["Tu vois les bateaux ?", "船が見える？", "ふねがみえる？"], ["On longe le port ?", "港に沿って歩こうか？", "みなとにそってあるこうか？"]],
+    versailles: [["On se promène dans le jardin ?", "庭を散歩しようか？", "にわをさんぽしようか？"], ["Regarde toutes ces fenêtres !", "たくさんの窓を見て！", "たくさんのまどをみて！"]],
+    "arc-de-triomphe": [["Regarde sous l’arc !", "アーチの下を見て！", "アーチのしたをみて！"], ["Quelle grande porte !", "大きな門だね！", "おおきなもんだね！"]],
+    louvre: [["Tu vois la pyramide ?", "ピラミッドが見える？", "ピラミッドがみえる？"], ["On entre au musée ?", "美術館に入ってみる？", "びじゅつかんにはいってみる？"]],
+    "notre-dame": [["Regarde les deux tours !", "二つの塔を見て！", "ふたつのとうをみて！"], ["Tu vois la fenêtre ronde ?", "丸い窓が見える？", "まるいまどがみえる？"]],
+    caen: [["On passe la porte ?", "門をくぐってみる？", "もんをくぐってみる？"], ["Regarde les remparts !", "お城の壁を見て！", "おしろのかべをみて！"]],
+    strasbourg: [["Les maisons se reflètent dans l’eau.", "水に家が映っているよ。", "みずにいえがうつっているよ。"], ["On suit la rivière ?", "川に沿って行こうか？", "かわにそっていこうか？"]],
+    "sky-castle": [["Où est le trésor ?", "宝物はどこかな？", "たからものはどこかな？"], ["On cherche ensemble ?", "一緒に探そうか？", "いっしょにさがそうか？"]]
+  });
   function getVehicle(id) { return vehicles.find(function (vehicle) { return vehicle.id === id; }) || null; }
   function getMemory(id) { return memories.find(function (card) { return card.id === id; }) || null; }
   function recommendationsFor(id) {
@@ -376,6 +397,6 @@
   }
 
   return freeze({ nodes: nodes, regions: regions, characters: characters, vehicles: vehicles, finale: finale, mapBounds: mapBounds,
-    memoryThemes: memoryThemes, memories: memories, phrasebook: phrasebook,
+    memoryThemes: memoryThemes, memories: memories, phrasebook: phrasebook, sceneryLines: sceneryLines,
     getNode: getNode, getCharacter: getCharacter, getVehicle: getVehicle, getMemory: getMemory, recommendationsFor: recommendationsFor, getRecommendation: getRecommendation });
 });

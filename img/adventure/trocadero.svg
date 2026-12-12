@@ -1,14 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300">
   <title>シャイヨ宮の左右の翼と、トロカデロの庭園・噴水</title>
   <defs>
-    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#b5d7f1"/><stop offset="1" stop-color="#f4f8fc"/></linearGradient>
-    <linearGradient id="pool" x2="0" y2="1"><stop stop-color="#6ab7df"/><stop offset="1" stop-color="#398ec2"/></linearGradient>
+    <linearGradient id="sky" x2=".22" y2="1"><stop stop-color="#95c7df"/><stop offset=".58" stop-color="#e1eced"/><stop offset="1" stop-color="#fff0d4"/></linearGradient>
+    <linearGradient id="pool" x2=".23" y2="1"><stop stop-color="#a1d9e3"/><stop offset=".55" stop-color="#69b7ce"/><stop offset="1" stop-color="#398eaf"/></linearGradient>
+    <radialGradient id="fountainMist"><stop stop-color="#fff" stop-opacity=".73"/><stop offset="1" stop-color="#f5fdff" stop-opacity="0"/></radialGradient>
+    <g id="parterre"><path d="M0 0 42 3 12 23-38 19Z" fill="#6c8b70"/><path d="m3 4 25 1-19 13-29-2Z" fill="#d69679"/><path d="m6 5 10 1-16 9-9-1Z" fill="#f3c8a4"/></g>
+    <g id="baluster"><path d="M0 0h8v3H6l-1 6 2 4H1l2-4-1-6H0Z" fill="#e1ca9f"/></g>
+    <g id="promenadeFigure" fill="currentColor"><circle cy="-10" r="2"/><path d="m-2-7 4 0 2 7h-3l1 5H0l-2-6-1 6h-2Z"/></g>
     <pattern id="paper" width="38" height="31" patternUnits="userSpaceOnUse"><path d="M3 8h4m17 16h6" stroke="#ffffff" stroke-width="1" opacity=".12"/></pattern>
     <g id="column"><path d="M0 0h8v38H0Z" fill="#fff2d9"/><path d="M8 0h3v38H8Z" fill="#b49a79"/></g>
     <g id="tree"><path d="M0 2v39" stroke="#7d685c" stroke-width="5"/><path d="M-23 8c-15-15-3-40 10-38 8-19 30-13 33 1 20 10 13 36-4 36-9 8-29 9-39 1Z" fill="#4f826b"/><path d="M-15-3c0-11 5-16 12-20" fill="none" stroke="#9bbc83" stroke-width="5" stroke-linecap="round"/></g>
   </defs>
   <path fill="url(#sky)" d="M0 0h960v300H0Z"/>
-  <circle cx="773" cy="59" r="25" fill="#f8efc5"/>
+  <circle cx="773" cy="59" r="42" fill="#fff3cd" opacity=".22"/><circle cx="773" cy="59" r="25" fill="#fff3cc"/>
   <path d="M61 67c8-13 21-10 27-2 8-18 35-17 44-3 20-7 37 2 38 13H61m372-41c8-13 25-11 29 1 10-12 30-7 31 6h-66" fill="#fffdf8" opacity=".6"/>
   <path d="M0 182c100-35 215-15 309 0s328-19 456-9 146 0 195-10v137H0Z" fill="#d6e0e7"/>
   <path d="M100 154h22v-28h23v-13h48v54h48v-33h48v47H98m534-34h32v-20h59v28h31v-41h47v30h54v-15h48v46H635" fill="#e0d9ce"/>
@@ -26,14 +30,35 @@
   <path d="M374 120h96v7h-96m209-7h96v7h-96" fill="#b99f7d"/>
   <path d="M382 137h75v38h-75m209-38h75v38h-75" fill="#697b89"/>
   <g><use href="#column" x="386" y="137"/><use href="#column" x="405" y="137"/><use href="#column" x="424" y="137"/><use href="#column" x="443" y="137"/><use href="#column" x="595" y="137"/><use href="#column" x="614" y="137"/><use href="#column" x="633" y="137"/><use href="#column" x="652" y="137"/></g>
+  <!-- The square, pale-stone pavilions turn a narrow shadowed side toward the esplanade. -->
+  <path d="m473 108 11 8v72l-11 7Zm107 0-10 8v72l10 7Z" fill="#c5b194"/>
+  <path d="M376 130h91m119 0h90m-303 48h96m115 0h95" stroke="#fcf1da" stroke-width="3"/>
+  <path d="M377 120h90m118 0h89m-289-10h68m141 0h68" stroke="#cfb997" stroke-width="1.5"/>
   <path d="M372 183h102v12H372m209-12h102v12H581" fill="#d1bb95"/>
+  <path d="M475 183h103v5H475Z" fill="#e5cdaa"/><path d="M475 183h103" stroke="#fff0d5" stroke-width="2"/>
+  <g><use href="#baluster" transform="translate(481 175) scale(.65)"/><use href="#baluster" transform="translate(494 175) scale(.65)"/><use href="#baluster" transform="translate(507 175) scale(.65)"/><use href="#baluster" transform="translate(520 175) scale(.65)"/><use href="#baluster" transform="translate(533 175) scale(.65)"/><use href="#baluster" transform="translate(546 175) scale(.65)"/><use href="#baluster" transform="translate(559 175) scale(.65)"/></g>
+  <path d="M478 174h96" stroke="#f4e3bf" stroke-width="3"/>
+  <use href="#promenadeFigure" transform="translate(501 176) scale(.7)" color="#667a83"/><use href="#promenadeFigure" transform="translate(507 176) scale(.55)" color="#ba7d62"/>
   <path d="M415 198h224l68 43H348Z" fill="#f0e5d3"/><path d="M431 204h192m-204 7h218m-231 8h245m-259 8h275" stroke="#c4b7a5" stroke-width="2"/>
   <path d="m350 224 51 6-94 70H104m594-76-42 6 82 70h174" fill="#76966d"/>
   <path d="m354 243 36 1-62 56H277m420-57-36 1 62 56h55" fill="#e9dfc7"/>
+  <path d="m65 236 263-24 30 4-263 30Zm659-21 169 14 29 9-181-18Z" fill="#e8dcc5"/>
+  <g><use href="#parterre" transform="translate(301 244)"/><use href="#parterre" transform="translate(247 276) scale(1.35)"/><use href="#parterre" transform="translate(745 244) scale(-1 1)"/><use href="#parterre" transform="translate(797 276) scale(-1.35 1.35)"/></g>
+  <path d="m392 201 37 2-52 28-43-4Zm269 2 28-2 57 26-40 4Z" fill="#c4b393"/>
+  <path d="m392 201 37 2-3 3-39-2Zm269 2 28-2 6 3-31 2Z" fill="#fff2d6"/>
   <path d="m453 225 148 0 62 75H390Z" fill="#fff0d6" stroke="#c4ab87" stroke-width="3"/>
   <path d="m465 233 124 0 49 67H416Z" fill="url(#pool)"/>
-  <path d="M471 253h114m-126 16h139m-150 16h164" stroke="#d5f0ff" stroke-width="2" stroke-linecap="round"/>
-  <g fill="none" stroke="#f7fcff" stroke-width="3" stroke-linecap="round"><path d="M472 246q19-66 42 12m-32 10q15-47 33 10m65-30q-18-70-41 10m30 10q-15-47-32 10M525 253v-39"/></g>
+  <path d="M471 253h28m8 0h50m16 0h12m-126 16h30m23 0h85m-150 16h29m34 0h96" stroke="#c6e7ea" stroke-width="2" stroke-linecap="round"/>
+  <g fill="#4a9eb2" opacity=".65"><ellipse cx="506" cy="262" rx="14" ry="3"/><ellipse cx="547" cy="261" rx="15" ry="2.5"/><ellipse cx="525" cy="283" rx="24" ry="4"/></g>
+  <ellipse cx="526" cy="227" rx="62" ry="31" fill="url(#fountainMist)"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M467 249q14-60 39 5m-29 12q14-49 37 8m71-25q-14-60-39 5m30 12q-14-49-37 8" stroke="#e1f4f7" stroke-width="4"/>
+    <path d="M470 250q14-54 32 0m-23 20q13-41 30 0m73-19q-14-54-32 0m23 19q-13-41-30 0" stroke="white" stroke-width="1.8"/>
+    <path d="M520 252q-2-27-7-39m12 39q0-34 2-55m4 55q4-33 10-40" stroke="#eaf9fa" stroke-width="3"/>
+    <path d="M447 290q16-49 34-1m125 0q-17-48-33 0" stroke="#eaf8f8" stroke-width="2.5"/>
+    <path d="M513 252q11 5 25-1m-53 24 11 2m64-2 10-2m-100 20q9 3 17 0m82 1q8 3 15-1" stroke="#fff" stroke-width="2"/>
+  </g>
+  <g fill="#f6feff"><circle cx="524" cy="201" r="1.8"/><circle cx="530" cy="194" r="1.2"/><circle cx="512" cy="209" r="1.3"/><circle cx="539" cy="208" r="1.6"/><circle cx="491" cy="221" r="1.4"/><circle cx="562" cy="219" r="1.5"/></g>
   <g fill="#b2dfef"><ellipse cx="472" cy="247" rx="9" ry="3"/><ellipse cx="580" cy="247" rx="9" ry="3"/><ellipse cx="482" cy="269" rx="9" ry="3"/><ellipse cx="569" cy="269" rx="9" ry="3"/></g>
   <use href="#tree" x="80" y="198"/><use href="#tree" x="195" y="206"/><use href="#tree" x="828" y="200"/><use href="#tree" x="909" y="218"/>
   <path d="M0 278c87-13 178-13 244 22H0m817 0c47-26 95-28 143-13v13" fill="#84a478"/>

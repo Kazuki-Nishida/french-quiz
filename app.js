@@ -1,5 +1,5 @@
 "use strict";
-const APP_VER = "v64 · Carnet de voyage";
+const APP_VER = "v65 · En route avec Lumo";
 /* ================= データほぞん ================= */
 const LS_KEY = "frquiz-v1";
 // The v63 entries form a fixed prefix within each expanded level. Keep this
@@ -96,6 +96,12 @@ function clearTransientEffects(){
 function richEffects(){
   return !!prof() && Adventure.status(prof()).ok && prof().adventure?.effectsMode !== 'calm' &&
     !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+function guideGesture(image, pose, gesture){
+  AdventureView.reactLumo(image, pose, gesture, richEffects());
+}
+function readyGesture(pose, gesture){
+  guideGesture(document.getElementById('btnstart').querySelector('img'), pose, gesture);
 }
 let correctCelebrationTimer = null;
 function clearCorrectCelebration(){
@@ -360,6 +366,9 @@ function go(id){
   UIJa.apply(document.getElementById(id));
   UIJa.apply(document.getElementById('topbar'));
   window.scrollTo(0,0);
+  if(id === 'scr-setup') readyGesture('run', 'hop');
+  if(id === 'scr-stock') guideGesture(document.getElementById('stock-lumo'), p?.stock.length ? 'review' : 'arrival', 'wave');
+  if(id === 'scr-stats') guideGesture(document.getElementById('stats-lumo'), 'look-up', 'look');
 }
 document.getElementById("btnback").addEventListener("click", () => {
   if(current === "scr-quiz" && !confirm("クイズを やめて ホームに もどる?")) return;
@@ -543,6 +552,7 @@ function renderHome(){
     onFinaleDetails:showFinaleDetails,
     onJournal:tab=>showJournal(tab),
     onMap:id=>showMap(id),
+    onSpeak:speak,
     onChoose:edgeId=>chooseTravelPath(edgeId, renderHome)
   });
   document.getElementById('home-journey-status').innerHTML = a ? journeyText(p) : '旅の記録はそのまま保管中です。教材は引き続き使えます。';
@@ -669,6 +679,7 @@ document.querySelectorAll("#dirchoices .choice").forEach(b => {
   b.addEventListener("click", () => {
     document.querySelectorAll("#dirchoices .choice").forEach(x => x.classList.remove("sel"));
     b.classList.add("sel"); setup.dir = b.dataset.dir;
+    readyGesture('look-left', 'look');
   });
 });
 document.querySelectorAll("#lvchoices .choice").forEach(b => {
@@ -678,6 +689,7 @@ document.querySelectorAll("#lvchoices .choice").forEach(b => {
     setup.unitId = null;
     setup.recommendationId = null;
     renderSetup();
+    readyGesture('correct', 'hop');
   });
 });
 document.getElementById("btnstart").addEventListener("click", () => startQuiz(false));
@@ -1516,6 +1528,7 @@ function selectUnit(unit){
   setup.lv = unit.lv; setup.unitId = unit.id; setup.recommendationId=null;
   if(ProfileStore.guideAvailable(p)){ p.studyGuide.lastGrammarUnitId = unit.id; save(); }
   renderSetup();
+  readyGesture('correct', 'hop');
 }
 
 function appendSpokenExample(container, example){
@@ -1548,12 +1561,16 @@ phrasebookSelect.innerHTML = '<option value="">テーマをえらぶ</option>' +
 
 phrasebookSelect.addEventListener('change', () => {
   const unit = StudyGuide.getUnit(phrasebookSelect.value);
-  if(unit){ selectUnit(unit); return; }
-  const topic = WorldData.getRecommendation(phrasebookSelect.value);
-  if(topic) setup.lv = topic.lv;
-  setup.recommendationId = topic?.id || null;
-  setup.unitId = null;
-  renderSetup();
+  if(unit){
+    selectUnit(unit);
+  }else{
+    const topic = WorldData.getRecommendation(phrasebookSelect.value);
+    if(topic) setup.lv = topic.lv;
+    setup.recommendationId = topic?.id || null;
+    setup.unitId = null;
+    renderSetup();
+  }
+  guideGesture(document.getElementById('phrasebook-lumo'), 'look-left', 'look');
 });
 
 function renderPhrasebook(){

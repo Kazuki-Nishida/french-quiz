@@ -4,6 +4,14 @@
     <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#bddbf2"/><stop offset="1" stop-color="#f5f9fb"/></linearGradient>
     <pattern id="paper" width="39" height="31" patternUnits="userSpaceOnUse"><path d="M4 9h5m18 16h6" stroke="#ffffff" stroke-width="1" opacity=".12"/></pattern>
     <g id="tree"><path d="M0 0v53" stroke="#7d6553" stroke-width="6"/><path d="M-27 4c-16-19-2-45 14-45 6-23 36-22 43-2 24 14 16 47-8 49-16 13-36 6-49-2Z" fill="#4c7f64"/><path d="M-17-8c0-15 8-21 17-27" fill="none" stroke="#98b57a" stroke-width="6" stroke-linecap="round"/></g>
+    <g id="chestnut">
+      <path d="M-2 46V14l-12-19 4-2L2 8l15-21 4 2L5 14v32Z" fill="#836a58"/>
+      <path d="M-37-4q-3-16 11-22-3-19 16-22 11-15 25-2 18-3 23 14 17 10 10 23 3 19-16 21-14 12-29 3-19 4-24-9-13 1-16-6Z" fill="#628b68"/>
+      <path d="M-34-12q3-13 16-14-2-18 17-19 14-15 27 1-14-5-20 6-17-4-20 10-13 1-20 16Z" fill="#9eb67a"/>
+      <path d="m-20-15 2-8 3 8Zm12-14 2-8 3 8Zm9 11 2-9 4 9Zm14-15 2-7 3 7Zm8 18 2-8 3 8Z" fill="#f3e7be"/>
+    </g>
+    <g id="gardenBed"><path d="M0 0q28-10 48-6l-24 13Z" fill="#819069"/><path d="M8 0q16-6 28-5L22 3Z" fill="#d58c70"/><path d="m18-1 8-2-3 3Z" fill="#f9d59d"/></g>
+    <g id="parkWalker"><circle cy="-12" r="2" fill="#75635b"/><path d="m-1-10 3 0 2 7h-5Z" fill="#b67966"/><path d="m0-3-2 5m4-5 2 5" fill="none" stroke="#5d6871" stroke-width="1.5" stroke-linecap="round"/></g>
   </defs>
   <path fill="url(#sky)" d="M0 0h960v300H0Z"/>
   <path d="M110 61c9-17 27-21 38-8 8-19 34-13 39 2 18-7 32 3 33 15H110m543-25c9-16 31-17 39-2 17-9 36-1 36 11h-78" fill="#fffdf8" opacity=".65"/>
@@ -19,15 +27,18 @@
   <path d="m555 85 11 13-18 9m1 13 20 22m-22 0 20-22" fill="none" stroke="#dfc6a6" stroke-width="1.5"/>
   <path d="M489 171h142l204 129H230Z" fill="#f1e3c9"/>
   <path d="M511 179h99l116 121H385Z" fill="#7c9d64"/>
-  <path d="M502 190h118m-127 13h139m-153 19h171m-194 25h218m-247 31h278" stroke="#a6bd7e" stroke-width="7"/>
+  <path d="m505 185 111 0 5 5H500Zm-14 14h138l7 8H483Zm-20 20h177l11 11H459Zm-29 30h235l14 15H427Zm-36 37h306l14 14H385Z" fill="#97b176"/>
   <path d="m487 174-98 61-141 65m383-126 99 61 124 65" fill="none" stroke="#fff4da" stroke-width="7"/>
   <path d="M0 224c160-14 277-5 374 16m342 0c118-19 188-23 244-18" stroke="#e8d9bf" stroke-width="10" fill="none"/>
   <path d="M0 251c92-8 238-10 326 6m431-5c76-7 139-7 203-3" stroke="#79945f" stroke-width="3" fill="none"/>
+  <g fill="#697e64" opacity=".27"><path d="m467 180 9 2-23 7-14-2Zm-42 20 9 2-41 13-21-3Zm-66 25 14 2-59 19-26-4Zm-89 29 18 3-75 24-37-5Zm-128 36 17 4-29 6H68Zm606-66 12 1-47 15-24-1Zm82 32 19 1-68 20-30-2Z"/></g>
+  <g><use href="#gardenBed" x="226" y="264"/><use href="#gardenBed" transform="translate(128 286) scale(1.48)"/><use href="#gardenBed" transform="translate(885 265) scale(-1 1)"/></g>
   <use href="#tree" transform="translate(470 161) scale(.38)"/><use href="#tree" transform="translate(648 161) scale(.38)"/>
   <use href="#tree" transform="translate(429 174) scale(.52)"/><use href="#tree" transform="translate(689 174) scale(.52)"/>
   <use href="#tree" transform="translate(365 190) scale(.71)"/><use href="#tree" transform="translate(753 190) scale(.71)"/>
-  <use href="#tree" transform="translate(275 208) scale(.93)"/><use href="#tree" transform="translate(839 208) scale(.93)"/>
-  <use href="#tree" transform="translate(148 229) scale(1.3)"/><use href="#tree" transform="translate(957 229) scale(1.3)"/>
+  <use href="#chestnut" transform="translate(275 210) scale(1.05)"/><use href="#chestnut" transform="translate(839 210) scale(-1.05 1.05)"/>
+  <use href="#chestnut" transform="translate(148 229) scale(1.45)"/><use href="#chestnut" transform="translate(957 229) scale(-1.45 1.45)"/>
+  <use href="#parkWalker" transform="translate(437 212) scale(.8)"/><use href="#parkWalker" transform="translate(430 212) scale(.55)"/>
   <g transform="translate(291 260)"><path d="M0 0h53m-53 7h53" stroke="#ad7c54" stroke-width="5" stroke-linecap="round"/><path d="M5-6v24m42-24v24" stroke="#4a5d61" stroke-width="3"/></g>
   <g transform="translate(766 260)"><path d="M0 0h42m-42 7h42" stroke="#ad7c54" stroke-width="5" stroke-linecap="round"/><path d="M5-6v24m31-24v24" stroke="#4a5d61" stroke-width="3"/></g>
   <path d="M0 277c51-14 92-2 126 23H0m845 0c40-17 77-22 115-15v15" fill="#6d9368"/>

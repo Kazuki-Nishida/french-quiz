@@ -607,3 +607,25 @@ body:has(:is(#scr-quiz,#scr-result).on){
   #scr-quiz #opts .option-wrap>.opt{height:100%}
   #scr-quiz #opts .ospeak{width:44px}
 }
+/* The guide stands inside the postcard; the caption has its own strip so it
+   never covers the architecture or the rider. */
+.av-home-hello{position:absolute;z-index:4;right:12px;bottom:2px;display:grid;justify-items:center;align-content:end;gap:3px;padding:2px 3px;border:0;border-radius:12px;background:transparent;color:#253f56}
+.av-home-hello>.av-companion{width:74px;height:85px}
+.av-home-hello>.av-mounted{width:192px;height:132px}
+.av-hello-label{position:relative;grid-row:1;justify-self:end;margin-right:3px;padding:3px 9px 5px;background:#fffdf6;border:1px solid #c9ab7f;border-radius:12px 12px 12px 3px;font-size:10px;font-weight:750;line-height:1.55;box-shadow:0 2px 5px #44322524}
+.av-home-hello:focus-visible,.av-quote-play:focus-visible{outline:3px solid #236887;outline-offset:1px}
+.av-home-hello:hover .av-hello-label{background:#fff0d4}
+.av-home-quote{min-height:59px;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:4px 12px;border-top:1px solid #dfcfb4;border-bottom:1px solid #e3d8c6;background:#fffbf2;color:#253f56}
+.av-quote-mark{align-self:flex-start;margin-top:3px;color:#b66548;font:36px/1 Georgia,serif}
+.av-quote-text{flex:1;min-width:0}
+.av-quote-text strong,.av-quote-text small{display:block}
+.av-quote-text strong{font:600 clamp(14px,2.1vw,18px)/1.25 Georgia,serif;overflow-wrap:break-word}
+.av-quote-text small{font-size:11px;line-height:1.8}
+.av-quote-play{display:grid;place-items:center;flex:0 0 44px;height:44px;border-radius:50%;border:1px solid #dcc5a2;background:#fffdf8;color:#714f38}
+.av-quote-play svg{width:19px;height:19px}
+@media(max-width:520px){
+  .av-home-hello{right:4px}
+  .av-home-hello>.av-companion{width:59px;height:68px}
+  .av-home-hello>.av-mounted{width:149px;height:102px}
+  .av-home-quote{gap:6px;padding-inline:8px}
+}
